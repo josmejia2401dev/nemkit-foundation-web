@@ -47,7 +47,7 @@
 .employee-login-arrow { color: #F2C46B; font-size: 11px; }
 .auth-legal { position: absolute; bottom: 28px; color: #A6B3AB; font-size: 8px; }
 .auth-mobile-brand { display: none; }
-.auth-message { width: 100%; margin-bottom: 13px; }
+.auth-message { display: block; width: 100%; margin-bottom: 13px; }
 
 .verify-note { display: flex; gap: 10px; margin: 0 0 18px; padding: 12px 13px; border: 1px solid rgba(224, 177, 95, .22); border-radius: 10px; background: rgba(224, 177, 95, .06); }
 .verify-note i { margin-top: 2px; color: #E0B15F; font-size: 13px; }
@@ -58,9 +58,8 @@
 .text-button:disabled { color: #6F8077; cursor: default; }
 
 /* Mensajes inline de autenticación (OTP, credenciales, avisos). */
-.auth-message.p-message {
+.auth-message .p-message {
   width: 100%;
-  margin-bottom: 13px;
   border: 1px solid var(--deploy-border);
   border-radius: 10px;
   background: var(--deploy-surface-1);
@@ -85,20 +84,20 @@
   line-height: 1.5;
 }
 
-.auth-message.p-message-error {
+.auth-message .p-message-error {
   border-color: color-mix(in srgb, var(--deploy-error) 34%, transparent);
   background: color-mix(in srgb, var(--deploy-error) 9%, var(--deploy-bg-card));
 }
 
-.auth-message.p-message-error .p-message-icon {
+.auth-message .p-message-error .p-message-icon {
   color: var(--deploy-error);
 }
 
-.auth-message.p-message-success {
+.auth-message .p-message-success {
   border-color: color-mix(in srgb, var(--deploy-success) 34%, transparent);
   background: color-mix(in srgb, var(--deploy-success) 9%, var(--deploy-bg-card));
 }
 
-.auth-message.p-message-success .p-message-icon {
+.auth-message .p-message-success .p-message-icon {
   color: var(--deploy-success);
 }
