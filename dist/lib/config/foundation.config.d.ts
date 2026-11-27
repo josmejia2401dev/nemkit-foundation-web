@@ -25,7 +25,7 @@ export interface FoundationProductPreset {
     /** Icono público usado por las pantallas de autenticación y el shell. */
     brandMark: string;
     accent: "green" | "amber" | "blue";
-    businessType: "retail" | "restaurant";
+    businessType?: "retail" | "restaurant";
     supportsEmailVerification: boolean;
     supportsEmployeeLogin: boolean;
     roleHome: Record<string, string>;

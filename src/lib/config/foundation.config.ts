@@ -33,7 +33,7 @@ export interface FoundationProductPreset {
   /** Icono público usado por las pantallas de autenticación y el shell. */
   brandMark: string;
   accent: "green" | "amber" | "blue";
-  businessType: "retail" | "restaurant";
+  businessType?: "retail" | "restaurant";
   supportsEmailVerification: boolean;
   supportsEmployeeLogin: boolean;
   roleHome: Record<string, string>;
@@ -226,7 +226,6 @@ export const FOUNDATION_PRODUCT_PRESETS: Record<
     brandLabel: "NOTIFICACIONES",
     brandMark: "/icons/notify-mark.svg",
     accent: "blue",
-    businessType: "retail",
     supportsEmailVerification: false,
     supportsEmployeeLogin: false,
     roleHome: {

@@ -164,7 +164,6 @@ const FOUNDATION_PRODUCT_PRESETS = {
         brandLabel: "NOTIFICACIONES",
         brandMark: "/icons/notify-mark.svg",
         accent: "blue",
-        businessType: "retail",
         supportsEmailVerification: false,
         supportsEmployeeLogin: false,
         roleHome: {
@@ -1948,6 +1947,8 @@ var login_component = /*#__PURE__*/Object.freeze({
 class RegisterComponent {
     api = inject(ApiService);
     router = inject(Router);
+    store = inject(AuthStore);
+    roleHome = inject(RoleHomeService);
     product = inject(FOUNDATION_CONFIG).product;
     fullName = "";
     companyName = "";
@@ -1964,11 +1965,18 @@ class RegisterComponent {
             companyName: this.companyName,
             email: this.email,
             password: this.password,
-            businessType: this.product.businessType,
+            ...(this.product.businessType
+                ? { businessType: this.product.businessType }
+                : {}),
         })
             .subscribe({
             next: (response) => {
                 this.loading.set(false);
+                if (this.product.supportsEmailVerification === false) {
+                    this.store.setSession(response.data?.user, response.data?.accessToken, response.data?.refreshToken, response.data?.company);
+                    this.router.navigateByUrl(this.roleHome.homeForRoles(response.data?.user?.roles));
+                    return;
+                }
                 this.router.navigate(["/verify-email"], {
                     queryParams: {
                         email: this.email,

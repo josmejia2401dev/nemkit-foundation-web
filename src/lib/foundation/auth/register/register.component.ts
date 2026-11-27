@@ -6,6 +6,8 @@ import { InputTextModule } from "primeng/inputtext";
 import { PasswordModule } from "primeng/password";
 import { MessageModule } from "primeng/message";
 import { ApiService } from "../../../core/services/api.service";
+import { AuthStore } from "../../../core/store/auth.store";
+import { RoleHomeService } from "../../../core/guards/role-home";
 import { FOUNDATION_CONFIG } from "../../../config/foundation.config";
 
 @Component({
@@ -24,6 +26,8 @@ import { FOUNDATION_CONFIG } from "../../../config/foundation.config";
 export class RegisterComponent {
   private api = inject(ApiService);
   private router = inject(Router);
+  private store = inject(AuthStore);
+  private roleHome = inject(RoleHomeService);
   readonly product = inject(FOUNDATION_CONFIG).product;
 
   fullName = "";
@@ -42,11 +46,25 @@ export class RegisterComponent {
         companyName: this.companyName,
         email: this.email,
         password: this.password,
-        businessType: this.product.businessType,
+        ...(this.product.businessType
+          ? { businessType: this.product.businessType }
+          : {}),
       })
       .subscribe({
         next: (response) => {
           this.loading.set(false);
+          if (this.product.supportsEmailVerification === false) {
+            this.store.setSession(
+              response.data?.user,
+              response.data?.accessToken,
+              response.data?.refreshToken,
+              response.data?.company,
+            );
+            this.router.navigateByUrl(
+              this.roleHome.homeForRoles(response.data?.user?.roles),
+            );
+            return;
+          }
           this.router.navigate(["/verify-email"], {
             queryParams: {
               email: this.email,

@@ -2,6 +2,8 @@ import * as i0 from "@angular/core";
 export declare class RegisterComponent {
     private api;
     private router;
+    private store;
+    private roleHome;
     readonly product: import("@nemkit/foundation-web").FoundationProductPreset;
     fullName: string;
     companyName: string;
