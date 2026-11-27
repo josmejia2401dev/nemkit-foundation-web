@@ -14,7 +14,6 @@
 @import "./components/feedback.css";
 @import "./components/forms.css";
 @import "./utilities.css";
-@import "./responsive/deploy.css";
 
 @import "./layout/shell.css";
 @import "./components/page-actions.css";
@@ -25,6 +24,4 @@
 @import "./features/feedback.css";
 @import "./features/order-cancel.css";
 
-@import "./responsive/core.css";
 @import "./print.css";
-@import "./responsive/mobile.css";

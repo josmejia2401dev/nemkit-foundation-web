@@ -1,0 +1,4 @@
+/* Overrides responsive: se importan después de los estilos de dominio. */
+@import "./responsive/deploy.css";
+@import "./responsive/core.css";
+@import "./responsive/mobile.css";
