@@ -24,11 +24,11 @@ export class BackendStatusTagComponent {
         return compact ? '…' : 'Verificando API';
       case 'online':
         if (this.endpoint.isFallback()) {
-          return compact ? 'Respaldo' : `Servidor de respaldo · ${this.endpoint.activeName()}`;
+          return compact ? 'Secundario' : 'Servidor secundario';
         }
-        return compact ? 'En línea' : `API en línea · ${this.endpoint.activeName()}`;
+        return compact ? 'Principal' : 'Servidor principal';
       case 'waking':
-        return compact ? 'Despertando' : 'Despertando servidor (≈1 min)';
+        return compact ? 'Despertando' : 'Despertando servidor';
       case 'offline':
         return compact ? 'Sin conexión' : 'Sin conexión';
     }
@@ -65,15 +65,13 @@ export class BackendStatusTagComponent {
       case 'checking':
         return 'Comprobando conexión con la API';
       case 'waking':
-        return 'El servidor de respaldo está arrancando; el primer request puede tardar hasta 1 minuto';
+        return 'El servidor secundario está arrancando; el primer request puede tardar hasta 1 minuto';
       case 'offline':
         return 'No se pudo conectar con ningún servidor. Revisa la red e inténtalo de nuevo';
-      case 'online': {
-        const name = this.endpoint.activeName();
+      case 'online':
         return this.endpoint.isFallback()
-          ? `Servidor de respaldo (${name}) en uso`
-          : `Servidor principal (${name}) en uso`;
-      }
+          ? 'Servidor secundario en uso'
+          : 'Servidor principal en uso';
     }
   });
 }
