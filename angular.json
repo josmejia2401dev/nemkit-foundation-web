@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "projects": {
+    "nemkit-foundation-web": {
+      "projectType": "library",
+      "root": "",
+      "sourceRoot": "src",
+      "prefix": "nk",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:ng-packagr",
+          "options": {
+            "project": "ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        }
+      }
+    }
+  },
+  "cli": {
+    "analytics": false
+  }
+}

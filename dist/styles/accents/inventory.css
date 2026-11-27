@@ -1,0 +1,11 @@
+/* Nemkit Inventory · acento petróleo sobre la base oscura compartida. */
+:root {
+  --deploy-primary: #276650;
+  --deploy-primary-hover: #327A60;
+  --deploy-primary-50: rgba(39, 102, 80, 0.16);
+  --deploy-primary-subtle: rgba(95, 169, 140, 0.12);
+  --deploy-primary-glow: rgba(39, 102, 80, 0.38);
+  --deploy-accent: #5FA98C;
+  --deploy-accent-hover: #7FBFA6;
+  --deploy-accent-subtle: rgba(95, 169, 140, 0.12);
+}

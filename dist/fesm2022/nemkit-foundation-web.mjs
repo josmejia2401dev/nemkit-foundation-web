@@ -1,0 +1,3748 @@
+import * as i0 from '@angular/core';
+import { InjectionToken, makeEnvironmentProviders, signal, computed, Injectable, inject, DestroyRef, provideAppInitializer, LOCALE_ID, Component, input, ChangeDetectionStrategy, viewChild, EventEmitter, HostListener, Output, Input, output } from '@angular/core';
+import { HttpClient, HttpParams, HttpContextToken, HttpErrorResponse, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { definePreset } from '@primeng/themes';
+import { providePrimeNG } from 'primeng/config';
+import Aura from '@primeng/themes/aura';
+import { timer, filter, exhaustMap, from, BehaviorSubject, throwError, take, switchMap, catchError, timeout, finalize, of, map, tap, Subject } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router, RouterLink, ActivatedRoute, RouterOutlet, RouterLinkActive, RouteConfigLoadStart, RouteConfigLoadEnd, NavigationCancel, NavigationError } from '@angular/router';
+import * as i1$2 from '@angular/common';
+import { DOCUMENT, CommonModule, DatePipe } from '@angular/common';
+import * as i1 from '@angular/forms';
+import { FormsModule } from '@angular/forms';
+import * as i2 from 'primeng/button';
+import { ButtonModule } from 'primeng/button';
+import * as i3 from 'primeng/inputtext';
+import { InputTextModule } from 'primeng/inputtext';
+import * as i4 from 'primeng/password';
+import { PasswordModule } from 'primeng/password';
+import * as i5 from 'primeng/message';
+import { MessageModule } from 'primeng/message';
+import * as i1$1 from 'primeng/tag';
+import { TagModule } from 'primeng/tag';
+import * as i2$1 from 'primeng/tooltip';
+import { TooltipModule } from 'primeng/tooltip';
+import * as i1$3 from 'primeng/dialog';
+import { DialogModule } from 'primeng/dialog';
+
+const FOUNDATION_CONFIG = new InjectionToken("FOUNDATION_CONFIG");
+const INVENTORY_LOGIN = {
+    kicker: "ORDEN PARA CRECER",
+    titleLead: "Tu inventario,",
+    titleAccent: "en su mejor momento.",
+    description: "Una forma más clara de cuidar cada producto, cada movimiento y cada decisión.",
+    highlightLabel: "PRODUCTOS ACTIVOS",
+    highlightValue: "Todo bajo control",
+    footer: "MENOS DUDAS. MÁS VISIBILIDAD.",
+    lead: "Acceso para administradores y propietarios del negocio.",
+    cta: "Entrar a mi inventario",
+    legal: "Un espacio tranquilo para llevar mejor tus cuentas.",
+};
+const RESTAURANT_LOGIN = {
+    ...INVENTORY_LOGIN,
+    titleLead: "Tu restaurante,",
+    cta: "Entrar a mi restaurante",
+    highlightLabel: "SERVICIO EN MARCHA",
+};
+const NOTIFY_LOGIN = {
+    kicker: "COMUNICACIÓN SIN FRICCIÓN",
+    titleLead: "Cada mensaje,",
+    titleAccent: "directo a su bandeja.",
+    description: "Email desde una sola API. Con historial, métricas y trazabilidad de cada entrega.",
+    highlightLabel: "ENTREGAS EXITOSAS",
+    highlightValue: "Todo bajo control",
+    footer: "MENOS RUIDO. MÁS ALCANCE.",
+    lead: "Acceso para administradores de la cuenta.",
+    cta: "Entrar a mi panel",
+    legal: "Comunicación confiable para tu plataforma.",
+};
+const INVENTORY_REGISTER = {
+    kicker: "UN NUEVO COMIENZO",
+    titleLead: "Más orden.",
+    titleAccent: "Más espacio para crecer.",
+    description: "Empieza hoy a entender tu inventario de un vistazo y tomar decisiones con calma.",
+    highlightLabel: "UNA VISTA COMPLETA",
+    highlightValue: "Todo conectado",
+    footer: "TU NEGOCIO MERECE CLARIDAD.",
+    lead: "Prepara tu espacio y lleva tu inventario con claridad.",
+    cta: "Crear mi espacio",
+    legal: "Al continuar, tu información queda protegida en tu espacio.",
+    companyLabel: "Nombre de tu empresa",
+    companyPlaceholder: "Mi negocio",
+};
+const RESTAURANT_REGISTER = {
+    ...INVENTORY_REGISTER,
+    description: "Empieza hoy a ordenar mesas, cocina y pedidos y tomar decisiones con calma.",
+    lead: "Prepara tu espacio y lleva tu restaurante con claridad.",
+};
+const NOTIFY_REGISTER = {
+    kicker: "UN NUEVO COMIENZO",
+    titleLead: "Más alcance.",
+    titleAccent: "Menos fricción.",
+    description: "Crea tu cuenta y envía correos con una API simple en minutos.",
+    highlightLabel: "UNA API COMPLETA",
+    highlightValue: "Todo conectado",
+    footer: "TUS MENSAJES MERECEN LLEGAR.",
+    lead: "Crea tu cuenta y empieza a enviar en minutos.",
+    cta: "Crear mi espacio",
+    legal: "Al continuar, tu información queda protegida en tu espacio.",
+    companyLabel: "Nombre de tu cuenta",
+    companyPlaceholder: "Mi cuenta",
+};
+const FOUNDATION_PRODUCT_PRESETS = {
+    inventory: {
+        id: "inventory",
+        name: "Nemkit Inventory",
+        brandLabel: "INVENTARIO",
+        brandMark: "/icons/inventory-mark.svg",
+        accent: "green",
+        businessType: "retail",
+        supportsEmailVerification: true,
+        supportsEmployeeLogin: true,
+        roleHome: {
+            SUPERADMIN: "/superadmin",
+            ADMIN: "/admin",
+            CASHIER: "/cashier",
+            SELLER: "/seller",
+            COURIER: "/courier",
+        },
+        rolePriority: ["SUPERADMIN", "ADMIN", "CASHIER", "SELLER", "COURIER"],
+        roleLabels: {
+            SUPERADMIN: "Superadministrador",
+            ADMIN: "Administrador",
+            CASHIER: "Cajero",
+            SELLER: "Vendedor",
+            COURIER: "Domiciliario",
+        },
+        copy: { login: INVENTORY_LOGIN, register: INVENTORY_REGISTER },
+    },
+    restaurant: {
+        id: "restaurant",
+        name: "Nemkit Restaurant",
+        brandLabel: "RESTAURANTE",
+        brandMark: "/icons/inventory-mark.svg",
+        accent: "amber",
+        businessType: "restaurant",
+        supportsEmailVerification: true,
+        supportsEmployeeLogin: true,
+        roleHome: {
+            SUPERADMIN: "/superadmin",
+            ADMIN: "/admin",
+            CASHIER: "/cashier",
+            SELLER: "/seller",
+            COURIER: "/courier",
+            WAITER: "/waiter",
+            COOK: "/cook",
+            WAREHOUSE: "/warehouse",
+        },
+        rolePriority: [
+            "SUPERADMIN",
+            "ADMIN",
+            "CASHIER",
+            "SELLER",
+            "COURIER",
+            "WAITER",
+            "COOK",
+            "WAREHOUSE",
+        ],
+        roleLabels: {
+            SUPERADMIN: "Superadministrador",
+            ADMIN: "Administrador",
+            CASHIER: "Cajero",
+            SELLER: "Vendedor",
+            COURIER: "Domiciliario",
+            WAITER: "Mesero",
+            COOK: "Cocinero",
+            WAREHOUSE: "Bodeguero",
+        },
+        copy: { login: RESTAURANT_LOGIN, register: RESTAURANT_REGISTER },
+    },
+    notify: {
+        id: "notify",
+        name: "Nemkit Notify",
+        brandLabel: "NOTIFICACIONES",
+        brandMark: "/icons/notify-mark.svg",
+        accent: "blue",
+        businessType: "retail",
+        supportsEmailVerification: false,
+        supportsEmployeeLogin: false,
+        roleHome: {
+            SUPERADMIN: "/superadmin",
+            COMPANY: "/company",
+            ADMIN: "/company",
+            USER: "/company",
+        },
+        rolePriority: ["SUPERADMIN", "ADMIN", "COMPANY", "USER"],
+        roleLabels: {
+            SUPERADMIN: "Superadministrador",
+            ADMIN: "Administrador",
+            COMPANY: "Empresa",
+            USER: "Usuario",
+        },
+        copy: { login: NOTIFY_LOGIN, register: NOTIFY_REGISTER },
+    },
+};
+function mergeProduct(input) {
+    const preset = FOUNDATION_PRODUCT_PRESETS[input.id];
+    return {
+        ...preset,
+        ...input,
+        copy: {
+            login: { ...preset.copy.login, ...input.copy?.login },
+            register: { ...preset.copy.register, ...input.copy?.register },
+        },
+    };
+}
+/** Configura el foundation compartido de un producto. */
+function provideFoundationWeb(options) {
+    const config = {
+        product: mergeProduct(options.product),
+        runtime: options.runtime,
+    };
+    return makeEnvironmentProviders([
+        { provide: FOUNDATION_CONFIG, useValue: config },
+    ]);
+}
+
+const TOKEN_KEY = "deploy_access_token";
+const REFRESH_KEY = "deploy_refresh_token";
+const USER_KEY = "deploy_user";
+const COMPANY_KEY = "deploy_company";
+const SESSION_TYPE_KEY = "deploy_session_type";
+class AuthStore {
+    userSignal = signal(this.load(USER_KEY));
+    companySignal = signal(this.load(COMPANY_KEY));
+    tokenSignal = signal(localStorage.getItem(TOKEN_KEY));
+    refreshSignal = signal(localStorage.getItem(REFRESH_KEY));
+    sessionTypeSignal = signal(localStorage.getItem(SESSION_TYPE_KEY) || "company");
+    user = this.userSignal.asReadonly();
+    company = this.companySignal.asReadonly();
+    accessToken = this.tokenSignal.asReadonly();
+    refreshToken = this.refreshSignal.asReadonly();
+    sessionType = this.sessionTypeSignal.asReadonly();
+    isLoggedIn = computed(() => !!this.tokenSignal());
+    setSession(user, access, refresh, company, sessionType = "company") {
+        this.userSignal.set(user);
+        this.tokenSignal.set(access);
+        this.refreshSignal.set(refresh);
+        this.sessionTypeSignal.set(sessionType);
+        localStorage.setItem(USER_KEY, JSON.stringify(user));
+        localStorage.setItem(TOKEN_KEY, access);
+        localStorage.setItem(REFRESH_KEY, refresh);
+        localStorage.setItem(SESSION_TYPE_KEY, sessionType);
+        if (company) {
+            this.companySignal.set(company);
+            localStorage.setItem(COMPANY_KEY, JSON.stringify(company));
+        }
+    }
+    updateTokens(access, refresh) {
+        this.tokenSignal.set(access);
+        this.refreshSignal.set(refresh);
+        localStorage.setItem(TOKEN_KEY, access);
+        localStorage.setItem(REFRESH_KEY, refresh);
+    }
+    updateUser(user) {
+        this.userSignal.set(user);
+        localStorage.setItem(USER_KEY, JSON.stringify(user));
+    }
+    updateCompany(company) {
+        this.companySignal.set(company);
+        localStorage.setItem(COMPANY_KEY, JSON.stringify(company));
+    }
+    clear() {
+        this.userSignal.set(null);
+        this.companySignal.set(null);
+        this.tokenSignal.set(null);
+        this.refreshSignal.set(null);
+        this.sessionTypeSignal.set("company");
+        localStorage.removeItem(USER_KEY);
+        localStorage.removeItem(COMPANY_KEY);
+        localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(REFRESH_KEY);
+        localStorage.removeItem(SESSION_TYPE_KEY);
+    }
+    /** Ruta de login a la que volver según el tipo de sesión. */
+    loginPath() {
+        return this.sessionTypeSignal() === "employee" ? "/employee/login" : "/login";
+    }
+    isTokenExpiringSoon(thresholdMs) {
+        const token = this.tokenSignal();
+        if (!token)
+            return true;
+        try {
+            const payload = JSON.parse(atob(token.split(".")[1]));
+            return payload.exp * 1000 - Date.now() < thresholdMs;
+        }
+        catch {
+            return true;
+        }
+    }
+    load(key) {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : null;
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: AuthStore, deps: [], target: i0.ɵɵFactoryTarget.Injectable });
+    static ɵprov = i0.ɵɵngDeclareInjectable({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: AuthStore, providedIn: "root" });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: AuthStore, decorators: [{
+            type: Injectable,
+            args: [{ providedIn: "root" }]
+        }] });
+
+/**
+ * Política de selección de nodo (primario de casa vs respaldo de Render).
+ *
+ * Sin dependencias de Angular ni de `fetch`: aquí vive solo la máquina de
+ * estados, de modo que el comportamiento se pueda validar de forma aislada y
+ * el servicio Angular quede como un adaptador reactivo.
+ */
+/** Probes sanos consecutivos del primario antes de volver desde el respaldo. */
+const PROBES_TO_RETURN = 2;
+const RETRYABLE_METHODS = new Set(['GET', 'HEAD']);
+/** Fallos de red o de proxy; un 5xx con el sobre de la API no es del nodo. */
+const RETRYABLE_STATUSES = new Set([0, 502, 503, 504]);
+/**
+ * Decide si un request se puede reintentar contra el otro nodo. Las escrituras
+ * nunca se reintentan (un POST duplicado es peor que un error visible).
+ */
+function shouldRetryOnOtherNode(method, status, body) {
+    if (!RETRYABLE_METHODS.has(method.toUpperCase()))
+        return false;
+    if (!RETRYABLE_STATUSES.has(status))
+        return false;
+    // 503 emitido por la propia API (Mongo no listo): el otro nodo comparte Atlas.
+    if (status === 503 && typeof body === 'object' && body !== null && 'success' in body) {
+        return false;
+    }
+    return true;
+}
+class EndpointBalancer {
+    #endpoints;
+    #probe;
+    #options;
+    #activeIndex = 0;
+    #status = 'checking';
+    #failovers = 0;
+    #lastCheckedAt = null;
+    #nodeName = null;
+    #primaryStreak = 0;
+    #wake = null;
+    constructor(endpoints, probe, options) {
+        this.#endpoints = [...endpoints].sort((a, b) => a.priority - b.priority);
+        if (this.#endpoints.length === 0) {
+            throw new Error('EndpointBalancer requiere al menos un endpoint');
+        }
+        this.#probe = probe;
+        this.#options = options;
+    }
+    get endpoints() {
+        return this.#endpoints;
+    }
+    get current() {
+        return this.#endpoints[this.#activeIndex];
+    }
+    get status() {
+        return this.#status;
+    }
+    /** Base de la API contra la que se construyen las peticiones nuevas. */
+    get apiUrl() {
+        return this.current.baseUrl;
+    }
+    /**
+     * Devuelve la base conocida que encabeza la URL de una petición, para poder
+     * reescribirla al nodo alterno sin tocar peticiones ajenas a la API.
+     */
+    resolveBase(url) {
+        const matches = this.#endpoints
+            .map((endpoint) => endpoint.baseUrl)
+            .filter((baseUrl) => url.startsWith(baseUrl))
+            .sort((a, b) => b.length - a.length);
+        return matches[0] ?? null;
+    }
+    snapshot() {
+        return {
+            activeName: this.current.name,
+            activeBaseUrl: this.current.baseUrl,
+            isFallback: this.#activeIndex > 0,
+            nodeName: this.#nodeName,
+            status: this.#status,
+            failovers: this.#failovers,
+            lastCheckedAt: this.#lastCheckedAt,
+        };
+    }
+    /**
+     * Arranque: prueba el primario con corte corto. Si no responde, empieza a
+     * operar contra el respaldo y lo despierta en segundo plano para no bloquear
+     * el bootstrap de la aplicación durante el cold start.
+     */
+    async initialize() {
+        const primary = this.#endpoints[0];
+        if (this.#endpoints.length === 1) {
+            const result = await this.#probe(primary, this.#options.probeTimeoutMs);
+            this.#lastCheckedAt = Date.now();
+            this.#nodeName = result.nodeName;
+            this.#status = result.ok ? 'online' : 'offline';
+            this.#emit();
+            return;
+        }
+        const result = await this.#probe(primary, this.#options.probeTimeoutMs);
+        this.#lastCheckedAt = Date.now();
+        this.#nodeName = result.ok ? result.nodeName : null;
+        if (result.ok) {
+            this.#activeIndex = 0;
+            this.#status = 'online';
+            this.#primaryStreak = 0;
+            this.#emit();
+            return;
+        }
+        // El primario responde pero su base de datos no: cambiar de nodo no ayuda.
+        if (result.classification === 'data-unavailable') {
+            this.#activeIndex = 0;
+            this.#status = 'offline';
+            this.#emit();
+            return;
+        }
+        this.#moveToFallback();
+    }
+    /**
+     * Una petición falló por red/proxy. Devuelve `true` si el nodo activo cambió.
+     * Con el respaldo activo se prueba el primario de inmediato: un fallo real de
+     * request es evidencia más fuerte que el anti-flapping del recheck periódico.
+     */
+    async handleFailure() {
+        if (this.#endpoints.length === 1) {
+            this.#status = 'offline';
+            this.#lastCheckedAt = Date.now();
+            this.#emit();
+            return false;
+        }
+        if (this.#activeIndex === 0) {
+            this.#moveToFallback();
+            return true;
+        }
+        // El nodo activo (respaldo) acaba de fallar un request real y el primario
+        // tampoco responde: no hay a dónde ir.
+        const returned = await this.#probePrimaryForReturn({ force: true });
+        if (!returned) {
+            this.#status = 'offline';
+            this.#emit();
+        }
+        return returned;
+    }
+    /**
+     * Recheck periódico mientras se opera con el respaldo. Vuelve al primario
+     * solo tras `PROBES_TO_RETURN` probes sanos consecutivos (anti-flapping).
+     */
+    async recheckPrimary() {
+        if (this.#endpoints.length < 2 || this.#activeIndex === 0) {
+            this.#primaryStreak = 0;
+            return false;
+        }
+        return this.#probePrimaryForReturn({ force: false });
+    }
+    #moveToFallback() {
+        this.#activeIndex = 1;
+        this.#failovers += 1;
+        this.#status = 'waking';
+        this.#lastCheckedAt = Date.now();
+        this.#nodeName = null;
+        this.#primaryStreak = 0;
+        this.#emit();
+        void this.#wakeFallback();
+    }
+    async #probePrimaryForReturn({ force }) {
+        const result = await this.#probe(this.#endpoints[0], this.#options.probeTimeoutMs);
+        this.#lastCheckedAt = Date.now();
+        if (!result.ok) {
+            this.#primaryStreak = 0;
+            this.#emit();
+            return false;
+        }
+        this.#primaryStreak += 1;
+        if (!force && this.#primaryStreak < PROBES_TO_RETURN) {
+            this.#emit();
+            return false;
+        }
+        this.#activeIndex = 0;
+        this.#primaryStreak = 0;
+        this.#status = 'online';
+        this.#nodeName = result.nodeName;
+        this.#emit();
+        return true;
+    }
+    /** Despierta el respaldo sin bloquear; publica el resultado cuando llega. */
+    #wakeFallback() {
+        if (this.#wake)
+            return this.#wake;
+        const fallback = this.#endpoints[1];
+        this.#wake = this.#probe(fallback, this.#options.coldStartTimeoutMs)
+            .then((result) => {
+            if (this.#activeIndex !== 1 || this.#status !== 'waking')
+                return;
+            this.#status = result.ok ? 'online' : 'offline';
+            this.#nodeName = result.ok ? result.nodeName : null;
+            this.#lastCheckedAt = Date.now();
+            this.#emit();
+        })
+            .finally(() => {
+            this.#wake = null;
+        });
+        return this.#wake;
+    }
+    #emit() {
+        this.#options.onChange?.(this.snapshot());
+    }
+}
+
+/**
+ * Probe de disponibilidad real contra `/ready`.
+ *
+ * Usa `fetch` + `AbortController` a propósito: no pasa por interceptores, ni
+ * por el spinner, ni por los toasts, y permite un timeout real por nodo. Al ser
+ * un GET simple con `Accept: application/json` no dispara preflight CORS.
+ */
+async function probeEndpoint(endpoint, timeoutMs) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+        const response = await fetch(endpoint.readyUrl, {
+            method: 'GET',
+            cache: 'no-store',
+            credentials: 'omit',
+            signal: controller.signal,
+            headers: { Accept: 'application/json' },
+        });
+        const body = (await readJson(response));
+        const nodeName = typeof body?.node === 'string' ? body.node : null;
+        if (response.ok) {
+            const reported = typeof body?.status === 'string' ? body.status : null;
+            if (reported !== null && reported !== 'ready' && reported !== 'ok') {
+                return { ok: false, classification: 'error', nodeName };
+            }
+            return { ok: true, classification: 'ready', nodeName };
+        }
+        // 503 emitido por la API porque su Mongo no está listo. Ambos nodos
+        // comparten Atlas: cambiar de nodo no resuelve nada y no debe provocar failover.
+        if (response.status === 503 && body?.probes?.mongo?.ok === false) {
+            return { ok: false, classification: 'data-unavailable', nodeName };
+        }
+        return { ok: false, classification: 'unreachable', nodeName };
+    }
+    catch {
+        // Red caída, DNS, TLS, timeout del AbortController o CORS mal configurado.
+        return { ok: false, classification: 'unreachable', nodeName: null };
+    }
+    finally {
+        clearTimeout(timer);
+    }
+}
+async function readJson(response) {
+    try {
+        return await response.json();
+    }
+    catch {
+        // Proxies y páginas de error devuelven HTML: no es un nodo listo.
+        return null;
+    }
+}
+
+/**
+ * Adaptador Angular del balanceador: expone el nodo activo como signals y
+ * entrega `apiUrl` como getter para que cada request se construya contra el
+ * nodo vigente en ese instante. Un cambio de nodo nunca afecta al request que
+ * ya está en vuelo.
+ */
+class BackendEndpointService {
+    destroyRef = inject(DestroyRef);
+    config = inject(FOUNDATION_CONFIG);
+    status = signal('checking');
+    activeName = signal('');
+    isFallback = signal(false);
+    nodeName = signal(null);
+    failovers = signal(0);
+    lastCheckedAt = signal(null);
+    balancer = new EndpointBalancer(this.config.runtime.endpoints, probeEndpoint, {
+        probeTimeoutMs: this.config.runtime.probeTimeoutMs,
+        coldStartTimeoutMs: this.config.runtime.coldStartTimeoutMs,
+        onChange: (snapshot) => this.apply(snapshot),
+    });
+    constructor() {
+        this.apply(this.balancer.snapshot());
+    }
+    /** URL base vigente; se lee en cada request. */
+    get apiUrl() {
+        return this.balancer.apiUrl;
+    }
+    /** Base conocida que encabeza una URL, o `null` si no pertenece a la API. */
+    resolveBase(url) {
+        return this.balancer.resolveBase(url);
+    }
+    async initialize() {
+        await this.balancer.initialize();
+        this.watchPrimary();
+    }
+    /**
+     * Reacciona a un fallo de red/proxy. Devuelve la base contra la que se puede
+     * reintentar una vez, o `null` si no hubo cambio de nodo.
+     */
+    async failover(failedBaseUrl) {
+        // Otro request ya movió el nodo: reintentar contra el actual es seguro.
+        if (this.balancer.apiUrl !== failedBaseUrl)
+            return this.balancer.apiUrl;
+        await this.balancer.handleFailure();
+        const nextBaseUrl = this.balancer.apiUrl;
+        return nextBaseUrl === failedBaseUrl ? null : nextBaseUrl;
+    }
+    /** Revisa el primario mientras se opera con el respaldo. Idempotente. */
+    watchPrimary() {
+        if (this.balancer.endpoints.length < 2)
+            return;
+        timer(this.config.runtime.primaryRecheckMs, this.config.runtime.primaryRecheckMs)
+            .pipe(filter(() => this.isFallback()), exhaustMap(() => from(this.balancer.recheckPrimary())), takeUntilDestroyed(this.destroyRef))
+            .subscribe();
+    }
+    apply(snapshot) {
+        this.status.set(snapshot.status);
+        this.activeName.set(snapshot.activeName);
+        this.isFallback.set(snapshot.isFallback);
+        this.nodeName.set(snapshot.nodeName);
+        this.failovers.set(snapshot.failovers);
+        this.lastCheckedAt.set(snapshot.lastCheckedAt);
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: BackendEndpointService, deps: [], target: i0.ɵɵFactoryTarget.Injectable });
+    static ɵprov = i0.ɵɵngDeclareInjectable({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: BackendEndpointService, providedIn: 'root' });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: BackendEndpointService, decorators: [{
+            type: Injectable,
+            args: [{ providedIn: 'root' }]
+        }], ctorParameters: () => [] });
+
+class ApiService {
+    http = inject(HttpClient);
+    endpoint = inject(BackendEndpointService);
+    /** Getter: cada request se construye contra el nodo activo del balanceador. */
+    get base() {
+        return this.endpoint.apiUrl;
+    }
+    get(path, params) {
+        return this.http.get(`${this.base}${path}`, { params: this.toParams(params) });
+    }
+    post(path, body) {
+        return this.http.post(`${this.base}${path}`, body);
+    }
+    put(path, body) {
+        return this.http.put(`${this.base}${path}`, body);
+    }
+    patch(path, body) {
+        return this.http.patch(`${this.base}${path}`, body);
+    }
+    delete(path) {
+        return this.http.delete(`${this.base}${path}`);
+    }
+    toParams(params) {
+        let p = new HttpParams();
+        if (!params)
+            return p;
+        for (const [k, v] of Object.entries(params)) {
+            if (v !== undefined && v !== null && v !== '')
+                p = p.set(k, String(v));
+        }
+        return p;
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: ApiService, deps: [], target: i0.ɵɵFactoryTarget.Injectable });
+    static ɵprov = i0.ɵɵngDeclareInjectable({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: ApiService, providedIn: 'root' });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: ApiService, decorators: [{
+            type: Injectable,
+            args: [{ providedIn: 'root' }]
+        }] });
+
+const SKIP_AUTH = new HttpContextToken(() => false);
+const SKIP_LOADING = new HttpContextToken(() => false);
+const SKIP_ERROR_TOAST = new HttpContextToken(() => false);
+/** Evita reintentos en bucle: el reintento por failover ocurre una sola vez. */
+const FAILOVER_ATTEMPTED = new HttpContextToken(() => false);
+
+const PUBLIC_PATHS = [
+    "/foundation/auth/users/login",
+    "/foundation/auth/users/register",
+    "/foundation/auth/users/refresh",
+    "/foundation/auth/users/forgot-password",
+    "/foundation/auth/users/verify-email",
+    "/foundation/auth/users/resend-verification",
+    "/foundation/auth/employees/login",
+    "/foundation/auth/employees/refresh",
+    "/foundation/auth/employees/forgot-password",
+];
+let isRefreshing = false;
+const refreshSubject = new BehaviorSubject(null);
+const authInterceptor = (req, next) => {
+    const store = inject(AuthStore);
+    const api = inject(ApiService);
+    const router = inject(Router);
+    const config = inject(FOUNDATION_CONFIG);
+    if (req.context.get(SKIP_AUTH) ||
+        PUBLIC_PATHS.some((p) => req.url.includes(p)))
+        return next(req);
+    const token = store.accessToken();
+    if (!token) {
+        const loginPath = store.loginPath();
+        store.clear();
+        router.navigateByUrl(loginPath);
+        return throwError(() => new Error("No token"));
+    }
+    // Si ya hay un refresh en curso, esperar
+    if (isRefreshing) {
+        return refreshSubject.pipe(filter((t) => t !== null), take(1), switchMap((freshToken) => next(addToken(req, freshToken))));
+    }
+    // Refresh proactivo si el token está por expirar
+    if (store.isTokenExpiringSoon(config.runtime.tokenRefreshThresholdMs)) {
+        return doRefresh(req, next, api, store, router);
+    }
+    // Token válido
+    return next(addToken(req, token)).pipe(catchError((err) => {
+        if (err.status === 401) {
+            if (isRefreshing) {
+                return refreshSubject.pipe(filter((t) => t !== null), take(1), switchMap((freshToken) => next(addToken(req, freshToken))));
+            }
+            return doRefresh(req, next, api, store, router);
+        }
+        return throwError(() => err);
+    }));
+};
+function doRefresh(req, next, api, store, router) {
+    isRefreshing = true;
+    refreshSubject.next(null);
+    // El empleado refresca contra su propio endpoint.
+    const refreshUrl = store.sessionType() === "employee"
+        ? "/foundation/auth/employees/refresh"
+        : "/foundation/auth/users/refresh";
+    return api
+        .post(refreshUrl, { refreshToken: store.refreshToken() })
+        .pipe(switchMap((res) => {
+        isRefreshing = false;
+        const freshToken = res.data.accessToken;
+        store.updateTokens(res.data.accessToken, res.data.refreshToken);
+        refreshSubject.next(freshToken);
+        return next(addToken(req, freshToken));
+    }), catchError((err) => {
+        isRefreshing = false;
+        refreshSubject.next(null);
+        const loginPath = store.loginPath();
+        store.clear();
+        router.navigateByUrl(loginPath);
+        return throwError(() => err);
+    }));
+}
+function addToken(req, token) {
+    return req.clone({ setHeaders: { Authorization: `Bearer ${token}` } });
+}
+
+let counter = 0;
+class NotificationService {
+    notifications = signal([]);
+    success(summary, detail) { this.add('success', summary, detail); }
+    info(summary, detail) { this.add('info', summary, detail); }
+    warn(summary, detail) { this.add('warn', summary, detail); }
+    error(summary, detail) { this.add('error', summary, detail); }
+    remove(id) {
+        this.notifications.update(list => list.filter(n => n.id !== id));
+    }
+    add(severity, summary, detail) {
+        const id = ++counter;
+        const life = severity === 'error' ? 5000 : 3000;
+        this.notifications.update(list => [...list, { id, severity, summary, detail, life }]);
+        setTimeout(() => this.remove(id), life);
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: NotificationService, deps: [], target: i0.ɵɵFactoryTarget.Injectable });
+    static ɵprov = i0.ɵɵngDeclareInjectable({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: NotificationService, providedIn: 'root' });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: NotificationService, decorators: [{
+            type: Injectable,
+            args: [{ providedIn: 'root' }]
+        }] });
+
+/**
+ * Interceptor que muestra toast automáticamente en errores HTTP.
+ * No intercepta 401 (eso lo maneja auth.interceptor).
+ */
+const errorInterceptor = (req, next) => {
+    const notifications = inject(NotificationService);
+    if (req.context.get(SKIP_ERROR_TOAST))
+        return next(req);
+    return next(req).pipe(catchError((err) => {
+        if (err.status === 401)
+            return throwError(() => err);
+        let message = err.error?.message ?? err.statusText ?? "Ocurrió un error";
+        // Si es un Validation Error, mostrar los mensajes de campo específicos.
+        const fieldErrors = err.error?.errors;
+        if (Array.isArray(fieldErrors) && fieldErrors.length) {
+            message = fieldErrors.map((e) => e.message ?? e.field).join(" · ");
+        }
+        // Throttle: no repetir el mismo error para la misma URL en 3s
+        const key = `${err.status}:${req.url}`;
+        if (!recentErrors.has(key)) {
+            recentErrors.add(key);
+            setTimeout(() => recentErrors.delete(key), 3000);
+            if (err.status === 0) {
+                notifications.error("Error de conexión", "No pudimos conectar con el servidor");
+            }
+            else if (err.status === 400 || err.status === 422) {
+                notifications.warn("Revisa los datos", message);
+            }
+            else if (err.status === 403) {
+                notifications.error("Acceso denegado", message);
+            }
+            else if (err.status === 404) {
+                notifications.warn("No encontrado", message);
+            }
+            else if (err.status === 409) {
+                // El backend marca los 409 de cuota con `PLAN_LIMIT_REACHED`: mostrar
+                // el título correcto sin depender del texto del mensaje.
+                const title = err.error?.code === "PLAN_LIMIT_REACHED"
+                    ? "Límite del plan alcanzado"
+                    : "No se pudo completar";
+                notifications.warn(title, message);
+            }
+            else if (err.status === 429) {
+                notifications.warn("Demasiadas solicitudes", message);
+            }
+            else if (err.status >= 500) {
+                notifications.error("Error del servidor", message);
+            }
+            else {
+                notifications.error("Error", message);
+            }
+        }
+        return throwError(() => err);
+    }));
+};
+const recentErrors = new Set();
+
+/**
+ * Reintenta una sola vez las lecturas contra el otro nodo cuando el activo
+ * falla por red o proxy. Nunca reintenta escrituras: el usuario decide si
+ * repite la acción, así no se duplican ventas, compras ni pagos.
+ */
+const failoverInterceptor = (req, next) => {
+    const endpoints = inject(BackendEndpointService);
+    const failedBaseUrl = endpoints.resolveBase(req.url);
+    if (!failedBaseUrl || req.context.get(FAILOVER_ATTEMPTED)) {
+        return next(req);
+    }
+    return next(req).pipe(catchError((error) => {
+        if (!shouldRetry(error, req.method))
+            return throwError(() => error);
+        return from(endpoints.failover(failedBaseUrl)).pipe(switchMap((nextBaseUrl) => {
+            if (!nextBaseUrl)
+                return throwError(() => error);
+            return next(req.clone({
+                url: `${nextBaseUrl}${req.url.slice(failedBaseUrl.length)}`,
+                context: req.context.set(FAILOVER_ATTEMPTED, true),
+            }));
+        }));
+    }));
+};
+function shouldRetry(error, method) {
+    if (!(error instanceof HttpErrorResponse))
+        return false;
+    return shouldRetryOnOtherNode(method, error.status, error.error);
+}
+
+class LoadingService {
+    count = 0;
+    loading = signal(false);
+    start() {
+        this.count++;
+        this.loading.set(true);
+    }
+    stop() {
+        this.count = Math.max(0, this.count - 1);
+        if (this.count === 0)
+            this.loading.set(false);
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: LoadingService, deps: [], target: i0.ɵɵFactoryTarget.Injectable });
+    static ɵprov = i0.ɵɵngDeclareInjectable({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: LoadingService, providedIn: 'root' });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: LoadingService, decorators: [{
+            type: Injectable,
+            args: [{ providedIn: 'root' }]
+        }] });
+
+const loadingInterceptor = (req, next) => {
+    if (req.context.get(SKIP_LOADING))
+        return next(req);
+    const loading = inject(LoadingService);
+    const config = inject(FOUNDATION_CONFIG);
+    loading.start();
+    return next(req).pipe(
+    // El primer request contra Render puede durar todo el cold start, así que
+    // el corte cubre ese escenario y no solo la latencia normal.
+    timeout(config.runtime.coldStartTimeoutMs + 15_000), finalize(() => loading.stop()));
+};
+
+const dayNames = [
+    "domingo",
+    "lunes",
+    "martes",
+    "miércoles",
+    "jueves",
+    "viernes",
+    "sábado",
+];
+const monthNames = [
+    "enero",
+    "febrero",
+    "marzo",
+    "abril",
+    "mayo",
+    "junio",
+    "julio",
+    "agosto",
+    "septiembre",
+    "octubre",
+    "noviembre",
+    "diciembre",
+];
+/**
+ * Textos de PrimeNG en español (es-CO).
+ *
+ * Sin esto, diálogos de confirmación, paginadores y filtros muestran etiquetas
+ * en inglés dentro de una interfaz en español.
+ */
+const primengSpanish = {
+    accept: "Sí",
+    reject: "Cancelar",
+    cancel: "Cancelar",
+    choose: "Elegir",
+    upload: "Subir",
+    clear: "Limpiar",
+    apply: "Aplicar",
+    matchAll: "Coincidir con todos",
+    matchAny: "Coincidir con cualquiera",
+    addRule: "Agregar regla",
+    removeRule: "Quitar regla",
+    startsWith: "Empieza con",
+    contains: "Contiene",
+    notContains: "No contiene",
+    endsWith: "Termina con",
+    equals: "Igual a",
+    notEquals: "Distinto de",
+    noFilter: "Sin filtro",
+    lt: "Menor que",
+    lte: "Menor o igual que",
+    gt: "Mayor que",
+    gte: "Mayor o igual que",
+    is: "Es",
+    isNot: "No es",
+    before: "Antes",
+    after: "Después",
+    dateIs: "La fecha es",
+    dateIsNot: "La fecha no es",
+    dateBefore: "La fecha es anterior a",
+    dateAfter: "La fecha es posterior a",
+    today: "Hoy",
+    weekHeader: "Sem",
+    firstDayOfWeek: 1,
+    dateFormat: "dd/mm/yy",
+    emptyMessage: "Sin resultados",
+    emptyFilterMessage: "Sin coincidencias",
+    emptySelectionMessage: "Ningún elemento seleccionado",
+    emptySearchMessage: "Sin resultados",
+    searchMessage: "{0} resultados disponibles",
+    selectionMessage: "{0} elementos seleccionados",
+    chooseYear: "Elegir año",
+    chooseMonth: "Elegir mes",
+    chooseDate: "Elegir fecha",
+    prevDecade: "Década anterior",
+    nextDecade: "Década siguiente",
+    prevYear: "Año anterior",
+    nextYear: "Año siguiente",
+    prevMonth: "Mes anterior",
+    nextMonth: "Mes siguiente",
+    dayNames,
+    dayNamesShort: dayNames.map((day) => day.slice(0, 3)),
+    dayNamesMin: ["D", "L", "M", "M", "J", "V", "S"],
+    monthNames,
+    monthNamesShort: monthNames.map((month) => month.slice(0, 3)),
+    aria: {
+        trueLabel: "Sí",
+        falseLabel: "No",
+        nullLabel: "No seleccionado",
+        selectAll: "Seleccionar todos",
+        unselectAll: "Quitar selección",
+        close: "Cerrar",
+        previous: "Anterior",
+        next: "Siguiente",
+        navigation: "Navegación",
+        scrollTop: "Desplazar arriba",
+        moveTop: "Mover arriba",
+        moveBottom: "Mover abajo",
+        moveUp: "Subir",
+        moveDown: "Bajar",
+        moveAllToTarget: "Mover todos al destino",
+        moveAllToSource: "Mover todos al origen",
+        pageLabel: "Página {page}",
+        firstPageLabel: "Primera página",
+        lastPageLabel: "Última página",
+        nextPageLabel: "Página siguiente",
+        prevPageLabel: "Página anterior",
+        rowsPerPageLabel: "Filas por página",
+        jumpToPageDropdownLabel: "Ir a la página",
+        jumpToPageInputLabel: "Ir a la página",
+        selectRow: "Fila seleccionada",
+        unselectRow: "Fila no seleccionada",
+        expandRow: "Fila expandida",
+        collapseRow: "Fila contraída",
+        showFilterMenu: "Mostrar filtros",
+        hideFilterMenu: "Ocultar filtros",
+        filterOperator: "Operador del filtro",
+        filterConstraint: "Restricción del filtro",
+        editRow: "Editar fila",
+        saveEdit: "Guardar edición",
+        cancelEdit: "Cancelar edición",
+        listView: "Vista de lista",
+        gridView: "Vista de cuadrícula",
+        slide: "Diapositiva",
+        slideNumber: "{slideNumber}",
+        zoomImage: "Ampliar imagen",
+        zoomIn: "Acercar",
+        zoomOut: "Alejar",
+        rotateRight: "Girar a la derecha",
+        rotateLeft: "Girar a la izquierda",
+    },
+};
+
+/** Paletas PrimeNG por acento de producto. */
+const NEMKIT_PRIMARY_PALETTES = {
+    green: {
+        50: "#EAF4EF",
+        100: "#D2E8DE",
+        200: "#A6D2C0",
+        300: "#7BBCA2",
+        400: "#4F9E7F",
+        500: "#276650",
+        600: "#1F5644",
+        700: "#184538",
+        800: "#12352B",
+        900: "#0C261F",
+        950: "#061812",
+    },
+    amber: {
+        50: "#FBF1E7",
+        100: "#F5DFC9",
+        200: "#EBC09A",
+        300: "#E0A458",
+        400: "#D18C43",
+        500: "#B5653A",
+        600: "#9C5232",
+        700: "#7F412A",
+        800: "#643322",
+        900: "#4B271B",
+        950: "#2D170F",
+    },
+    blue: {
+        50: "#EAF1FE",
+        100: "#D3E1FC",
+        200: "#AAC6F9",
+        300: "#7FA8FF",
+        400: "#5B8FF0",
+        500: "#2E6FDB",
+        600: "#255BB8",
+        700: "#1D4793",
+        800: "#163574",
+        900: "#102657",
+        950: "#091838",
+    },
+};
+/** Preset PrimeNG con la base oscura transversal y el acento del producto. */
+function createNemkitPreset(accent = "green") {
+    const palette = NEMKIT_PRIMARY_PALETTES[accent] ?? NEMKIT_PRIMARY_PALETTES.green;
+    return definePreset(Aura, {
+        semantic: {
+            primary: palette,
+            colorScheme: {
+                dark: {
+                    primary: {
+                        color: palette[500],
+                        contrastColor: "#F3F6F4",
+                        hoverColor: palette[600],
+                        activeColor: palette[700],
+                    },
+                    surface: {
+                        0: "#F4F7F5",
+                        50: "#E3E9E5",
+                        100: "#BCC7C1",
+                        200: "#93A39A",
+                        300: "#6E8077",
+                        400: "#4B5E54",
+                        500: "#35463D",
+                        600: "#25332C",
+                        700: "#1A241F",
+                        800: "#121A15",
+                        900: "#0E1411",
+                        950: "#0A0F0C",
+                    },
+                },
+            },
+        },
+    });
+}
+/** HttpClient con loading, auth, errores y failover del foundation. */
+function provideFoundationHttp() {
+    return makeEnvironmentProviders([
+        provideHttpClient(withInterceptors([
+            loadingInterceptor,
+            authInterceptor,
+            errorInterceptor,
+            failoverInterceptor,
+        ])),
+        provideAppInitializer(() => inject(BackendEndpointService).initialize()),
+    ]);
+}
+/** PrimeNG con el tema oscuro Nemkit y el acento del producto. */
+function provideNemkitPrimeNG(accent = "green") {
+    return providePrimeNG({
+        theme: {
+            preset: createNemkitPreset(accent),
+            options: { darkModeSelector: ".nk-dark", cssLayer: false },
+        },
+        translation: primengSpanish,
+    });
+}
+/** Locale es-CO para los pipes de Angular. */
+function provideFoundationLocale() {
+    return { provide: LOCALE_ID, useValue: "es-CO" };
+}
+
+/**
+ * Resolución del "home" (ruta inicial) según el rol principal del usuario.
+ * El front enruta a cada usuario a su espacio de rol. El backend es quien
+ * autoriza de verdad; esto es navegación/UX.
+ */
+/** Rol efectivo (el de mayor prioridad que tenga el usuario). */
+function primaryRole(roles, rolePriority) {
+    if (!roles || roles.length === 0)
+        return null;
+    for (const role of rolePriority) {
+        if (roles.includes(role))
+            return role;
+    }
+    return null;
+}
+/** Ruta home del usuario según su rol principal. `/login` si no hay rol. */
+function homeForRoles(roles, product) {
+    const role = primaryRole(roles, product.rolePriority);
+    return (role && product.roleHome[role]) || "/login";
+}
+/** Acceso configurado del producto a la resolución de roles. */
+class RoleHomeService {
+    config = inject(FOUNDATION_CONFIG);
+    primaryRole(roles) {
+        return primaryRole(roles, this.config.product.rolePriority);
+    }
+    homeForRoles(roles) {
+        return homeForRoles(roles, this.config.product);
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: RoleHomeService, deps: [], target: i0.ɵɵFactoryTarget.Injectable });
+    static ɵprov = i0.ɵɵngDeclareInjectable({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: RoleHomeService, providedIn: "root" });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: RoleHomeService, decorators: [{
+            type: Injectable,
+            args: [{ providedIn: "root" }]
+        }] });
+
+/**
+ * Guard de acceso por rol. Protege un bloque de rutas de un rol concreto.
+ * - Si no hay sesión → /login.
+ * - Si el usuario no tiene ninguno de los roles permitidos → se le redirige a
+ *   SU propio home (no a login), evitando el acceso cruzado por URL.
+ *
+ * ADMIN puede acceder a los bloques operativos de la empresa. SUPERADMIN tiene
+ * su propio espacio de plataforma y no entra al empresa operativa.
+ *
+ * @param allowed roles de usuario (MAYÚSCULAS) autorizados para el bloque.
+ */
+function roleGuard(allowed) {
+    return () => {
+        const store = inject(AuthStore);
+        const router = inject(Router);
+        const roleHome = inject(RoleHomeService);
+        if (!store.isLoggedIn()) {
+            router.navigateByUrl(store.loginPath());
+            return false;
+        }
+        const roles = store.user()?.roles ?? [];
+        const privileged = roles.includes("ADMIN");
+        const ok = privileged || allowed.some((role) => roles.includes(role));
+        if (!ok) {
+            router.navigateByUrl(roleHome.homeForRoles(roles));
+            return false;
+        }
+        return true;
+    };
+}
+
+/**
+ * Redirige la ruta raíz al espacio del rol del usuario autenticado.
+ * Sin sesión → /login.
+ */
+const rootRedirectGuard = () => {
+    const store = inject(AuthStore);
+    const router = inject(Router);
+    const roleHome = inject(RoleHomeService);
+    if (!store.isLoggedIn()) {
+        router.navigateByUrl(store.loginPath());
+        return false;
+    }
+    router.navigateByUrl(roleHome.homeForRoles(store.user()?.roles));
+    return false;
+};
+
+class ConfirmService {
+    visible = signal(false);
+    options = signal({ title: '', message: '' });
+    resolveFn = null;
+    /**
+     * Muestra un dialog de confirmación y retorna una Promise<boolean>.
+     *
+     * Uso:
+     *   const confirmed = await this.confirm.ask({ title: 'Delete?', message: 'This cannot be undone.' });
+     *   if (confirmed) { ... }
+     */
+    ask(options) {
+        this.options.set(options);
+        this.visible.set(true);
+        return new Promise(resolve => { this.resolveFn = resolve; });
+    }
+    accept() {
+        this.visible.set(false);
+        this.resolveFn?.(true);
+        this.resolveFn = null;
+    }
+    reject() {
+        this.visible.set(false);
+        this.resolveFn?.(false);
+        this.resolveFn = null;
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: ConfirmService, deps: [], target: i0.ɵɵFactoryTarget.Injectable });
+    static ɵprov = i0.ɵɵngDeclareInjectable({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: ConfirmService, providedIn: 'root' });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: ConfirmService, decorators: [{
+            type: Injectable,
+            args: [{ providedIn: 'root' }]
+        }] });
+
+class LimitsService {
+    api = inject(ApiService);
+    usage = signal(null);
+    plans = signal([]);
+    /**
+     * Consulta los límites del tenant. Sin `force` reutiliza la caché en memoria;
+     * tras crear un registro conviene refrescar con `load(true)`.
+     */
+    load(force = false) {
+        const cached = this.usage();
+        if (cached && !force)
+            return of(cached);
+        return this.api
+            .get("/foundation/limits")
+            .pipe(map((response) => response.data), tap((usage) => this.usage.set(usage)));
+    }
+    /** Catálogo de planes disponibles; precio y límites vienen del backend. */
+    loadPlans(force = false) {
+        const cached = this.plans();
+        if (cached.length && !force)
+            return of(cached);
+        return this.api
+            .get("/foundation/limits/plans")
+            .pipe(map((response) => response.data ?? []), tap((plans) => this.plans.set(plans)));
+    }
+    status(key) {
+        return this.usage()?.limits[key] ?? null;
+    }
+    canCreate(key) {
+        const status = this.status(key);
+        return status ? status.remaining > 0 : true;
+    }
+    /** Limpia la caché al cerrar sesión para no filtrar datos entre cuentas. */
+    clear() {
+        this.usage.set(null);
+        this.plans.set([]);
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: LimitsService, deps: [], target: i0.ɵɵFactoryTarget.Injectable });
+    static ɵprov = i0.ɵɵngDeclareInjectable({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: LimitsService, providedIn: "root" });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: LimitsService, decorators: [{
+            type: Injectable,
+            args: [{ providedIn: "root" }]
+        }] });
+
+const BARCODE_CAMERA_FORMATS = [
+    "ean_13",
+    "ean_8",
+    "upc_a",
+    "upc_e",
+    "code_128",
+    "code_39",
+    "qr_code",
+];
+/**
+ * Envoltura de la cámara y del detector nativo. No conoce productos: entrega
+ * códigos a quien la abra y libera los tracks al detenerse.
+ */
+class BarcodeCameraService {
+    /** Requiere contexto seguro (HTTPS/localhost) y un detector disponible. */
+    supported = signal(this.detectSupport());
+    /**
+     * Abre la cámara, reproduce en `video` y llama `onCode` por cada lectura.
+     * Devuelve una función idempotente para cerrar cámara y detector.
+     */
+    async start(video, onCode) {
+        const Detector = this.detectorConstructor();
+        if (!Detector)
+            throw new Error("unsupported");
+        if (!navigator.mediaDevices?.getUserMedia)
+            throw new Error("unsupported");
+        const stream = await navigator.mediaDevices.getUserMedia({
+            audio: false,
+            video: {
+                facingMode: { ideal: "environment" },
+                width: { ideal: 1280 },
+                height: { ideal: 720 },
+            },
+        });
+        let stopped = false;
+        let timer = null;
+        let lastCode = "";
+        let lastAt = 0;
+        const stop = () => {
+            if (stopped)
+                return;
+            stopped = true;
+            if (timer)
+                clearTimeout(timer);
+            stream.getTracks().forEach((track) => track.stop());
+            if (video.srcObject === stream)
+                video.srcObject = null;
+        };
+        try {
+            video.srcObject = stream;
+            video.setAttribute("playsinline", "true");
+            video.muted = true;
+            await video.play();
+        }
+        catch (error) {
+            stop();
+            throw error;
+        }
+        const detector = new Detector({ formats: BARCODE_CAMERA_FORMATS });
+        const tick = async () => {
+            if (stopped)
+                return;
+            try {
+                if (video.readyState >= 2) {
+                    const results = await detector.detect(video);
+                    const code = results[0]?.rawValue?.trim() ?? "";
+                    const now = Date.now();
+                    if (code && (code !== lastCode || now - lastAt > 1500)) {
+                        lastCode = code;
+                        lastAt = now;
+                        onCode(code);
+                    }
+                }
+            }
+            catch {
+                // Un frame fallido no detiene el escaneo.
+            }
+            if (!stopped)
+                timer = setTimeout(tick, 180);
+        };
+        timer = setTimeout(tick, 250);
+        return stop;
+    }
+    detectSupport() {
+        if (typeof window === "undefined" || typeof navigator === "undefined")
+            return false;
+        const media = navigator.mediaDevices;
+        return Boolean(media && typeof media.getUserMedia === "function" && this.detectorConstructor());
+    }
+    detectorConstructor() {
+        if (typeof window === "undefined")
+            return null;
+        const ctor = window.BarcodeDetector;
+        return typeof ctor === "function" ? ctor : null;
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: BarcodeCameraService, deps: [], target: i0.ɵɵFactoryTarget.Injectable });
+    static ɵprov = i0.ɵɵngDeclareInjectable({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: BarcodeCameraService, providedIn: "root" });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: BarcodeCameraService, decorators: [{
+            type: Injectable,
+            args: [{ providedIn: "root" }]
+        }] });
+
+const BARCODE_SENSITIVITIES = [
+    { value: "high", label: "Alta (pistolas rápidas)", minLength: 3, maxKeyGapMs: 100, maxAverageGapMs: 35 },
+    { value: "medium", label: "Media (recomendada)", minLength: 4, maxKeyGapMs: 120, maxAverageGapMs: 50 },
+    { value: "low", label: "Baja (pistolas lentas)", minLength: 6, maxKeyGapMs: 180, maxAverageGapMs: 80 },
+];
+const STORAGE_KEY$1 = "nemkit.barcode.config.v1";
+const DEFAULT_CONFIG = {
+    enabled: true,
+    minLength: 4,
+    maxKeyGapMs: 120,
+    maxAverageGapMs: 50,
+    terminator: "any",
+    prefix: "",
+    suffix: "",
+    beep: true,
+    vibrate: true,
+};
+/** Ajustes de captura HID persistidos por dispositivo. */
+class BarcodeConfigService {
+    state = signal(this.readConfig());
+    custom = signal(this.readCustomized());
+    config = this.state.asReadonly();
+    customized = this.custom.asReadonly();
+    update(patch) {
+        this.state.update((current) => this.sanitize({ ...current, ...patch }));
+        this.custom.set(true);
+        this.persist();
+    }
+    applySensitivity(value) {
+        const preset = BARCODE_SENSITIVITIES.find((item) => item.value === value);
+        if (!preset)
+            return;
+        this.update({
+            minLength: preset.minLength,
+            maxKeyGapMs: preset.maxKeyGapMs,
+            maxAverageGapMs: preset.maxAverageGapMs,
+        });
+    }
+    /** Sensibilidad que coincide con los umbrales actuales (o "medium"). */
+    sensitivity() {
+        const config = this.state();
+        const match = BARCODE_SENSITIVITIES.find((preset) => preset.minLength === config.minLength &&
+            preset.maxKeyGapMs === config.maxKeyGapMs &&
+            preset.maxAverageGapMs === config.maxAverageGapMs);
+        return match?.value ?? "medium";
+    }
+    reset() {
+        this.state.set({ ...DEFAULT_CONFIG });
+        this.custom.set(false);
+        this.persist();
+    }
+    sanitize(config) {
+        return {
+            ...config,
+            minLength: this.clamp(config.minLength, 2, 32),
+            maxKeyGapMs: this.clamp(config.maxKeyGapMs, 30, 400),
+            maxAverageGapMs: this.clamp(config.maxAverageGapMs, 15, 200),
+            prefix: String(config.prefix ?? "").slice(0, 16),
+            suffix: String(config.suffix ?? "").slice(0, 16),
+        };
+    }
+    clamp(value, min, max) {
+        const parsed = Number(value);
+        if (!Number.isFinite(parsed))
+            return min;
+        return Math.min(max, Math.max(min, Math.round(parsed)));
+    }
+    readConfig() {
+        if (typeof localStorage === "undefined")
+            return { ...DEFAULT_CONFIG };
+        try {
+            const stored = localStorage.getItem(STORAGE_KEY$1);
+            if (!stored)
+                return { ...DEFAULT_CONFIG };
+            return this.sanitize({ ...DEFAULT_CONFIG, ...JSON.parse(stored) });
+        }
+        catch {
+            return { ...DEFAULT_CONFIG };
+        }
+    }
+    readCustomized() {
+        if (typeof localStorage === "undefined")
+            return false;
+        try {
+            return localStorage.getItem(`${STORAGE_KEY$1}.customized`) === "1";
+        }
+        catch {
+            return false;
+        }
+    }
+    persist() {
+        if (typeof localStorage === "undefined")
+            return;
+        try {
+            localStorage.setItem(STORAGE_KEY$1, JSON.stringify(this.state()));
+            localStorage.setItem(`${STORAGE_KEY$1}.customized`, this.custom() ? "1" : "0");
+        }
+        catch {
+            // Sin almacenamiento disponible: la configuración vive solo en memoria.
+        }
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: BarcodeConfigService, deps: [], target: i0.ɵɵFactoryTarget.Injectable });
+    static ɵprov = i0.ɵɵngDeclareInjectable({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: BarcodeConfigService, providedIn: "root" });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: BarcodeConfigService, decorators: [{
+            type: Injectable,
+            args: [{ providedIn: "root" }]
+        }] });
+
+/**
+ * Enruta los escaneos al último handler registrado (el contexto activo).
+ * El servicio no conoce productos, ventas ni ninguna otra pantalla: solo
+ * entrega códigos a quien esté escuchando.
+ */
+class BarcodeDispatcherService {
+    handlers = new Map();
+    stack = [];
+    nextId = 1;
+    /** Registra un handler y devuelve la función para desregistrarlo. */
+    register(handler) {
+        const id = this.nextId++;
+        this.handlers.set(id, handler);
+        this.stack.push(id);
+        return () => this.unregister(id);
+    }
+    unregister(id) {
+        this.handlers.delete(id);
+        const index = this.stack.lastIndexOf(id);
+        if (index >= 0)
+            this.stack.splice(index, 1);
+    }
+    /** `true` si algún handler consumió el escaneo. */
+    dispatch(scan) {
+        for (let index = this.stack.length - 1; index >= 0; index -= 1) {
+            const handler = this.handlers.get(this.stack[index]);
+            if (!handler)
+                continue;
+            if (handler(scan) === false)
+                continue;
+            return true;
+        }
+        return false;
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: BarcodeDispatcherService, deps: [], target: i0.ɵɵFactoryTarget.Injectable });
+    static ɵprov = i0.ɵɵngDeclareInjectable({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: BarcodeDispatcherService, providedIn: "root" });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: BarcodeDispatcherService, decorators: [{
+            type: Injectable,
+            args: [{ providedIn: "root" }]
+        }] });
+
+const MAX_BUFFER_LENGTH = 128;
+const SUPPRESS_TERMINATOR_MS = 250;
+const ACTIVITY_RESET_MS = 2 * 60 * 1000;
+const ACTIVITY_KEY = "nemkit.barcode.lastActivity";
+/**
+ * Escucha la pistola USB/Bluetooth en modo HID keyboard. Los caracteres llegan
+ * como teclado; se detectan por velocidad y terminador para no confundirlos con
+ * la escritura humana. Emite códigos y deja que el dispatcher decida qué hacer.
+ */
+class BarcodeScannerService {
+    document = inject(DOCUMENT);
+    configService = inject(BarcodeConfigService);
+    dispatcher = inject(BarcodeDispatcherService);
+    scansSubject = new Subject();
+    scans$ = this.scansSubject.asObservable();
+    /** Actividad reciente (para el icono verde del header). */
+    recent = signal(false);
+    state = computed(() => {
+        if (!this.configService.config().enabled)
+            return "off";
+        if (this.recent())
+            return "active";
+        return this.configService.customized() ? "configured" : "idle";
+    });
+    buffer = "";
+    gaps = [];
+    lastKeyAt = 0;
+    settleTimer = null;
+    activityTimer = null;
+    snapshot = null;
+    suspendDispatch = false;
+    terminatorUntil = 0;
+    audioContext = null;
+    constructor() {
+        this.document.addEventListener("keydown", this.onKeyDown, true);
+        if (this.readLastActivity())
+            this.markRecent();
+    }
+    ngOnDestroy() {
+        this.document.removeEventListener("keydown", this.onKeyDown, true);
+        this.clearSettleTimer();
+        if (this.activityTimer)
+            clearTimeout(this.activityTimer);
+    }
+    /**
+     * Desvía los escaneos al diálogo de prueba sin ejecutar la acción de la
+     * pantalla. El diálogo sigue recibiendo los códigos por `scans$`.
+     */
+    setDispatchSuspended(suspended) {
+        this.suspendDispatch = suspended;
+    }
+    onKeyDown = (event) => {
+        if (event.isComposing)
+            return;
+        if (!this.configService.config().enabled)
+            return;
+        const key = event.key;
+        const isTerminator = key === "Enter" || key === "Tab";
+        if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) {
+            this.resetBuffer();
+            return;
+        }
+        if (isTerminator) {
+            if (this.buffer) {
+                const accepted = this.finalize(key);
+                if (accepted) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                return;
+            }
+            // Enter de un formulario que llegó justo después del fin por pausa.
+            if (Date.now() < this.terminatorUntil) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            return;
+        }
+        if (key === "Escape" || key === "Backspace" || key.length !== 1) {
+            this.resetBuffer();
+            return;
+        }
+        const target = event.target;
+        if (target instanceof HTMLElement && this.isIgnored(target)) {
+            this.resetBuffer();
+            return;
+        }
+        if (!this.buffer) {
+            this.gaps = [];
+            this.captureSnapshot();
+        }
+        else {
+            this.gaps.push(Date.now() - this.lastKeyAt);
+        }
+        this.lastKeyAt = Date.now();
+        this.buffer += key;
+        if (this.buffer.length > MAX_BUFFER_LENGTH) {
+            this.resetBuffer();
+            return;
+        }
+        this.scheduleSettle();
+    };
+    /**
+     * Cierra la secuencia. Devuelve `true` si se trató de un escaneo válido.
+     */
+    finalize(terminatorKey) {
+        const raw = this.buffer;
+        const gaps = [...this.gaps];
+        const snapshot = this.snapshot;
+        this.clearSettleTimer();
+        this.resetBuffer();
+        if (!this.qualifies(raw, gaps)) {
+            // Fue tecleo humano: no se toca el valor del campo.
+            return false;
+        }
+        const config = this.configService.config();
+        if (terminatorKey === "Enter" && config.terminator === "tab") {
+            this.restoreSnapshot(snapshot);
+            return false;
+        }
+        if (terminatorKey === "Tab" && config.terminator === "enter") {
+            this.restoreSnapshot(snapshot);
+            return false;
+        }
+        const code = this.normalize(raw);
+        if (!code) {
+            this.restoreSnapshot(snapshot);
+            return false;
+        }
+        // El código no debe quedar escrito en el campo que tenía el foco.
+        this.restoreSnapshot(snapshot);
+        this.terminatorUntil = Date.now() + SUPPRESS_TERMINATOR_MS;
+        this.emit(code, "hid");
+        return true;
+    }
+    qualifies(raw, gaps) {
+        const config = this.configService.config();
+        const code = this.normalize(raw);
+        if (code.length < config.minLength)
+            return false;
+        if (!gaps.length)
+            return false;
+        if (gaps.some((gap) => gap > config.maxKeyGapMs))
+            return false;
+        const average = gaps.reduce((sum, gap) => sum + gap, 0) / gaps.length;
+        return average <= config.maxAverageGapMs;
+    }
+    normalize(raw) {
+        const config = this.configService.config();
+        let code = raw;
+        if (config.prefix && code.startsWith(config.prefix)) {
+            code = code.slice(config.prefix.length);
+        }
+        if (config.suffix && code.endsWith(config.suffix)) {
+            code = code.slice(0, -config.suffix.length);
+        }
+        return code.trim();
+    }
+    scheduleSettle() {
+        this.clearSettleTimer();
+        const delay = this.configService.config().maxKeyGapMs + 20;
+        this.settleTimer = setTimeout(() => {
+            if (this.buffer)
+                this.finalize();
+        }, delay);
+    }
+    clearSettleTimer() {
+        if (this.settleTimer) {
+            clearTimeout(this.settleTimer);
+            this.settleTimer = null;
+        }
+    }
+    resetBuffer() {
+        this.buffer = "";
+        this.gaps = [];
+        this.lastKeyAt = 0;
+        this.snapshot = null;
+    }
+    captureSnapshot() {
+        const element = this.document.activeElement;
+        if (!(element instanceof HTMLInputElement) && !(element instanceof HTMLTextAreaElement)) {
+            this.snapshot = null;
+            return;
+        }
+        if (element.disabled || element.readOnly || element.type === "password") {
+            this.snapshot = null;
+            return;
+        }
+        this.snapshot = { element, value: element.value };
+    }
+    restoreSnapshot(snapshot) {
+        if (!snapshot)
+            return;
+        const { element, value } = snapshot;
+        if (element.value === value)
+            return;
+        element.value = value;
+        // Angular escucha `input`; así se restaura también el modelo del campo.
+        element.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    isIgnored(target) {
+        if (target.closest("[data-barcode-ignore]"))
+            return true;
+        if (target.isContentEditable)
+            return true;
+        return false;
+    }
+    emit(code, source) {
+        if (!code)
+            return;
+        const scan = { code, source, at: Date.now() };
+        this.persistActivity(scan.at);
+        this.markRecent();
+        this.feedback();
+        this.scansSubject.next(scan);
+        if (!this.suspendDispatch)
+            this.dispatcher.dispatch(scan);
+    }
+    feedback() {
+        const config = this.configService.config();
+        if (config.vibrate && typeof navigator !== "undefined" && "vibrate" in navigator) {
+            try {
+                navigator.vibrate(40);
+            }
+            catch {
+                // Dispositivo sin vibración.
+            }
+        }
+        if (config.beep)
+            this.playBeep();
+    }
+    playBeep() {
+        if (typeof window === "undefined")
+            return;
+        try {
+            const audioScope = window;
+            const AudioCtor = audioScope.AudioContext ?? audioScope.webkitAudioContext;
+            if (!AudioCtor)
+                return;
+            this.audioContext ??= new AudioCtor();
+            const context = this.audioContext;
+            if (context.state === "suspended")
+                void context.resume();
+            const oscillator = context.createOscillator();
+            const gain = context.createGain();
+            oscillator.type = "sine";
+            oscillator.frequency.value = 880;
+            gain.gain.setValueAtTime(0.06, context.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.09);
+            oscillator.connect(gain);
+            gain.connect(context.destination);
+            oscillator.start();
+            oscillator.stop(context.currentTime + 0.09);
+        }
+        catch {
+            // Audio no disponible: el escaneo sigue funcionando.
+        }
+    }
+    markRecent() {
+        this.recent.set(true);
+        if (this.activityTimer)
+            clearTimeout(this.activityTimer);
+        this.activityTimer = setTimeout(() => this.recent.set(false), ACTIVITY_RESET_MS);
+    }
+    readLastActivity() {
+        if (typeof localStorage === "undefined")
+            return null;
+        try {
+            const value = Number(localStorage.getItem(ACTIVITY_KEY));
+            return Number.isFinite(value) && value > 0 ? value : null;
+        }
+        catch {
+            return null;
+        }
+    }
+    persistActivity(at) {
+        if (typeof localStorage === "undefined")
+            return;
+        try {
+            localStorage.setItem(ACTIVITY_KEY, String(at));
+        }
+        catch {
+            // Sin almacenamiento: se mantiene en memoria.
+        }
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: BarcodeScannerService, deps: [], target: i0.ɵɵFactoryTarget.Injectable });
+    static ɵprov = i0.ɵɵngDeclareInjectable({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: BarcodeScannerService, providedIn: "root" });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: BarcodeScannerService, decorators: [{
+            type: Injectable,
+            args: [{ providedIn: "root" }]
+        }], ctorParameters: () => [] });
+
+/**
+ * Estado de UI compartido entre el icono del topbar y las ventanas de escaneo.
+ * Vive fuera del layout para que la cámara y el diálogo se pinten por encima de
+ * cualquier contexto de apilado (topbar, barra móvil, diálogos de página).
+ */
+class BarcodeToolsService {
+    configOpen = signal(false);
+    /** Cada incremento pide abrir la cámara del overlay. */
+    cameraToken = signal(0);
+    openConfig() {
+        this.configOpen.set(true);
+    }
+    setConfigOpen(open) {
+        this.configOpen.set(open);
+    }
+    requestCamera() {
+        this.cameraToken.update((token) => token + 1);
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: BarcodeToolsService, deps: [], target: i0.ɵɵFactoryTarget.Injectable });
+    static ɵprov = i0.ɵɵngDeclareInjectable({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: BarcodeToolsService, providedIn: "root" });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: BarcodeToolsService, decorators: [{
+            type: Injectable,
+            args: [{ providedIn: "root" }]
+        }] });
+
+/** Rutas de autenticación compartidas, filtradas por capacidades del producto. */
+function createFoundationAuthRoutes(options = {}) {
+    const routes = [
+        {
+            path: "login",
+            loadComponent: () => Promise.resolve().then(function () { return login_component; }).then((module) => module.LoginComponent),
+        },
+        {
+            path: "register",
+            loadComponent: () => Promise.resolve().then(function () { return register_component; }).then((module) => module.RegisterComponent),
+        },
+    ];
+    if (options.supportsEmailVerification !== false) {
+        routes.push({
+            path: "verify-email",
+            loadComponent: () => Promise.resolve().then(function () { return verifyEmail_component; }).then((module) => module.VerifyEmailComponent),
+        });
+    }
+    if (options.supportsEmployeeLogin !== false) {
+        routes.push({
+            path: "employee/login",
+            loadComponent: () => Promise.resolve().then(function () { return employeeLogin_component; }).then((module) => module.EmployeeLoginComponent),
+        });
+    }
+    return routes;
+}
+/** Compatibilidad: todas las rutas disponibles. */
+const foundationAuthRoutes = createFoundationAuthRoutes();
+
+const authGuard = () => {
+    const store = inject(AuthStore);
+    const router = inject(Router);
+    if (!store.isLoggedIn()) {
+        router.navigate(['/login']);
+        return false;
+    }
+    return true;
+};
+
+class LoginComponent {
+    api = inject(ApiService);
+    store = inject(AuthStore);
+    router = inject(Router);
+    roleHome = inject(RoleHomeService);
+    product = inject(FOUNDATION_CONFIG).product;
+    email = "";
+    password = "";
+    error = signal(null);
+    loading = signal(false);
+    onSubmit() {
+        this.error.set(null);
+        this.loading.set(true);
+        this.api
+            .post("/foundation/auth/users/login", { email: this.email, password: this.password })
+            .subscribe({
+            next: (res) => {
+                this.loading.set(false);
+                this.store.setSession(res.data.user, res.data.accessToken, res.data.refreshToken, res.data.company, "company");
+                this.router.navigateByUrl(this.roleHome.homeForRoles(res.data.user?.roles));
+            },
+            error: (err) => {
+                this.loading.set(false);
+                if (err?.error?.code === "EMAIL_NOT_VERIFIED") {
+                    this.router.navigate(["/verify-email"], {
+                        queryParams: { email: this.email },
+                    });
+                    return;
+                }
+                this.error.set(err.error?.message ??
+                    "No pudimos iniciar sesión. Revisa tus datos.");
+            },
+        });
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: LoginComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "19.2.25", type: LoginComponent, isStandalone: true, selector: "app-login", ngImport: i0, template: "<main class=\"auth-page\">\n  <div class=\"auth-art\">\n    <a routerLink=\"/login\" class=\"brand brand--light\"\n      ><span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span><span class=\"brand-copy\"\n        ><strong>nemkit</strong><small>{{ product.brandLabel }}</small></span\n      ></a\n    >\n    <div class=\"auth-art-copy\">\n      <span class=\"art-kicker\"\n        ><i class=\"pi pi-sparkles\"></i> {{ product.copy.login.kicker }}</span\n      >\n      <h1>{{ product.copy.login.titleLead }}<br /><em>{{ product.copy.login.titleAccent }}</em></h1>\n      <p>\n        {{ product.copy.login.description }}\n      </p>\n    </div>\n    <div class=\"art-orbit orbit-one\"></div>\n    <div class=\"art-orbit orbit-two\"></div>\n    <div class=\"art-card art-card--one\">\n      <span class=\"art-card-icon\"><i class=\"pi pi-box\"></i></span\n      ><span\n        ><small>{{ product.copy.login.highlightLabel }}</small\n        ><strong>{{ product.copy.login.highlightValue }}</strong></span\n      ><i class=\"pi pi-check-circle art-check\"></i>\n    </div>\n    <div class=\"art-card art-card--two\">\n      <span class=\"mini-bars\"><i></i><i></i><i></i><i></i><i></i></span\n      ><span\n        ><small>{{ product.brandLabel }}</small><strong>Crece con confianza</strong></span\n      >\n    </div>\n    <span class=\"art-footer\">{{ product.copy.login.footer }}</span>\n  </div>\n  <section class=\"auth-form-side\">\n    <div class=\"auth-mobile-brand\">\n      <a routerLink=\"/login\" class=\"brand\"\n        ><span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span><span class=\"brand-copy\"\n          ><strong>nemkit</strong><small>{{ product.brandLabel }}</small></span\n        ></a\n      >\n    </div>\n    <div class=\"auth-form-wrap\">\n      <span class=\"auth-overline\">QU\u00C9 BUENO TENERTE DE VUELTA</span>\n      <h2>Inicia sesi\u00F3n</h2>\n      <p class=\"auth-lead\">{{ product.copy.login.lead }}</p>\n      @if (error()) {\n        <p-message severity=\"error\" [text]=\"error()!\" class=\"auth-message\" />\n      }\n      <form (ngSubmit)=\"onSubmit()\" class=\"auth-form\">\n        <label class=\"field-label\" for=\"email\">Correo electr\u00F3nico</label>\n        <span class=\"input-wrap\"\n          ><i class=\"pi pi-envelope\"></i\n          ><input\n            id=\"email\"\n            pInputText\n            [(ngModel)]=\"email\"\n            name=\"email\"\n            type=\"email\"\n            placeholder=\"tu@negocio.com\"\n            autocomplete=\"email\"\n            required\n            maxlength=\"254\"\n        /></span>\n        <label class=\"field-label\" for=\"password\">Contrase\u00F1a</label>\n        <p-password\n          inputId=\"password\"\n          [(ngModel)]=\"password\"\n          name=\"password\"\n          placeholder=\"Tu contrase\u00F1a\"\n          autocomplete=\"current-password\"\n          [toggleMask]=\"true\"\n          [feedback]=\"false\"\n          [maxLength]=\"128\"\n          styleClass=\"auth-password\"\n          inputStyleClass=\"auth-password-input\"\n          required\n        />\n        <p-button\n          type=\"submit\"\n          [label]=\"product.copy.login.cta\"\n          icon=\"pi pi-arrow-right\"\n          iconPos=\"right\"\n          [loading]=\"loading()\"\n          styleClass=\"auth-submit\"\n        />\n      </form>\n      <p class=\"auth-switch\">\n        \u00BFPrimera vez aqu\u00ED?\n        <a routerLink=\"/register\"\n          >Crea tu cuenta <i class=\"pi pi-arrow-up-right\"></i\n        ></a>\n      </p>\n      @if (product.supportsEmployeeLogin) {\n        <a\n          routerLink=\"/employee/login\"\n          class=\"employee-login-callout\"\n          aria-label=\"Ir al acceso para empleados\"\n        >\n          <span class=\"employee-login-icon\"><i class=\"pi pi-id-card\" aria-hidden=\"true\"></i></span>\n          <span class=\"employee-login-copy\">\n            <strong>\u00BFEres empleado?</strong>\n            <small>Ingresa con la cuenta que te asign\u00F3 tu empresa.</small>\n          </span>\n          <i class=\"pi pi-arrow-right employee-login-arrow\" aria-hidden=\"true\"></i>\n        </a>\n      }\n    </div>\n    <span class=\"auth-legal\"\n      >{{ product.copy.login.legal }}</span\n    >\n  </section>\n</main>\n", dependencies: [{ kind: "ngmodule", type: FormsModule }, { kind: "directive", type: i1.ɵNgNoValidate, selector: "form:not([ngNoForm]):not([ngNativeValidate])" }, { kind: "directive", type: i1.DefaultValueAccessor, selector: "input:not([type=checkbox])[formControlName],textarea[formControlName],input:not([type=checkbox])[formControl],textarea[formControl],input:not([type=checkbox])[ngModel],textarea[ngModel],[ngDefaultControl]" }, { kind: "directive", type: i1.NgControlStatus, selector: "[formControlName],[ngModel],[formControl]" }, { kind: "directive", type: i1.NgControlStatusGroup, selector: "[formGroupName],[formArrayName],[ngModelGroup],[formGroup],form:not([ngNoForm]),[ngForm]" }, { kind: "directive", type: i1.RequiredValidator, selector: ":not([type=checkbox])[required][formControlName],:not([type=checkbox])[required][formControl],:not([type=checkbox])[required][ngModel]", inputs: ["required"] }, { kind: "directive", type: i1.MaxLengthValidator, selector: "[maxlength][formControlName],[maxlength][formControl],[maxlength][ngModel]", inputs: ["maxlength"] }, { kind: "directive", type: i1.NgModel, selector: "[ngModel]:not([formControlName]):not([formControl])", inputs: ["name", "disabled", "ngModel", "ngModelOptions"], outputs: ["ngModelChange"], exportAs: ["ngModel"] }, { kind: "directive", type: i1.NgForm, selector: "form:not([ngNoForm]):not([formGroup]),ng-form,[ngForm]", inputs: ["ngFormOptions"], outputs: ["ngSubmit"], exportAs: ["ngForm"] }, { kind: "ngmodule", type: ButtonModule }, { kind: "component", type: i2.Button, selector: "p-button", inputs: ["type", "iconPos", "icon", "badge", "label", "disabled", "loading", "loadingIcon", "raised", "rounded", "text", "plain", "severity", "outlined", "link", "tabindex", "size", "variant", "style", "styleClass", "badgeClass", "badgeSeverity", "ariaLabel", "autofocus", "fluid", "buttonProps"], outputs: ["onClick", "onFocus", "onBlur"] }, { kind: "ngmodule", type: InputTextModule }, { kind: "directive", type: i3.InputText, selector: "[pInputText]", inputs: ["variant", "fluid", "pSize"] }, { kind: "ngmodule", type: PasswordModule }, { kind: "component", type: i4.Password, selector: "p-password", inputs: ["ariaLabel", "fluid", "ariaLabelledBy", "label", "disabled", "promptLabel", "mediumRegex", "strongRegex", "weakLabel", "mediumLabel", "maxLength", "strongLabel", "inputId", "feedback", "appendTo", "toggleMask", "size", "inputStyleClass", "styleClass", "style", "inputStyle", "showTransitionOptions", "hideTransitionOptions", "autocomplete", "placeholder", "showClear", "autofocus", "variant", "tabindex"], outputs: ["onFocus", "onBlur", "onClear"] }, { kind: "ngmodule", type: MessageModule }, { kind: "component", type: i5.Message, selector: "p-message", inputs: ["severity", "text", "escape", "style", "styleClass", "closable", "icon", "closeIcon", "life", "showTransitionOptions", "hideTransitionOptions", "size", "variant"], outputs: ["onClose"] }, { kind: "directive", type: RouterLink, selector: "[routerLink]", inputs: ["target", "queryParams", "fragment", "queryParamsHandling", "state", "info", "relativeTo", "preserveFragment", "skipLocationChange", "replaceUrl", "routerLink"] }] });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: LoginComponent, decorators: [{
+            type: Component,
+            args: [{ selector: "app-login", standalone: true, imports: [
+                        FormsModule,
+                        ButtonModule,
+                        InputTextModule,
+                        PasswordModule,
+                        MessageModule,
+                        RouterLink,
+                    ], template: "<main class=\"auth-page\">\n  <div class=\"auth-art\">\n    <a routerLink=\"/login\" class=\"brand brand--light\"\n      ><span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span><span class=\"brand-copy\"\n        ><strong>nemkit</strong><small>{{ product.brandLabel }}</small></span\n      ></a\n    >\n    <div class=\"auth-art-copy\">\n      <span class=\"art-kicker\"\n        ><i class=\"pi pi-sparkles\"></i> {{ product.copy.login.kicker }}</span\n      >\n      <h1>{{ product.copy.login.titleLead }}<br /><em>{{ product.copy.login.titleAccent }}</em></h1>\n      <p>\n        {{ product.copy.login.description }}\n      </p>\n    </div>\n    <div class=\"art-orbit orbit-one\"></div>\n    <div class=\"art-orbit orbit-two\"></div>\n    <div class=\"art-card art-card--one\">\n      <span class=\"art-card-icon\"><i class=\"pi pi-box\"></i></span\n      ><span\n        ><small>{{ product.copy.login.highlightLabel }}</small\n        ><strong>{{ product.copy.login.highlightValue }}</strong></span\n      ><i class=\"pi pi-check-circle art-check\"></i>\n    </div>\n    <div class=\"art-card art-card--two\">\n      <span class=\"mini-bars\"><i></i><i></i><i></i><i></i><i></i></span\n      ><span\n        ><small>{{ product.brandLabel }}</small><strong>Crece con confianza</strong></span\n      >\n    </div>\n    <span class=\"art-footer\">{{ product.copy.login.footer }}</span>\n  </div>\n  <section class=\"auth-form-side\">\n    <div class=\"auth-mobile-brand\">\n      <a routerLink=\"/login\" class=\"brand\"\n        ><span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span><span class=\"brand-copy\"\n          ><strong>nemkit</strong><small>{{ product.brandLabel }}</small></span\n        ></a\n      >\n    </div>\n    <div class=\"auth-form-wrap\">\n      <span class=\"auth-overline\">QU\u00C9 BUENO TENERTE DE VUELTA</span>\n      <h2>Inicia sesi\u00F3n</h2>\n      <p class=\"auth-lead\">{{ product.copy.login.lead }}</p>\n      @if (error()) {\n        <p-message severity=\"error\" [text]=\"error()!\" class=\"auth-message\" />\n      }\n      <form (ngSubmit)=\"onSubmit()\" class=\"auth-form\">\n        <label class=\"field-label\" for=\"email\">Correo electr\u00F3nico</label>\n        <span class=\"input-wrap\"\n          ><i class=\"pi pi-envelope\"></i\n          ><input\n            id=\"email\"\n            pInputText\n            [(ngModel)]=\"email\"\n            name=\"email\"\n            type=\"email\"\n            placeholder=\"tu@negocio.com\"\n            autocomplete=\"email\"\n            required\n            maxlength=\"254\"\n        /></span>\n        <label class=\"field-label\" for=\"password\">Contrase\u00F1a</label>\n        <p-password\n          inputId=\"password\"\n          [(ngModel)]=\"password\"\n          name=\"password\"\n          placeholder=\"Tu contrase\u00F1a\"\n          autocomplete=\"current-password\"\n          [toggleMask]=\"true\"\n          [feedback]=\"false\"\n          [maxLength]=\"128\"\n          styleClass=\"auth-password\"\n          inputStyleClass=\"auth-password-input\"\n          required\n        />\n        <p-button\n          type=\"submit\"\n          [label]=\"product.copy.login.cta\"\n          icon=\"pi pi-arrow-right\"\n          iconPos=\"right\"\n          [loading]=\"loading()\"\n          styleClass=\"auth-submit\"\n        />\n      </form>\n      <p class=\"auth-switch\">\n        \u00BFPrimera vez aqu\u00ED?\n        <a routerLink=\"/register\"\n          >Crea tu cuenta <i class=\"pi pi-arrow-up-right\"></i\n        ></a>\n      </p>\n      @if (product.supportsEmployeeLogin) {\n        <a\n          routerLink=\"/employee/login\"\n          class=\"employee-login-callout\"\n          aria-label=\"Ir al acceso para empleados\"\n        >\n          <span class=\"employee-login-icon\"><i class=\"pi pi-id-card\" aria-hidden=\"true\"></i></span>\n          <span class=\"employee-login-copy\">\n            <strong>\u00BFEres empleado?</strong>\n            <small>Ingresa con la cuenta que te asign\u00F3 tu empresa.</small>\n          </span>\n          <i class=\"pi pi-arrow-right employee-login-arrow\" aria-hidden=\"true\"></i>\n        </a>\n      }\n    </div>\n    <span class=\"auth-legal\"\n      >{{ product.copy.login.legal }}</span\n    >\n  </section>\n</main>\n" }]
+        }] });
+
+var login_component = /*#__PURE__*/Object.freeze({
+    __proto__: null,
+    LoginComponent: LoginComponent
+});
+
+class RegisterComponent {
+    api = inject(ApiService);
+    router = inject(Router);
+    product = inject(FOUNDATION_CONFIG).product;
+    fullName = "";
+    companyName = "";
+    email = "";
+    password = "";
+    error = signal(null);
+    loading = signal(false);
+    onSubmit() {
+        this.error.set(null);
+        this.loading.set(true);
+        this.api
+            .post("/foundation/auth/users/register", {
+            fullName: this.fullName,
+            companyName: this.companyName,
+            email: this.email,
+            password: this.password,
+            businessType: this.product.businessType,
+        })
+            .subscribe({
+            next: (response) => {
+                this.loading.set(false);
+                this.router.navigate(["/verify-email"], {
+                    queryParams: {
+                        email: this.email,
+                        sent: response.data?.verificationEmailSent === false ? "0" : "1",
+                    },
+                });
+            },
+            error: (error) => {
+                this.loading.set(false);
+                this.error.set(error.error?.message ??
+                    "No pudimos crear tu cuenta. Inténtalo de nuevo.");
+            },
+        });
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: RegisterComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "19.2.25", type: RegisterComponent, isStandalone: true, selector: "app-register", ngImport: i0, template: "<main class=\"auth-page\">\n  <div class=\"auth-art\">\n    <a routerLink=\"/login\" class=\"brand brand--light\"\n      ><span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span><span class=\"brand-copy\"\n        ><strong>nemkit</strong><small>{{ product.brandLabel }}</small></span\n      ></a\n    >\n    <div class=\"auth-art-copy\">\n      <span class=\"art-kicker\"\n        ><i class=\"pi pi-sparkles\"></i> {{ product.copy.register.kicker }}</span\n      >\n      <h1>{{ product.copy.register.titleLead }}<br /><em>{{ product.copy.register.titleAccent }}</em></h1>\n      <p>\n        {{ product.copy.register.description }}\n      </p>\n    </div>\n    <div class=\"art-orbit orbit-one\"></div>\n    <div class=\"art-orbit orbit-two\"></div>\n    <div class=\"art-card art-card--one\">\n      <span class=\"art-card-icon\"><i class=\"pi pi-chart-line\"></i></span\n      ><span\n        ><small>{{ product.copy.register.highlightLabel }}</small><strong>{{ product.copy.register.highlightValue }}</strong></span\n      ><i class=\"pi pi-check-circle art-check\"></i>\n    </div>\n    <span class=\"art-footer\">{{ product.copy.register.footer }}</span>\n  </div>\n  <section class=\"auth-form-side\">\n    <div class=\"auth-mobile-brand\">\n      <a routerLink=\"/login\" class=\"brand\"\n        ><span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span><span class=\"brand-copy\"\n          ><strong>nemkit</strong><small>{{ product.brandLabel }}</small></span\n        ></a\n      >\n    </div>\n    <div class=\"auth-form-wrap\">\n      <span class=\"auth-overline\">EMPIEZA GRATIS</span>\n      <h2>Crea tu cuenta</h2>\n      <p class=\"auth-lead\">\n        {{ product.copy.register.lead }}\n      </p>\n      @if (error()) {\n        <p-message severity=\"error\" [text]=\"error()!\" class=\"auth-message\" />\n      }\n      <form (ngSubmit)=\"onSubmit()\" class=\"auth-form\">\n        <label class=\"field-label\" for=\"fullName\">Nombre completo</label>\n        <span class=\"input-wrap\"\n          ><i class=\"pi pi-user\"></i\n          ><input\n            id=\"fullName\"\n            pInputText\n            [(ngModel)]=\"fullName\"\n            name=\"fullName\"\n            placeholder=\"Tu nombre\"\n            autocomplete=\"name\"\n            required\n            minlength=\"2\"\n            maxlength=\"100\"\n        /></span>\n        <label class=\"field-label\" for=\"companyName\">{{ product.copy.register.companyLabel }}</label>\n        <span class=\"input-wrap\"\n          ><i class=\"pi pi-building\"></i\n          ><input\n            id=\"companyName\"\n            pInputText\n            [(ngModel)]=\"companyName\"\n            name=\"companyName\"\n            [placeholder]=\"product.copy.register.companyPlaceholder\"\n            autocomplete=\"organization\"\n            maxlength=\"100\"\n        /></span>\n        <label class=\"field-label\" for=\"email\">Correo electr\u00F3nico</label>\n        <span class=\"input-wrap\"\n          ><i class=\"pi pi-envelope\"></i\n          ><input\n            id=\"email\"\n            pInputText\n            [(ngModel)]=\"email\"\n            name=\"email\"\n            type=\"email\"\n            placeholder=\"tu@negocio.com\"\n            autocomplete=\"email\"\n            required\n            maxlength=\"254\"\n        /></span>\n        <label class=\"field-label\" for=\"password\">Contrase\u00F1a</label>\n        <p-password\n          inputId=\"password\"\n          [(ngModel)]=\"password\"\n          name=\"password\"\n          placeholder=\"Al menos 6 caracteres\"\n          autocomplete=\"new-password\"\n          [toggleMask]=\"true\"\n          [feedback]=\"false\"\n          [maxLength]=\"128\"\n          styleClass=\"auth-password\"\n          inputStyleClass=\"auth-password-input\"\n          required\n          minlength=\"6\"\n        />\n        <p-button\n          type=\"submit\"\n          [label]=\"product.copy.register.cta\"\n          icon=\"pi pi-arrow-right\"\n          iconPos=\"right\"\n          [loading]=\"loading()\"\n          styleClass=\"auth-submit\"\n        />\n      </form>\n      <p class=\"auth-switch\">\n        \u00BFYa tienes una cuenta?\n        <a routerLink=\"/login\"\n          >Inicia sesi\u00F3n <i class=\"pi pi-arrow-up-right\"></i\n        ></a>\n      </p>\n    </div>\n    <span class=\"auth-legal\"\n      >{{ product.copy.register.legal }}</span\n    >\n  </section>\n</main>\n", dependencies: [{ kind: "ngmodule", type: FormsModule }, { kind: "directive", type: i1.ɵNgNoValidate, selector: "form:not([ngNoForm]):not([ngNativeValidate])" }, { kind: "directive", type: i1.DefaultValueAccessor, selector: "input:not([type=checkbox])[formControlName],textarea[formControlName],input:not([type=checkbox])[formControl],textarea[formControl],input:not([type=checkbox])[ngModel],textarea[ngModel],[ngDefaultControl]" }, { kind: "directive", type: i1.NgControlStatus, selector: "[formControlName],[ngModel],[formControl]" }, { kind: "directive", type: i1.NgControlStatusGroup, selector: "[formGroupName],[formArrayName],[ngModelGroup],[formGroup],form:not([ngNoForm]),[ngForm]" }, { kind: "directive", type: i1.RequiredValidator, selector: ":not([type=checkbox])[required][formControlName],:not([type=checkbox])[required][formControl],:not([type=checkbox])[required][ngModel]", inputs: ["required"] }, { kind: "directive", type: i1.MinLengthValidator, selector: "[minlength][formControlName],[minlength][formControl],[minlength][ngModel]", inputs: ["minlength"] }, { kind: "directive", type: i1.MaxLengthValidator, selector: "[maxlength][formControlName],[maxlength][formControl],[maxlength][ngModel]", inputs: ["maxlength"] }, { kind: "directive", type: i1.NgModel, selector: "[ngModel]:not([formControlName]):not([formControl])", inputs: ["name", "disabled", "ngModel", "ngModelOptions"], outputs: ["ngModelChange"], exportAs: ["ngModel"] }, { kind: "directive", type: i1.NgForm, selector: "form:not([ngNoForm]):not([formGroup]),ng-form,[ngForm]", inputs: ["ngFormOptions"], outputs: ["ngSubmit"], exportAs: ["ngForm"] }, { kind: "ngmodule", type: ButtonModule }, { kind: "component", type: i2.Button, selector: "p-button", inputs: ["type", "iconPos", "icon", "badge", "label", "disabled", "loading", "loadingIcon", "raised", "rounded", "text", "plain", "severity", "outlined", "link", "tabindex", "size", "variant", "style", "styleClass", "badgeClass", "badgeSeverity", "ariaLabel", "autofocus", "fluid", "buttonProps"], outputs: ["onClick", "onFocus", "onBlur"] }, { kind: "ngmodule", type: InputTextModule }, { kind: "directive", type: i3.InputText, selector: "[pInputText]", inputs: ["variant", "fluid", "pSize"] }, { kind: "ngmodule", type: PasswordModule }, { kind: "component", type: i4.Password, selector: "p-password", inputs: ["ariaLabel", "fluid", "ariaLabelledBy", "label", "disabled", "promptLabel", "mediumRegex", "strongRegex", "weakLabel", "mediumLabel", "maxLength", "strongLabel", "inputId", "feedback", "appendTo", "toggleMask", "size", "inputStyleClass", "styleClass", "style", "inputStyle", "showTransitionOptions", "hideTransitionOptions", "autocomplete", "placeholder", "showClear", "autofocus", "variant", "tabindex"], outputs: ["onFocus", "onBlur", "onClear"] }, { kind: "ngmodule", type: MessageModule }, { kind: "component", type: i5.Message, selector: "p-message", inputs: ["severity", "text", "escape", "style", "styleClass", "closable", "icon", "closeIcon", "life", "showTransitionOptions", "hideTransitionOptions", "size", "variant"], outputs: ["onClose"] }, { kind: "directive", type: RouterLink, selector: "[routerLink]", inputs: ["target", "queryParams", "fragment", "queryParamsHandling", "state", "info", "relativeTo", "preserveFragment", "skipLocationChange", "replaceUrl", "routerLink"] }] });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: RegisterComponent, decorators: [{
+            type: Component,
+            args: [{ selector: "app-register", standalone: true, imports: [
+                        FormsModule,
+                        ButtonModule,
+                        InputTextModule,
+                        PasswordModule,
+                        MessageModule,
+                        RouterLink,
+                    ], template: "<main class=\"auth-page\">\n  <div class=\"auth-art\">\n    <a routerLink=\"/login\" class=\"brand brand--light\"\n      ><span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span><span class=\"brand-copy\"\n        ><strong>nemkit</strong><small>{{ product.brandLabel }}</small></span\n      ></a\n    >\n    <div class=\"auth-art-copy\">\n      <span class=\"art-kicker\"\n        ><i class=\"pi pi-sparkles\"></i> {{ product.copy.register.kicker }}</span\n      >\n      <h1>{{ product.copy.register.titleLead }}<br /><em>{{ product.copy.register.titleAccent }}</em></h1>\n      <p>\n        {{ product.copy.register.description }}\n      </p>\n    </div>\n    <div class=\"art-orbit orbit-one\"></div>\n    <div class=\"art-orbit orbit-two\"></div>\n    <div class=\"art-card art-card--one\">\n      <span class=\"art-card-icon\"><i class=\"pi pi-chart-line\"></i></span\n      ><span\n        ><small>{{ product.copy.register.highlightLabel }}</small><strong>{{ product.copy.register.highlightValue }}</strong></span\n      ><i class=\"pi pi-check-circle art-check\"></i>\n    </div>\n    <span class=\"art-footer\">{{ product.copy.register.footer }}</span>\n  </div>\n  <section class=\"auth-form-side\">\n    <div class=\"auth-mobile-brand\">\n      <a routerLink=\"/login\" class=\"brand\"\n        ><span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span><span class=\"brand-copy\"\n          ><strong>nemkit</strong><small>{{ product.brandLabel }}</small></span\n        ></a\n      >\n    </div>\n    <div class=\"auth-form-wrap\">\n      <span class=\"auth-overline\">EMPIEZA GRATIS</span>\n      <h2>Crea tu cuenta</h2>\n      <p class=\"auth-lead\">\n        {{ product.copy.register.lead }}\n      </p>\n      @if (error()) {\n        <p-message severity=\"error\" [text]=\"error()!\" class=\"auth-message\" />\n      }\n      <form (ngSubmit)=\"onSubmit()\" class=\"auth-form\">\n        <label class=\"field-label\" for=\"fullName\">Nombre completo</label>\n        <span class=\"input-wrap\"\n          ><i class=\"pi pi-user\"></i\n          ><input\n            id=\"fullName\"\n            pInputText\n            [(ngModel)]=\"fullName\"\n            name=\"fullName\"\n            placeholder=\"Tu nombre\"\n            autocomplete=\"name\"\n            required\n            minlength=\"2\"\n            maxlength=\"100\"\n        /></span>\n        <label class=\"field-label\" for=\"companyName\">{{ product.copy.register.companyLabel }}</label>\n        <span class=\"input-wrap\"\n          ><i class=\"pi pi-building\"></i\n          ><input\n            id=\"companyName\"\n            pInputText\n            [(ngModel)]=\"companyName\"\n            name=\"companyName\"\n            [placeholder]=\"product.copy.register.companyPlaceholder\"\n            autocomplete=\"organization\"\n            maxlength=\"100\"\n        /></span>\n        <label class=\"field-label\" for=\"email\">Correo electr\u00F3nico</label>\n        <span class=\"input-wrap\"\n          ><i class=\"pi pi-envelope\"></i\n          ><input\n            id=\"email\"\n            pInputText\n            [(ngModel)]=\"email\"\n            name=\"email\"\n            type=\"email\"\n            placeholder=\"tu@negocio.com\"\n            autocomplete=\"email\"\n            required\n            maxlength=\"254\"\n        /></span>\n        <label class=\"field-label\" for=\"password\">Contrase\u00F1a</label>\n        <p-password\n          inputId=\"password\"\n          [(ngModel)]=\"password\"\n          name=\"password\"\n          placeholder=\"Al menos 6 caracteres\"\n          autocomplete=\"new-password\"\n          [toggleMask]=\"true\"\n          [feedback]=\"false\"\n          [maxLength]=\"128\"\n          styleClass=\"auth-password\"\n          inputStyleClass=\"auth-password-input\"\n          required\n          minlength=\"6\"\n        />\n        <p-button\n          type=\"submit\"\n          [label]=\"product.copy.register.cta\"\n          icon=\"pi pi-arrow-right\"\n          iconPos=\"right\"\n          [loading]=\"loading()\"\n          styleClass=\"auth-submit\"\n        />\n      </form>\n      <p class=\"auth-switch\">\n        \u00BFYa tienes una cuenta?\n        <a routerLink=\"/login\"\n          >Inicia sesi\u00F3n <i class=\"pi pi-arrow-up-right\"></i\n        ></a>\n      </p>\n    </div>\n    <span class=\"auth-legal\"\n      >{{ product.copy.register.legal }}</span\n    >\n  </section>\n</main>\n" }]
+        }] });
+
+var register_component = /*#__PURE__*/Object.freeze({
+    __proto__: null,
+    RegisterComponent: RegisterComponent
+});
+
+class VerifyEmailComponent {
+    api = inject(ApiService);
+    store = inject(AuthStore);
+    router = inject(Router);
+    route = inject(ActivatedRoute);
+    roleHome = inject(RoleHomeService);
+    product = inject(FOUNDATION_CONFIG).product;
+    email = this.route.snapshot.queryParamMap.get("email") ?? "";
+    code = "";
+    error = signal(null);
+    notice = signal(this.route.snapshot.queryParamMap.get("sent") === "0"
+        ? "La cuenta se creó, pero el correo no pudo enviarse. Reenvía el código."
+        : null);
+    loading = signal(false);
+    resendLoading = signal(false);
+    cooldown = signal(0);
+    timer = null;
+    ngOnDestroy() {
+        if (this.timer)
+            clearInterval(this.timer);
+    }
+    submit() {
+        this.error.set(null);
+        this.notice.set(null);
+        if (!this.email) {
+            this.error.set("No encontramos el correo de la cuenta. Vuelve a registrarte.");
+            return;
+        }
+        if (!/^\d{4,8}$/.test(this.code.trim())) {
+            this.error.set("Escribe el código de 6 dígitos que enviamos a tu correo.");
+            return;
+        }
+        this.loading.set(true);
+        this.api
+            .post("/foundation/auth/users/verify-email", {
+            email: this.email,
+            code: this.code.trim(),
+        })
+            .subscribe({
+            next: (response) => {
+                this.loading.set(false);
+                const data = response.data ?? {};
+                if (data.accessToken && data.refreshToken) {
+                    this.store.setSession(data.user, data.accessToken, data.refreshToken, data.company, "company");
+                    this.router.navigateByUrl(this.roleHome.homeForRoles(data.user?.roles));
+                    return;
+                }
+                this.router.navigateByUrl("/login");
+            },
+            error: (err) => {
+                this.loading.set(false);
+                this.error.set(this.messageFor(err));
+            },
+        });
+    }
+    resend() {
+        if (this.cooldown() > 0 || this.resendLoading())
+            return;
+        this.error.set(null);
+        this.notice.set(null);
+        if (!this.email) {
+            this.error.set("No encontramos el correo de la cuenta.");
+            return;
+        }
+        this.resendLoading.set(true);
+        this.api
+            .post("/foundation/auth/users/resend-verification", { email: this.email })
+            .subscribe({
+            next: () => {
+                this.resendLoading.set(false);
+                this.notice.set("Código reenviado. Revisa tu correo y la carpeta de spam.");
+                this.startCooldown(60);
+            },
+            error: (err) => {
+                this.resendLoading.set(false);
+                if (err?.error?.code === "OTP_RESEND_TOO_SOON") {
+                    this.error.set("Espera un momento antes de pedir otro código.");
+                    return;
+                }
+                this.error.set(this.messageFor(err));
+            },
+        });
+    }
+    startCooldown(seconds) {
+        this.cooldown.set(seconds);
+        if (this.timer)
+            clearInterval(this.timer);
+        this.timer = setInterval(() => {
+            if (this.cooldown() <= 1) {
+                this.cooldown.set(0);
+                if (this.timer)
+                    clearInterval(this.timer);
+                this.timer = null;
+                return;
+            }
+            this.cooldown.update((value) => value - 1);
+        }, 1000);
+    }
+    messageFor(error) {
+        const code = error?.error?.code;
+        if (code === "OTP_EXPIRED")
+            return "El código venció. Pide uno nuevo.";
+        if (code === "OTP_INVALID")
+            return "El código no es correcto. Revísalo e intenta de nuevo.";
+        if (code === "OTP_ATTEMPTS_EXCEEDED")
+            return "Demasiados intentos. Pide un código nuevo.";
+        if (code === "EMAIL_ALREADY_VERIFIED")
+            return "Esta cuenta ya está verificada. Inicia sesión.";
+        if (code === "EMAIL_NOT_CONFIGURED")
+            return "El envío de correos no está configurado. Intenta más tarde.";
+        if (code === "EMAIL_SEND_FAILED")
+            return "No pudimos enviar el correo. Intenta reenviar el código.";
+        return error?.error?.message ?? "No pudimos verificar el código. Intenta de nuevo.";
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: VerifyEmailComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "19.2.25", type: VerifyEmailComponent, isStandalone: true, selector: "app-verify-email", ngImport: i0, template: "<main class=\"auth-page\">\n  <div class=\"auth-art\">\n    <a routerLink=\"/login\" class=\"brand brand--light\"\n      ><span class=\"brand-mark\">\n        <img [src]=\"product.brandMark\" alt=\"\" aria-hidden=\"true\" />\n      </span><span class=\"brand-copy\"\n        ><strong>nemkit</strong><small>{{ product.brandLabel }}</small></span\n      ></a\n    >\n    <div class=\"auth-art-copy\">\n      <span class=\"art-kicker\"><i class=\"pi pi-envelope\"></i> UN \u00DALTIMO PASO</span>\n      <h1>Revisa tu correo.<br /><em>Activa tu cuenta.</em></h1>\n      <p>\n        Te enviamos un c\u00F3digo para confirmar que el correo es tuyo. Sin ese\n        paso, la cuenta todav\u00EDa no puede entrar al sistema.\n      </p>\n    </div>\n    <div class=\"art-orbit orbit-one\"></div>\n    <div class=\"art-orbit orbit-two\"></div>\n    <div class=\"art-card art-card--one\">\n      <span class=\"art-card-icon\"><i class=\"pi pi-shield\"></i></span\n      ><span\n        ><small>SEGURIDAD</small><strong>Tu cuenta, solo tuya</strong></span\n      ><i class=\"pi pi-check-circle art-check\"></i>\n    </div>\n    <span class=\"art-footer\">REVISA SPAM SI NO LO ENCUENTRAS.</span>\n  </div>\n\n  <section class=\"auth-form-side\">\n    <div class=\"auth-mobile-brand\">\n      <a routerLink=\"/login\" class=\"brand\"\n        ><span class=\"brand-mark\">\n          <img [src]=\"product.brandMark\" alt=\"\" aria-hidden=\"true\" />\n        </span><span class=\"brand-copy\"\n          ><strong>nemkit</strong><small>{{ product.brandLabel }}</small></span\n        ></a\n      >\n    </div>\n\n    <div class=\"auth-form-wrap\">\n      <span class=\"auth-overline\">VERIFICA TU CORREO</span>\n      <h2>Activa tu cuenta</h2>\n      <p class=\"auth-lead\">\n        Enviamos un c\u00F3digo de 6 d\u00EDgitos a\n        <strong>{{ email || \"tu correo\" }}</strong>. Vence en 10 minutos.\n      </p>\n\n      <div class=\"verify-note\">\n        <i class=\"pi pi-info-circle\" aria-hidden=\"true\"></i>\n        <p>\n          Si no ves el correo, revisa la carpeta de <strong>spam</strong> y marca\n          el remitente como seguro.\n        </p>\n      </div>\n\n      @if (notice()) {\n        <p-message severity=\"success\" [text]=\"notice()!\" class=\"auth-message\" />\n      }\n      @if (error()) {\n        <p-message severity=\"error\" [text]=\"error()!\" class=\"auth-message\" />\n      }\n\n      <form (ngSubmit)=\"submit()\" class=\"auth-form\">\n        <label class=\"field-label\" for=\"code\">C\u00F3digo de verificaci\u00F3n</label>\n        <span class=\"input-wrap\"\n          ><i class=\"pi pi-key\"></i\n          ><input\n            id=\"code\"\n            pInputText\n            [(ngModel)]=\"code\"\n            name=\"code\"\n            inputmode=\"numeric\"\n            pattern=\"[0-9]*\"\n            placeholder=\"000000\"\n            autocomplete=\"one-time-code\"\n            maxlength=\"8\"\n            required\n        /></span>\n        <p-button\n          type=\"submit\"\n          label=\"Verificar y entrar\"\n          icon=\"pi pi-check\"\n          iconPos=\"right\"\n          [loading]=\"loading()\"\n          styleClass=\"auth-submit\"\n        />\n      </form>\n\n      <div class=\"verify-resend\">\n        <button\n          type=\"button\"\n          class=\"text-button\"\n          [disabled]=\"cooldown() > 0 || resendLoading()\"\n          (click)=\"resend()\"\n        >\n          @if (resendLoading()) {\n            Enviando\u2026\n          } @else if (cooldown() > 0) {\n            Reenviar en {{ cooldown() }} s\n          } @else {\n            Reenviar c\u00F3digo\n          }\n        </button>\n      </div>\n\n      <p class=\"auth-switch\">\n        \u00BFYa verificaste?\n        <a routerLink=\"/login\">Inicia sesi\u00F3n <i class=\"pi pi-arrow-up-right\"></i></a>\n      </p>\n    </div>\n\n    <span class=\"auth-legal\">\n      El c\u00F3digo es de un solo uso y vence en 10 minutos.\n    </span>\n  </section>\n</main>\n", dependencies: [{ kind: "ngmodule", type: FormsModule }, { kind: "directive", type: i1.ɵNgNoValidate, selector: "form:not([ngNoForm]):not([ngNativeValidate])" }, { kind: "directive", type: i1.DefaultValueAccessor, selector: "input:not([type=checkbox])[formControlName],textarea[formControlName],input:not([type=checkbox])[formControl],textarea[formControl],input:not([type=checkbox])[ngModel],textarea[ngModel],[ngDefaultControl]" }, { kind: "directive", type: i1.NgControlStatus, selector: "[formControlName],[ngModel],[formControl]" }, { kind: "directive", type: i1.NgControlStatusGroup, selector: "[formGroupName],[formArrayName],[ngModelGroup],[formGroup],form:not([ngNoForm]),[ngForm]" }, { kind: "directive", type: i1.RequiredValidator, selector: ":not([type=checkbox])[required][formControlName],:not([type=checkbox])[required][formControl],:not([type=checkbox])[required][ngModel]", inputs: ["required"] }, { kind: "directive", type: i1.MaxLengthValidator, selector: "[maxlength][formControlName],[maxlength][formControl],[maxlength][ngModel]", inputs: ["maxlength"] }, { kind: "directive", type: i1.PatternValidator, selector: "[pattern][formControlName],[pattern][formControl],[pattern][ngModel]", inputs: ["pattern"] }, { kind: "directive", type: i1.NgModel, selector: "[ngModel]:not([formControlName]):not([formControl])", inputs: ["name", "disabled", "ngModel", "ngModelOptions"], outputs: ["ngModelChange"], exportAs: ["ngModel"] }, { kind: "directive", type: i1.NgForm, selector: "form:not([ngNoForm]):not([formGroup]),ng-form,[ngForm]", inputs: ["ngFormOptions"], outputs: ["ngSubmit"], exportAs: ["ngForm"] }, { kind: "ngmodule", type: ButtonModule }, { kind: "component", type: i2.Button, selector: "p-button", inputs: ["type", "iconPos", "icon", "badge", "label", "disabled", "loading", "loadingIcon", "raised", "rounded", "text", "plain", "severity", "outlined", "link", "tabindex", "size", "variant", "style", "styleClass", "badgeClass", "badgeSeverity", "ariaLabel", "autofocus", "fluid", "buttonProps"], outputs: ["onClick", "onFocus", "onBlur"] }, { kind: "ngmodule", type: InputTextModule }, { kind: "directive", type: i3.InputText, selector: "[pInputText]", inputs: ["variant", "fluid", "pSize"] }, { kind: "ngmodule", type: MessageModule }, { kind: "component", type: i5.Message, selector: "p-message", inputs: ["severity", "text", "escape", "style", "styleClass", "closable", "icon", "closeIcon", "life", "showTransitionOptions", "hideTransitionOptions", "size", "variant"], outputs: ["onClose"] }, { kind: "directive", type: RouterLink, selector: "[routerLink]", inputs: ["target", "queryParams", "fragment", "queryParamsHandling", "state", "info", "relativeTo", "preserveFragment", "skipLocationChange", "replaceUrl", "routerLink"] }] });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: VerifyEmailComponent, decorators: [{
+            type: Component,
+            args: [{ selector: "app-verify-email", standalone: true, imports: [FormsModule, ButtonModule, InputTextModule, MessageModule, RouterLink], template: "<main class=\"auth-page\">\n  <div class=\"auth-art\">\n    <a routerLink=\"/login\" class=\"brand brand--light\"\n      ><span class=\"brand-mark\">\n        <img [src]=\"product.brandMark\" alt=\"\" aria-hidden=\"true\" />\n      </span><span class=\"brand-copy\"\n        ><strong>nemkit</strong><small>{{ product.brandLabel }}</small></span\n      ></a\n    >\n    <div class=\"auth-art-copy\">\n      <span class=\"art-kicker\"><i class=\"pi pi-envelope\"></i> UN \u00DALTIMO PASO</span>\n      <h1>Revisa tu correo.<br /><em>Activa tu cuenta.</em></h1>\n      <p>\n        Te enviamos un c\u00F3digo para confirmar que el correo es tuyo. Sin ese\n        paso, la cuenta todav\u00EDa no puede entrar al sistema.\n      </p>\n    </div>\n    <div class=\"art-orbit orbit-one\"></div>\n    <div class=\"art-orbit orbit-two\"></div>\n    <div class=\"art-card art-card--one\">\n      <span class=\"art-card-icon\"><i class=\"pi pi-shield\"></i></span\n      ><span\n        ><small>SEGURIDAD</small><strong>Tu cuenta, solo tuya</strong></span\n      ><i class=\"pi pi-check-circle art-check\"></i>\n    </div>\n    <span class=\"art-footer\">REVISA SPAM SI NO LO ENCUENTRAS.</span>\n  </div>\n\n  <section class=\"auth-form-side\">\n    <div class=\"auth-mobile-brand\">\n      <a routerLink=\"/login\" class=\"brand\"\n        ><span class=\"brand-mark\">\n          <img [src]=\"product.brandMark\" alt=\"\" aria-hidden=\"true\" />\n        </span><span class=\"brand-copy\"\n          ><strong>nemkit</strong><small>{{ product.brandLabel }}</small></span\n        ></a\n      >\n    </div>\n\n    <div class=\"auth-form-wrap\">\n      <span class=\"auth-overline\">VERIFICA TU CORREO</span>\n      <h2>Activa tu cuenta</h2>\n      <p class=\"auth-lead\">\n        Enviamos un c\u00F3digo de 6 d\u00EDgitos a\n        <strong>{{ email || \"tu correo\" }}</strong>. Vence en 10 minutos.\n      </p>\n\n      <div class=\"verify-note\">\n        <i class=\"pi pi-info-circle\" aria-hidden=\"true\"></i>\n        <p>\n          Si no ves el correo, revisa la carpeta de <strong>spam</strong> y marca\n          el remitente como seguro.\n        </p>\n      </div>\n\n      @if (notice()) {\n        <p-message severity=\"success\" [text]=\"notice()!\" class=\"auth-message\" />\n      }\n      @if (error()) {\n        <p-message severity=\"error\" [text]=\"error()!\" class=\"auth-message\" />\n      }\n\n      <form (ngSubmit)=\"submit()\" class=\"auth-form\">\n        <label class=\"field-label\" for=\"code\">C\u00F3digo de verificaci\u00F3n</label>\n        <span class=\"input-wrap\"\n          ><i class=\"pi pi-key\"></i\n          ><input\n            id=\"code\"\n            pInputText\n            [(ngModel)]=\"code\"\n            name=\"code\"\n            inputmode=\"numeric\"\n            pattern=\"[0-9]*\"\n            placeholder=\"000000\"\n            autocomplete=\"one-time-code\"\n            maxlength=\"8\"\n            required\n        /></span>\n        <p-button\n          type=\"submit\"\n          label=\"Verificar y entrar\"\n          icon=\"pi pi-check\"\n          iconPos=\"right\"\n          [loading]=\"loading()\"\n          styleClass=\"auth-submit\"\n        />\n      </form>\n\n      <div class=\"verify-resend\">\n        <button\n          type=\"button\"\n          class=\"text-button\"\n          [disabled]=\"cooldown() > 0 || resendLoading()\"\n          (click)=\"resend()\"\n        >\n          @if (resendLoading()) {\n            Enviando\u2026\n          } @else if (cooldown() > 0) {\n            Reenviar en {{ cooldown() }} s\n          } @else {\n            Reenviar c\u00F3digo\n          }\n        </button>\n      </div>\n\n      <p class=\"auth-switch\">\n        \u00BFYa verificaste?\n        <a routerLink=\"/login\">Inicia sesi\u00F3n <i class=\"pi pi-arrow-up-right\"></i></a>\n      </p>\n    </div>\n\n    <span class=\"auth-legal\">\n      El c\u00F3digo es de un solo uso y vence en 10 minutos.\n    </span>\n  </section>\n</main>\n" }]
+        }] });
+
+var verifyEmail_component = /*#__PURE__*/Object.freeze({
+    __proto__: null,
+    VerifyEmailComponent: VerifyEmailComponent
+});
+
+class EmployeeLoginComponent {
+    api = inject(ApiService);
+    store = inject(AuthStore);
+    router = inject(Router);
+    roleHome = inject(RoleHomeService);
+    product = inject(FOUNDATION_CONFIG).product;
+    email = "";
+    password = "";
+    error = signal(null);
+    loading = signal(false);
+    onSubmit() {
+        this.error.set(null);
+        this.loading.set(true);
+        this.api
+            .post("/foundation/auth/employees/login", { email: this.email, password: this.password })
+            .subscribe({
+            next: (res) => {
+                this.loading.set(false);
+                this.store.setSession(res.data.user, res.data.accessToken, res.data.refreshToken, res.data.company, "employee");
+                this.router.navigateByUrl(this.roleHome.homeForRoles(res.data.user?.roles));
+            },
+            error: (err) => {
+                this.loading.set(false);
+                this.error.set(err.error?.message ?? "No pudimos iniciar sesión. Revisa tus datos.");
+            },
+        });
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: EmployeeLoginComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "19.2.25", type: EmployeeLoginComponent, isStandalone: true, selector: "app-employee-login", ngImport: i0, template: "<main class=\"auth-page\">\n  <div class=\"auth-art\">\n    <a routerLink=\"/employee/login\" class=\"brand brand--light\"\n      ><span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span><span class=\"brand-copy\"\n        ><strong>nemkit</strong><small>{{ product.brandLabel }} \u00B7 EQUIPO</small></span\n      ></a\n    >\n    <div class=\"auth-art-copy\">\n      <span class=\"art-kicker\"\n        ><i class=\"pi pi-id-card\"></i> ACCESO DEL EQUIPO</span\n      >\n      <h1>Tu turno,<br /><em>empieza aqu\u00ED.</em></h1>\n      <p>\n        Entra con tu cuenta de empleado para tomar pedidos, cocinar, entregar o\n        cobrar seg\u00FAn tu rol.\n      </p>\n    </div>\n    <div class=\"art-orbit orbit-one\"></div>\n    <div class=\"art-orbit orbit-two\"></div>\n    <div class=\"art-card art-card--one\">\n      <span class=\"art-card-icon\"><i class=\"pi pi-users\"></i></span\n      ><span\n        ><small>TU EQUIPO</small><strong>Cada quien en lo suyo</strong></span\n      ><i class=\"pi pi-check-circle art-check\"></i>\n    </div>\n    <div class=\"art-card art-card--two\">\n      <span class=\"mini-bars\"><i></i><i></i><i></i><i></i><i></i></span\n      ><span\n        ><small>OPERACI\u00D3N</small><strong>R\u00E1pido y claro</strong></span\n      >\n    </div>\n    <span class=\"art-footer\">CADA ROL, SU ESPACIO.</span>\n  </div>\n  <section class=\"auth-form-side\">\n    <div class=\"auth-mobile-brand\">\n      <a routerLink=\"/employee/login\" class=\"brand\"\n        ><span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span><span class=\"brand-copy\"\n          ><strong>nemkit</strong><small>{{ product.brandLabel }} \u00B7 EQUIPO</small></span\n        ></a\n      >\n    </div>\n    <div class=\"auth-form-wrap\">\n      <span class=\"auth-overline\">HOLA DE NUEVO</span>\n      <h2>Acceso de empleados</h2>\n      <p class=\"auth-lead\">Ingresa con tu cuenta de empleado.</p>\n      @if (error()) {\n        <p-message severity=\"error\" [text]=\"error()!\" class=\"auth-message\" />\n      }\n      <form (ngSubmit)=\"onSubmit()\" class=\"auth-form\">\n        <label class=\"field-label\" for=\"email\">Correo electr\u00F3nico</label>\n        <span class=\"input-wrap\"\n          ><i class=\"pi pi-envelope\"></i\n          ><input\n            id=\"email\"\n            pInputText\n            [(ngModel)]=\"email\"\n            name=\"email\"\n            type=\"email\"\n            placeholder=\"tu@correo.com\"\n            autocomplete=\"email\"\n            required\n            maxlength=\"254\"\n        /></span>\n        <label class=\"field-label\" for=\"password\">Contrase\u00F1a</label>\n        <p-password\n          inputId=\"password\"\n          [(ngModel)]=\"password\"\n          name=\"password\"\n          placeholder=\"Tu contrase\u00F1a\"\n          autocomplete=\"current-password\"\n          [toggleMask]=\"true\"\n          [feedback]=\"false\"\n          [maxLength]=\"128\"\n          styleClass=\"auth-password\"\n          inputStyleClass=\"auth-password-input\"\n          required\n        />\n        <p-button\n          type=\"submit\"\n          label=\"Entrar\"\n          icon=\"pi pi-arrow-right\"\n          iconPos=\"right\"\n          [loading]=\"loading()\"\n          styleClass=\"auth-submit\"\n        />\n      </form>\n      <p class=\"auth-switch\">\n        \u00BFEres una empresa?\n        <a routerLink=\"/login\">Inicia sesi\u00F3n aqu\u00ED <i class=\"pi pi-arrow-up-right\"></i></a>\n      </p>\n    </div>\n    <span class=\"auth-legal\"\n      >Tu acceso depende del rol que te asign\u00F3 tu empresa.</span\n    >\n  </section>\n</main>\n", dependencies: [{ kind: "ngmodule", type: FormsModule }, { kind: "directive", type: i1.ɵNgNoValidate, selector: "form:not([ngNoForm]):not([ngNativeValidate])" }, { kind: "directive", type: i1.DefaultValueAccessor, selector: "input:not([type=checkbox])[formControlName],textarea[formControlName],input:not([type=checkbox])[formControl],textarea[formControl],input:not([type=checkbox])[ngModel],textarea[ngModel],[ngDefaultControl]" }, { kind: "directive", type: i1.NgControlStatus, selector: "[formControlName],[ngModel],[formControl]" }, { kind: "directive", type: i1.NgControlStatusGroup, selector: "[formGroupName],[formArrayName],[ngModelGroup],[formGroup],form:not([ngNoForm]),[ngForm]" }, { kind: "directive", type: i1.RequiredValidator, selector: ":not([type=checkbox])[required][formControlName],:not([type=checkbox])[required][formControl],:not([type=checkbox])[required][ngModel]", inputs: ["required"] }, { kind: "directive", type: i1.MaxLengthValidator, selector: "[maxlength][formControlName],[maxlength][formControl],[maxlength][ngModel]", inputs: ["maxlength"] }, { kind: "directive", type: i1.NgModel, selector: "[ngModel]:not([formControlName]):not([formControl])", inputs: ["name", "disabled", "ngModel", "ngModelOptions"], outputs: ["ngModelChange"], exportAs: ["ngModel"] }, { kind: "directive", type: i1.NgForm, selector: "form:not([ngNoForm]):not([formGroup]),ng-form,[ngForm]", inputs: ["ngFormOptions"], outputs: ["ngSubmit"], exportAs: ["ngForm"] }, { kind: "ngmodule", type: ButtonModule }, { kind: "component", type: i2.Button, selector: "p-button", inputs: ["type", "iconPos", "icon", "badge", "label", "disabled", "loading", "loadingIcon", "raised", "rounded", "text", "plain", "severity", "outlined", "link", "tabindex", "size", "variant", "style", "styleClass", "badgeClass", "badgeSeverity", "ariaLabel", "autofocus", "fluid", "buttonProps"], outputs: ["onClick", "onFocus", "onBlur"] }, { kind: "ngmodule", type: InputTextModule }, { kind: "directive", type: i3.InputText, selector: "[pInputText]", inputs: ["variant", "fluid", "pSize"] }, { kind: "ngmodule", type: PasswordModule }, { kind: "component", type: i4.Password, selector: "p-password", inputs: ["ariaLabel", "fluid", "ariaLabelledBy", "label", "disabled", "promptLabel", "mediumRegex", "strongRegex", "weakLabel", "mediumLabel", "maxLength", "strongLabel", "inputId", "feedback", "appendTo", "toggleMask", "size", "inputStyleClass", "styleClass", "style", "inputStyle", "showTransitionOptions", "hideTransitionOptions", "autocomplete", "placeholder", "showClear", "autofocus", "variant", "tabindex"], outputs: ["onFocus", "onBlur", "onClear"] }, { kind: "ngmodule", type: MessageModule }, { kind: "component", type: i5.Message, selector: "p-message", inputs: ["severity", "text", "escape", "style", "styleClass", "closable", "icon", "closeIcon", "life", "showTransitionOptions", "hideTransitionOptions", "size", "variant"], outputs: ["onClose"] }, { kind: "directive", type: RouterLink, selector: "[routerLink]", inputs: ["target", "queryParams", "fragment", "queryParamsHandling", "state", "info", "relativeTo", "preserveFragment", "skipLocationChange", "replaceUrl", "routerLink"] }] });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: EmployeeLoginComponent, decorators: [{
+            type: Component,
+            args: [{ selector: "app-employee-login", standalone: true, imports: [
+                        FormsModule,
+                        ButtonModule,
+                        InputTextModule,
+                        PasswordModule,
+                        MessageModule,
+                        RouterLink,
+                    ], template: "<main class=\"auth-page\">\n  <div class=\"auth-art\">\n    <a routerLink=\"/employee/login\" class=\"brand brand--light\"\n      ><span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span><span class=\"brand-copy\"\n        ><strong>nemkit</strong><small>{{ product.brandLabel }} \u00B7 EQUIPO</small></span\n      ></a\n    >\n    <div class=\"auth-art-copy\">\n      <span class=\"art-kicker\"\n        ><i class=\"pi pi-id-card\"></i> ACCESO DEL EQUIPO</span\n      >\n      <h1>Tu turno,<br /><em>empieza aqu\u00ED.</em></h1>\n      <p>\n        Entra con tu cuenta de empleado para tomar pedidos, cocinar, entregar o\n        cobrar seg\u00FAn tu rol.\n      </p>\n    </div>\n    <div class=\"art-orbit orbit-one\"></div>\n    <div class=\"art-orbit orbit-two\"></div>\n    <div class=\"art-card art-card--one\">\n      <span class=\"art-card-icon\"><i class=\"pi pi-users\"></i></span\n      ><span\n        ><small>TU EQUIPO</small><strong>Cada quien en lo suyo</strong></span\n      ><i class=\"pi pi-check-circle art-check\"></i>\n    </div>\n    <div class=\"art-card art-card--two\">\n      <span class=\"mini-bars\"><i></i><i></i><i></i><i></i><i></i></span\n      ><span\n        ><small>OPERACI\u00D3N</small><strong>R\u00E1pido y claro</strong></span\n      >\n    </div>\n    <span class=\"art-footer\">CADA ROL, SU ESPACIO.</span>\n  </div>\n  <section class=\"auth-form-side\">\n    <div class=\"auth-mobile-brand\">\n      <a routerLink=\"/employee/login\" class=\"brand\"\n        ><span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span><span class=\"brand-copy\"\n          ><strong>nemkit</strong><small>{{ product.brandLabel }} \u00B7 EQUIPO</small></span\n        ></a\n      >\n    </div>\n    <div class=\"auth-form-wrap\">\n      <span class=\"auth-overline\">HOLA DE NUEVO</span>\n      <h2>Acceso de empleados</h2>\n      <p class=\"auth-lead\">Ingresa con tu cuenta de empleado.</p>\n      @if (error()) {\n        <p-message severity=\"error\" [text]=\"error()!\" class=\"auth-message\" />\n      }\n      <form (ngSubmit)=\"onSubmit()\" class=\"auth-form\">\n        <label class=\"field-label\" for=\"email\">Correo electr\u00F3nico</label>\n        <span class=\"input-wrap\"\n          ><i class=\"pi pi-envelope\"></i\n          ><input\n            id=\"email\"\n            pInputText\n            [(ngModel)]=\"email\"\n            name=\"email\"\n            type=\"email\"\n            placeholder=\"tu@correo.com\"\n            autocomplete=\"email\"\n            required\n            maxlength=\"254\"\n        /></span>\n        <label class=\"field-label\" for=\"password\">Contrase\u00F1a</label>\n        <p-password\n          inputId=\"password\"\n          [(ngModel)]=\"password\"\n          name=\"password\"\n          placeholder=\"Tu contrase\u00F1a\"\n          autocomplete=\"current-password\"\n          [toggleMask]=\"true\"\n          [feedback]=\"false\"\n          [maxLength]=\"128\"\n          styleClass=\"auth-password\"\n          inputStyleClass=\"auth-password-input\"\n          required\n        />\n        <p-button\n          type=\"submit\"\n          label=\"Entrar\"\n          icon=\"pi pi-arrow-right\"\n          iconPos=\"right\"\n          [loading]=\"loading()\"\n          styleClass=\"auth-submit\"\n        />\n      </form>\n      <p class=\"auth-switch\">\n        \u00BFEres una empresa?\n        <a routerLink=\"/login\">Inicia sesi\u00F3n aqu\u00ED <i class=\"pi pi-arrow-up-right\"></i></a>\n      </p>\n    </div>\n    <span class=\"auth-legal\"\n      >Tu acceso depende del rol que te asign\u00F3 tu empresa.</span\n    >\n  </section>\n</main>\n" }]
+        }] });
+
+var employeeLogin_component = /*#__PURE__*/Object.freeze({
+    __proto__: null,
+    EmployeeLoginComponent: EmployeeLoginComponent
+});
+
+/**
+ * Formulario transversal para reportar bugs, hallazgos o sugerencias.
+ * Disponible para cualquier usuario autenticado desde su espacio de trabajo.
+ */
+class FeedbackComponent {
+    api = inject(ApiService);
+    notifications = inject(NotificationService);
+    types = [
+        { value: "bug", label: "Error / Bug", icon: "pi pi-exclamation-triangle" },
+        { value: "suggestion", label: "Sugerencia", icon: "pi pi-lightbulb" },
+        { value: "other", label: "Otro", icon: "pi pi-comment" },
+    ];
+    type = "bug";
+    title = "";
+    description = "";
+    saving = signal(false);
+    sent = signal(false);
+    submit() {
+        const title = this.title.trim();
+        const description = this.description.trim();
+        if (title.length < 3) {
+            this.notifications.warn("Falta el título", "Escribe un título breve (mínimo 3 caracteres).");
+            return;
+        }
+        if (description.length < 3) {
+            this.notifications.warn("Falta la descripción", "Cuéntanos qué pasó o qué sugieres.");
+            return;
+        }
+        this.saving.set(true);
+        this.api.post("/foundation/feedback", { type: this.type, title, description }).subscribe({
+            next: () => {
+                this.saving.set(false);
+                this.sent.set(true);
+                this.title = "";
+                this.description = "";
+                this.type = "bug";
+                this.notifications.success("Reporte enviado", "Gracias por ayudarnos a mejorar.");
+            },
+            error: (err) => {
+                this.saving.set(false);
+                const detail = err?.error?.message || "No se pudo enviar el reporte. Intenta de nuevo.";
+                this.notifications.error("No se pudo enviar", detail);
+            },
+        });
+    }
+    reset() {
+        this.sent.set(false);
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: FeedbackComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "19.2.25", type: FeedbackComponent, isStandalone: true, selector: "app-feedback", ngImport: i0, template: "<div class=\"page-heading\">\n  <div>\n    <p class=\"eyebrow\">AY\u00DADANOS A MEJORAR</p>\n    <h1>Reportar un problema</h1>\n    <p class=\"heading-subtitle\">Cu\u00E9ntanos sobre un error, un hallazgo o una idea. Tu reporte llega directo al equipo.</p>\n  </div>\n</div>\n\n<section class=\"panel feedback-panel\">\n  @if (sent()) {\n    <div class=\"feedback-sent\">\n      <span class=\"feedback-sent-icon\"><i class=\"pi pi-check-circle\"></i></span>\n      <strong>\u00A1Reporte enviado!</strong>\n      <p>Gracias por tomarte el tiempo. Lo revisaremos pronto.</p>\n      <button class=\"button button-secondary\" (click)=\"reset()\"><i class=\"pi pi-plus\"></i> Enviar otro</button>\n    </div>\n  } @else {\n    <form (ngSubmit)=\"submit()\" class=\"dialog-form\">\n      <label class=\"form-field\">\n        <span>Tipo de reporte</span>\n        <div class=\"feedback-types\">\n          @for (option of types; track option.value) {\n            <button type=\"button\" class=\"feedback-type\" [class.feedback-type--active]=\"type === option.value\" (click)=\"type = option.value\">\n              <i [class]=\"option.icon\"></i><span>{{ option.label }}</span>\n            </button>\n          }\n        </div>\n      </label>\n\n      <label class=\"form-field\">\n        <span>T\u00EDtulo <b>*</b></span>\n        <input [(ngModel)]=\"title\" name=\"title\" maxlength=\"100\" required placeholder=\"Ej. No puedo guardar una venta\" />\n      </label>\n\n      <label class=\"form-field\">\n        <span>Descripci\u00F3n <b>*</b></span>\n        <textarea [(ngModel)]=\"description\" name=\"description\" rows=\"6\" maxlength=\"1000\" required placeholder=\"\u00BFQu\u00E9 pas\u00F3? \u00BFQu\u00E9 esperabas que pasara? Pasos para reproducirlo si aplica.\"></textarea>\n        <small class=\"field-hint-inline\">{{ description.length }}/1000</small>\n      </label>\n\n      <div class=\"dialog-actions\">\n        <button class=\"button button-primary\" [disabled]=\"saving()\">\n          <i [class]=\"saving() ? 'pi pi-spin pi-spinner' : 'pi pi-send'\"></i>{{ saving() ? \"Enviando\u2026\" : \"Enviar reporte\" }}\n        </button>\n      </div>\n    </form>\n  }\n</section>\n", dependencies: [{ kind: "ngmodule", type: CommonModule }, { kind: "ngmodule", type: FormsModule }, { kind: "directive", type: i1.ɵNgNoValidate, selector: "form:not([ngNoForm]):not([ngNativeValidate])" }, { kind: "directive", type: i1.DefaultValueAccessor, selector: "input:not([type=checkbox])[formControlName],textarea[formControlName],input:not([type=checkbox])[formControl],textarea[formControl],input:not([type=checkbox])[ngModel],textarea[ngModel],[ngDefaultControl]" }, { kind: "directive", type: i1.NgControlStatus, selector: "[formControlName],[ngModel],[formControl]" }, { kind: "directive", type: i1.NgControlStatusGroup, selector: "[formGroupName],[formArrayName],[ngModelGroup],[formGroup],form:not([ngNoForm]),[ngForm]" }, { kind: "directive", type: i1.RequiredValidator, selector: ":not([type=checkbox])[required][formControlName],:not([type=checkbox])[required][formControl],:not([type=checkbox])[required][ngModel]", inputs: ["required"] }, { kind: "directive", type: i1.MaxLengthValidator, selector: "[maxlength][formControlName],[maxlength][formControl],[maxlength][ngModel]", inputs: ["maxlength"] }, { kind: "directive", type: i1.NgModel, selector: "[ngModel]:not([formControlName]):not([formControl])", inputs: ["name", "disabled", "ngModel", "ngModelOptions"], outputs: ["ngModelChange"], exportAs: ["ngModel"] }, { kind: "directive", type: i1.NgForm, selector: "form:not([ngNoForm]):not([formGroup]),ng-form,[ngForm]", inputs: ["ngFormOptions"], outputs: ["ngSubmit"], exportAs: ["ngForm"] }] });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: FeedbackComponent, decorators: [{
+            type: Component,
+            args: [{ selector: "app-feedback", standalone: true, imports: [CommonModule, FormsModule], template: "<div class=\"page-heading\">\n  <div>\n    <p class=\"eyebrow\">AY\u00DADANOS A MEJORAR</p>\n    <h1>Reportar un problema</h1>\n    <p class=\"heading-subtitle\">Cu\u00E9ntanos sobre un error, un hallazgo o una idea. Tu reporte llega directo al equipo.</p>\n  </div>\n</div>\n\n<section class=\"panel feedback-panel\">\n  @if (sent()) {\n    <div class=\"feedback-sent\">\n      <span class=\"feedback-sent-icon\"><i class=\"pi pi-check-circle\"></i></span>\n      <strong>\u00A1Reporte enviado!</strong>\n      <p>Gracias por tomarte el tiempo. Lo revisaremos pronto.</p>\n      <button class=\"button button-secondary\" (click)=\"reset()\"><i class=\"pi pi-plus\"></i> Enviar otro</button>\n    </div>\n  } @else {\n    <form (ngSubmit)=\"submit()\" class=\"dialog-form\">\n      <label class=\"form-field\">\n        <span>Tipo de reporte</span>\n        <div class=\"feedback-types\">\n          @for (option of types; track option.value) {\n            <button type=\"button\" class=\"feedback-type\" [class.feedback-type--active]=\"type === option.value\" (click)=\"type = option.value\">\n              <i [class]=\"option.icon\"></i><span>{{ option.label }}</span>\n            </button>\n          }\n        </div>\n      </label>\n\n      <label class=\"form-field\">\n        <span>T\u00EDtulo <b>*</b></span>\n        <input [(ngModel)]=\"title\" name=\"title\" maxlength=\"100\" required placeholder=\"Ej. No puedo guardar una venta\" />\n      </label>\n\n      <label class=\"form-field\">\n        <span>Descripci\u00F3n <b>*</b></span>\n        <textarea [(ngModel)]=\"description\" name=\"description\" rows=\"6\" maxlength=\"1000\" required placeholder=\"\u00BFQu\u00E9 pas\u00F3? \u00BFQu\u00E9 esperabas que pasara? Pasos para reproducirlo si aplica.\"></textarea>\n        <small class=\"field-hint-inline\">{{ description.length }}/1000</small>\n      </label>\n\n      <div class=\"dialog-actions\">\n        <button class=\"button button-primary\" [disabled]=\"saving()\">\n          <i [class]=\"saving() ? 'pi pi-spin pi-spinner' : 'pi pi-send'\"></i>{{ saving() ? \"Enviando\u2026\" : \"Enviar reporte\" }}\n        </button>\n      </div>\n    </form>\n  }\n</section>\n" }]
+        }] });
+
+var feedback_component = /*#__PURE__*/Object.freeze({
+    __proto__: null,
+    FeedbackComponent: FeedbackComponent
+});
+
+/**
+ * Ruta transversal del formulario de reporte. Se monta en el shell de cada rol
+ * para que cualquier usuario pueda reportar desde su espacio de trabajo.
+ */
+const foundationFeedbackRoutes = [
+    {
+        path: "feedback",
+        loadComponent: () => Promise.resolve().then(function () { return feedback_component; }).then((module) => module.FeedbackComponent),
+    },
+];
+
+class BackendStatusTagComponent {
+    endpoint = inject(BackendEndpointService);
+    compact = input(false);
+    status = this.endpoint.status;
+    label = computed(() => {
+        const compact = this.compact();
+        switch (this.status()) {
+            case 'checking':
+                return compact ? '…' : 'Verificando API';
+            case 'online':
+                if (this.endpoint.isFallback()) {
+                    return compact ? 'Respaldo' : `Servidor de respaldo · ${this.endpoint.activeName()}`;
+                }
+                return compact ? 'En línea' : `API en línea · ${this.endpoint.activeName()}`;
+            case 'waking':
+                return compact ? 'Despertando' : 'Despertando servidor (≈1 min)';
+            case 'offline':
+                return compact ? 'Sin conexión' : 'Sin conexión';
+        }
+    });
+    severity = computed(() => {
+        switch (this.status()) {
+            case 'checking':
+                return 'secondary';
+            case 'online':
+                return 'success';
+            case 'waking':
+                return 'warn';
+            case 'offline':
+                return 'danger';
+        }
+    });
+    icon = computed(() => {
+        switch (this.status()) {
+            case 'checking':
+                return 'pi pi-spin pi-spinner';
+            case 'online':
+                return 'pi pi-check-circle';
+            case 'waking':
+                return 'pi pi-clock';
+            case 'offline':
+                return 'pi pi-times-circle';
+        }
+    });
+    tooltip = computed(() => {
+        switch (this.status()) {
+            case 'checking':
+                return 'Comprobando conexión con la API';
+            case 'waking':
+                return 'El servidor de respaldo está arrancando; el primer request puede tardar hasta 1 minuto';
+            case 'offline':
+                return 'No se pudo conectar con ningún servidor. Revisa la red e inténtalo de nuevo';
+            case 'online': {
+                const name = this.endpoint.activeName();
+                return this.endpoint.isFallback()
+                    ? `Servidor de respaldo (${name}) en uso`
+                    : `Servidor principal (${name}) en uso`;
+            }
+        }
+    });
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: BackendStatusTagComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.1.0", version: "19.2.25", type: BackendStatusTagComponent, isStandalone: true, selector: "app-backend-status-tag", inputs: { compact: { classPropertyName: "compact", publicName: "compact", isSignal: true, isRequired: false, transformFunction: null } }, ngImport: i0, template: "<p-tag\n  [value]=\"label()\"\n  [severity]=\"severity()\"\n  [icon]=\"icon()\"\n  [rounded]=\"true\"\n  [pTooltip]=\"tooltip()\"\n  tooltipPosition=\"bottom\"\n/>\n", dependencies: [{ kind: "ngmodule", type: TagModule }, { kind: "component", type: i1$1.Tag, selector: "p-tag", inputs: ["style", "styleClass", "severity", "value", "icon", "rounded"] }, { kind: "ngmodule", type: TooltipModule }, { kind: "directive", type: i2$1.Tooltip, selector: "[pTooltip]", inputs: ["tooltipPosition", "tooltipEvent", "appendTo", "positionStyle", "tooltipStyleClass", "tooltipZIndex", "escape", "showDelay", "hideDelay", "life", "positionTop", "positionLeft", "autoHide", "fitContent", "hideOnEscape", "pTooltip", "tooltipDisabled", "tooltipOptions"] }], changeDetection: i0.ChangeDetectionStrategy.OnPush });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: BackendStatusTagComponent, decorators: [{
+            type: Component,
+            args: [{ selector: 'app-backend-status-tag', standalone: true, changeDetection: ChangeDetectionStrategy.OnPush, imports: [TagModule, TooltipModule], template: "<p-tag\n  [value]=\"label()\"\n  [severity]=\"severity()\"\n  [icon]=\"icon()\"\n  [rounded]=\"true\"\n  [pTooltip]=\"tooltip()\"\n  tooltipPosition=\"bottom\"\n/>\n" }]
+        }] });
+
+/**
+ * Iconos del topbar. Solo abren las ventanas compartidas; las ventanas viven en
+ * `<app-barcode-overlays>` para escapar del contexto de apilado del topbar.
+ */
+class BarcodeStatusComponent {
+    scanner = inject(BarcodeScannerService);
+    camera = inject(BarcodeCameraService);
+    tools = inject(BarcodeToolsService);
+    state = this.scanner.state;
+    cameraSupported = this.camera.supported;
+    scannerTitle = computed(() => {
+        switch (this.state()) {
+            case "active":
+                return "Pistola de códigos activa · clic para configurar o probar";
+            case "configured":
+                return "Pistola configurada sin actividad reciente · clic para probar";
+            case "off":
+                return "Captura de pistola desactivada · clic para activar";
+            default:
+                return "Conectar o probar la pistola de códigos";
+        }
+    });
+    openConfig() {
+        this.tools.openConfig();
+    }
+    openCamera() {
+        this.tools.requestCamera();
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: BarcodeStatusComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "14.0.0", version: "19.2.25", type: BarcodeStatusComponent, isStandalone: true, selector: "app-barcode-status", ngImport: i0, template: "<div class=\"barcode-status\">\n  <button\n    type=\"button\"\n    class=\"barcode-scanner-trigger barcode-scanner-trigger--{{ state() }}\"\n    [title]=\"scannerTitle()\"\n    [attr.aria-label]=\"scannerTitle()\"\n    (click)=\"openConfig()\"\n  >\n    <i class=\"pi pi-barcode\" aria-hidden=\"true\"></i>\n    <span class=\"barcode-scanner-dot\" aria-hidden=\"true\"></span>\n  </button>\n\n  <button\n    type=\"button\"\n    class=\"icon-button barcode-camera-trigger\"\n    [class.barcode-camera-trigger--unsupported]=\"!cameraSupported()\"\n    [disabled]=\"!cameraSupported()\"\n    [title]=\"cameraSupported() ? 'Escanear con la c\u00E1mara' : 'C\u00E1mara no disponible en este navegador'\"\n    [attr.aria-label]=\"cameraSupported() ? 'Escanear con la c\u00E1mara' : 'C\u00E1mara no disponible en este navegador'\"\n    (click)=\"openCamera()\"\n  >\n    <i class=\"pi pi-camera\" aria-hidden=\"true\"></i>\n  </button>\n</div>\n", styles: [":host{display:inline-flex}.barcode-status{display:inline-flex;align-items:center;gap:5px}.barcode-scanner-trigger{position:relative;display:grid;width:34px;height:34px;place-items:center;padding:0;border:1px solid rgba(30,42,36,.3);border-radius:10px;color:#dce5df;background:#0d1310;cursor:pointer;transition:color .18s,border-color .18s,background .18s}.barcode-scanner-trigger:hover{color:#5fa98c;border-color:#1e2a247a;background:#111a15}.barcode-scanner-trigger:focus-visible{outline:2px solid #5FA98C;outline-offset:2px}.barcode-scanner-trigger i{font-size:14px}.barcode-scanner-trigger--active{color:#5fa98c;border-color:#1e2a2470;background:#5fa98c21}.barcode-scanner-trigger--configured{color:#f2c46b;border-color:#5fa98c57;background:#f59e0b1f}.barcode-scanner-trigger--off{color:#a6b3ab;background:#0d1310}.barcode-scanner-dot{position:absolute;right:4px;bottom:4px;width:6px;height:6px;border-radius:50%;background:#111a15;box-shadow:0 0 0 1.5px #f3f6f4}.barcode-scanner-trigger--active .barcode-scanner-dot{background:#10b98124}.barcode-scanner-trigger--configured .barcode-scanner-dot{background:#f59e0b24}.barcode-scanner-trigger--off .barcode-scanner-dot{background:#111a15}.barcode-camera-trigger{display:grid;width:34px;height:34px;place-items:center;padding:0;border:1px solid rgba(30,42,36,.3);border-radius:10px;color:#dce5df;background:#0d1310;cursor:pointer;transition:color .18s,border-color .18s,background .18s}.barcode-camera-trigger:hover:not(:disabled){color:#5fa98c;border-color:#1e2a247a;background:#111a15}.barcode-camera-trigger:focus-visible{outline:2px solid #5FA98C;outline-offset:2px}.barcode-camera-trigger--unsupported{color:#a6b3ab;cursor:not-allowed;background:#0d1310}.barcode-camera-trigger i{font-size:14px}@media(max-width:900px){.barcode-scanner-trigger,.barcode-camera-trigger{width:44px;height:44px}}\n"], changeDetection: i0.ChangeDetectionStrategy.OnPush });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: BarcodeStatusComponent, decorators: [{
+            type: Component,
+            args: [{ selector: "app-barcode-status", standalone: true, changeDetection: ChangeDetectionStrategy.OnPush, template: "<div class=\"barcode-status\">\n  <button\n    type=\"button\"\n    class=\"barcode-scanner-trigger barcode-scanner-trigger--{{ state() }}\"\n    [title]=\"scannerTitle()\"\n    [attr.aria-label]=\"scannerTitle()\"\n    (click)=\"openConfig()\"\n  >\n    <i class=\"pi pi-barcode\" aria-hidden=\"true\"></i>\n    <span class=\"barcode-scanner-dot\" aria-hidden=\"true\"></span>\n  </button>\n\n  <button\n    type=\"button\"\n    class=\"icon-button barcode-camera-trigger\"\n    [class.barcode-camera-trigger--unsupported]=\"!cameraSupported()\"\n    [disabled]=\"!cameraSupported()\"\n    [title]=\"cameraSupported() ? 'Escanear con la c\u00E1mara' : 'C\u00E1mara no disponible en este navegador'\"\n    [attr.aria-label]=\"cameraSupported() ? 'Escanear con la c\u00E1mara' : 'C\u00E1mara no disponible en este navegador'\"\n    (click)=\"openCamera()\"\n  >\n    <i class=\"pi pi-camera\" aria-hidden=\"true\"></i>\n  </button>\n</div>\n", styles: [":host{display:inline-flex}.barcode-status{display:inline-flex;align-items:center;gap:5px}.barcode-scanner-trigger{position:relative;display:grid;width:34px;height:34px;place-items:center;padding:0;border:1px solid rgba(30,42,36,.3);border-radius:10px;color:#dce5df;background:#0d1310;cursor:pointer;transition:color .18s,border-color .18s,background .18s}.barcode-scanner-trigger:hover{color:#5fa98c;border-color:#1e2a247a;background:#111a15}.barcode-scanner-trigger:focus-visible{outline:2px solid #5FA98C;outline-offset:2px}.barcode-scanner-trigger i{font-size:14px}.barcode-scanner-trigger--active{color:#5fa98c;border-color:#1e2a2470;background:#5fa98c21}.barcode-scanner-trigger--configured{color:#f2c46b;border-color:#5fa98c57;background:#f59e0b1f}.barcode-scanner-trigger--off{color:#a6b3ab;background:#0d1310}.barcode-scanner-dot{position:absolute;right:4px;bottom:4px;width:6px;height:6px;border-radius:50%;background:#111a15;box-shadow:0 0 0 1.5px #f3f6f4}.barcode-scanner-trigger--active .barcode-scanner-dot{background:#10b98124}.barcode-scanner-trigger--configured .barcode-scanner-dot{background:#f59e0b24}.barcode-scanner-trigger--off .barcode-scanner-dot{background:#111a15}.barcode-camera-trigger{display:grid;width:34px;height:34px;place-items:center;padding:0;border:1px solid rgba(30,42,36,.3);border-radius:10px;color:#dce5df;background:#0d1310;cursor:pointer;transition:color .18s,border-color .18s,background .18s}.barcode-camera-trigger:hover:not(:disabled){color:#5fa98c;border-color:#1e2a247a;background:#111a15}.barcode-camera-trigger:focus-visible{outline:2px solid #5FA98C;outline-offset:2px}.barcode-camera-trigger--unsupported{color:#a6b3ab;cursor:not-allowed;background:#0d1310}.barcode-camera-trigger i{font-size:14px}@media(max-width:900px){.barcode-scanner-trigger,.barcode-camera-trigger{width:44px;height:44px}}\n"] }]
+        }] });
+
+class BarcodeCameraBarComponent {
+    camera = inject(BarcodeCameraService);
+    destroyRef = inject(DestroyRef);
+    videoRef = viewChild("video");
+    label = input("Escanear con cámara");
+    /** Texto visible junto al icono cuando `withLabel` está activo. */
+    text = input("Cámara");
+    /** Muestra texto junto al icono en vez de un botón solo-icono. */
+    withLabel = input(false);
+    /** Oculta el botón cuando otro componente abre la cámara por nosotros. */
+    showTrigger = input(true);
+    /** Cambiar el token abre la cámara (usado por el icono del topbar). */
+    openToken = 0;
+    supported = this.camera.supported;
+    open = signal(false);
+    starting = signal(false);
+    error = signal(null);
+    scanned = new EventEmitter();
+    stopCamera = null;
+    constructor() {
+        this.destroyRef.onDestroy(() => this.stop());
+    }
+    ngOnChanges(changes) {
+        const token = changes["openToken"];
+        if (token && !token.firstChange && this.openToken > 0)
+            this.start();
+    }
+    start() {
+        if (this.open())
+            return;
+        if (!this.supported()) {
+            this.error.set(this.messageFor(new Error("unsupported")));
+            this.open.set(true);
+            return;
+        }
+        this.open.set(true);
+        this.error.set(null);
+        this.starting.set(true);
+        setTimeout(() => void this.attach(), 0);
+    }
+    close() {
+        this.stop();
+        this.open.set(false);
+        this.starting.set(false);
+    }
+    closeWhenHidden() {
+        if (this.open() && document.visibilityState === "hidden")
+            this.close();
+    }
+    async attach(attempt = 0) {
+        if (!this.open())
+            return;
+        const video = this.videoRef()?.nativeElement;
+        if (!video) {
+            if (attempt < 10)
+                setTimeout(() => void this.attach(attempt + 1), 30);
+            return;
+        }
+        try {
+            const stop = await this.camera.start(video, (code) => this.onCode(code));
+            // Si cerraron el panel mientras se pedía permiso, apagamos de inmediato.
+            if (!this.open()) {
+                stop();
+                return;
+            }
+            this.stopCamera = stop;
+            this.starting.set(false);
+        }
+        catch (error) {
+            this.starting.set(false);
+            this.error.set(this.messageFor(error));
+        }
+    }
+    onCode(code) {
+        const value = code.trim();
+        if (!value)
+            return;
+        if (typeof navigator !== "undefined" && "vibrate" in navigator) {
+            try {
+                navigator.vibrate(40);
+            }
+            catch {
+                // Dispositivo sin vibración.
+            }
+        }
+        this.scanned.emit(value);
+        this.close();
+    }
+    stop() {
+        this.stopCamera?.();
+        this.stopCamera = null;
+    }
+    messageFor(error) {
+        const name = error?.name ?? "";
+        if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+            return "Permiso de cámara denegado. Habilítalo en el navegador o escribe el código a mano.";
+        }
+        if (name === "NotFoundError" || name === "DevicesNotFoundError") {
+            return "No se encontró una cámara disponible en este dispositivo.";
+        }
+        if (name === "NotReadableError" || name === "TrackStartError") {
+            return "La cámara está siendo usada por otra aplicación. Ciérrala e intenta de nuevo.";
+        }
+        if (error?.message === "unsupported" || !this.supported()) {
+            return "Este navegador no puede leer códigos con la cámara. Usa la pistola o escribe el código a mano.";
+        }
+        return "No pudimos abrir la cámara. Intenta de nuevo o escribe el código a mano.";
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: BarcodeCameraBarComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "19.2.25", type: BarcodeCameraBarComponent, isStandalone: true, selector: "app-barcode-camera-bar", inputs: { label: { classPropertyName: "label", publicName: "label", isSignal: true, isRequired: false, transformFunction: null }, text: { classPropertyName: "text", publicName: "text", isSignal: true, isRequired: false, transformFunction: null }, withLabel: { classPropertyName: "withLabel", publicName: "withLabel", isSignal: true, isRequired: false, transformFunction: null }, showTrigger: { classPropertyName: "showTrigger", publicName: "showTrigger", isSignal: true, isRequired: false, transformFunction: null }, openToken: { classPropertyName: "openToken", publicName: "openToken", isSignal: false, isRequired: false, transformFunction: null } }, outputs: { scanned: "scanned" }, host: { listeners: { "document:visibilitychange": "closeWhenHidden()" } }, viewQueries: [{ propertyName: "videoRef", first: true, predicate: ["video"], descendants: true, isSignal: true }], usesOnChanges: true, ngImport: i0, template: "@if (showTrigger()) {\n  <button\n    type=\"button\"\n    class=\"icon-button barcode-camera-trigger\"\n    [class.barcode-camera-trigger--labeled]=\"withLabel()\"\n    [class.barcode-camera-trigger--unsupported]=\"!supported()\"\n    [disabled]=\"!supported()\"\n    [title]=\"supported() ? label() : 'C\u00E1mara no disponible en este navegador'\"\n    [attr.aria-label]=\"supported() ? label() : 'C\u00E1mara no disponible en este navegador'\"\n    (click)=\"start()\"\n  >\n    <i class=\"pi pi-camera\" aria-hidden=\"true\"></i>\n    @if (withLabel()) {\n      <span>{{ text() }}</span>\n    }\n  </button>\n}\n\n@if (open()) {\n  <div class=\"dialog-backdrop barcode-camera-backdrop\" (click)=\"close()\">\n    <section\n      class=\"barcode-camera-panel\"\n      role=\"dialog\"\n      aria-modal=\"true\"\n      aria-label=\"Escanear c\u00F3digo con la c\u00E1mara\"\n      (click)=\"$event.stopPropagation()\"\n    >\n      <div class=\"barcode-camera-heading\">\n        <div>\n          <p class=\"eyebrow\">LECTOR DE C\u00D3DIGOS</p>\n          <strong>Apunta al c\u00F3digo de barras</strong>\n        </div>\n        <button type=\"button\" class=\"icon-button\" (click)=\"close()\" aria-label=\"Cerrar c\u00E1mara\">\n          <i class=\"pi pi-times\"></i>\n        </button>\n      </div>\n\n      <div class=\"barcode-camera-view\">\n        <video #video playsinline muted></video>\n        <div class=\"barcode-camera-frame\" aria-hidden=\"true\"><span></span></div>\n        @if (starting()) {\n          <div class=\"barcode-camera-overlay\">\n            <i class=\"pi pi-spin pi-spinner\"></i><span>Abriendo c\u00E1mara\u2026</span>\n          </div>\n        }\n      </div>\n\n      @if (error(); as message) {\n        <p class=\"barcode-camera-message barcode-camera-message--error\" role=\"alert\">\n          <i class=\"pi pi-exclamation-circle\"></i>{{ message }}\n        </p>\n      } @else {\n        <p class=\"barcode-camera-message\">\n          <i class=\"pi pi-info-circle\"></i> La c\u00E1mara se apaga al detectar el c\u00F3digo.\n        </p>\n      }\n\n      <div class=\"barcode-camera-actions\">\n        <button type=\"button\" class=\"button button-secondary\" (click)=\"close()\">\n          Escribir el c\u00F3digo a mano\n        </button>\n      </div>\n    </section>\n  </div>\n}\n", styles: [":host{display:inline-flex}.barcode-camera-trigger{display:grid;width:34px;height:34px;place-items:center;padding:0;border:1px solid rgba(30,42,36,.3);border-radius:10px;color:#dce5df;background:#0d1310;cursor:pointer;transition:color .18s,border-color .18s,background .18s}.barcode-camera-trigger:hover:not(:disabled){color:#5fa98c;border-color:#1e2a247a;background:#111a15}.barcode-camera-trigger:focus-visible{outline:2px solid #5FA98C;outline-offset:2px}.barcode-camera-trigger--unsupported{color:#a6b3ab;cursor:not-allowed;background:#0d1310}.barcode-camera-trigger i{font-size:14px}.barcode-camera-trigger--labeled{display:inline-flex;width:auto;height:40px;min-height:40px;align-items:center;justify-content:center;gap:7px;padding:0 11px;border-radius:10px;font:inherit;font-size:11px;font-weight:600;white-space:nowrap}.barcode-camera-trigger--labeled i{font-size:13px}.barcode-camera-backdrop{align-items:center;justify-content:center}.barcode-camera-panel{width:min(430px,calc(100vw - 28px));overflow:hidden;border:1px solid rgba(30,42,36,.28);border-radius:16px;background:#0d1310;box-shadow:0 24px 60px #0000006b}.barcode-camera-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 17px 12px;border-bottom:1px solid rgba(30,42,36,.28)}.barcode-camera-heading .eyebrow{margin:0 0 3px;color:#a6b3ab;font-size:8px;letter-spacing:.7px}.barcode-camera-heading strong{color:#dce5df;font-size:13px;font-weight:650}.barcode-camera-view{position:relative;height:clamp(96px,16vh,150px);overflow:hidden;background:#0a0f0c}.barcode-camera-view video{display:block;width:100%;height:100%;object-fit:cover}.barcode-camera-frame{position:absolute;inset:12px 18px;border:1px solid rgba(255,255,255,.12);border-radius:8px;pointer-events:none}.barcode-camera-frame:before,.barcode-camera-frame:after{position:absolute;width:16px;height:16px;border:2px solid rgba(242,196,107,.32);content:\"\"}.barcode-camera-frame:before{top:-1px;left:-1px;border-right:0;border-bottom:0;border-radius:8px 0 0}.barcode-camera-frame:after{right:-1px;bottom:-1px;border-top:0;border-left:0;border-radius:0 0 8px}.barcode-camera-frame span{position:absolute;top:50%;right:10px;left:10px;height:1px;background:linear-gradient(90deg,transparent,#276650,transparent);box-shadow:0 0 10px #000000a6;animation:barcode-scan-line 2.4s ease-in-out infinite}@keyframes barcode-scan-line{0%,to{transform:translateY(-38px);opacity:.45}50%{transform:translateY(38px);opacity:1}}.barcode-camera-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;color:#f3f6f4;background:#27665073;font-size:10px}.barcode-camera-message{display:flex;align-items:flex-start;gap:7px;margin:0;padding:11px 17px;color:#dce5df;font-size:9px;line-height:1.5}.barcode-camera-message i{margin-top:1px;color:#a6b3ab;font-size:10px}.barcode-camera-message--error,.barcode-camera-message--error i{color:#f08a7e}.barcode-camera-actions{display:flex;justify-content:flex-end;padding:0 17px 16px}@media(max-width:900px){.barcode-camera-trigger{width:44px;height:44px}.barcode-camera-trigger--labeled{width:auto;height:44px;padding:0 12px}}@media(max-width:640px){.barcode-camera-backdrop{align-items:flex-end;padding:0}.barcode-camera-panel{width:100%;padding-bottom:env(safe-area-inset-bottom);border-radius:20px 20px 0 0}.barcode-camera-view{height:clamp(110px,20vh,170px)}.barcode-camera-actions .button{min-height:46px;flex:1}}@media(prefers-reduced-motion:reduce){.barcode-camera-frame span{animation:none}}\n"], changeDetection: i0.ChangeDetectionStrategy.OnPush });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: BarcodeCameraBarComponent, decorators: [{
+            type: Component,
+            args: [{ selector: "app-barcode-camera-bar", standalone: true, changeDetection: ChangeDetectionStrategy.OnPush, template: "@if (showTrigger()) {\n  <button\n    type=\"button\"\n    class=\"icon-button barcode-camera-trigger\"\n    [class.barcode-camera-trigger--labeled]=\"withLabel()\"\n    [class.barcode-camera-trigger--unsupported]=\"!supported()\"\n    [disabled]=\"!supported()\"\n    [title]=\"supported() ? label() : 'C\u00E1mara no disponible en este navegador'\"\n    [attr.aria-label]=\"supported() ? label() : 'C\u00E1mara no disponible en este navegador'\"\n    (click)=\"start()\"\n  >\n    <i class=\"pi pi-camera\" aria-hidden=\"true\"></i>\n    @if (withLabel()) {\n      <span>{{ text() }}</span>\n    }\n  </button>\n}\n\n@if (open()) {\n  <div class=\"dialog-backdrop barcode-camera-backdrop\" (click)=\"close()\">\n    <section\n      class=\"barcode-camera-panel\"\n      role=\"dialog\"\n      aria-modal=\"true\"\n      aria-label=\"Escanear c\u00F3digo con la c\u00E1mara\"\n      (click)=\"$event.stopPropagation()\"\n    >\n      <div class=\"barcode-camera-heading\">\n        <div>\n          <p class=\"eyebrow\">LECTOR DE C\u00D3DIGOS</p>\n          <strong>Apunta al c\u00F3digo de barras</strong>\n        </div>\n        <button type=\"button\" class=\"icon-button\" (click)=\"close()\" aria-label=\"Cerrar c\u00E1mara\">\n          <i class=\"pi pi-times\"></i>\n        </button>\n      </div>\n\n      <div class=\"barcode-camera-view\">\n        <video #video playsinline muted></video>\n        <div class=\"barcode-camera-frame\" aria-hidden=\"true\"><span></span></div>\n        @if (starting()) {\n          <div class=\"barcode-camera-overlay\">\n            <i class=\"pi pi-spin pi-spinner\"></i><span>Abriendo c\u00E1mara\u2026</span>\n          </div>\n        }\n      </div>\n\n      @if (error(); as message) {\n        <p class=\"barcode-camera-message barcode-camera-message--error\" role=\"alert\">\n          <i class=\"pi pi-exclamation-circle\"></i>{{ message }}\n        </p>\n      } @else {\n        <p class=\"barcode-camera-message\">\n          <i class=\"pi pi-info-circle\"></i> La c\u00E1mara se apaga al detectar el c\u00F3digo.\n        </p>\n      }\n\n      <div class=\"barcode-camera-actions\">\n        <button type=\"button\" class=\"button button-secondary\" (click)=\"close()\">\n          Escribir el c\u00F3digo a mano\n        </button>\n      </div>\n    </section>\n  </div>\n}\n", styles: [":host{display:inline-flex}.barcode-camera-trigger{display:grid;width:34px;height:34px;place-items:center;padding:0;border:1px solid rgba(30,42,36,.3);border-radius:10px;color:#dce5df;background:#0d1310;cursor:pointer;transition:color .18s,border-color .18s,background .18s}.barcode-camera-trigger:hover:not(:disabled){color:#5fa98c;border-color:#1e2a247a;background:#111a15}.barcode-camera-trigger:focus-visible{outline:2px solid #5FA98C;outline-offset:2px}.barcode-camera-trigger--unsupported{color:#a6b3ab;cursor:not-allowed;background:#0d1310}.barcode-camera-trigger i{font-size:14px}.barcode-camera-trigger--labeled{display:inline-flex;width:auto;height:40px;min-height:40px;align-items:center;justify-content:center;gap:7px;padding:0 11px;border-radius:10px;font:inherit;font-size:11px;font-weight:600;white-space:nowrap}.barcode-camera-trigger--labeled i{font-size:13px}.barcode-camera-backdrop{align-items:center;justify-content:center}.barcode-camera-panel{width:min(430px,calc(100vw - 28px));overflow:hidden;border:1px solid rgba(30,42,36,.28);border-radius:16px;background:#0d1310;box-shadow:0 24px 60px #0000006b}.barcode-camera-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 17px 12px;border-bottom:1px solid rgba(30,42,36,.28)}.barcode-camera-heading .eyebrow{margin:0 0 3px;color:#a6b3ab;font-size:8px;letter-spacing:.7px}.barcode-camera-heading strong{color:#dce5df;font-size:13px;font-weight:650}.barcode-camera-view{position:relative;height:clamp(96px,16vh,150px);overflow:hidden;background:#0a0f0c}.barcode-camera-view video{display:block;width:100%;height:100%;object-fit:cover}.barcode-camera-frame{position:absolute;inset:12px 18px;border:1px solid rgba(255,255,255,.12);border-radius:8px;pointer-events:none}.barcode-camera-frame:before,.barcode-camera-frame:after{position:absolute;width:16px;height:16px;border:2px solid rgba(242,196,107,.32);content:\"\"}.barcode-camera-frame:before{top:-1px;left:-1px;border-right:0;border-bottom:0;border-radius:8px 0 0}.barcode-camera-frame:after{right:-1px;bottom:-1px;border-top:0;border-left:0;border-radius:0 0 8px}.barcode-camera-frame span{position:absolute;top:50%;right:10px;left:10px;height:1px;background:linear-gradient(90deg,transparent,#276650,transparent);box-shadow:0 0 10px #000000a6;animation:barcode-scan-line 2.4s ease-in-out infinite}@keyframes barcode-scan-line{0%,to{transform:translateY(-38px);opacity:.45}50%{transform:translateY(38px);opacity:1}}.barcode-camera-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;color:#f3f6f4;background:#27665073;font-size:10px}.barcode-camera-message{display:flex;align-items:flex-start;gap:7px;margin:0;padding:11px 17px;color:#dce5df;font-size:9px;line-height:1.5}.barcode-camera-message i{margin-top:1px;color:#a6b3ab;font-size:10px}.barcode-camera-message--error,.barcode-camera-message--error i{color:#f08a7e}.barcode-camera-actions{display:flex;justify-content:flex-end;padding:0 17px 16px}@media(max-width:900px){.barcode-camera-trigger{width:44px;height:44px}.barcode-camera-trigger--labeled{width:auto;height:44px;padding:0 12px}}@media(max-width:640px){.barcode-camera-backdrop{align-items:flex-end;padding:0}.barcode-camera-panel{width:100%;padding-bottom:env(safe-area-inset-bottom);border-radius:20px 20px 0 0}.barcode-camera-view{height:clamp(110px,20vh,170px)}.barcode-camera-actions .button{min-height:46px;flex:1}}@media(prefers-reduced-motion:reduce){.barcode-camera-frame span{animation:none}}\n"] }]
+        }], ctorParameters: () => [], propDecorators: { openToken: [{
+                type: Input
+            }], scanned: [{
+                type: Output
+            }], closeWhenHidden: [{
+                type: HostListener,
+                args: ["document:visibilitychange"]
+            }] } });
+
+class BarcodeConfigDialogComponent {
+    configService = inject(BarcodeConfigService);
+    scannerService = inject(BarcodeScannerService);
+    destroyRef = inject(DestroyRef);
+    visible = false;
+    visibleChange = new EventEmitter();
+    config = this.configService.config;
+    sensitivities = BARCODE_SENSITIVITIES;
+    sensitivity = computed(() => this.configService.sensitivity());
+    testCode = signal(null);
+    statusLabel = computed(() => {
+        switch (this.scannerService.state()) {
+            case "active":
+                return "Pistola activa · escaneo detectado hace poco";
+            case "configured":
+                return "Configurada · sin actividad reciente";
+            case "off":
+                return "Captura global desactivada";
+            default:
+                return "Sin actividad todavía";
+        }
+    });
+    statusTone = computed(() => this.scannerService.state());
+    constructor() {
+        this.scannerService.scans$
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe((scan) => {
+            if (this.visible)
+                this.testCode.set(scan.code);
+        });
+    }
+    ngOnChanges(changes) {
+        if (!changes["visible"])
+            return;
+        // Mientras el diálogo está abierto, la prueba no ejecuta acciones de la página.
+        this.scannerService.setDispatchSuspended(this.visible);
+        if (!this.visible)
+            this.testCode.set(null);
+    }
+    ngOnDestroy() {
+        this.scannerService.setDispatchSuspended(false);
+    }
+    update(patch) {
+        this.configService.update(patch);
+    }
+    updateTerminator(value) {
+        this.update({ terminator: value });
+    }
+    setSensitivity(value) {
+        this.configService.applySensitivity(value);
+    }
+    reset() {
+        this.configService.reset();
+        this.testCode.set(null);
+    }
+    close() {
+        this.visibleChange.emit(false);
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: BarcodeConfigDialogComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "19.2.25", type: BarcodeConfigDialogComponent, isStandalone: true, selector: "app-barcode-config-dialog", inputs: { visible: "visible" }, outputs: { visibleChange: "visibleChange" }, usesOnChanges: true, ngImport: i0, template: "@if (visible) {\n  <div class=\"dialog-backdrop\" (click)=\"close()\">\n    <section\n      class=\"form-dialog barcode-config-dialog\"\n      role=\"dialog\"\n      aria-modal=\"true\"\n      aria-labelledby=\"barcode-config-title\"\n      (click)=\"$event.stopPropagation()\"\n    >\n      <div class=\"dialog-heading\">\n        <div>\n          <p class=\"eyebrow\">LECTOR DE C\u00D3DIGOS</p>\n          <h2 id=\"barcode-config-title\">Pistola de c\u00F3digos</h2>\n        </div>\n        <button type=\"button\" class=\"icon-button\" (click)=\"close()\" aria-label=\"Cerrar configuraci\u00F3n\">\n          <i class=\"pi pi-times\"></i>\n        </button>\n      </div>\n\n      <div class=\"barcode-config-body\">\n        <div class=\"barcode-config-status barcode-config-status--{{ statusTone() }}\">\n          <span class=\"barcode-config-dot\" aria-hidden=\"true\"></span>\n          <span>{{ statusLabel() }}</span>\n        </div>\n\n        <div class=\"barcode-config-test\" [class.barcode-config-test--ok]=\"testCode()\">\n          <i class=\"pi\" [class.pi-check-circle]=\"testCode()\" [class.pi-barcode]=\"!testCode()\" aria-hidden=\"true\"></i>\n          @if (testCode(); as code) {\n            <span>C\u00F3digo detectado: <strong>{{ code }}</strong></span>\n          } @else {\n            <span>Escanea un c\u00F3digo aqu\u00ED para probar la conexi\u00F3n.</span>\n          }\n        </div>\n\n        <ol class=\"barcode-config-steps\">\n          <li>Conecta la pistola por USB o empareja el Bluetooth en el sistema.</li>\n          <li>Config\u00FArala en <strong>modo teclado (HID)</strong>, no en modo serial/COM.</li>\n          <li>Escanea desde cualquier pantalla: no necesitas hacer clic en un campo.</li>\n        </ol>\n\n        <label class=\"barcode-config-toggle\">\n          <input\n            type=\"checkbox\"\n            [ngModel]=\"config().enabled\"\n            (ngModelChange)=\"update({ enabled: $event })\"\n          />\n          <span>\n            <strong>Captura global activa</strong>\n            <small>Detecta la pistola aunque el foco est\u00E9 en otro campo.</small>\n          </span>\n        </label>\n\n        <div class=\"barcode-config-grid\">\n          <label class=\"form-field\">\n            <span>Sensibilidad</span>\n            <select [ngModel]=\"sensitivity()\" (ngModelChange)=\"setSensitivity($event)\">\n              @for (preset of sensitivities; track preset.value) {\n                <option [value]=\"preset.value\">{{ preset.label }}</option>\n              }\n            </select>\n          </label>\n\n          <label class=\"form-field\">\n            <span>Terminador</span>\n            <select [ngModel]=\"config().terminator\" (ngModelChange)=\"updateTerminator($event)\">\n              <option value=\"any\">Enter o Tab</option>\n              <option value=\"enter\">Solo Enter</option>\n              <option value=\"tab\">Solo Tab</option>\n            </select>\n          </label>\n\n          <label class=\"form-field\">\n            <span>Prefijo (opcional)</span>\n            <input\n              [ngModel]=\"config().prefix\"\n              (ngModelChange)=\"update({ prefix: $event })\"\n              maxlength=\"16\"\n              placeholder=\"Ej. ]C1\"\n              data-barcode-ignore\n            />\n          </label>\n\n          <label class=\"form-field\">\n            <span>Sufijo (opcional)</span>\n            <input\n              [ngModel]=\"config().suffix\"\n              (ngModelChange)=\"update({ suffix: $event })\"\n              maxlength=\"16\"\n              placeholder=\"Ej. \\r\\n\"\n              data-barcode-ignore\n            />\n          </label>\n        </div>\n\n        <div class=\"barcode-config-checks\">\n          <label class=\"barcode-config-toggle barcode-config-toggle--compact\">\n            <input type=\"checkbox\" [ngModel]=\"config().beep\" (ngModelChange)=\"update({ beep: $event })\" />\n            <span><strong>Sonido al escanear</strong><small>Tono corto de confirmaci\u00F3n.</small></span>\n          </label>\n          <label class=\"barcode-config-toggle barcode-config-toggle--compact\">\n            <input type=\"checkbox\" [ngModel]=\"config().vibrate\" (ngModelChange)=\"update({ vibrate: $event })\" />\n            <span><strong>Vibraci\u00F3n</strong><small>En m\u00F3viles compatibles.</small></span>\n          </label>\n        </div>\n\n        <p class=\"barcode-config-note\">\n          <i class=\"pi pi-info-circle\"></i>\n          El navegador no puede detectar si la pistola est\u00E1 encendida; el estado verde aparece al primer escaneo.\n        </p>\n\n        <div class=\"barcode-config-actions\">\n          <button type=\"button\" class=\"button button-secondary\" (click)=\"reset()\">\n            <i class=\"pi pi-refresh\"></i> Restablecer\n          </button>\n          <button type=\"button\" class=\"button button-primary\" (click)=\"close()\">\n            <i class=\"pi pi-check\"></i> Listo\n          </button>\n        </div>\n      </div>\n    </section>\n  </div>\n}\n", styles: [".barcode-config-dialog{width:min(560px,calc(100vw - 32px))}.barcode-config-body{display:grid;gap:13px;padding:0 21px 21px}.barcode-config-status{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid rgba(30,42,36,.28);border-radius:9px;color:#dce5df;background:#0d1310;font-size:9px;font-weight:600}.barcode-config-dot{width:8px;height:8px;border-radius:50%;background:#111a15;box-shadow:0 0 0 3px #00000057}.barcode-config-status--active{color:#5fa98c;background:#5fa98c21;border-color:#1e2a245c}.barcode-config-status--active .barcode-config-dot{background:#10b98124;box-shadow:0 0 0 3px #2766504f}.barcode-config-status--configured .barcode-config-dot{background:#276650;box-shadow:0 0 0 3px #00000057}.barcode-config-status--off .barcode-config-dot{background:#111a15}.barcode-config-test{display:flex;align-items:center;gap:8px;min-height:44px;padding:11px 13px;border:1px dashed rgba(30,42,36,.38);border-radius:10px;color:#a6b3ab;background:#0d1310;font-size:9px}.barcode-config-test i{color:#a6b3ab;font-size:13px}.barcode-config-test--ok{border-color:#1e2a2475;color:#5fa98c;background:#0d1310}.barcode-config-test--ok i{color:#5fd39b}.barcode-config-test strong{font-weight:700;letter-spacing:.4px}.barcode-config-steps{display:grid;gap:5px;margin:0;padding-left:18px;color:#dce5df;font-size:9px;line-height:1.55}.barcode-config-steps strong{color:#dce5df;font-weight:650}.barcode-config-toggle{display:flex;align-items:flex-start;gap:9px;padding:11px 12px;border:1px solid rgba(30,42,36,.28);border-radius:10px;background:#0d1310;cursor:pointer}.barcode-config-toggle input{width:15px;height:15px;margin-top:1px;accent-color:#DCE5DF}.barcode-config-toggle span{display:flex;flex-direction:column;gap:2px}.barcode-config-toggle strong{color:#dce5df;font-size:9px;font-weight:650}.barcode-config-toggle small{color:#a6b3ab;font-size:8px}.barcode-config-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.barcode-config-grid .form-field{gap:5px;font-size:8px}.barcode-config-grid .form-field input,.barcode-config-grid .form-field select{min-height:36px;padding:8px 9px;font-size:10px}.barcode-config-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.barcode-config-toggle--compact{padding:9px 10px}.barcode-config-note{display:flex;align-items:flex-start;gap:6px;margin:0;color:#a6b3ab;font-size:8px;line-height:1.5}.barcode-config-note i{margin-top:1px;color:#5fa98c;font-size:9px}.barcode-config-actions{display:flex;justify-content:flex-end;gap:8px;padding-top:3px}@media(max-width:640px){.barcode-config-dialog{width:100%}.barcode-config-body{padding:0 18px calc(20px + env(safe-area-inset-bottom))}.barcode-config-grid,.barcode-config-checks{grid-template-columns:1fr}.barcode-config-grid .form-field input,.barcode-config-grid .form-field select{min-height:46px;font-size:15px}.barcode-config-actions .button{min-height:46px;flex:1}}\n"], dependencies: [{ kind: "ngmodule", type: FormsModule }, { kind: "directive", type: i1.NgSelectOption, selector: "option", inputs: ["ngValue", "value"] }, { kind: "directive", type: i1.ɵNgSelectMultipleOption, selector: "option", inputs: ["ngValue", "value"] }, { kind: "directive", type: i1.DefaultValueAccessor, selector: "input:not([type=checkbox])[formControlName],textarea[formControlName],input:not([type=checkbox])[formControl],textarea[formControl],input:not([type=checkbox])[ngModel],textarea[ngModel],[ngDefaultControl]" }, { kind: "directive", type: i1.CheckboxControlValueAccessor, selector: "input[type=checkbox][formControlName],input[type=checkbox][formControl],input[type=checkbox][ngModel]" }, { kind: "directive", type: i1.SelectControlValueAccessor, selector: "select:not([multiple])[formControlName],select:not([multiple])[formControl],select:not([multiple])[ngModel]", inputs: ["compareWith"] }, { kind: "directive", type: i1.NgControlStatus, selector: "[formControlName],[ngModel],[formControl]" }, { kind: "directive", type: i1.MaxLengthValidator, selector: "[maxlength][formControlName],[maxlength][formControl],[maxlength][ngModel]", inputs: ["maxlength"] }, { kind: "directive", type: i1.NgModel, selector: "[ngModel]:not([formControlName]):not([formControl])", inputs: ["name", "disabled", "ngModel", "ngModelOptions"], outputs: ["ngModelChange"], exportAs: ["ngModel"] }], changeDetection: i0.ChangeDetectionStrategy.OnPush });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: BarcodeConfigDialogComponent, decorators: [{
+            type: Component,
+            args: [{ selector: "app-barcode-config-dialog", standalone: true, imports: [FormsModule], changeDetection: ChangeDetectionStrategy.OnPush, template: "@if (visible) {\n  <div class=\"dialog-backdrop\" (click)=\"close()\">\n    <section\n      class=\"form-dialog barcode-config-dialog\"\n      role=\"dialog\"\n      aria-modal=\"true\"\n      aria-labelledby=\"barcode-config-title\"\n      (click)=\"$event.stopPropagation()\"\n    >\n      <div class=\"dialog-heading\">\n        <div>\n          <p class=\"eyebrow\">LECTOR DE C\u00D3DIGOS</p>\n          <h2 id=\"barcode-config-title\">Pistola de c\u00F3digos</h2>\n        </div>\n        <button type=\"button\" class=\"icon-button\" (click)=\"close()\" aria-label=\"Cerrar configuraci\u00F3n\">\n          <i class=\"pi pi-times\"></i>\n        </button>\n      </div>\n\n      <div class=\"barcode-config-body\">\n        <div class=\"barcode-config-status barcode-config-status--{{ statusTone() }}\">\n          <span class=\"barcode-config-dot\" aria-hidden=\"true\"></span>\n          <span>{{ statusLabel() }}</span>\n        </div>\n\n        <div class=\"barcode-config-test\" [class.barcode-config-test--ok]=\"testCode()\">\n          <i class=\"pi\" [class.pi-check-circle]=\"testCode()\" [class.pi-barcode]=\"!testCode()\" aria-hidden=\"true\"></i>\n          @if (testCode(); as code) {\n            <span>C\u00F3digo detectado: <strong>{{ code }}</strong></span>\n          } @else {\n            <span>Escanea un c\u00F3digo aqu\u00ED para probar la conexi\u00F3n.</span>\n          }\n        </div>\n\n        <ol class=\"barcode-config-steps\">\n          <li>Conecta la pistola por USB o empareja el Bluetooth en el sistema.</li>\n          <li>Config\u00FArala en <strong>modo teclado (HID)</strong>, no en modo serial/COM.</li>\n          <li>Escanea desde cualquier pantalla: no necesitas hacer clic en un campo.</li>\n        </ol>\n\n        <label class=\"barcode-config-toggle\">\n          <input\n            type=\"checkbox\"\n            [ngModel]=\"config().enabled\"\n            (ngModelChange)=\"update({ enabled: $event })\"\n          />\n          <span>\n            <strong>Captura global activa</strong>\n            <small>Detecta la pistola aunque el foco est\u00E9 en otro campo.</small>\n          </span>\n        </label>\n\n        <div class=\"barcode-config-grid\">\n          <label class=\"form-field\">\n            <span>Sensibilidad</span>\n            <select [ngModel]=\"sensitivity()\" (ngModelChange)=\"setSensitivity($event)\">\n              @for (preset of sensitivities; track preset.value) {\n                <option [value]=\"preset.value\">{{ preset.label }}</option>\n              }\n            </select>\n          </label>\n\n          <label class=\"form-field\">\n            <span>Terminador</span>\n            <select [ngModel]=\"config().terminator\" (ngModelChange)=\"updateTerminator($event)\">\n              <option value=\"any\">Enter o Tab</option>\n              <option value=\"enter\">Solo Enter</option>\n              <option value=\"tab\">Solo Tab</option>\n            </select>\n          </label>\n\n          <label class=\"form-field\">\n            <span>Prefijo (opcional)</span>\n            <input\n              [ngModel]=\"config().prefix\"\n              (ngModelChange)=\"update({ prefix: $event })\"\n              maxlength=\"16\"\n              placeholder=\"Ej. ]C1\"\n              data-barcode-ignore\n            />\n          </label>\n\n          <label class=\"form-field\">\n            <span>Sufijo (opcional)</span>\n            <input\n              [ngModel]=\"config().suffix\"\n              (ngModelChange)=\"update({ suffix: $event })\"\n              maxlength=\"16\"\n              placeholder=\"Ej. \\r\\n\"\n              data-barcode-ignore\n            />\n          </label>\n        </div>\n\n        <div class=\"barcode-config-checks\">\n          <label class=\"barcode-config-toggle barcode-config-toggle--compact\">\n            <input type=\"checkbox\" [ngModel]=\"config().beep\" (ngModelChange)=\"update({ beep: $event })\" />\n            <span><strong>Sonido al escanear</strong><small>Tono corto de confirmaci\u00F3n.</small></span>\n          </label>\n          <label class=\"barcode-config-toggle barcode-config-toggle--compact\">\n            <input type=\"checkbox\" [ngModel]=\"config().vibrate\" (ngModelChange)=\"update({ vibrate: $event })\" />\n            <span><strong>Vibraci\u00F3n</strong><small>En m\u00F3viles compatibles.</small></span>\n          </label>\n        </div>\n\n        <p class=\"barcode-config-note\">\n          <i class=\"pi pi-info-circle\"></i>\n          El navegador no puede detectar si la pistola est\u00E1 encendida; el estado verde aparece al primer escaneo.\n        </p>\n\n        <div class=\"barcode-config-actions\">\n          <button type=\"button\" class=\"button button-secondary\" (click)=\"reset()\">\n            <i class=\"pi pi-refresh\"></i> Restablecer\n          </button>\n          <button type=\"button\" class=\"button button-primary\" (click)=\"close()\">\n            <i class=\"pi pi-check\"></i> Listo\n          </button>\n        </div>\n      </div>\n    </section>\n  </div>\n}\n", styles: [".barcode-config-dialog{width:min(560px,calc(100vw - 32px))}.barcode-config-body{display:grid;gap:13px;padding:0 21px 21px}.barcode-config-status{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid rgba(30,42,36,.28);border-radius:9px;color:#dce5df;background:#0d1310;font-size:9px;font-weight:600}.barcode-config-dot{width:8px;height:8px;border-radius:50%;background:#111a15;box-shadow:0 0 0 3px #00000057}.barcode-config-status--active{color:#5fa98c;background:#5fa98c21;border-color:#1e2a245c}.barcode-config-status--active .barcode-config-dot{background:#10b98124;box-shadow:0 0 0 3px #2766504f}.barcode-config-status--configured .barcode-config-dot{background:#276650;box-shadow:0 0 0 3px #00000057}.barcode-config-status--off .barcode-config-dot{background:#111a15}.barcode-config-test{display:flex;align-items:center;gap:8px;min-height:44px;padding:11px 13px;border:1px dashed rgba(30,42,36,.38);border-radius:10px;color:#a6b3ab;background:#0d1310;font-size:9px}.barcode-config-test i{color:#a6b3ab;font-size:13px}.barcode-config-test--ok{border-color:#1e2a2475;color:#5fa98c;background:#0d1310}.barcode-config-test--ok i{color:#5fd39b}.barcode-config-test strong{font-weight:700;letter-spacing:.4px}.barcode-config-steps{display:grid;gap:5px;margin:0;padding-left:18px;color:#dce5df;font-size:9px;line-height:1.55}.barcode-config-steps strong{color:#dce5df;font-weight:650}.barcode-config-toggle{display:flex;align-items:flex-start;gap:9px;padding:11px 12px;border:1px solid rgba(30,42,36,.28);border-radius:10px;background:#0d1310;cursor:pointer}.barcode-config-toggle input{width:15px;height:15px;margin-top:1px;accent-color:#DCE5DF}.barcode-config-toggle span{display:flex;flex-direction:column;gap:2px}.barcode-config-toggle strong{color:#dce5df;font-size:9px;font-weight:650}.barcode-config-toggle small{color:#a6b3ab;font-size:8px}.barcode-config-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.barcode-config-grid .form-field{gap:5px;font-size:8px}.barcode-config-grid .form-field input,.barcode-config-grid .form-field select{min-height:36px;padding:8px 9px;font-size:10px}.barcode-config-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.barcode-config-toggle--compact{padding:9px 10px}.barcode-config-note{display:flex;align-items:flex-start;gap:6px;margin:0;color:#a6b3ab;font-size:8px;line-height:1.5}.barcode-config-note i{margin-top:1px;color:#5fa98c;font-size:9px}.barcode-config-actions{display:flex;justify-content:flex-end;gap:8px;padding-top:3px}@media(max-width:640px){.barcode-config-dialog{width:100%}.barcode-config-body{padding:0 18px calc(20px + env(safe-area-inset-bottom))}.barcode-config-grid,.barcode-config-checks{grid-template-columns:1fr}.barcode-config-grid .form-field input,.barcode-config-grid .form-field select{min-height:46px;font-size:15px}.barcode-config-actions .button{min-height:46px;flex:1}}\n"] }]
+        }], ctorParameters: () => [], propDecorators: { visible: [{
+                type: Input
+            }], visibleChange: [{
+                type: Output
+            }] } });
+
+/**
+ * Ventanas compartidas de escaneo. Se montan en la raíz del shell (no dentro
+ * del topbar) para que la cámara y el diálogo queden por encima de la barra
+ * móvil y de cualquier otro contexto de apilado.
+ */
+class BarcodeOverlaysComponent {
+    dispatcher = inject(BarcodeDispatcherService);
+    notifications = inject(NotificationService);
+    tools = inject(BarcodeToolsService);
+    /** La cámara del header entrega el código al contexto activo. */
+    onCameraScanned(code) {
+        const handled = this.dispatcher.dispatch({
+            code,
+            source: "camera",
+            at: Date.now(),
+        });
+        if (!handled) {
+            this.notifications.info("Código escaneado", `${code} · abre la pantalla donde quieras usarlo.`);
+        }
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: BarcodeOverlaysComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "14.0.0", version: "19.2.25", type: BarcodeOverlaysComponent, isStandalone: true, selector: "app-barcode-overlays", ngImport: i0, template: "<app-barcode-camera-bar\n  [showTrigger]=\"false\"\n  [openToken]=\"tools.cameraToken()\"\n  label=\"Escanear con la c\u00E1mara\"\n  (scanned)=\"onCameraScanned($event)\"\n/>\n\n<app-barcode-config-dialog\n  [visible]=\"tools.configOpen()\"\n  (visibleChange)=\"tools.setConfigOpen($event)\"\n/>\n", dependencies: [{ kind: "component", type: BarcodeCameraBarComponent, selector: "app-barcode-camera-bar", inputs: ["label", "text", "withLabel", "showTrigger", "openToken"], outputs: ["scanned"] }, { kind: "component", type: BarcodeConfigDialogComponent, selector: "app-barcode-config-dialog", inputs: ["visible"], outputs: ["visibleChange"] }], changeDetection: i0.ChangeDetectionStrategy.OnPush });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: BarcodeOverlaysComponent, decorators: [{
+            type: Component,
+            args: [{ selector: "app-barcode-overlays", standalone: true, imports: [BarcodeCameraBarComponent, BarcodeConfigDialogComponent], changeDetection: ChangeDetectionStrategy.OnPush, template: "<app-barcode-camera-bar\n  [showTrigger]=\"false\"\n  [openToken]=\"tools.cameraToken()\"\n  label=\"Escanear con la c\u00E1mara\"\n  (scanned)=\"onCameraScanned($event)\"\n/>\n\n<app-barcode-config-dialog\n  [visible]=\"tools.configOpen()\"\n  (visibleChange)=\"tools.setConfigOpen($event)\"\n/>\n" }]
+        }] });
+
+const STORAGE_KEY = "nemkit.barcode.banner.v1";
+/**
+ * Aviso descartable que hace visible el escaneo (pistola o cámara). Aparece una
+ * sola vez por navegador y desaparece cuando el escáner ya está en uso.
+ */
+class BarcodeDiscoveryBannerComponent {
+    scanner = inject(BarcodeScannerService);
+    tools = inject(BarcodeToolsService);
+    dismissed = signal(this.readDismissed());
+    /** El banner sobra si la pistola ya está activa o configurada. */
+    scannerReady = computed(() => {
+        const state = this.scanner.state();
+        return state === "active" || state === "configured";
+    });
+    visible = computed(() => !this.dismissed() && !this.scannerReady());
+    testCamera() {
+        this.tools.requestCamera();
+    }
+    openConfig() {
+        this.tools.openConfig();
+    }
+    dismiss() {
+        this.dismissed.set(true);
+        try {
+            localStorage.setItem(STORAGE_KEY, "dismissed");
+        }
+        catch {
+            // Almacenamiento no disponible (modo privado): se oculta solo en memoria.
+        }
+    }
+    readDismissed() {
+        try {
+            return localStorage.getItem(STORAGE_KEY) === "dismissed";
+        }
+        catch {
+            return false;
+        }
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: BarcodeDiscoveryBannerComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "19.2.25", type: BarcodeDiscoveryBannerComponent, isStandalone: true, selector: "app-barcode-discovery-banner", ngImport: i0, template: "@if (visible()) {\n  <section class=\"barcode-discovery\" role=\"region\" aria-label=\"Escaneo con pistola o c\u00E1mara\">\n    <span class=\"barcode-discovery__icon\" aria-hidden=\"true\"><i class=\"pi pi-barcode\"></i></span>\n    <div class=\"barcode-discovery__copy\">\n      <strong>Escanea con pistola o c\u00E1mara</strong>\n      <span>Funciona en Ventas, Compras, Productos y Movimientos.</span>\n    </div>\n    <div class=\"barcode-discovery__actions\">\n      <button type=\"button\" class=\"button button-primary button-small\" (click)=\"testCamera()\">\n        <i class=\"pi pi-camera\"></i> Probar c\u00E1mara\n      </button>\n      <button type=\"button\" class=\"button button-secondary button-small\" (click)=\"openConfig()\">\n        <i class=\"pi pi-sliders-h\"></i> Configurar pistola\n      </button>\n      <button\n        type=\"button\"\n        class=\"button button-secondary button-small barcode-discovery__dismiss\"\n        (click)=\"dismiss()\"\n        aria-label=\"Cerrar aviso de escaneo\"\n      >\n        Entendido\n      </button>\n    </div>\n  </section>\n}\n", styles: [":host{display:block}.barcode-discovery{display:flex;align-items:center;gap:14px;margin:0 42px 4px;padding:12px 16px;border:1px solid var(--deploy-primary-50, rgba(95, 169, 140, .35));border-radius:14px;background:linear-gradient(180deg,#0d1310,#0d1310);box-shadow:var(--deploy-shadow-sm, 0 4px 18px rgba(0, 0, 0, .22))}.barcode-discovery__icon{display:inline-flex;width:34px;height:34px;flex:0 0 34px;align-items:center;justify-content:center;border-radius:10px;background:#276650;color:#f3f6f4;font-size:15px}.barcode-discovery__copy{display:flex;min-width:0;flex:1 1 auto;flex-direction:column;gap:2px}.barcode-discovery__copy strong{color:#f3f6f4;font-size:13px;font-weight:650;letter-spacing:-.2px}.barcode-discovery__copy span{color:#dce5df;font-size:11px}.barcode-discovery__actions{display:flex;flex:0 0 auto;align-items:center;gap:8px}.barcode-discovery__dismiss{color:#dce5df}@media(max-width:900px){.barcode-discovery{margin:0 16px 4px;gap:10px;padding:10px 12px}.barcode-discovery__copy span,.barcode-discovery__actions .button-secondary{display:none}.barcode-discovery__copy strong{font-size:12px}.barcode-discovery__actions .button-small{min-height:32px;padding:0 10px}}@media(max-width:560px){.barcode-discovery{flex-wrap:nowrap}.barcode-discovery__actions .button-primary{display:none}}\n"], changeDetection: i0.ChangeDetectionStrategy.OnPush });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: BarcodeDiscoveryBannerComponent, decorators: [{
+            type: Component,
+            args: [{ selector: "app-barcode-discovery-banner", standalone: true, changeDetection: ChangeDetectionStrategy.OnPush, template: "@if (visible()) {\n  <section class=\"barcode-discovery\" role=\"region\" aria-label=\"Escaneo con pistola o c\u00E1mara\">\n    <span class=\"barcode-discovery__icon\" aria-hidden=\"true\"><i class=\"pi pi-barcode\"></i></span>\n    <div class=\"barcode-discovery__copy\">\n      <strong>Escanea con pistola o c\u00E1mara</strong>\n      <span>Funciona en Ventas, Compras, Productos y Movimientos.</span>\n    </div>\n    <div class=\"barcode-discovery__actions\">\n      <button type=\"button\" class=\"button button-primary button-small\" (click)=\"testCamera()\">\n        <i class=\"pi pi-camera\"></i> Probar c\u00E1mara\n      </button>\n      <button type=\"button\" class=\"button button-secondary button-small\" (click)=\"openConfig()\">\n        <i class=\"pi pi-sliders-h\"></i> Configurar pistola\n      </button>\n      <button\n        type=\"button\"\n        class=\"button button-secondary button-small barcode-discovery__dismiss\"\n        (click)=\"dismiss()\"\n        aria-label=\"Cerrar aviso de escaneo\"\n      >\n        Entendido\n      </button>\n    </div>\n  </section>\n}\n", styles: [":host{display:block}.barcode-discovery{display:flex;align-items:center;gap:14px;margin:0 42px 4px;padding:12px 16px;border:1px solid var(--deploy-primary-50, rgba(95, 169, 140, .35));border-radius:14px;background:linear-gradient(180deg,#0d1310,#0d1310);box-shadow:var(--deploy-shadow-sm, 0 4px 18px rgba(0, 0, 0, .22))}.barcode-discovery__icon{display:inline-flex;width:34px;height:34px;flex:0 0 34px;align-items:center;justify-content:center;border-radius:10px;background:#276650;color:#f3f6f4;font-size:15px}.barcode-discovery__copy{display:flex;min-width:0;flex:1 1 auto;flex-direction:column;gap:2px}.barcode-discovery__copy strong{color:#f3f6f4;font-size:13px;font-weight:650;letter-spacing:-.2px}.barcode-discovery__copy span{color:#dce5df;font-size:11px}.barcode-discovery__actions{display:flex;flex:0 0 auto;align-items:center;gap:8px}.barcode-discovery__dismiss{color:#dce5df}@media(max-width:900px){.barcode-discovery{margin:0 16px 4px;gap:10px;padding:10px 12px}.barcode-discovery__copy span,.barcode-discovery__actions .button-secondary{display:none}.barcode-discovery__copy strong{font-size:12px}.barcode-discovery__actions .button-small{min-height:32px;padding:0 10px}}@media(max-width:560px){.barcode-discovery{flex-wrap:nowrap}.barcode-discovery__actions .button-primary{display:none}}\n"] }]
+        }] });
+
+class ApplicationShellComponent {
+    store = inject(AuthStore);
+    router = inject(Router);
+    limits = inject(LimitsService);
+    product = inject(FOUNDATION_CONFIG).product;
+    navItems = [];
+    mobilePaths = [];
+    showAlerts = false;
+    alertCount = 0;
+    dashboardPath = "/dashboard";
+    alertsPath = "/alerts";
+    profilePath = "/profile";
+    reportPath = "";
+    showBarcodeTools = true;
+    workspaceLabel = "PLATAFORMA";
+    sidebarOpen = signal(false);
+    user = this.store.user;
+    company = this.store.company;
+    today = new Date();
+    get mobileNavItems() {
+        const paths = this.mobilePaths.length
+            ? this.mobilePaths
+            : this.navItems.map((item) => item.path);
+        return this.navItems.filter((item) => paths.includes(item.path)).slice(0, 4);
+    }
+    get currentPage() {
+        const segments = this.router.url.split("/").filter(Boolean);
+        const last = segments[segments.length - 1] ?? "";
+        if (last === "profile")
+            return "Mi perfil";
+        if (last === "feedback")
+            return "Reportar un problema";
+        if (last === "feedback-inbox")
+            return "Reportes de usuarios";
+        return this.navItems.find((item) => item.path.endsWith(last))?.label ?? "Resumen";
+    }
+    get currentRoleLabel() {
+        const role = this.router.url.split("/").filter(Boolean)[0]?.toUpperCase();
+        return this.product.roleLabels[role ?? ""] ?? "Usuario";
+    }
+    get effectiveReportPath() {
+        if (this.reportPath)
+            return this.reportPath;
+        const rolePath = this.dashboardPath.split("/").filter(Boolean)[0];
+        return rolePath ? `/${rolePath}/feedback` : "/foundation/feedback";
+    }
+    toggleSidebar() {
+        this.sidebarOpen.update((isOpen) => !isOpen);
+    }
+    closeSidebar() {
+        this.sidebarOpen.set(false);
+    }
+    closeSidebarWithEscape() {
+        if (this.sidebarOpen())
+            this.closeSidebar();
+    }
+    logout() {
+        const loginPath = this.store.loginPath();
+        this.limits.clear();
+        this.store.clear();
+        this.router.navigateByUrl(loginPath);
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: ApplicationShellComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "19.2.25", type: ApplicationShellComponent, isStandalone: true, selector: "app-application-shell", inputs: { navItems: "navItems", mobilePaths: "mobilePaths", showAlerts: "showAlerts", alertCount: "alertCount", dashboardPath: "dashboardPath", alertsPath: "alertsPath", profilePath: "profilePath", reportPath: "reportPath", showBarcodeTools: "showBarcodeTools", workspaceLabel: "workspaceLabel" }, host: { listeners: { "document:keydown.escape": "closeSidebarWithEscape()" } }, ngImport: i0, template: "<div class=\"app-shell\">\n  @if (sidebarOpen()) {\n    <button\n      class=\"sidebar-backdrop\"\n      aria-label=\"Cerrar men\u00FA\"\n      (click)=\"closeSidebar()\"\n    ></button>\n  }\n\n  <aside\n    id=\"app-sidebar\"\n    class=\"sidebar\"\n    [class.sidebar--open]=\"sidebarOpen()\"\n  >\n    <a [routerLink]=\"dashboardPath\" class=\"brand\" (click)=\"closeSidebar()\">\n      <span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span>\n      <span class=\"brand-copy\"\n        ><strong>{{ company()?.name || \"nemkit\" }}</strong><small>{{ workspaceLabel }}</small></span\n      >\n    </a>\n\n    <div class=\"workspace-label\">ESPACIO DE TRABAJO</div>\n    <nav class=\"side-nav\">\n      @for (item of navItems; track item.path) {\n        <a\n          [routerLink]=\"item.path\"\n          routerLinkActive=\"nav-link--active\"\n          ariaCurrentWhenActive=\"page\"\n          [routerLinkActiveOptions]=\"{ exact: item.path === dashboardPath }\"\n          class=\"nav-link\"\n          (click)=\"closeSidebar()\"\n        >\n          <i [class]=\"item.icon\"></i><span>{{ item.label }}</span>\n          @if (showAlerts && item.path.endsWith(\"/alerts\") && alertCount) {\n            <span class=\"nav-count\">{{ alertCount > 99 ? \"99+\" : alertCount }}</span>\n          }\n        </a>\n      }\n    </nav>\n\n    <div class=\"sidebar-bottom\">\n      <a\n        [routerLink]=\"effectiveReportPath\"\n        routerLinkActive=\"report-link--active\"\n        class=\"report-link\"\n        aria-label=\"Reportar un problema\"\n        (click)=\"closeSidebar()\"\n      >\n        <i class=\"pi pi-flag\"></i><span>Reportar un problema</span>\n      </a>\n      <div class=\"user-row\">\n        <a\n          [routerLink]=\"profilePath\"\n          class=\"user-profile-link\"\n          aria-label=\"Ver y editar mi perfil\"\n          (click)=\"closeSidebar()\"\n        >\n          <span class=\"avatar\">{{\n            (user()?.fullName || user()?.email || \"U\").slice(0, 1).toUpperCase()\n          }}</span>\n          <span class=\"user-copy\"\n            ><strong>{{ user()?.fullName || \"Mi cuenta\" }}</strong\n            ><small>Mi perfil \u00B7 {{ user()?.email }}</small></span\n          >\n        </a>\n        <button\n          class=\"icon-button logout-button\"\n          title=\"Cerrar sesi\u00F3n\"\n          (click)=\"logout()\"\n        >\n          <i class=\"pi pi-sign-out\"></i>\n        </button>\n      </div>\n      <app-backend-status-tag />\n    </div>\n  </aside>\n\n  <main class=\"main-area\">\n    <header class=\"topbar\">\n      <button\n        class=\"icon-button mobile-menu\"\n        [attr.aria-label]=\"sidebarOpen() ? 'Cerrar men\u00FA' : 'Abrir men\u00FA'\"\n        [attr.aria-expanded]=\"sidebarOpen()\"\n        aria-controls=\"app-sidebar\"\n        (click)=\"toggleSidebar()\"\n      >\n        <i class=\"pi pi-bars\"></i>\n      </button>\n      <div class=\"breadcrumb\">\n        <span>{{ workspaceLabel }}</span><i class=\"pi pi-angle-right\"></i\n        ><strong>{{ currentPage }}</strong>\n        <span class=\"role-context-badge\" [attr.aria-label]=\"'Rol activo: ' + currentRoleLabel\">{{ currentRoleLabel }}</span>\n      </div>\n      <div class=\"topbar-actions\">\n        @if (showBarcodeTools) {\n          <app-barcode-status />\n        }\n        <span class=\"today-label\"\n          ><i class=\"pi pi-calendar\"></i>\n          {{ today | date: \"EEEE, d MMMM\" }}</span\n        >\n        @if (showAlerts) {\n          <a [routerLink]=\"alertsPath\" class=\"alert-bell\" [attr.aria-label]=\"alertCount ? alertCount + ' alertas de stock' : 'Alertas de stock'\" title=\"Alertas de stock\">\n            <i class=\"pi pi-bell\"></i>\n            @if (alertCount) { <span>{{ alertCount > 99 ? \"99+\" : alertCount }}</span> }\n          </a>\n        }\n        <a\n          [routerLink]=\"profilePath\"\n          class=\"topbar-avatar\"\n          title=\"Mi perfil\"\n          aria-label=\"Ver y editar mi perfil\"\n        >\n          {{\n            (user()?.fullName || user()?.email || \"U\").slice(0, 1).toUpperCase()\n          }}\n        </a>\n      </div>\n    </header>\n    @if (showBarcodeTools) {\n      <app-barcode-discovery-banner />\n    }\n    <section class=\"page-content\"><router-outlet /></section>\n    <footer class=\"page-footer\">\n      <span>\u00A9 2026 Nemkit</span\n      ><span>Gesti\u00F3n clara. Decisiones seguras.</span>\n    </footer>\n  </main>\n\n  @if (showBarcodeTools) {\n    <app-barcode-overlays />\n  }\n\n  <nav class=\"mobile-tab-bar\" [style.--mobile-nav-count]=\"mobileNavItems.length\" aria-label=\"Navegaci\u00F3n principal\">\n    @for (item of mobileNavItems; track item.path) {\n      <a\n        [routerLink]=\"item.path\"\n        routerLinkActive=\"mobile-tab--active\"\n        ariaCurrentWhenActive=\"page\"\n        [routerLinkActiveOptions]=\"{ exact: item.path === dashboardPath }\"\n        [attr.aria-label]=\"item.label\"\n        (click)=\"closeSidebar()\"\n      >\n        <i [class]=\"item.icon\" aria-hidden=\"true\"></i>\n        <span>{{ item.label }}</span>\n      </a>\n    }\n  </nav>\n</div>\n", dependencies: [{ kind: "ngmodule", type: CommonModule }, { kind: "pipe", type: i1$2.DatePipe, name: "date" }, { kind: "directive", type: RouterOutlet, selector: "router-outlet", inputs: ["name", "routerOutletData"], outputs: ["activate", "deactivate", "attach", "detach"], exportAs: ["outlet"] }, { kind: "directive", type: RouterLink, selector: "[routerLink]", inputs: ["target", "queryParams", "fragment", "queryParamsHandling", "state", "info", "relativeTo", "preserveFragment", "skipLocationChange", "replaceUrl", "routerLink"] }, { kind: "directive", type: RouterLinkActive, selector: "[routerLinkActive]", inputs: ["routerLinkActiveOptions", "ariaCurrentWhenActive", "routerLinkActive"], outputs: ["isActiveChange"], exportAs: ["routerLinkActive"] }, { kind: "component", type: BackendStatusTagComponent, selector: "app-backend-status-tag", inputs: ["compact"] }, { kind: "component", type: BarcodeStatusComponent, selector: "app-barcode-status" }, { kind: "component", type: BarcodeOverlaysComponent, selector: "app-barcode-overlays" }, { kind: "component", type: BarcodeDiscoveryBannerComponent, selector: "app-barcode-discovery-banner" }] });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: ApplicationShellComponent, decorators: [{
+            type: Component,
+            args: [{ selector: "app-application-shell", standalone: true, imports: [
+                        CommonModule,
+                        RouterOutlet,
+                        RouterLink,
+                        RouterLinkActive,
+                        BackendStatusTagComponent,
+                        BarcodeStatusComponent,
+                        BarcodeOverlaysComponent,
+                        BarcodeDiscoveryBannerComponent,
+                    ], template: "<div class=\"app-shell\">\n  @if (sidebarOpen()) {\n    <button\n      class=\"sidebar-backdrop\"\n      aria-label=\"Cerrar men\u00FA\"\n      (click)=\"closeSidebar()\"\n    ></button>\n  }\n\n  <aside\n    id=\"app-sidebar\"\n    class=\"sidebar\"\n    [class.sidebar--open]=\"sidebarOpen()\"\n  >\n    <a [routerLink]=\"dashboardPath\" class=\"brand\" (click)=\"closeSidebar()\">\n      <span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span>\n      <span class=\"brand-copy\"\n        ><strong>{{ company()?.name || \"nemkit\" }}</strong><small>{{ workspaceLabel }}</small></span\n      >\n    </a>\n\n    <div class=\"workspace-label\">ESPACIO DE TRABAJO</div>\n    <nav class=\"side-nav\">\n      @for (item of navItems; track item.path) {\n        <a\n          [routerLink]=\"item.path\"\n          routerLinkActive=\"nav-link--active\"\n          ariaCurrentWhenActive=\"page\"\n          [routerLinkActiveOptions]=\"{ exact: item.path === dashboardPath }\"\n          class=\"nav-link\"\n          (click)=\"closeSidebar()\"\n        >\n          <i [class]=\"item.icon\"></i><span>{{ item.label }}</span>\n          @if (showAlerts && item.path.endsWith(\"/alerts\") && alertCount) {\n            <span class=\"nav-count\">{{ alertCount > 99 ? \"99+\" : alertCount }}</span>\n          }\n        </a>\n      }\n    </nav>\n\n    <div class=\"sidebar-bottom\">\n      <a\n        [routerLink]=\"effectiveReportPath\"\n        routerLinkActive=\"report-link--active\"\n        class=\"report-link\"\n        aria-label=\"Reportar un problema\"\n        (click)=\"closeSidebar()\"\n      >\n        <i class=\"pi pi-flag\"></i><span>Reportar un problema</span>\n      </a>\n      <div class=\"user-row\">\n        <a\n          [routerLink]=\"profilePath\"\n          class=\"user-profile-link\"\n          aria-label=\"Ver y editar mi perfil\"\n          (click)=\"closeSidebar()\"\n        >\n          <span class=\"avatar\">{{\n            (user()?.fullName || user()?.email || \"U\").slice(0, 1).toUpperCase()\n          }}</span>\n          <span class=\"user-copy\"\n            ><strong>{{ user()?.fullName || \"Mi cuenta\" }}</strong\n            ><small>Mi perfil \u00B7 {{ user()?.email }}</small></span\n          >\n        </a>\n        <button\n          class=\"icon-button logout-button\"\n          title=\"Cerrar sesi\u00F3n\"\n          (click)=\"logout()\"\n        >\n          <i class=\"pi pi-sign-out\"></i>\n        </button>\n      </div>\n      <app-backend-status-tag />\n    </div>\n  </aside>\n\n  <main class=\"main-area\">\n    <header class=\"topbar\">\n      <button\n        class=\"icon-button mobile-menu\"\n        [attr.aria-label]=\"sidebarOpen() ? 'Cerrar men\u00FA' : 'Abrir men\u00FA'\"\n        [attr.aria-expanded]=\"sidebarOpen()\"\n        aria-controls=\"app-sidebar\"\n        (click)=\"toggleSidebar()\"\n      >\n        <i class=\"pi pi-bars\"></i>\n      </button>\n      <div class=\"breadcrumb\">\n        <span>{{ workspaceLabel }}</span><i class=\"pi pi-angle-right\"></i\n        ><strong>{{ currentPage }}</strong>\n        <span class=\"role-context-badge\" [attr.aria-label]=\"'Rol activo: ' + currentRoleLabel\">{{ currentRoleLabel }}</span>\n      </div>\n      <div class=\"topbar-actions\">\n        @if (showBarcodeTools) {\n          <app-barcode-status />\n        }\n        <span class=\"today-label\"\n          ><i class=\"pi pi-calendar\"></i>\n          {{ today | date: \"EEEE, d MMMM\" }}</span\n        >\n        @if (showAlerts) {\n          <a [routerLink]=\"alertsPath\" class=\"alert-bell\" [attr.aria-label]=\"alertCount ? alertCount + ' alertas de stock' : 'Alertas de stock'\" title=\"Alertas de stock\">\n            <i class=\"pi pi-bell\"></i>\n            @if (alertCount) { <span>{{ alertCount > 99 ? \"99+\" : alertCount }}</span> }\n          </a>\n        }\n        <a\n          [routerLink]=\"profilePath\"\n          class=\"topbar-avatar\"\n          title=\"Mi perfil\"\n          aria-label=\"Ver y editar mi perfil\"\n        >\n          {{\n            (user()?.fullName || user()?.email || \"U\").slice(0, 1).toUpperCase()\n          }}\n        </a>\n      </div>\n    </header>\n    @if (showBarcodeTools) {\n      <app-barcode-discovery-banner />\n    }\n    <section class=\"page-content\"><router-outlet /></section>\n    <footer class=\"page-footer\">\n      <span>\u00A9 2026 Nemkit</span\n      ><span>Gesti\u00F3n clara. Decisiones seguras.</span>\n    </footer>\n  </main>\n\n  @if (showBarcodeTools) {\n    <app-barcode-overlays />\n  }\n\n  <nav class=\"mobile-tab-bar\" [style.--mobile-nav-count]=\"mobileNavItems.length\" aria-label=\"Navegaci\u00F3n principal\">\n    @for (item of mobileNavItems; track item.path) {\n      <a\n        [routerLink]=\"item.path\"\n        routerLinkActive=\"mobile-tab--active\"\n        ariaCurrentWhenActive=\"page\"\n        [routerLinkActiveOptions]=\"{ exact: item.path === dashboardPath }\"\n        [attr.aria-label]=\"item.label\"\n        (click)=\"closeSidebar()\"\n      >\n        <i [class]=\"item.icon\" aria-hidden=\"true\"></i>\n        <span>{{ item.label }}</span>\n      </a>\n    }\n  </nav>\n</div>\n" }]
+        }], propDecorators: { navItems: [{
+                type: Input,
+                args: [{ required: true }]
+            }], mobilePaths: [{
+                type: Input
+            }], showAlerts: [{
+                type: Input
+            }], alertCount: [{
+                type: Input
+            }], dashboardPath: [{
+                type: Input
+            }], alertsPath: [{
+                type: Input
+            }], profilePath: [{
+                type: Input
+            }], reportPath: [{
+                type: Input
+            }], showBarcodeTools: [{
+                type: Input
+            }], workspaceLabel: [{
+                type: Input
+            }], closeSidebarWithEscape: [{
+                type: HostListener,
+                args: ["document:keydown.escape"]
+            }] } });
+
+/**
+ * Guard EXCLUSIVO del super administrador. A diferencia de `roleGuard`, NO deja
+ * pasar a un ADMIN de empresa: el espacio de plataforma es solo para SUPERADMIN.
+ * - Sin sesión → /login.
+ * - Con sesión pero sin rol SUPERADMIN → a su propio home.
+ */
+const superadminGuard = () => {
+    const store = inject(AuthStore);
+    const router = inject(Router);
+    if (!store.isLoggedIn()) {
+        router.navigateByUrl(store.loginPath());
+        return false;
+    }
+    const roles = store.user()?.roles ?? [];
+    if (!roles.includes("SUPERADMIN")) {
+        router.navigateByUrl(inject(RoleHomeService).homeForRoles(roles));
+        return false;
+    }
+    return true;
+};
+
+/**
+ * Shell del super administrador de plataforma. Menú propio de operación de la
+ * plataforma (usuarios, empresas, logs, reportes), sin las vistas de inventario.
+ */
+class SuperadminShellComponent {
+    navItems = [
+        { path: "/superadmin/dashboard", label: "Resumen", icon: "pi pi-chart-pie" },
+        { path: "/superadmin/users", label: "Usuarios del sistema", icon: "pi pi-users" },
+        { path: "/superadmin/employees", label: "Empleados", icon: "pi pi-id-card" },
+        { path: "/superadmin/companies", label: "Empresas", icon: "pi pi-building" },
+        { path: "/superadmin/feedback-inbox", label: "Reportes de usuarios", icon: "pi pi-inbox" },
+    ];
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: SuperadminShellComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "14.0.0", version: "19.2.25", type: SuperadminShellComponent, isStandalone: true, selector: "app-superadmin-shell", ngImport: i0, template: "<app-application-shell\n    [navItems]=\"navItems\"\n    [dashboardPath]=\"'/superadmin/dashboard'\"\n    [profilePath]=\"'/superadmin/profile'\"\n    [reportPath]=\"'/superadmin/feedback'\"\n    [showAlerts]=\"false\"\n    [showBarcodeTools]=\"false\"\n    [mobilePaths]=\"['/superadmin/dashboard', '/superadmin/users', '/superadmin/employees', '/superadmin/companies', '/superadmin/feedback-inbox']\"\n    workspaceLabel=\"PLATAFORMA\"\n  />\n", dependencies: [{ kind: "component", type: ApplicationShellComponent, selector: "app-application-shell", inputs: ["navItems", "mobilePaths", "showAlerts", "alertCount", "dashboardPath", "alertsPath", "profilePath", "reportPath", "showBarcodeTools", "workspaceLabel"] }] });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: SuperadminShellComponent, decorators: [{
+            type: Component,
+            args: [{ selector: "app-superadmin-shell", standalone: true, imports: [ApplicationShellComponent], template: "<app-application-shell\n    [navItems]=\"navItems\"\n    [dashboardPath]=\"'/superadmin/dashboard'\"\n    [profilePath]=\"'/superadmin/profile'\"\n    [reportPath]=\"'/superadmin/feedback'\"\n    [showAlerts]=\"false\"\n    [showBarcodeTools]=\"false\"\n    [mobilePaths]=\"['/superadmin/dashboard', '/superadmin/users', '/superadmin/employees', '/superadmin/companies', '/superadmin/feedback-inbox']\"\n    workspaceLabel=\"PLATAFORMA\"\n  />\n" }]
+        }] });
+
+const foundationProfileRoutes = [
+    {
+        path: "profile",
+        loadComponent: () => Promise.resolve().then(function () { return profile_component; }).then((module) => module.ProfileComponent),
+    },
+];
+
+const platformRoutes = [
+    {
+        path: "superadmin",
+        canActivate: [superadminGuard],
+        component: SuperadminShellComponent,
+        children: [
+            { path: "", redirectTo: "dashboard", pathMatch: "full" },
+            {
+                path: "dashboard",
+                loadComponent: () => Promise.resolve().then(function () { return superadminDashboard_component; }).then((m) => m.SuperadminDashboardComponent),
+            },
+            {
+                path: "users",
+                loadComponent: () => Promise.resolve().then(function () { return superadminUsers_component; }).then((m) => m.SuperadminUsersComponent),
+            },
+            {
+                path: "employees",
+                loadComponent: () => Promise.resolve().then(function () { return superadminEmployees_component; }).then((m) => m.SuperadminEmployeesComponent),
+            },
+            {
+                path: "users/:id",
+                loadComponent: () => Promise.resolve().then(function () { return superadminUserDetail_component; }).then((m) => m.SuperadminUserDetailComponent),
+            },
+            {
+                path: "companies",
+                loadComponent: () => Promise.resolve().then(function () { return superadminCompanies_component; }).then((m) => m.SuperadminCompaniesComponent),
+            },
+            {
+                path: "companies/:id",
+                loadComponent: () => Promise.resolve().then(function () { return superadminCompanyDetail_component; }).then((m) => m.SuperadminCompanyDetailComponent),
+            },
+            {
+                path: "feedback-inbox",
+                loadComponent: () => Promise.resolve().then(function () { return feedbackInbox_component; }).then((m) => m.FeedbackInboxComponent),
+            },
+            ...foundationProfileRoutes,
+            ...foundationFeedbackRoutes,
+        ],
+    },
+];
+
+/** Cliente de los endpoints de plataforma (solo super admin). */
+class PlatformService {
+    api = inject(ApiService);
+    overview() {
+        return this.api.get("/foundation/sys/overview");
+    }
+    listUsers(params) {
+        return this.api.get("/foundation/sys/users", params);
+    }
+    getUser(id) {
+        return this.api.get(`/foundation/sys/users/${id}`);
+    }
+    listCompanies(params) {
+        return this.api.get("/foundation/sys/companies", params);
+    }
+    getCompany(id) {
+        return this.api.get(`/foundation/sys/companies/${id}`);
+    }
+    listEmployees(params) {
+        return this.api.get("/foundation/sys/employees", params);
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: PlatformService, deps: [], target: i0.ɵɵFactoryTarget.Injectable });
+    static ɵprov = i0.ɵɵngDeclareInjectable({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: PlatformService, providedIn: "root" });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: PlatformService, decorators: [{
+            type: Injectable,
+            args: [{ providedIn: "root" }]
+        }] });
+
+class SuperadminDashboardComponent {
+    platform = inject(PlatformService);
+    data = signal(null);
+    loading = signal(true);
+    ngOnInit() {
+        this.load();
+    }
+    load() {
+        this.loading.set(true);
+        this.platform.overview().subscribe({
+            next: (response) => {
+                this.data.set(response.data);
+                this.loading.set(false);
+            },
+            error: () => this.loading.set(false),
+        });
+    }
+    roleLabel(role) {
+        const labels = {
+            admin: "Administrador",
+            cashier: "Cajero",
+            seller: "Vendedor",
+            courier: "Domiciliario",
+        };
+        return labels[role] ?? role;
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: SuperadminDashboardComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "19.2.25", type: SuperadminDashboardComponent, isStandalone: true, selector: "app-superadmin-dashboard", ngImport: i0, template: "<div class=\"page-heading\">\n  <div>\n    <p class=\"eyebrow\">PLATAFORMA</p>\n    <h1>Resumen</h1>\n    <p class=\"heading-subtitle\">Empresas, equipos y actividad de soporte en toda la plataforma.</p>\n  </div>\n  <button class=\"button button-secondary\" type=\"button\" (click)=\"load()\">\n    <i class=\"pi pi-refresh\" aria-hidden=\"true\"></i>\n    Actualizar\n  </button>\n</div>\n\n@if (loading()) {\n  <div class=\"loading-panel\" role=\"status\">\n    <i class=\"pi pi-spin pi-spinner\" aria-hidden=\"true\"></i>\n    <span>Cargando resumen\u2026</span>\n  </div>\n} @else if (data()) {\n  @if (data(); as overview) {\n  <section class=\"platform-overview-grid\" aria-label=\"Indicadores de plataforma\">\n    <a routerLink=\"/superadmin/companies\" class=\"platform-overview-card\">\n      <span class=\"platform-overview-icon\"><i class=\"pi pi-building\" aria-hidden=\"true\"></i></span>\n      <strong>{{ overview.companies }}</strong>\n      <span>Empresas</span>\n    </a>\n    <a routerLink=\"/superadmin/employees\" class=\"platform-overview-card\">\n      <span class=\"platform-overview-icon\"><i class=\"pi pi-id-card\" aria-hidden=\"true\"></i></span>\n      <strong>{{ overview.employees.total }}</strong>\n      <span>Empleados no eliminados</span>\n    </a>\n    <a routerLink=\"/superadmin/employees\" class=\"platform-overview-card platform-overview-card--success\">\n      <span class=\"platform-overview-icon\"><i class=\"pi pi-check-circle\" aria-hidden=\"true\"></i></span>\n      <strong>{{ overview.employees.active }}</strong>\n      <span>Empleados activos</span>\n    </a>\n    <a routerLink=\"/superadmin/employees\" class=\"platform-overview-card platform-overview-card--warning\">\n      <span class=\"platform-overview-icon\"><i class=\"pi pi-pause-circle\" aria-hidden=\"true\"></i></span>\n      <strong>{{ overview.employees.inactive }}</strong>\n      <span>Empleados inactivos</span>\n    </a>\n    <a routerLink=\"/superadmin/employees\" class=\"platform-overview-card platform-overview-card--muted\">\n      <span class=\"platform-overview-icon\"><i class=\"pi pi-folder\" aria-hidden=\"true\"></i></span>\n      <strong>{{ overview.employees.archived }}</strong>\n      <span>Empleados archivados</span>\n    </a>\n    <a routerLink=\"/superadmin/employees\" class=\"platform-overview-card platform-overview-card--muted\">\n      <span class=\"platform-overview-icon\"><i class=\"pi pi-trash\" aria-hidden=\"true\"></i></span>\n      <strong>{{ overview.employees.deleted }}</strong>\n      <span>Bajas l\u00F3gicas</span>\n    </a>\n    <a routerLink=\"/superadmin/users\" class=\"platform-overview-card\">\n      <span class=\"platform-overview-icon\"><i class=\"pi pi-users\" aria-hidden=\"true\"></i></span>\n      <strong>{{ overview.users }}</strong>\n      <span>Cuentas de plataforma</span>\n    </a>\n    <a routerLink=\"/superadmin/feedback-inbox\" class=\"platform-overview-card platform-overview-card--warning\">\n      <span class=\"platform-overview-icon\"><i class=\"pi pi-inbox\" aria-hidden=\"true\"></i></span>\n      <strong>{{ overview.feedback.open }}</strong>\n      <span>Reportes abiertos</span>\n    </a>\n    <a routerLink=\"/superadmin/feedback-inbox\" class=\"platform-overview-card\">\n      <span class=\"platform-overview-icon\"><i class=\"pi pi-flag\" aria-hidden=\"true\"></i></span>\n      <strong>{{ overview.feedback.total }}</strong>\n      <span>Reportes recibidos</span>\n    </a>\n  </section>\n\n  <section class=\"panel platform-role-panel\">\n    <div class=\"section-heading\">\n      <div>\n        <p class=\"eyebrow\">EQUIPO DE LA PLATAFORMA</p>\n        <h2>Empleados por cargo</h2>\n        <p>Distribuci\u00F3n actual por rol, incluyendo empleados activos e inactivos.</p>\n      </div>\n      <a class=\"button button-secondary button-small\" routerLink=\"/superadmin/employees\">\n        Ver empleados\n        <i class=\"pi pi-arrow-right\" aria-hidden=\"true\"></i>\n      </a>\n    </div>\n\n    @if (overview.employees.byRole.length) {\n      <div class=\"table-scroll\">\n        <table class=\"inventory-table\">\n          <thead>\n            <tr>\n              <th scope=\"col\">CARGO</th>\n              <th scope=\"col\">TOTAL</th>\n              <th scope=\"col\">ACTIVOS</th>\n              <th scope=\"col\">INACTIVOS</th>\n              <th scope=\"col\">ARCHIVADOS</th>\n            </tr>\n          </thead>\n          <tbody>\n            @for (role of overview.employees.byRole; track role.role) {\n              <tr>\n                <td data-label=\"Cargo\"><strong>{{ roleLabel(role.role) }}</strong></td>\n                <td data-label=\"Total\">{{ role.total }}</td>\n                <td data-label=\"Activos\">{{ role.active }}</td>\n                <td data-label=\"Inactivos\">{{ role.inactive }}</td>\n                <td data-label=\"Archivados\">{{ role.archived }}</td>\n              </tr>\n            }\n          </tbody>\n        </table>\n      </div>\n    } @else {\n      <div class=\"empty-state\">\n        <span class=\"empty-icon\"><i class=\"pi pi-id-card\" aria-hidden=\"true\"></i></span>\n        <strong>A\u00FAn no hay empleados</strong>\n        <p>Cuando las empresas registren su equipo, el resumen por cargo aparecer\u00E1 aqu\u00ED.</p>\n      </div>\n    }\n  </section>\n  }\n} @else {\n  <div class=\"empty-state\" role=\"alert\">\n    <span class=\"empty-icon\"><i class=\"pi pi-exclamation-circle\" aria-hidden=\"true\"></i></span>\n    <strong>No se pudo cargar el resumen</strong>\n    <p>Comprueba la conexi\u00F3n e int\u00E9ntalo de nuevo.</p>\n    <button class=\"button button-primary button-small\" type=\"button\" (click)=\"load()\">Intentar de nuevo</button>\n  </div>\n}\n", styles: [".platform-overview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:20px}.platform-overview-card{display:flex;min-width:0;flex-direction:column;align-items:flex-start;gap:5px;padding:18px;border:1px solid rgba(30,42,36,.3);border-radius:14px;background:#0d1310;color:#f3f6f4;text-decoration:none;transition:border-color .15s ease,transform .15s ease}.platform-overview-card:hover{transform:translateY(-2px);border-color:#5fa98c59}.platform-overview-card strong{font-size:26px;line-height:1}.platform-overview-card>span:last-child{color:#dce5df;font-size:12px}.platform-overview-icon{display:inline-flex;width:38px;height:38px;align-items:center;justify-content:center;margin-bottom:6px;border-radius:10px;background:#5fa98c21;color:#5fd39b;font-size:18px}.platform-overview-card--success .platform-overview-icon{background:#5fa98c21;color:#5fd39b}.platform-overview-card--warning .platform-overview-icon{background:#f59e0b1f;color:#f2c46b}.platform-overview-card--muted .platform-overview-icon{background:#0d1310;color:#dce5df}.platform-role-panel{padding:20px}.platform-role-panel .section-heading{margin-bottom:14px}.platform-role-panel .section-heading h2{margin:0;font-size:18px}.platform-role-panel .section-heading p:not(.eyebrow){margin-top:5px}@media(max-width:640px){.platform-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.platform-overview-card,.platform-role-panel{padding:14px}.platform-role-panel .section-heading{align-items:flex-start}}\n"], dependencies: [{ kind: "ngmodule", type: CommonModule }, { kind: "directive", type: RouterLink, selector: "[routerLink]", inputs: ["target", "queryParams", "fragment", "queryParamsHandling", "state", "info", "relativeTo", "preserveFragment", "skipLocationChange", "replaceUrl", "routerLink"] }], changeDetection: i0.ChangeDetectionStrategy.OnPush });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: SuperadminDashboardComponent, decorators: [{
+            type: Component,
+            args: [{ selector: "app-superadmin-dashboard", standalone: true, imports: [CommonModule, RouterLink], changeDetection: ChangeDetectionStrategy.OnPush, template: "<div class=\"page-heading\">\n  <div>\n    <p class=\"eyebrow\">PLATAFORMA</p>\n    <h1>Resumen</h1>\n    <p class=\"heading-subtitle\">Empresas, equipos y actividad de soporte en toda la plataforma.</p>\n  </div>\n  <button class=\"button button-secondary\" type=\"button\" (click)=\"load()\">\n    <i class=\"pi pi-refresh\" aria-hidden=\"true\"></i>\n    Actualizar\n  </button>\n</div>\n\n@if (loading()) {\n  <div class=\"loading-panel\" role=\"status\">\n    <i class=\"pi pi-spin pi-spinner\" aria-hidden=\"true\"></i>\n    <span>Cargando resumen\u2026</span>\n  </div>\n} @else if (data()) {\n  @if (data(); as overview) {\n  <section class=\"platform-overview-grid\" aria-label=\"Indicadores de plataforma\">\n    <a routerLink=\"/superadmin/companies\" class=\"platform-overview-card\">\n      <span class=\"platform-overview-icon\"><i class=\"pi pi-building\" aria-hidden=\"true\"></i></span>\n      <strong>{{ overview.companies }}</strong>\n      <span>Empresas</span>\n    </a>\n    <a routerLink=\"/superadmin/employees\" class=\"platform-overview-card\">\n      <span class=\"platform-overview-icon\"><i class=\"pi pi-id-card\" aria-hidden=\"true\"></i></span>\n      <strong>{{ overview.employees.total }}</strong>\n      <span>Empleados no eliminados</span>\n    </a>\n    <a routerLink=\"/superadmin/employees\" class=\"platform-overview-card platform-overview-card--success\">\n      <span class=\"platform-overview-icon\"><i class=\"pi pi-check-circle\" aria-hidden=\"true\"></i></span>\n      <strong>{{ overview.employees.active }}</strong>\n      <span>Empleados activos</span>\n    </a>\n    <a routerLink=\"/superadmin/employees\" class=\"platform-overview-card platform-overview-card--warning\">\n      <span class=\"platform-overview-icon\"><i class=\"pi pi-pause-circle\" aria-hidden=\"true\"></i></span>\n      <strong>{{ overview.employees.inactive }}</strong>\n      <span>Empleados inactivos</span>\n    </a>\n    <a routerLink=\"/superadmin/employees\" class=\"platform-overview-card platform-overview-card--muted\">\n      <span class=\"platform-overview-icon\"><i class=\"pi pi-folder\" aria-hidden=\"true\"></i></span>\n      <strong>{{ overview.employees.archived }}</strong>\n      <span>Empleados archivados</span>\n    </a>\n    <a routerLink=\"/superadmin/employees\" class=\"platform-overview-card platform-overview-card--muted\">\n      <span class=\"platform-overview-icon\"><i class=\"pi pi-trash\" aria-hidden=\"true\"></i></span>\n      <strong>{{ overview.employees.deleted }}</strong>\n      <span>Bajas l\u00F3gicas</span>\n    </a>\n    <a routerLink=\"/superadmin/users\" class=\"platform-overview-card\">\n      <span class=\"platform-overview-icon\"><i class=\"pi pi-users\" aria-hidden=\"true\"></i></span>\n      <strong>{{ overview.users }}</strong>\n      <span>Cuentas de plataforma</span>\n    </a>\n    <a routerLink=\"/superadmin/feedback-inbox\" class=\"platform-overview-card platform-overview-card--warning\">\n      <span class=\"platform-overview-icon\"><i class=\"pi pi-inbox\" aria-hidden=\"true\"></i></span>\n      <strong>{{ overview.feedback.open }}</strong>\n      <span>Reportes abiertos</span>\n    </a>\n    <a routerLink=\"/superadmin/feedback-inbox\" class=\"platform-overview-card\">\n      <span class=\"platform-overview-icon\"><i class=\"pi pi-flag\" aria-hidden=\"true\"></i></span>\n      <strong>{{ overview.feedback.total }}</strong>\n      <span>Reportes recibidos</span>\n    </a>\n  </section>\n\n  <section class=\"panel platform-role-panel\">\n    <div class=\"section-heading\">\n      <div>\n        <p class=\"eyebrow\">EQUIPO DE LA PLATAFORMA</p>\n        <h2>Empleados por cargo</h2>\n        <p>Distribuci\u00F3n actual por rol, incluyendo empleados activos e inactivos.</p>\n      </div>\n      <a class=\"button button-secondary button-small\" routerLink=\"/superadmin/employees\">\n        Ver empleados\n        <i class=\"pi pi-arrow-right\" aria-hidden=\"true\"></i>\n      </a>\n    </div>\n\n    @if (overview.employees.byRole.length) {\n      <div class=\"table-scroll\">\n        <table class=\"inventory-table\">\n          <thead>\n            <tr>\n              <th scope=\"col\">CARGO</th>\n              <th scope=\"col\">TOTAL</th>\n              <th scope=\"col\">ACTIVOS</th>\n              <th scope=\"col\">INACTIVOS</th>\n              <th scope=\"col\">ARCHIVADOS</th>\n            </tr>\n          </thead>\n          <tbody>\n            @for (role of overview.employees.byRole; track role.role) {\n              <tr>\n                <td data-label=\"Cargo\"><strong>{{ roleLabel(role.role) }}</strong></td>\n                <td data-label=\"Total\">{{ role.total }}</td>\n                <td data-label=\"Activos\">{{ role.active }}</td>\n                <td data-label=\"Inactivos\">{{ role.inactive }}</td>\n                <td data-label=\"Archivados\">{{ role.archived }}</td>\n              </tr>\n            }\n          </tbody>\n        </table>\n      </div>\n    } @else {\n      <div class=\"empty-state\">\n        <span class=\"empty-icon\"><i class=\"pi pi-id-card\" aria-hidden=\"true\"></i></span>\n        <strong>A\u00FAn no hay empleados</strong>\n        <p>Cuando las empresas registren su equipo, el resumen por cargo aparecer\u00E1 aqu\u00ED.</p>\n      </div>\n    }\n  </section>\n  }\n} @else {\n  <div class=\"empty-state\" role=\"alert\">\n    <span class=\"empty-icon\"><i class=\"pi pi-exclamation-circle\" aria-hidden=\"true\"></i></span>\n    <strong>No se pudo cargar el resumen</strong>\n    <p>Comprueba la conexi\u00F3n e int\u00E9ntalo de nuevo.</p>\n    <button class=\"button button-primary button-small\" type=\"button\" (click)=\"load()\">Intentar de nuevo</button>\n  </div>\n}\n", styles: [".platform-overview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:20px}.platform-overview-card{display:flex;min-width:0;flex-direction:column;align-items:flex-start;gap:5px;padding:18px;border:1px solid rgba(30,42,36,.3);border-radius:14px;background:#0d1310;color:#f3f6f4;text-decoration:none;transition:border-color .15s ease,transform .15s ease}.platform-overview-card:hover{transform:translateY(-2px);border-color:#5fa98c59}.platform-overview-card strong{font-size:26px;line-height:1}.platform-overview-card>span:last-child{color:#dce5df;font-size:12px}.platform-overview-icon{display:inline-flex;width:38px;height:38px;align-items:center;justify-content:center;margin-bottom:6px;border-radius:10px;background:#5fa98c21;color:#5fd39b;font-size:18px}.platform-overview-card--success .platform-overview-icon{background:#5fa98c21;color:#5fd39b}.platform-overview-card--warning .platform-overview-icon{background:#f59e0b1f;color:#f2c46b}.platform-overview-card--muted .platform-overview-icon{background:#0d1310;color:#dce5df}.platform-role-panel{padding:20px}.platform-role-panel .section-heading{margin-bottom:14px}.platform-role-panel .section-heading h2{margin:0;font-size:18px}.platform-role-panel .section-heading p:not(.eyebrow){margin-top:5px}@media(max-width:640px){.platform-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.platform-overview-card,.platform-role-panel{padding:14px}.platform-role-panel .section-heading{align-items:flex-start}}\n"] }]
+        }] });
+
+var superadminDashboard_component = /*#__PURE__*/Object.freeze({
+    __proto__: null,
+    SuperadminDashboardComponent: SuperadminDashboardComponent
+});
+
+const DEFAULT_PAGE_SIZE = 10;
+class PaginationComponent {
+    page = 1;
+    pageSize = DEFAULT_PAGE_SIZE;
+    totalItems = 0;
+    itemLabel = "registros";
+    pageChange = new EventEmitter();
+    get totalPages() {
+        return Math.max(1, Math.ceil(this.totalItems / this.pageSize));
+    }
+    get firstItem() {
+        return this.totalItems === 0 ? 0 : (this.page - 1) * this.pageSize + 1;
+    }
+    get lastItem() {
+        return Math.min(this.page * this.pageSize, this.totalItems);
+    }
+    get canGoPrevious() {
+        return this.page > 1 && this.totalItems > 0;
+    }
+    get canGoNext() {
+        return this.page < this.totalPages && this.lastItem < this.totalItems;
+    }
+    goTo(page) {
+        if (page < 1 || page > this.totalPages || page === this.page)
+            return;
+        this.pageChange.emit(page);
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: PaginationComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "19.2.25", type: PaginationComponent, isStandalone: true, selector: "app-pagination", inputs: { page: "page", pageSize: "pageSize", totalItems: "totalItems", itemLabel: "itemLabel" }, outputs: { pageChange: "pageChange" }, ngImport: i0, template: "<nav class=\"pagination\" aria-label=\"Paginaci\u00F3n de resultados\">\n  <p class=\"pagination__summary\" aria-live=\"polite\">\n    @if (totalItems > 0) {\n      Mostrando <strong>{{ firstItem | number }}</strong>\u2013<strong>{{ lastItem | number }}</strong>\n      de <strong>{{ totalItems | number }}</strong> {{ itemLabel }}\n    } @else {\n      <strong>0</strong> {{ itemLabel }}\n    }\n  </p>\n\n  <div class=\"pagination__controls\">\n    <button\n      type=\"button\"\n      class=\"pagination__button\"\n      [disabled]=\"!canGoPrevious\"\n      (click)=\"goTo(1)\"\n      aria-label=\"Ir a la primera p\u00E1gina\"\n      title=\"Primera p\u00E1gina\"\n    >\n      <i class=\"pi pi-angle-double-left\" aria-hidden=\"true\"></i>\n    </button>\n    <button\n      type=\"button\"\n      class=\"pagination__button\"\n      [disabled]=\"!canGoPrevious\"\n      (click)=\"goTo(page - 1)\"\n      aria-label=\"Ir a la p\u00E1gina anterior\"\n      title=\"Anterior\"\n    >\n      <i class=\"pi pi-angle-left\" aria-hidden=\"true\"></i>\n      <span>Anterior</span>\n    </button>\n\n    <span class=\"pagination__page\" aria-current=\"page\">P\u00E1gina {{ page }} de {{ totalPages }}</span>\n\n    <button\n      type=\"button\"\n      class=\"pagination__button\"\n      [disabled]=\"!canGoNext\"\n      (click)=\"goTo(page + 1)\"\n      aria-label=\"Ir a la p\u00E1gina siguiente\"\n      title=\"Siguiente\"\n    >\n      <span>Siguiente</span>\n      <i class=\"pi pi-angle-right\" aria-hidden=\"true\"></i>\n    </button>\n    <button\n      type=\"button\"\n      class=\"pagination__button\"\n      [disabled]=\"!canGoNext\"\n      (click)=\"goTo(totalPages)\"\n      aria-label=\"Ir a la \u00FAltima p\u00E1gina\"\n      title=\"\u00DAltima p\u00E1gina\"\n    >\n      <i class=\"pi pi-angle-double-right\" aria-hidden=\"true\"></i>\n    </button>\n  </div>\n</nav>\n", styles: [":host{display:block}.pagination{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 18px;border-top:1px solid rgba(30,42,36,.28);color:#a6b3ab;font-size:12px}.pagination__summary{margin:0}.pagination__summary strong{color:#dce5df;font-weight:650}.pagination__controls{display:flex;align-items:center;gap:6px}.pagination__button{display:inline-flex;min-width:36px;height:36px;align-items:center;justify-content:center;gap:6px;padding:0 10px;border:1px solid rgba(95,169,140,.35);border-radius:10px;background:#0d1310;color:#dce5df;font:inherit;font-weight:600;cursor:pointer;transition:background-color .16s ease,border-color .16s ease,color .16s ease}.pagination__button:hover:not(:disabled){background:#111a15;border-color:#5fa98c59}.pagination__button:focus-visible{outline:3px solid rgba(95,169,140,.45);outline-offset:2px}.pagination__button:disabled{color:#7d8a82;background:#0d1310;cursor:not-allowed}.pagination__page{min-width:92px;text-align:center;color:#dce5df;font-weight:600}@media(max-width:600px){.pagination{align-items:flex-start;flex-direction:column;gap:10px;padding:13px 15px}.pagination__controls{width:100%;justify-content:space-between}.pagination__button{min-width:38px;height:38px}.pagination__button span{display:none}.pagination__page{flex:1}}\n"], dependencies: [{ kind: "ngmodule", type: CommonModule }, { kind: "pipe", type: i1$2.DecimalPipe, name: "number" }], changeDetection: i0.ChangeDetectionStrategy.OnPush });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: PaginationComponent, decorators: [{
+            type: Component,
+            args: [{ selector: "app-pagination", standalone: true, imports: [CommonModule], changeDetection: ChangeDetectionStrategy.OnPush, template: "<nav class=\"pagination\" aria-label=\"Paginaci\u00F3n de resultados\">\n  <p class=\"pagination__summary\" aria-live=\"polite\">\n    @if (totalItems > 0) {\n      Mostrando <strong>{{ firstItem | number }}</strong>\u2013<strong>{{ lastItem | number }}</strong>\n      de <strong>{{ totalItems | number }}</strong> {{ itemLabel }}\n    } @else {\n      <strong>0</strong> {{ itemLabel }}\n    }\n  </p>\n\n  <div class=\"pagination__controls\">\n    <button\n      type=\"button\"\n      class=\"pagination__button\"\n      [disabled]=\"!canGoPrevious\"\n      (click)=\"goTo(1)\"\n      aria-label=\"Ir a la primera p\u00E1gina\"\n      title=\"Primera p\u00E1gina\"\n    >\n      <i class=\"pi pi-angle-double-left\" aria-hidden=\"true\"></i>\n    </button>\n    <button\n      type=\"button\"\n      class=\"pagination__button\"\n      [disabled]=\"!canGoPrevious\"\n      (click)=\"goTo(page - 1)\"\n      aria-label=\"Ir a la p\u00E1gina anterior\"\n      title=\"Anterior\"\n    >\n      <i class=\"pi pi-angle-left\" aria-hidden=\"true\"></i>\n      <span>Anterior</span>\n    </button>\n\n    <span class=\"pagination__page\" aria-current=\"page\">P\u00E1gina {{ page }} de {{ totalPages }}</span>\n\n    <button\n      type=\"button\"\n      class=\"pagination__button\"\n      [disabled]=\"!canGoNext\"\n      (click)=\"goTo(page + 1)\"\n      aria-label=\"Ir a la p\u00E1gina siguiente\"\n      title=\"Siguiente\"\n    >\n      <span>Siguiente</span>\n      <i class=\"pi pi-angle-right\" aria-hidden=\"true\"></i>\n    </button>\n    <button\n      type=\"button\"\n      class=\"pagination__button\"\n      [disabled]=\"!canGoNext\"\n      (click)=\"goTo(totalPages)\"\n      aria-label=\"Ir a la \u00FAltima p\u00E1gina\"\n      title=\"\u00DAltima p\u00E1gina\"\n    >\n      <i class=\"pi pi-angle-double-right\" aria-hidden=\"true\"></i>\n    </button>\n  </div>\n</nav>\n", styles: [":host{display:block}.pagination{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 18px;border-top:1px solid rgba(30,42,36,.28);color:#a6b3ab;font-size:12px}.pagination__summary{margin:0}.pagination__summary strong{color:#dce5df;font-weight:650}.pagination__controls{display:flex;align-items:center;gap:6px}.pagination__button{display:inline-flex;min-width:36px;height:36px;align-items:center;justify-content:center;gap:6px;padding:0 10px;border:1px solid rgba(95,169,140,.35);border-radius:10px;background:#0d1310;color:#dce5df;font:inherit;font-weight:600;cursor:pointer;transition:background-color .16s ease,border-color .16s ease,color .16s ease}.pagination__button:hover:not(:disabled){background:#111a15;border-color:#5fa98c59}.pagination__button:focus-visible{outline:3px solid rgba(95,169,140,.45);outline-offset:2px}.pagination__button:disabled{color:#7d8a82;background:#0d1310;cursor:not-allowed}.pagination__page{min-width:92px;text-align:center;color:#dce5df;font-weight:600}@media(max-width:600px){.pagination{align-items:flex-start;flex-direction:column;gap:10px;padding:13px 15px}.pagination__controls{width:100%;justify-content:space-between}.pagination__button{min-width:38px;height:38px}.pagination__button span{display:none}.pagination__page{flex:1}}\n"] }]
+        }], propDecorators: { page: [{
+                type: Input
+            }], pageSize: [{
+                type: Input
+            }], totalItems: [{
+                type: Input
+            }], itemLabel: [{
+                type: Input
+            }], pageChange: [{
+                type: Output
+            }] } });
+
+class SuperadminUsersComponent {
+    pageSize = DEFAULT_PAGE_SIZE;
+    platform = inject(PlatformService);
+    users = signal([]);
+    loading = signal(true);
+    page = signal(1);
+    pageCount = signal(1);
+    total = signal(0);
+    search = "";
+    kind = "";
+    ngOnInit() {
+        this.load();
+    }
+    reload() {
+        this.page.set(1);
+        this.load();
+    }
+    load() {
+        this.loading.set(true);
+        this.platform.listUsers({
+            page: this.page(),
+            limit: this.pageSize,
+            search: this.search.trim() || undefined,
+            kind: this.kind || undefined,
+        }).subscribe({
+            next: (response) => {
+                const totalPages = Math.max(1, response.pagination?.totalPages ?? 1);
+                if (this.page() > totalPages) {
+                    this.page.set(totalPages);
+                    this.load();
+                    return;
+                }
+                this.users.set(response.data ?? []);
+                this.total.set(response.pagination?.total ?? 0);
+                this.pageCount.set(totalPages);
+                this.loading.set(false);
+            },
+            error: () => this.loading.set(false),
+        });
+    }
+    goToPage(next) {
+        if (next < 1 || next > this.pageCount())
+            return;
+        this.page.set(next);
+        this.load();
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: SuperadminUsersComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "19.2.25", type: SuperadminUsersComponent, isStandalone: true, selector: "app-superadmin-users", ngImport: i0, template: "<div class=\"page-heading\">\n  <div>\n    <p class=\"eyebrow\">PLATAFORMA</p>\n    <h1>Usuarios del sistema</h1>\n    <p class=\"heading-subtitle\">Cuentas de empresas y administraci\u00F3n de la plataforma.</p>\n  </div>\n  <button class=\"button button-secondary\" type=\"button\" (click)=\"load()\">\n    <i class=\"pi pi-refresh\" aria-hidden=\"true\"></i>\n    Actualizar\n  </button>\n</div>\n\n<section class=\"panel\">\n  <div class=\"filter-bar\">\n    <div class=\"filter-title\">\n      <span class=\"panel-icon\"><i class=\"pi pi-users\" aria-hidden=\"true\"></i></span>\n      <strong>Usuarios</strong>\n      <span class=\"filter-count\">{{ total() }}</span>\n    </div>\n    <div class=\"feedback-filters\">\n      <input\n        [(ngModel)]=\"search\"\n        name=\"search\"\n        (keyup.enter)=\"reload()\"\n        placeholder=\"Buscar por nombre, correo o empresa\"\n        aria-label=\"Buscar usuarios\"\n        maxlength=\"100\"\n      />\n      <select [(ngModel)]=\"kind\" name=\"kind\" (ngModelChange)=\"reload()\" aria-label=\"Filtrar por tipo\">\n        <option value=\"\">Todos</option>\n        <option value=\"owner\">Titulares de empresa</option>\n        <option value=\"super_admin\">Superadministradores</option>\n      </select>\n      <button class=\"button button-secondary button-small\" type=\"button\" (click)=\"reload()\">\n        <i class=\"pi pi-search\" aria-hidden=\"true\"></i>\n        Buscar\n      </button>\n    </div>\n  </div>\n\n  @if (loading()) {\n    <div class=\"loading-panel\" role=\"status\">\n      <i class=\"pi pi-spin pi-spinner\" aria-hidden=\"true\"></i>\n      <span>Cargando usuarios\u2026</span>\n    </div>\n  } @else if (users().length) {\n    <div class=\"table-scroll\">\n      <table class=\"inventory-table\">\n        <thead>\n          <tr>\n            <th scope=\"col\">NOMBRE</th>\n            <th scope=\"col\">CORREO</th>\n            <th scope=\"col\">ROLES</th>\n            <th scope=\"col\">EMPRESA</th>\n            <th scope=\"col\">TIPO</th>\n            <th scope=\"col\">ESTADO</th>\n            <th scope=\"col\">ACCIONES</th>\n          </tr>\n        </thead>\n        <tbody>\n          @for (user of users(); track user.id) {\n            <tr>\n              <td data-label=\"Nombre\"><strong>{{ user.fullName }}</strong></td>\n              <td data-label=\"Correo\">{{ user.email }}</td>\n              <td data-label=\"Roles\">\n                <div class=\"role-chips\">\n                  @for (role of user.roles; track role) {\n                    <span class=\"role-chip\">{{ role }}</span>\n                  }\n                </div>\n              </td>\n              <td data-label=\"Empresa\">{{ user.companyName || \"\u2014\" }}</td>\n              <td data-label=\"Tipo\">\n                <span class=\"feedback-tag feedback-tag--other\">{{ user.accountLabel }}</span>\n              </td>\n              <td data-label=\"Estado\">\n                <span class=\"feedback-status\" [class.feedback-status--resolved]=\"user.recordStatus === 'active'\" [class.feedback-status--open]=\"user.recordStatus !== 'active'\">\n                  {{ user.recordStatus === \"active\" ? \"Activo\" : user.recordStatus }}\n                </span>\n              </td>\n              <td data-label=\"Acciones\">\n                <a class=\"icon-button\" [routerLink]=\"['/superadmin/users', user.id]\" title=\"Ver detalle\" aria-label=\"Ver detalle del usuario\">\n                  <i class=\"pi pi-eye\" aria-hidden=\"true\"></i>\n                </a>\n              </td>\n            </tr>\n          }\n        </tbody>\n      </table>\n    </div>\n    <app-pagination [page]=\"page()\" [pageSize]=\"pageSize\" [totalItems]=\"total()\" (pageChange)=\"goToPage($event)\" />\n  } @else {\n    <div class=\"empty-state\">\n      <span class=\"empty-icon\"><i class=\"pi pi-users\" aria-hidden=\"true\"></i></span>\n      <strong>Sin usuarios</strong>\n      <p>No hay usuarios que coincidan con el filtro.</p>\n    </div>\n  }\n</section>\n", dependencies: [{ kind: "ngmodule", type: CommonModule }, { kind: "ngmodule", type: FormsModule }, { kind: "directive", type: i1.NgSelectOption, selector: "option", inputs: ["ngValue", "value"] }, { kind: "directive", type: i1.ɵNgSelectMultipleOption, selector: "option", inputs: ["ngValue", "value"] }, { kind: "directive", type: i1.DefaultValueAccessor, selector: "input:not([type=checkbox])[formControlName],textarea[formControlName],input:not([type=checkbox])[formControl],textarea[formControl],input:not([type=checkbox])[ngModel],textarea[ngModel],[ngDefaultControl]" }, { kind: "directive", type: i1.SelectControlValueAccessor, selector: "select:not([multiple])[formControlName],select:not([multiple])[formControl],select:not([multiple])[ngModel]", inputs: ["compareWith"] }, { kind: "directive", type: i1.NgControlStatus, selector: "[formControlName],[ngModel],[formControl]" }, { kind: "directive", type: i1.MaxLengthValidator, selector: "[maxlength][formControlName],[maxlength][formControl],[maxlength][ngModel]", inputs: ["maxlength"] }, { kind: "directive", type: i1.NgModel, selector: "[ngModel]:not([formControlName]):not([formControl])", inputs: ["name", "disabled", "ngModel", "ngModelOptions"], outputs: ["ngModelChange"], exportAs: ["ngModel"] }, { kind: "directive", type: RouterLink, selector: "[routerLink]", inputs: ["target", "queryParams", "fragment", "queryParamsHandling", "state", "info", "relativeTo", "preserveFragment", "skipLocationChange", "replaceUrl", "routerLink"] }, { kind: "component", type: PaginationComponent, selector: "app-pagination", inputs: ["page", "pageSize", "totalItems", "itemLabel"], outputs: ["pageChange"] }] });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: SuperadminUsersComponent, decorators: [{
+            type: Component,
+            args: [{ selector: "app-superadmin-users", standalone: true, imports: [CommonModule, FormsModule, RouterLink, PaginationComponent], template: "<div class=\"page-heading\">\n  <div>\n    <p class=\"eyebrow\">PLATAFORMA</p>\n    <h1>Usuarios del sistema</h1>\n    <p class=\"heading-subtitle\">Cuentas de empresas y administraci\u00F3n de la plataforma.</p>\n  </div>\n  <button class=\"button button-secondary\" type=\"button\" (click)=\"load()\">\n    <i class=\"pi pi-refresh\" aria-hidden=\"true\"></i>\n    Actualizar\n  </button>\n</div>\n\n<section class=\"panel\">\n  <div class=\"filter-bar\">\n    <div class=\"filter-title\">\n      <span class=\"panel-icon\"><i class=\"pi pi-users\" aria-hidden=\"true\"></i></span>\n      <strong>Usuarios</strong>\n      <span class=\"filter-count\">{{ total() }}</span>\n    </div>\n    <div class=\"feedback-filters\">\n      <input\n        [(ngModel)]=\"search\"\n        name=\"search\"\n        (keyup.enter)=\"reload()\"\n        placeholder=\"Buscar por nombre, correo o empresa\"\n        aria-label=\"Buscar usuarios\"\n        maxlength=\"100\"\n      />\n      <select [(ngModel)]=\"kind\" name=\"kind\" (ngModelChange)=\"reload()\" aria-label=\"Filtrar por tipo\">\n        <option value=\"\">Todos</option>\n        <option value=\"owner\">Titulares de empresa</option>\n        <option value=\"super_admin\">Superadministradores</option>\n      </select>\n      <button class=\"button button-secondary button-small\" type=\"button\" (click)=\"reload()\">\n        <i class=\"pi pi-search\" aria-hidden=\"true\"></i>\n        Buscar\n      </button>\n    </div>\n  </div>\n\n  @if (loading()) {\n    <div class=\"loading-panel\" role=\"status\">\n      <i class=\"pi pi-spin pi-spinner\" aria-hidden=\"true\"></i>\n      <span>Cargando usuarios\u2026</span>\n    </div>\n  } @else if (users().length) {\n    <div class=\"table-scroll\">\n      <table class=\"inventory-table\">\n        <thead>\n          <tr>\n            <th scope=\"col\">NOMBRE</th>\n            <th scope=\"col\">CORREO</th>\n            <th scope=\"col\">ROLES</th>\n            <th scope=\"col\">EMPRESA</th>\n            <th scope=\"col\">TIPO</th>\n            <th scope=\"col\">ESTADO</th>\n            <th scope=\"col\">ACCIONES</th>\n          </tr>\n        </thead>\n        <tbody>\n          @for (user of users(); track user.id) {\n            <tr>\n              <td data-label=\"Nombre\"><strong>{{ user.fullName }}</strong></td>\n              <td data-label=\"Correo\">{{ user.email }}</td>\n              <td data-label=\"Roles\">\n                <div class=\"role-chips\">\n                  @for (role of user.roles; track role) {\n                    <span class=\"role-chip\">{{ role }}</span>\n                  }\n                </div>\n              </td>\n              <td data-label=\"Empresa\">{{ user.companyName || \"\u2014\" }}</td>\n              <td data-label=\"Tipo\">\n                <span class=\"feedback-tag feedback-tag--other\">{{ user.accountLabel }}</span>\n              </td>\n              <td data-label=\"Estado\">\n                <span class=\"feedback-status\" [class.feedback-status--resolved]=\"user.recordStatus === 'active'\" [class.feedback-status--open]=\"user.recordStatus !== 'active'\">\n                  {{ user.recordStatus === \"active\" ? \"Activo\" : user.recordStatus }}\n                </span>\n              </td>\n              <td data-label=\"Acciones\">\n                <a class=\"icon-button\" [routerLink]=\"['/superadmin/users', user.id]\" title=\"Ver detalle\" aria-label=\"Ver detalle del usuario\">\n                  <i class=\"pi pi-eye\" aria-hidden=\"true\"></i>\n                </a>\n              </td>\n            </tr>\n          }\n        </tbody>\n      </table>\n    </div>\n    <app-pagination [page]=\"page()\" [pageSize]=\"pageSize\" [totalItems]=\"total()\" (pageChange)=\"goToPage($event)\" />\n  } @else {\n    <div class=\"empty-state\">\n      <span class=\"empty-icon\"><i class=\"pi pi-users\" aria-hidden=\"true\"></i></span>\n      <strong>Sin usuarios</strong>\n      <p>No hay usuarios que coincidan con el filtro.</p>\n    </div>\n  }\n</section>\n" }]
+        }] });
+
+var superadminUsers_component = /*#__PURE__*/Object.freeze({
+    __proto__: null,
+    SuperadminUsersComponent: SuperadminUsersComponent
+});
+
+class SuperadminUserDetailComponent {
+    platform = inject(PlatformService);
+    route = inject(ActivatedRoute);
+    user = signal(null);
+    loading = signal(true);
+    ngOnInit() {
+        const id = Number(this.route.snapshot.paramMap.get("id"));
+        this.platform.getUser(id).subscribe({
+            next: (response) => {
+                this.user.set(response.data);
+                this.loading.set(false);
+            },
+            error: () => this.loading.set(false),
+        });
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: SuperadminUserDetailComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "19.2.25", type: SuperadminUserDetailComponent, isStandalone: true, selector: "app-superadmin-user-detail", ngImport: i0, template: "<div class=\"page-heading\">\n  <div>\n    <p class=\"eyebrow\">PLATAFORMA \u00B7 USUARIO</p>\n    <h1>{{ user()?.fullName || \"Usuario\" }}</h1>\n    <p class=\"heading-subtitle\">Detalle de la cuenta del usuario.</p>\n  </div>\n  <a class=\"button button-secondary\" routerLink=\"/superadmin/users\">\n    <i class=\"pi pi-arrow-left\" aria-hidden=\"true\"></i>\n    Volver\n  </a>\n</div>\n\n@if (loading()) {\n  <div class=\"loading-panel\" role=\"status\">\n    <i class=\"pi pi-spin pi-spinner\" aria-hidden=\"true\"></i>\n    <span>Cargando usuario\u2026</span>\n  </div>\n} @else if (user()) {\n  @if (user(); as user) {\n  <section class=\"panel detail-panel\">\n    <div class=\"detail-grid\">\n      <div><small>Nombre</small><strong>{{ user.fullName }}</strong></div>\n      <div><small>Correo</small><strong>{{ user.email }}</strong></div>\n      <div>\n        <small>Roles</small>\n        <div class=\"role-chips\">\n          @for (role of user.roles; track role) {\n            <span class=\"role-chip\">{{ role }}</span>\n          }\n        </div>\n      </div>\n      <div><small>Tipo de cuenta</small><strong>{{ user.accountLabel }}</strong></div>\n      <div><small>Empresa</small><strong>{{ user.companyName || \"\u2014\" }}</strong></div>\n      <div>\n        <small>Tipo de negocio</small>\n        <strong>{{ user.businessType === \"restaurant\" ? \"Restaurante\" : \"Tienda\" }}</strong>\n      </div>\n      <div><small>Estado</small><strong>{{ user.recordStatus }}</strong></div>\n      <div>\n        <small>\u00DAltimo acceso</small>\n        <strong>{{ user.security?.lastLoginAt ? (user.security?.lastLoginAt | date: \"d MMM yyyy, HH:mm\" : \"\" : \"es-CO\") : \"Nunca\" }}</strong>\n      </div>\n      <div>\n        <small>Creado</small>\n        <strong>{{ user.createdAt | date: \"d MMM yyyy\" : \"\" : \"es-CO\" }}</strong>\n      </div>\n      @if (user.isEmployee && user.userId) {\n        <div>\n          <small>Empresa actual</small>\n          <a [routerLink]=\"['/superadmin/companies', user.userId]\">\n            {{ user.companyName || \"Ver empresa #\" + user.userId }}\n          </a>\n        </div>\n      }\n    </div>\n  </section>\n\n  @if (user.isOwner && user.employees?.length) {\n    <section class=\"panel\">\n      <div class=\"filter-bar\">\n        <div class=\"filter-title\">\n          <span class=\"panel-icon\"><i class=\"pi pi-id-card\" aria-hidden=\"true\"></i></span>\n          <strong>Empleados</strong>\n          <span class=\"filter-count\">{{ user.employees?.length ?? 0 }}</span>\n        </div>\n      </div>\n      <div class=\"table-scroll\">\n        <table class=\"inventory-table\">\n          <thead>\n            <tr>\n              <th scope=\"col\">NOMBRE</th>\n              <th scope=\"col\">CORREO</th>\n              <th scope=\"col\">ROLES</th>\n              <th scope=\"col\">ESTADO</th>\n              <th scope=\"col\">ACCIONES</th>\n            </tr>\n          </thead>\n          <tbody>\n            @for (employee of user.employees; track employee.id) {\n              <tr>\n                <td data-label=\"Nombre\">{{ employee.fullName }}</td>\n                <td data-label=\"Correo\">{{ employee.email }}</td>\n                <td data-label=\"Roles\">\n                  <div class=\"role-chips\">\n                    @for (role of employee.roles; track role) {\n                      <span class=\"role-chip\">{{ role }}</span>\n                    }\n                  </div>\n                </td>\n                <td data-label=\"Estado\">{{ employee.recordStatus }}</td>\n                <td data-label=\"Acciones\">\n                  <a class=\"icon-button\" [routerLink]=\"['/superadmin/users', employee.id]\" aria-label=\"Ver detalle del usuario\">\n                    <i class=\"pi pi-eye\" aria-hidden=\"true\"></i>\n                  </a>\n                </td>\n              </tr>\n            }\n          </tbody>\n        </table>\n      </div>\n    </section>\n  }\n  }\n} @else {\n  <div class=\"empty-state\" role=\"alert\">\n    <span class=\"empty-icon\"><i class=\"pi pi-user\" aria-hidden=\"true\"></i></span>\n    <strong>Usuario no encontrado</strong>\n  </div>\n}\n", dependencies: [{ kind: "ngmodule", type: CommonModule }, { kind: "pipe", type: i1$2.DatePipe, name: "date" }, { kind: "directive", type: RouterLink, selector: "[routerLink]", inputs: ["target", "queryParams", "fragment", "queryParamsHandling", "state", "info", "relativeTo", "preserveFragment", "skipLocationChange", "replaceUrl", "routerLink"] }] });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: SuperadminUserDetailComponent, decorators: [{
+            type: Component,
+            args: [{ selector: "app-superadmin-user-detail", standalone: true, imports: [CommonModule, RouterLink], template: "<div class=\"page-heading\">\n  <div>\n    <p class=\"eyebrow\">PLATAFORMA \u00B7 USUARIO</p>\n    <h1>{{ user()?.fullName || \"Usuario\" }}</h1>\n    <p class=\"heading-subtitle\">Detalle de la cuenta del usuario.</p>\n  </div>\n  <a class=\"button button-secondary\" routerLink=\"/superadmin/users\">\n    <i class=\"pi pi-arrow-left\" aria-hidden=\"true\"></i>\n    Volver\n  </a>\n</div>\n\n@if (loading()) {\n  <div class=\"loading-panel\" role=\"status\">\n    <i class=\"pi pi-spin pi-spinner\" aria-hidden=\"true\"></i>\n    <span>Cargando usuario\u2026</span>\n  </div>\n} @else if (user()) {\n  @if (user(); as user) {\n  <section class=\"panel detail-panel\">\n    <div class=\"detail-grid\">\n      <div><small>Nombre</small><strong>{{ user.fullName }}</strong></div>\n      <div><small>Correo</small><strong>{{ user.email }}</strong></div>\n      <div>\n        <small>Roles</small>\n        <div class=\"role-chips\">\n          @for (role of user.roles; track role) {\n            <span class=\"role-chip\">{{ role }}</span>\n          }\n        </div>\n      </div>\n      <div><small>Tipo de cuenta</small><strong>{{ user.accountLabel }}</strong></div>\n      <div><small>Empresa</small><strong>{{ user.companyName || \"\u2014\" }}</strong></div>\n      <div>\n        <small>Tipo de negocio</small>\n        <strong>{{ user.businessType === \"restaurant\" ? \"Restaurante\" : \"Tienda\" }}</strong>\n      </div>\n      <div><small>Estado</small><strong>{{ user.recordStatus }}</strong></div>\n      <div>\n        <small>\u00DAltimo acceso</small>\n        <strong>{{ user.security?.lastLoginAt ? (user.security?.lastLoginAt | date: \"d MMM yyyy, HH:mm\" : \"\" : \"es-CO\") : \"Nunca\" }}</strong>\n      </div>\n      <div>\n        <small>Creado</small>\n        <strong>{{ user.createdAt | date: \"d MMM yyyy\" : \"\" : \"es-CO\" }}</strong>\n      </div>\n      @if (user.isEmployee && user.userId) {\n        <div>\n          <small>Empresa actual</small>\n          <a [routerLink]=\"['/superadmin/companies', user.userId]\">\n            {{ user.companyName || \"Ver empresa #\" + user.userId }}\n          </a>\n        </div>\n      }\n    </div>\n  </section>\n\n  @if (user.isOwner && user.employees?.length) {\n    <section class=\"panel\">\n      <div class=\"filter-bar\">\n        <div class=\"filter-title\">\n          <span class=\"panel-icon\"><i class=\"pi pi-id-card\" aria-hidden=\"true\"></i></span>\n          <strong>Empleados</strong>\n          <span class=\"filter-count\">{{ user.employees?.length ?? 0 }}</span>\n        </div>\n      </div>\n      <div class=\"table-scroll\">\n        <table class=\"inventory-table\">\n          <thead>\n            <tr>\n              <th scope=\"col\">NOMBRE</th>\n              <th scope=\"col\">CORREO</th>\n              <th scope=\"col\">ROLES</th>\n              <th scope=\"col\">ESTADO</th>\n              <th scope=\"col\">ACCIONES</th>\n            </tr>\n          </thead>\n          <tbody>\n            @for (employee of user.employees; track employee.id) {\n              <tr>\n                <td data-label=\"Nombre\">{{ employee.fullName }}</td>\n                <td data-label=\"Correo\">{{ employee.email }}</td>\n                <td data-label=\"Roles\">\n                  <div class=\"role-chips\">\n                    @for (role of employee.roles; track role) {\n                      <span class=\"role-chip\">{{ role }}</span>\n                    }\n                  </div>\n                </td>\n                <td data-label=\"Estado\">{{ employee.recordStatus }}</td>\n                <td data-label=\"Acciones\">\n                  <a class=\"icon-button\" [routerLink]=\"['/superadmin/users', employee.id]\" aria-label=\"Ver detalle del usuario\">\n                    <i class=\"pi pi-eye\" aria-hidden=\"true\"></i>\n                  </a>\n                </td>\n              </tr>\n            }\n          </tbody>\n        </table>\n      </div>\n    </section>\n  }\n  }\n} @else {\n  <div class=\"empty-state\" role=\"alert\">\n    <span class=\"empty-icon\"><i class=\"pi pi-user\" aria-hidden=\"true\"></i></span>\n    <strong>Usuario no encontrado</strong>\n  </div>\n}\n" }]
+        }] });
+
+var superadminUserDetail_component = /*#__PURE__*/Object.freeze({
+    __proto__: null,
+    SuperadminUserDetailComponent: SuperadminUserDetailComponent
+});
+
+class SuperadminEmployeesComponent {
+    pageSize = DEFAULT_PAGE_SIZE;
+    platform = inject(PlatformService);
+    employees = signal([]);
+    loading = signal(true);
+    page = signal(1);
+    pageCount = signal(1);
+    total = signal(0);
+    search = "";
+    role = "";
+    status = "";
+    recordStatus = "";
+    roleOptions = [
+        { value: "admin", label: "Administrador" },
+        { value: "cashier", label: "Cajero" },
+        { value: "seller", label: "Vendedor" },
+        { value: "courier", label: "Domiciliario" },
+    ];
+    ngOnInit() {
+        this.load();
+    }
+    reload() {
+        this.page.set(1);
+        this.load();
+    }
+    load() {
+        this.loading.set(true);
+        this.platform.listEmployees({
+            page: this.page(),
+            limit: this.pageSize,
+            search: this.search.trim() || undefined,
+            role: this.role || undefined,
+            status: this.status || undefined,
+            recordStatus: this.recordStatus || undefined,
+        }).subscribe({
+            next: (response) => {
+                const totalPages = Math.max(1, response.pagination?.totalPages ?? 1);
+                if (this.page() > totalPages) {
+                    this.page.set(totalPages);
+                    this.load();
+                    return;
+                }
+                this.employees.set(response.data ?? []);
+                this.total.set(response.pagination?.total ?? 0);
+                this.pageCount.set(totalPages);
+                this.loading.set(false);
+            },
+            error: () => {
+                this.employees.set([]);
+                this.total.set(0);
+                this.loading.set(false);
+            },
+        });
+    }
+    goToPage(next) {
+        if (next < 1 || next > this.pageCount())
+            return;
+        this.page.set(next);
+        this.load();
+    }
+    roleLabel(role) {
+        return this.roleOptions.find((option) => option.value === role)?.label ?? role;
+    }
+    statusLabel(employee) {
+        if (employee.recordStatus === "deleted")
+            return "Eliminado";
+        return employee.status === "active" ? "Activo" : "Inactivo";
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: SuperadminEmployeesComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "19.2.25", type: SuperadminEmployeesComponent, isStandalone: true, selector: "app-superadmin-employees", ngImport: i0, template: "<div class=\"page-heading\">\n      <div>\n        <p class=\"eyebrow\">PLATAFORMA</p>\n        <h1>Empleados</h1>\n        <p class=\"heading-subtitle\">Directorio global de empleados de todas las empresas, incluidos los inactivos.</p>\n      </div>\n      <button class=\"button button-secondary\" type=\"button\" (click)=\"load()\">\n        <i class=\"pi pi-refresh\" aria-hidden=\"true\"></i> Actualizar\n      </button>\n    </div>\n\n    <section class=\"panel\">\n      <div class=\"filter-bar\">\n        <div class=\"filter-title\">\n          <span class=\"panel-icon\"><i class=\"pi pi-id-card\" aria-hidden=\"true\"></i></span>\n          <strong>Empleados</strong>\n          <span class=\"filter-count\">{{ total() }}</span>\n        </div>\n        <div class=\"feedback-filters\">\n          <input\n            [(ngModel)]=\"search\"\n            name=\"search\"\n            (keyup.enter)=\"reload()\"\n            placeholder=\"Buscar por nombre, correo, documento o tel\u00E9fono\"\n            aria-label=\"Buscar empleados\"\n            maxlength=\"100\"\n          />\n          <select [(ngModel)]=\"role\" name=\"role\" (ngModelChange)=\"reload()\" aria-label=\"Filtrar por cargo\">\n            <option value=\"\">Todos los cargos</option>\n            @for (option of roleOptions; track option.value) {\n              <option [value]=\"option.value\">{{ option.label }}</option>\n            }\n          </select>\n          <select [(ngModel)]=\"status\" name=\"status\" (ngModelChange)=\"reload()\" aria-label=\"Filtrar por estado de empleado\">\n            <option value=\"\">Todos los estados</option>\n            <option value=\"active\">Activos</option>\n            <option value=\"inactive\">Inactivos</option>\n          </select>\n          <select [(ngModel)]=\"recordStatus\" name=\"recordStatus\" (ngModelChange)=\"reload()\" aria-label=\"Filtrar por estado de registro\">\n            <option value=\"\">Todos los registros</option>\n            <option value=\"active\">Vigentes</option>\n            <option value=\"inactive\">Inactivos (registro)</option>\n            <option value=\"archived\">Archivados</option>\n            <option value=\"deleted\">Eliminados</option>\n          </select>\n          <button class=\"button button-secondary button-small\" type=\"button\" (click)=\"reload()\">\n            <i class=\"pi pi-search\" aria-hidden=\"true\"></i> Buscar\n          </button>\n        </div>\n      </div>\n\n      @if (loading()) {\n        <div class=\"loading-panel\" role=\"status\"><i class=\"pi pi-spin pi-spinner\"></i><span>Cargando empleados\u2026</span></div>\n      } @else if (employees().length) {\n        <div class=\"table-scroll\">\n          <table class=\"inventory-table\">\n            <thead>\n              <tr><th>NOMBRE</th><th>CORREO</th><th>EMPRESA</th><th>CARGO</th><th>ESTADO</th><th>REGISTRO</th><th>INGRESO</th></tr>\n            </thead>\n            <tbody>\n              @for (employee of employees(); track employee.id) {\n                <tr>\n                  <td data-label=\"Nombre\"><strong>{{ employee.fullName }}</strong></td>\n                  <td data-label=\"Correo\">{{ employee.email }}</td>\n                  <td data-label=\"Empresa\">{{ employee.companyName }}</td>\n                  <td data-label=\"Cargo\"><span class=\"feedback-tag feedback-tag--other\">{{ roleLabel(employee.role) }}</span></td>\n                  <td data-label=\"Estado\">\n                    <span class=\"feedback-status\" [class.feedback-status--resolved]=\"employee.status === 'active' && employee.recordStatus === 'active'\" [class.feedback-status--open]=\"employee.status !== 'active' || employee.recordStatus !== 'active'\">\n                      {{ statusLabel(employee) }}\n                    </span>\n                  </td>\n                  <td data-label=\"Registro\">{{ employee.recordStatus === \"deleted\" ? \"Eliminado\" : employee.recordStatus }}</td>\n                  <td data-label=\"Ingreso\">{{ employee.createdAt ? (employee.createdAt | date: \"d MMM y\" : \"\" : \"es-CO\") : \"\u2014\" }}</td>\n                </tr>\n              }\n            </tbody>\n          </table>\n        </div>\n        <app-pagination [page]=\"page()\" [pageSize]=\"pageSize\" [totalItems]=\"total()\" (pageChange)=\"goToPage($event)\" />\n      } @else {\n        <div class=\"empty-state\">\n          <span class=\"empty-icon\"><i class=\"pi pi-id-card\" aria-hidden=\"true\"></i></span>\n          <strong>No hay empleados</strong>\n          <p>No encontramos empleados con los filtros seleccionados.</p>\n        </div>\n      }\n    </section>\n", dependencies: [{ kind: "ngmodule", type: CommonModule }, { kind: "pipe", type: i1$2.DatePipe, name: "date" }, { kind: "ngmodule", type: FormsModule }, { kind: "directive", type: i1.NgSelectOption, selector: "option", inputs: ["ngValue", "value"] }, { kind: "directive", type: i1.ɵNgSelectMultipleOption, selector: "option", inputs: ["ngValue", "value"] }, { kind: "directive", type: i1.DefaultValueAccessor, selector: "input:not([type=checkbox])[formControlName],textarea[formControlName],input:not([type=checkbox])[formControl],textarea[formControl],input:not([type=checkbox])[ngModel],textarea[ngModel],[ngDefaultControl]" }, { kind: "directive", type: i1.SelectControlValueAccessor, selector: "select:not([multiple])[formControlName],select:not([multiple])[formControl],select:not([multiple])[ngModel]", inputs: ["compareWith"] }, { kind: "directive", type: i1.NgControlStatus, selector: "[formControlName],[ngModel],[formControl]" }, { kind: "directive", type: i1.MaxLengthValidator, selector: "[maxlength][formControlName],[maxlength][formControl],[maxlength][ngModel]", inputs: ["maxlength"] }, { kind: "directive", type: i1.NgModel, selector: "[ngModel]:not([formControlName]):not([formControl])", inputs: ["name", "disabled", "ngModel", "ngModelOptions"], outputs: ["ngModelChange"], exportAs: ["ngModel"] }, { kind: "component", type: PaginationComponent, selector: "app-pagination", inputs: ["page", "pageSize", "totalItems", "itemLabel"], outputs: ["pageChange"] }] });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: SuperadminEmployeesComponent, decorators: [{
+            type: Component,
+            args: [{ selector: "app-superadmin-employees", standalone: true, imports: [CommonModule, DatePipe, FormsModule, PaginationComponent], template: "<div class=\"page-heading\">\n      <div>\n        <p class=\"eyebrow\">PLATAFORMA</p>\n        <h1>Empleados</h1>\n        <p class=\"heading-subtitle\">Directorio global de empleados de todas las empresas, incluidos los inactivos.</p>\n      </div>\n      <button class=\"button button-secondary\" type=\"button\" (click)=\"load()\">\n        <i class=\"pi pi-refresh\" aria-hidden=\"true\"></i> Actualizar\n      </button>\n    </div>\n\n    <section class=\"panel\">\n      <div class=\"filter-bar\">\n        <div class=\"filter-title\">\n          <span class=\"panel-icon\"><i class=\"pi pi-id-card\" aria-hidden=\"true\"></i></span>\n          <strong>Empleados</strong>\n          <span class=\"filter-count\">{{ total() }}</span>\n        </div>\n        <div class=\"feedback-filters\">\n          <input\n            [(ngModel)]=\"search\"\n            name=\"search\"\n            (keyup.enter)=\"reload()\"\n            placeholder=\"Buscar por nombre, correo, documento o tel\u00E9fono\"\n            aria-label=\"Buscar empleados\"\n            maxlength=\"100\"\n          />\n          <select [(ngModel)]=\"role\" name=\"role\" (ngModelChange)=\"reload()\" aria-label=\"Filtrar por cargo\">\n            <option value=\"\">Todos los cargos</option>\n            @for (option of roleOptions; track option.value) {\n              <option [value]=\"option.value\">{{ option.label }}</option>\n            }\n          </select>\n          <select [(ngModel)]=\"status\" name=\"status\" (ngModelChange)=\"reload()\" aria-label=\"Filtrar por estado de empleado\">\n            <option value=\"\">Todos los estados</option>\n            <option value=\"active\">Activos</option>\n            <option value=\"inactive\">Inactivos</option>\n          </select>\n          <select [(ngModel)]=\"recordStatus\" name=\"recordStatus\" (ngModelChange)=\"reload()\" aria-label=\"Filtrar por estado de registro\">\n            <option value=\"\">Todos los registros</option>\n            <option value=\"active\">Vigentes</option>\n            <option value=\"inactive\">Inactivos (registro)</option>\n            <option value=\"archived\">Archivados</option>\n            <option value=\"deleted\">Eliminados</option>\n          </select>\n          <button class=\"button button-secondary button-small\" type=\"button\" (click)=\"reload()\">\n            <i class=\"pi pi-search\" aria-hidden=\"true\"></i> Buscar\n          </button>\n        </div>\n      </div>\n\n      @if (loading()) {\n        <div class=\"loading-panel\" role=\"status\"><i class=\"pi pi-spin pi-spinner\"></i><span>Cargando empleados\u2026</span></div>\n      } @else if (employees().length) {\n        <div class=\"table-scroll\">\n          <table class=\"inventory-table\">\n            <thead>\n              <tr><th>NOMBRE</th><th>CORREO</th><th>EMPRESA</th><th>CARGO</th><th>ESTADO</th><th>REGISTRO</th><th>INGRESO</th></tr>\n            </thead>\n            <tbody>\n              @for (employee of employees(); track employee.id) {\n                <tr>\n                  <td data-label=\"Nombre\"><strong>{{ employee.fullName }}</strong></td>\n                  <td data-label=\"Correo\">{{ employee.email }}</td>\n                  <td data-label=\"Empresa\">{{ employee.companyName }}</td>\n                  <td data-label=\"Cargo\"><span class=\"feedback-tag feedback-tag--other\">{{ roleLabel(employee.role) }}</span></td>\n                  <td data-label=\"Estado\">\n                    <span class=\"feedback-status\" [class.feedback-status--resolved]=\"employee.status === 'active' && employee.recordStatus === 'active'\" [class.feedback-status--open]=\"employee.status !== 'active' || employee.recordStatus !== 'active'\">\n                      {{ statusLabel(employee) }}\n                    </span>\n                  </td>\n                  <td data-label=\"Registro\">{{ employee.recordStatus === \"deleted\" ? \"Eliminado\" : employee.recordStatus }}</td>\n                  <td data-label=\"Ingreso\">{{ employee.createdAt ? (employee.createdAt | date: \"d MMM y\" : \"\" : \"es-CO\") : \"\u2014\" }}</td>\n                </tr>\n              }\n            </tbody>\n          </table>\n        </div>\n        <app-pagination [page]=\"page()\" [pageSize]=\"pageSize\" [totalItems]=\"total()\" (pageChange)=\"goToPage($event)\" />\n      } @else {\n        <div class=\"empty-state\">\n          <span class=\"empty-icon\"><i class=\"pi pi-id-card\" aria-hidden=\"true\"></i></span>\n          <strong>No hay empleados</strong>\n          <p>No encontramos empleados con los filtros seleccionados.</p>\n        </div>\n      }\n    </section>\n" }]
+        }] });
+
+var superadminEmployees_component = /*#__PURE__*/Object.freeze({
+    __proto__: null,
+    SuperadminEmployeesComponent: SuperadminEmployeesComponent
+});
+
+class SuperadminCompaniesComponent {
+    pageSize = DEFAULT_PAGE_SIZE;
+    platform = inject(PlatformService);
+    companies = signal([]);
+    loading = signal(true);
+    page = signal(1);
+    pageCount = signal(1);
+    total = signal(0);
+    search = "";
+    ngOnInit() {
+        this.load();
+    }
+    reload() {
+        this.page.set(1);
+        this.load();
+    }
+    load() {
+        this.loading.set(true);
+        this.platform.listCompanies({
+            page: this.page(),
+            limit: this.pageSize,
+            search: this.search.trim() || undefined,
+        }).subscribe({
+            next: (response) => {
+                const totalPages = Math.max(1, response.pagination?.totalPages ?? 1);
+                if (this.page() > totalPages) {
+                    this.page.set(totalPages);
+                    this.load();
+                    return;
+                }
+                this.companies.set(response.data ?? []);
+                this.total.set(response.pagination?.total ?? 0);
+                this.pageCount.set(totalPages);
+                this.loading.set(false);
+            },
+            error: () => this.loading.set(false),
+        });
+    }
+    goToPage(next) {
+        if (next < 1 || next > this.pageCount())
+            return;
+        this.page.set(next);
+        this.load();
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: SuperadminCompaniesComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "19.2.25", type: SuperadminCompaniesComponent, isStandalone: true, selector: "app-superadmin-companies", ngImport: i0, template: "<div class=\"page-heading\">\n  <div>\n    <p class=\"eyebrow\">PLATAFORMA</p>\n    <h1>Empresas</h1>\n    <p class=\"heading-subtitle\">Cuentas registradas en la plataforma.</p>\n  </div>\n  <button class=\"button button-secondary\" type=\"button\" (click)=\"load()\">\n    <i class=\"pi pi-refresh\" aria-hidden=\"true\"></i>\n    Actualizar\n  </button>\n</div>\n\n<section class=\"panel\">\n  <div class=\"filter-bar\">\n    <div class=\"filter-title\">\n      <span class=\"panel-icon\"><i class=\"pi pi-building\" aria-hidden=\"true\"></i></span>\n      <strong>Empresas</strong>\n      <span class=\"filter-count\">{{ total() }}</span>\n    </div>\n    <div class=\"feedback-filters\">\n      <input\n        [(ngModel)]=\"search\"\n        name=\"search\"\n        (keyup.enter)=\"reload()\"\n        placeholder=\"Buscar por nombre, due\u00F1o o correo\"\n        aria-label=\"Buscar empresas\"\n        maxlength=\"100\"\n      />\n      <button class=\"button button-secondary button-small\" type=\"button\" (click)=\"reload()\">\n        <i class=\"pi pi-search\" aria-hidden=\"true\"></i>\n        Buscar\n      </button>\n    </div>\n  </div>\n\n  @if (loading()) {\n    <div class=\"loading-panel\" role=\"status\">\n      <i class=\"pi pi-spin pi-spinner\" aria-hidden=\"true\"></i>\n      <span>Cargando empresas\u2026</span>\n    </div>\n  } @else if (companies().length) {\n    <div class=\"table-scroll\">\n      <table class=\"inventory-table\">\n        <thead>\n          <tr>\n            <th scope=\"col\">EMPRESA</th>\n            <th scope=\"col\">DUE\u00D1O</th>\n            <th scope=\"col\">CORREO</th>\n            <th scope=\"col\">TIPO</th>\n            <th scope=\"col\">MIEMBROS</th>\n            <th scope=\"col\">ACCIONES</th>\n          </tr>\n        </thead>\n        <tbody>\n          @for (company of companies(); track company.id) {\n            <tr>\n              <td data-label=\"Empresa\"><strong>{{ company.companyName }}</strong></td>\n              <td data-label=\"Due\u00F1o\">{{ company.ownerName }}</td>\n              <td data-label=\"Correo\">{{ company.ownerEmail }}</td>\n              <td data-label=\"Tipo\">\n                <span class=\"feedback-tag feedback-tag--other\">\n                  {{ company.businessType === \"restaurant\" ? \"Restaurante\" : \"Tienda\" }}\n                </span>\n              </td>\n              <td data-label=\"Miembros\">{{ company.memberCount }}</td>\n              <td data-label=\"Acciones\">\n                <a class=\"icon-button\" [routerLink]=\"['/superadmin/companies', company.id]\" title=\"Ver detalle\" aria-label=\"Ver detalle de empresa\">\n                  <i class=\"pi pi-eye\" aria-hidden=\"true\"></i>\n                </a>\n              </td>\n            </tr>\n          }\n        </tbody>\n      </table>\n    </div>\n    <app-pagination [page]=\"page()\" [pageSize]=\"pageSize\" [totalItems]=\"total()\" (pageChange)=\"goToPage($event)\" />\n  } @else {\n    <div class=\"empty-state\">\n      <span class=\"empty-icon\"><i class=\"pi pi-building\" aria-hidden=\"true\"></i></span>\n      <strong>Sin empresas</strong>\n      <p>No hay empresas que coincidan con el filtro.</p>\n    </div>\n  }\n</section>\n", dependencies: [{ kind: "ngmodule", type: CommonModule }, { kind: "ngmodule", type: FormsModule }, { kind: "directive", type: i1.DefaultValueAccessor, selector: "input:not([type=checkbox])[formControlName],textarea[formControlName],input:not([type=checkbox])[formControl],textarea[formControl],input:not([type=checkbox])[ngModel],textarea[ngModel],[ngDefaultControl]" }, { kind: "directive", type: i1.NgControlStatus, selector: "[formControlName],[ngModel],[formControl]" }, { kind: "directive", type: i1.MaxLengthValidator, selector: "[maxlength][formControlName],[maxlength][formControl],[maxlength][ngModel]", inputs: ["maxlength"] }, { kind: "directive", type: i1.NgModel, selector: "[ngModel]:not([formControlName]):not([formControl])", inputs: ["name", "disabled", "ngModel", "ngModelOptions"], outputs: ["ngModelChange"], exportAs: ["ngModel"] }, { kind: "directive", type: RouterLink, selector: "[routerLink]", inputs: ["target", "queryParams", "fragment", "queryParamsHandling", "state", "info", "relativeTo", "preserveFragment", "skipLocationChange", "replaceUrl", "routerLink"] }, { kind: "component", type: PaginationComponent, selector: "app-pagination", inputs: ["page", "pageSize", "totalItems", "itemLabel"], outputs: ["pageChange"] }] });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: SuperadminCompaniesComponent, decorators: [{
+            type: Component,
+            args: [{ selector: "app-superadmin-companies", standalone: true, imports: [CommonModule, FormsModule, RouterLink, PaginationComponent], template: "<div class=\"page-heading\">\n  <div>\n    <p class=\"eyebrow\">PLATAFORMA</p>\n    <h1>Empresas</h1>\n    <p class=\"heading-subtitle\">Cuentas registradas en la plataforma.</p>\n  </div>\n  <button class=\"button button-secondary\" type=\"button\" (click)=\"load()\">\n    <i class=\"pi pi-refresh\" aria-hidden=\"true\"></i>\n    Actualizar\n  </button>\n</div>\n\n<section class=\"panel\">\n  <div class=\"filter-bar\">\n    <div class=\"filter-title\">\n      <span class=\"panel-icon\"><i class=\"pi pi-building\" aria-hidden=\"true\"></i></span>\n      <strong>Empresas</strong>\n      <span class=\"filter-count\">{{ total() }}</span>\n    </div>\n    <div class=\"feedback-filters\">\n      <input\n        [(ngModel)]=\"search\"\n        name=\"search\"\n        (keyup.enter)=\"reload()\"\n        placeholder=\"Buscar por nombre, due\u00F1o o correo\"\n        aria-label=\"Buscar empresas\"\n        maxlength=\"100\"\n      />\n      <button class=\"button button-secondary button-small\" type=\"button\" (click)=\"reload()\">\n        <i class=\"pi pi-search\" aria-hidden=\"true\"></i>\n        Buscar\n      </button>\n    </div>\n  </div>\n\n  @if (loading()) {\n    <div class=\"loading-panel\" role=\"status\">\n      <i class=\"pi pi-spin pi-spinner\" aria-hidden=\"true\"></i>\n      <span>Cargando empresas\u2026</span>\n    </div>\n  } @else if (companies().length) {\n    <div class=\"table-scroll\">\n      <table class=\"inventory-table\">\n        <thead>\n          <tr>\n            <th scope=\"col\">EMPRESA</th>\n            <th scope=\"col\">DUE\u00D1O</th>\n            <th scope=\"col\">CORREO</th>\n            <th scope=\"col\">TIPO</th>\n            <th scope=\"col\">MIEMBROS</th>\n            <th scope=\"col\">ACCIONES</th>\n          </tr>\n        </thead>\n        <tbody>\n          @for (company of companies(); track company.id) {\n            <tr>\n              <td data-label=\"Empresa\"><strong>{{ company.companyName }}</strong></td>\n              <td data-label=\"Due\u00F1o\">{{ company.ownerName }}</td>\n              <td data-label=\"Correo\">{{ company.ownerEmail }}</td>\n              <td data-label=\"Tipo\">\n                <span class=\"feedback-tag feedback-tag--other\">\n                  {{ company.businessType === \"restaurant\" ? \"Restaurante\" : \"Tienda\" }}\n                </span>\n              </td>\n              <td data-label=\"Miembros\">{{ company.memberCount }}</td>\n              <td data-label=\"Acciones\">\n                <a class=\"icon-button\" [routerLink]=\"['/superadmin/companies', company.id]\" title=\"Ver detalle\" aria-label=\"Ver detalle de empresa\">\n                  <i class=\"pi pi-eye\" aria-hidden=\"true\"></i>\n                </a>\n              </td>\n            </tr>\n          }\n        </tbody>\n      </table>\n    </div>\n    <app-pagination [page]=\"page()\" [pageSize]=\"pageSize\" [totalItems]=\"total()\" (pageChange)=\"goToPage($event)\" />\n  } @else {\n    <div class=\"empty-state\">\n      <span class=\"empty-icon\"><i class=\"pi pi-building\" aria-hidden=\"true\"></i></span>\n      <strong>Sin empresas</strong>\n      <p>No hay empresas que coincidan con el filtro.</p>\n    </div>\n  }\n</section>\n" }]
+        }] });
+
+var superadminCompanies_component = /*#__PURE__*/Object.freeze({
+    __proto__: null,
+    SuperadminCompaniesComponent: SuperadminCompaniesComponent
+});
+
+class SuperadminCompanyDetailComponent {
+    platform = inject(PlatformService);
+    route = inject(ActivatedRoute);
+    company = signal(null);
+    loading = signal(true);
+    get companyId() {
+        return Number(this.route.snapshot.paramMap.get("id"));
+    }
+    ngOnInit() {
+        this.load();
+    }
+    load() {
+        this.loading.set(true);
+        this.platform.getCompany(this.companyId).subscribe({
+            next: (response) => {
+                this.company.set(response.data);
+                this.loading.set(false);
+            },
+            error: () => this.loading.set(false),
+        });
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: SuperadminCompanyDetailComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "19.2.25", type: SuperadminCompanyDetailComponent, isStandalone: true, selector: "app-superadmin-company-detail", ngImport: i0, template: "<div class=\"page-heading\">\n  <div>\n    <p class=\"eyebrow\">PLATAFORMA \u00B7 EMPRESA</p>\n    <h1>{{ company()?.companyName || \"Empresa\" }}</h1>\n    <p class=\"heading-subtitle\">Cuenta, due\u00F1o y equipo de la empresa.</p>\n  </div>\n  <div class=\"heading-actions\">\n    <a class=\"button button-secondary\" routerLink=\"/superadmin/companies\">\n      <i class=\"pi pi-arrow-left\" aria-hidden=\"true\"></i>\n      Volver\n    </a>\n  </div>\n</div>\n\n@if (loading()) {\n  <div class=\"loading-panel\" role=\"status\">\n    <i class=\"pi pi-spin pi-spinner\" aria-hidden=\"true\"></i>\n    <span>Cargando empresa\u2026</span>\n  </div>\n} @else if (company()) {\n  @if (company(); as company) {\n  <section class=\"panel detail-panel\">\n    <div class=\"detail-grid\">\n      <div><small>Empresa</small><strong>{{ company.companyName }}</strong></div>\n      <div>\n        <small>Tipo de negocio</small>\n        <strong>{{ company.businessType === \"restaurant\" ? \"Restaurante\" : \"Tienda\" }}</strong>\n      </div>\n      <div>\n        <small>Due\u00F1o</small>\n        <a [routerLink]=\"['/superadmin/users', company.owner.id]\">{{ company.owner.fullName }}</a>\n      </div>\n      <div><small>Correo del due\u00F1o</small><strong>{{ company.owner.email }}</strong></div>\n      <div><small>Miembros</small><strong>{{ company.memberCount }}</strong></div>\n      <div>\n        <small>Estado</small>\n        <strong>{{ company.owner.recordStatus === \"active\" ? \"Activa\" : \"Inactiva\" }}</strong>\n      </div>\n      <div>\n        <small>Creada</small>\n        <strong>{{ company.owner.createdAt | date: \"d MMM yyyy\" : \"\" : \"es-CO\" }}</strong>\n      </div>\n    </div>\n  </section>\n\n  <section class=\"panel\">\n    <div class=\"filter-bar\">\n      <div class=\"filter-title\">\n        <span class=\"panel-icon\"><i class=\"pi pi-id-card\" aria-hidden=\"true\"></i></span>\n        <strong>Empleados</strong>\n        <span class=\"filter-count\">{{ company.employees.length }}</span>\n      </div>\n    </div>\n\n    @if (company.employees.length) {\n      <div class=\"table-scroll\">\n        <table class=\"inventory-table\">\n          <thead>\n            <tr>\n              <th scope=\"col\">NOMBRE</th>\n              <th scope=\"col\">CORREO</th>\n              <th scope=\"col\">CARGO</th>\n              <th scope=\"col\">ESTADO</th>\n            </tr>\n          </thead>\n          <tbody>\n            @for (employee of company.employees; track employee.id) {\n              <tr>\n                <td data-label=\"Nombre\">{{ employee.fullName }}</td>\n                <td data-label=\"Correo\">{{ employee.email }}</td>\n                <td data-label=\"Cargo\">\n                  <div class=\"role-chips\">\n                    @for (role of employee.roles; track role) {\n                      <span class=\"role-chip\">{{ role }}</span>\n                    }\n                  </div>\n                </td>\n                <td data-label=\"Estado\">\n                  {{ employee.recordStatus === \"deleted\" ? \"Eliminado\" : employee.status === \"active\" ? \"Activo\" : \"Inactivo\" }}\n                </td>\n              </tr>\n            }\n          </tbody>\n        </table>\n      </div>\n    } @else {\n      <div class=\"empty-state\">\n        <span class=\"empty-icon\"><i class=\"pi pi-id-card\" aria-hidden=\"true\"></i></span>\n        <strong>Sin empleados</strong>\n        <p>Esta empresa a\u00FAn no tiene empleados registrados.</p>\n      </div>\n    }\n  </section>\n  }\n} @else {\n  <div class=\"empty-state\" role=\"alert\">\n    <span class=\"empty-icon\"><i class=\"pi pi-building\" aria-hidden=\"true\"></i></span>\n    <strong>Empresa no encontrada</strong>\n  </div>\n}\n", dependencies: [{ kind: "ngmodule", type: CommonModule }, { kind: "pipe", type: i1$2.DatePipe, name: "date" }, { kind: "directive", type: RouterLink, selector: "[routerLink]", inputs: ["target", "queryParams", "fragment", "queryParamsHandling", "state", "info", "relativeTo", "preserveFragment", "skipLocationChange", "replaceUrl", "routerLink"] }] });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: SuperadminCompanyDetailComponent, decorators: [{
+            type: Component,
+            args: [{ selector: "app-superadmin-company-detail", standalone: true, imports: [CommonModule, RouterLink], template: "<div class=\"page-heading\">\n  <div>\n    <p class=\"eyebrow\">PLATAFORMA \u00B7 EMPRESA</p>\n    <h1>{{ company()?.companyName || \"Empresa\" }}</h1>\n    <p class=\"heading-subtitle\">Cuenta, due\u00F1o y equipo de la empresa.</p>\n  </div>\n  <div class=\"heading-actions\">\n    <a class=\"button button-secondary\" routerLink=\"/superadmin/companies\">\n      <i class=\"pi pi-arrow-left\" aria-hidden=\"true\"></i>\n      Volver\n    </a>\n  </div>\n</div>\n\n@if (loading()) {\n  <div class=\"loading-panel\" role=\"status\">\n    <i class=\"pi pi-spin pi-spinner\" aria-hidden=\"true\"></i>\n    <span>Cargando empresa\u2026</span>\n  </div>\n} @else if (company()) {\n  @if (company(); as company) {\n  <section class=\"panel detail-panel\">\n    <div class=\"detail-grid\">\n      <div><small>Empresa</small><strong>{{ company.companyName }}</strong></div>\n      <div>\n        <small>Tipo de negocio</small>\n        <strong>{{ company.businessType === \"restaurant\" ? \"Restaurante\" : \"Tienda\" }}</strong>\n      </div>\n      <div>\n        <small>Due\u00F1o</small>\n        <a [routerLink]=\"['/superadmin/users', company.owner.id]\">{{ company.owner.fullName }}</a>\n      </div>\n      <div><small>Correo del due\u00F1o</small><strong>{{ company.owner.email }}</strong></div>\n      <div><small>Miembros</small><strong>{{ company.memberCount }}</strong></div>\n      <div>\n        <small>Estado</small>\n        <strong>{{ company.owner.recordStatus === \"active\" ? \"Activa\" : \"Inactiva\" }}</strong>\n      </div>\n      <div>\n        <small>Creada</small>\n        <strong>{{ company.owner.createdAt | date: \"d MMM yyyy\" : \"\" : \"es-CO\" }}</strong>\n      </div>\n    </div>\n  </section>\n\n  <section class=\"panel\">\n    <div class=\"filter-bar\">\n      <div class=\"filter-title\">\n        <span class=\"panel-icon\"><i class=\"pi pi-id-card\" aria-hidden=\"true\"></i></span>\n        <strong>Empleados</strong>\n        <span class=\"filter-count\">{{ company.employees.length }}</span>\n      </div>\n    </div>\n\n    @if (company.employees.length) {\n      <div class=\"table-scroll\">\n        <table class=\"inventory-table\">\n          <thead>\n            <tr>\n              <th scope=\"col\">NOMBRE</th>\n              <th scope=\"col\">CORREO</th>\n              <th scope=\"col\">CARGO</th>\n              <th scope=\"col\">ESTADO</th>\n            </tr>\n          </thead>\n          <tbody>\n            @for (employee of company.employees; track employee.id) {\n              <tr>\n                <td data-label=\"Nombre\">{{ employee.fullName }}</td>\n                <td data-label=\"Correo\">{{ employee.email }}</td>\n                <td data-label=\"Cargo\">\n                  <div class=\"role-chips\">\n                    @for (role of employee.roles; track role) {\n                      <span class=\"role-chip\">{{ role }}</span>\n                    }\n                  </div>\n                </td>\n                <td data-label=\"Estado\">\n                  {{ employee.recordStatus === \"deleted\" ? \"Eliminado\" : employee.status === \"active\" ? \"Activo\" : \"Inactivo\" }}\n                </td>\n              </tr>\n            }\n          </tbody>\n        </table>\n      </div>\n    } @else {\n      <div class=\"empty-state\">\n        <span class=\"empty-icon\"><i class=\"pi pi-id-card\" aria-hidden=\"true\"></i></span>\n        <strong>Sin empleados</strong>\n        <p>Esta empresa a\u00FAn no tiene empleados registrados.</p>\n      </div>\n    }\n  </section>\n  }\n} @else {\n  <div class=\"empty-state\" role=\"alert\">\n    <span class=\"empty-icon\"><i class=\"pi pi-building\" aria-hidden=\"true\"></i></span>\n    <strong>Empresa no encontrada</strong>\n  </div>\n}\n" }]
+        }] });
+
+var superadminCompanyDetail_component = /*#__PURE__*/Object.freeze({
+    __proto__: null,
+    SuperadminCompanyDetailComponent: SuperadminCompanyDetailComponent
+});
+
+const TYPE_LABELS = {
+    bug: "Error",
+    suggestion: "Sugerencia",
+    other: "Otro",
+};
+const STATUS_LABELS = {
+    open: "Abierto",
+    reviewed: "Revisado",
+    resolved: "Resuelto",
+};
+/** Bandeja global de reportes de usuarios. Solo el super admin accede aquí. */
+class FeedbackInboxComponent {
+    pageSize = DEFAULT_PAGE_SIZE;
+    api = inject(ApiService);
+    notifications = inject(NotificationService);
+    typeLabels = TYPE_LABELS;
+    statusLabels = STATUS_LABELS;
+    statuses = ["open", "reviewed", "resolved"];
+    items = signal([]);
+    loading = signal(true);
+    errorMessage = signal("");
+    statusFilter = "";
+    typeFilter = "";
+    search = "";
+    selected = signal(null);
+    page = signal(1);
+    pageCount = signal(1);
+    total = signal(0);
+    ngOnInit() {
+        this.load();
+    }
+    load() {
+        this.loading.set(true);
+        this.errorMessage.set("");
+        this.api.get("/foundation/feedback", {
+            page: this.page(),
+            status: this.statusFilter || undefined,
+            type: this.typeFilter || undefined,
+            search: this.search.trim() || undefined,
+            limit: this.pageSize,
+        }).subscribe({
+            next: (response) => {
+                const pagination = response.metadata?.pagination;
+                const totalPages = Math.max(1, pagination?.totalPages ?? 1);
+                if (this.page() > totalPages) {
+                    this.page.set(totalPages);
+                    this.load();
+                    return;
+                }
+                this.items.set(response.data ?? []);
+                this.total.set(pagination?.total ?? response.data.length);
+                this.pageCount.set(totalPages);
+                this.loading.set(false);
+            },
+            error: (error) => {
+                this.loading.set(false);
+                this.errorMessage.set(error?.error?.message || "No se pudieron cargar los reportes.");
+            },
+        });
+    }
+    applyFilters() {
+        this.page.set(1);
+        this.load();
+    }
+    goToPage(page) {
+        if (page < 1 || page > this.pageCount())
+            return;
+        this.page.set(page);
+        this.load();
+    }
+    open(item) {
+        this.selected.set(item);
+    }
+    close() {
+        this.selected.set(null);
+    }
+    changeStatus(item, status) {
+        if (item.status === status)
+            return;
+        this.api.put(`/foundation/feedback/${item.id || item._id}/status`, { status }).subscribe({
+            next: () => {
+                this.notifications.success("Estado actualizado", `Ahora: ${STATUS_LABELS[status]}.`);
+                this.items.update((list) => list.map((candidate) => (candidate.id === item.id ? { ...candidate, status } : candidate)));
+                this.selected.update((current) => (current && current.id === item.id ? { ...current, status } : current));
+            },
+            error: (error) => this.notifications.error("No se pudo actualizar", error?.error?.message || "Intenta actualizar el estado nuevamente."),
+        });
+    }
+    typeIcon(type) {
+        return type === "bug" ? "pi pi-exclamation-triangle" : type === "suggestion" ? "pi pi-lightbulb" : "pi pi-comment";
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: FeedbackInboxComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "19.2.25", type: FeedbackInboxComponent, isStandalone: true, selector: "app-feedback-inbox", ngImport: i0, template: "<div class=\"page-heading\">\n  <div>\n    <p class=\"eyebrow\">SUPER ADMIN</p>\n    <h1>Reportes de usuarios</h1>\n    <p class=\"heading-subtitle\">Bugs, hallazgos y sugerencias enviados desde todas las empresas.</p>\n  </div>\n  <button class=\"button button-secondary\" (click)=\"load()\"><i class=\"pi pi-refresh\"></i> Actualizar</button>\n</div>\n\n<section class=\"panel\">\n  <div class=\"filter-bar\">\n    <div class=\"filter-title\"><span class=\"panel-icon\"><i class=\"pi pi-inbox\"></i></span><strong>Bandeja</strong><span class=\"filter-count\">{{ total() }}</span></div>\n    <div class=\"feedback-filters\">\n      <input [(ngModel)]=\"search\" name=\"search\" (keyup.enter)=\"applyFilters()\" maxlength=\"100\" placeholder=\"Buscar por t\u00EDtulo o descripci\u00F3n\" aria-label=\"Buscar reportes\" />\n      <select [(ngModel)]=\"statusFilter\" name=\"statusFilter\" (ngModelChange)=\"applyFilters()\" aria-label=\"Filtrar por estado\">\n        <option value=\"\">Todos los estados</option>\n        @for (status of statuses; track status) { <option [value]=\"status\">{{ statusLabels[status] }}</option> }\n      </select>\n      <select [(ngModel)]=\"typeFilter\" name=\"typeFilter\" (ngModelChange)=\"applyFilters()\" aria-label=\"Filtrar por tipo\">\n        <option value=\"\">Todos los tipos</option>\n        <option value=\"bug\">Error</option>\n        <option value=\"suggestion\">Sugerencia</option>\n        <option value=\"other\">Otro</option>\n      </select>\n      <button class=\"button button-secondary button-small\" (click)=\"applyFilters()\"><i class=\"pi pi-search\"></i> Buscar</button>\n    </div>\n  </div>\n\n  @if (loading()) {\n    <div class=\"loading-panel\"><i class=\"pi pi-spin pi-spinner\"></i><span>Cargando reportes\u2026</span></div>\n  } @else if (errorMessage()) {\n    <div class=\"empty-state\" role=\"alert\"><span class=\"empty-icon\"><i class=\"pi pi-exclamation-circle\"></i></span><strong>No se pudo abrir la bandeja</strong><p>{{ errorMessage() }}</p><button class=\"button button-secondary\" (click)=\"load()\"><i class=\"pi pi-refresh\"></i> Reintentar</button></div>\n  } @else if (items().length) {\n    <div class=\"table-scroll\"><table class=\"inventory-table\">\n      <thead><tr><th>TIPO</th><th>T\u00CDTULO</th><th>REPORTADO POR</th><th>FECHA</th><th>ESTADO</th><th>ACCIONES</th></tr></thead>\n      <tbody>@for (item of items(); track item.id || item._id) {\n        <tr>\n          <td data-label=\"Tipo\"><span class=\"feedback-tag feedback-tag--{{ item.type }}\"><i [class]=\"typeIcon(item.type)\"></i> {{ typeLabels[item.type] }}</span></td>\n          <td data-label=\"T\u00EDtulo\"><strong>{{ item.title }}</strong></td>\n          <td data-label=\"Reportado por\"><span>{{ item.userSnapshot?.fullName || item.userSnapshot?.email || \"\u2014\" }}</span>@if (item.userSnapshot?.companyName) { <small class=\"table-subtext\">{{ item.userSnapshot?.companyName }}</small> }</td>\n          <td data-label=\"Fecha\">{{ item.createdAt | date: \"d MMM yyyy, HH:mm\" : \"\" : \"es-CO\" }}</td>\n          <td data-label=\"Estado\"><span class=\"feedback-status feedback-status--{{ item.status }}\">{{ statusLabels[item.status] }}</span></td>\n          <td data-label=\"Acciones\"><button class=\"icon-button\" title=\"Ver detalle\" aria-label=\"Ver detalle\" (click)=\"open(item)\"><i class=\"pi pi-eye\"></i></button></td>\n        </tr>\n      }</tbody>\n    </table></div>\n    <app-pagination [page]=\"page()\" [pageSize]=\"pageSize\" [totalItems]=\"total()\" (pageChange)=\"goToPage($event)\" />\n  } @else {\n    <div class=\"empty-state\"><span class=\"empty-icon\"><i class=\"pi pi-inbox\"></i></span><strong>Sin reportes</strong><p>Cuando los usuarios env\u00EDen bugs o sugerencias, aparecer\u00E1n aqu\u00ED.</p></div>\n  }\n</section>\n\n@if (selected(); as item) {\n  <div class=\"dialog-backdrop\" (click)=\"close()\">\n    <section class=\"form-dialog\" role=\"dialog\" aria-modal=\"true\" (click)=\"$event.stopPropagation()\">\n      <div class=\"dialog-heading\">\n        <div><p class=\"eyebrow\">{{ typeLabels[item.type] }} \u00B7 #{{ item.id || item._id }}</p><h2>{{ item.title }}</h2></div>\n        <button class=\"icon-button\" (click)=\"close()\"><i class=\"pi pi-times\"></i></button>\n      </div>\n      <div class=\"feedback-detail\">\n        <div class=\"feedback-detail-meta\">\n          <span><i class=\"pi pi-user\"></i> {{ item.userSnapshot?.fullName || item.userSnapshot?.email || \"\u2014\" }}</span>\n          @if (item.userSnapshot?.companyName) { <span><i class=\"pi pi-building\"></i> {{ item.userSnapshot?.companyName }}</span> }\n          <span><i class=\"pi pi-calendar\"></i> {{ item.createdAt | date: \"d MMM yyyy, HH:mm\" : \"\" : \"es-CO\" }}</span>\n        </div>\n        <p class=\"feedback-detail-body\">{{ item.description }}</p>\n        <div class=\"feedback-detail-status\">\n          <span>Estado:</span>\n          @for (status of statuses; track status) {\n            <button class=\"button button-small\" [class.button-primary]=\"item.status === status\" [class.button-secondary]=\"item.status !== status\" (click)=\"changeStatus(item, status)\">{{ statusLabels[status] }}</button>\n          }\n        </div>\n      </div>\n      <div class=\"dialog-actions\"><button class=\"button button-secondary\" (click)=\"close()\">Cerrar</button></div>\n    </section>\n  </div>\n}\n", dependencies: [{ kind: "ngmodule", type: CommonModule }, { kind: "pipe", type: i1$2.DatePipe, name: "date" }, { kind: "ngmodule", type: FormsModule }, { kind: "directive", type: i1.NgSelectOption, selector: "option", inputs: ["ngValue", "value"] }, { kind: "directive", type: i1.ɵNgSelectMultipleOption, selector: "option", inputs: ["ngValue", "value"] }, { kind: "directive", type: i1.DefaultValueAccessor, selector: "input:not([type=checkbox])[formControlName],textarea[formControlName],input:not([type=checkbox])[formControl],textarea[formControl],input:not([type=checkbox])[ngModel],textarea[ngModel],[ngDefaultControl]" }, { kind: "directive", type: i1.SelectControlValueAccessor, selector: "select:not([multiple])[formControlName],select:not([multiple])[formControl],select:not([multiple])[ngModel]", inputs: ["compareWith"] }, { kind: "directive", type: i1.NgControlStatus, selector: "[formControlName],[ngModel],[formControl]" }, { kind: "directive", type: i1.MaxLengthValidator, selector: "[maxlength][formControlName],[maxlength][formControl],[maxlength][ngModel]", inputs: ["maxlength"] }, { kind: "directive", type: i1.NgModel, selector: "[ngModel]:not([formControlName]):not([formControl])", inputs: ["name", "disabled", "ngModel", "ngModelOptions"], outputs: ["ngModelChange"], exportAs: ["ngModel"] }, { kind: "component", type: PaginationComponent, selector: "app-pagination", inputs: ["page", "pageSize", "totalItems", "itemLabel"], outputs: ["pageChange"] }] });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: FeedbackInboxComponent, decorators: [{
+            type: Component,
+            args: [{ selector: "app-feedback-inbox", standalone: true, imports: [CommonModule, FormsModule, PaginationComponent], template: "<div class=\"page-heading\">\n  <div>\n    <p class=\"eyebrow\">SUPER ADMIN</p>\n    <h1>Reportes de usuarios</h1>\n    <p class=\"heading-subtitle\">Bugs, hallazgos y sugerencias enviados desde todas las empresas.</p>\n  </div>\n  <button class=\"button button-secondary\" (click)=\"load()\"><i class=\"pi pi-refresh\"></i> Actualizar</button>\n</div>\n\n<section class=\"panel\">\n  <div class=\"filter-bar\">\n    <div class=\"filter-title\"><span class=\"panel-icon\"><i class=\"pi pi-inbox\"></i></span><strong>Bandeja</strong><span class=\"filter-count\">{{ total() }}</span></div>\n    <div class=\"feedback-filters\">\n      <input [(ngModel)]=\"search\" name=\"search\" (keyup.enter)=\"applyFilters()\" maxlength=\"100\" placeholder=\"Buscar por t\u00EDtulo o descripci\u00F3n\" aria-label=\"Buscar reportes\" />\n      <select [(ngModel)]=\"statusFilter\" name=\"statusFilter\" (ngModelChange)=\"applyFilters()\" aria-label=\"Filtrar por estado\">\n        <option value=\"\">Todos los estados</option>\n        @for (status of statuses; track status) { <option [value]=\"status\">{{ statusLabels[status] }}</option> }\n      </select>\n      <select [(ngModel)]=\"typeFilter\" name=\"typeFilter\" (ngModelChange)=\"applyFilters()\" aria-label=\"Filtrar por tipo\">\n        <option value=\"\">Todos los tipos</option>\n        <option value=\"bug\">Error</option>\n        <option value=\"suggestion\">Sugerencia</option>\n        <option value=\"other\">Otro</option>\n      </select>\n      <button class=\"button button-secondary button-small\" (click)=\"applyFilters()\"><i class=\"pi pi-search\"></i> Buscar</button>\n    </div>\n  </div>\n\n  @if (loading()) {\n    <div class=\"loading-panel\"><i class=\"pi pi-spin pi-spinner\"></i><span>Cargando reportes\u2026</span></div>\n  } @else if (errorMessage()) {\n    <div class=\"empty-state\" role=\"alert\"><span class=\"empty-icon\"><i class=\"pi pi-exclamation-circle\"></i></span><strong>No se pudo abrir la bandeja</strong><p>{{ errorMessage() }}</p><button class=\"button button-secondary\" (click)=\"load()\"><i class=\"pi pi-refresh\"></i> Reintentar</button></div>\n  } @else if (items().length) {\n    <div class=\"table-scroll\"><table class=\"inventory-table\">\n      <thead><tr><th>TIPO</th><th>T\u00CDTULO</th><th>REPORTADO POR</th><th>FECHA</th><th>ESTADO</th><th>ACCIONES</th></tr></thead>\n      <tbody>@for (item of items(); track item.id || item._id) {\n        <tr>\n          <td data-label=\"Tipo\"><span class=\"feedback-tag feedback-tag--{{ item.type }}\"><i [class]=\"typeIcon(item.type)\"></i> {{ typeLabels[item.type] }}</span></td>\n          <td data-label=\"T\u00EDtulo\"><strong>{{ item.title }}</strong></td>\n          <td data-label=\"Reportado por\"><span>{{ item.userSnapshot?.fullName || item.userSnapshot?.email || \"\u2014\" }}</span>@if (item.userSnapshot?.companyName) { <small class=\"table-subtext\">{{ item.userSnapshot?.companyName }}</small> }</td>\n          <td data-label=\"Fecha\">{{ item.createdAt | date: \"d MMM yyyy, HH:mm\" : \"\" : \"es-CO\" }}</td>\n          <td data-label=\"Estado\"><span class=\"feedback-status feedback-status--{{ item.status }}\">{{ statusLabels[item.status] }}</span></td>\n          <td data-label=\"Acciones\"><button class=\"icon-button\" title=\"Ver detalle\" aria-label=\"Ver detalle\" (click)=\"open(item)\"><i class=\"pi pi-eye\"></i></button></td>\n        </tr>\n      }</tbody>\n    </table></div>\n    <app-pagination [page]=\"page()\" [pageSize]=\"pageSize\" [totalItems]=\"total()\" (pageChange)=\"goToPage($event)\" />\n  } @else {\n    <div class=\"empty-state\"><span class=\"empty-icon\"><i class=\"pi pi-inbox\"></i></span><strong>Sin reportes</strong><p>Cuando los usuarios env\u00EDen bugs o sugerencias, aparecer\u00E1n aqu\u00ED.</p></div>\n  }\n</section>\n\n@if (selected(); as item) {\n  <div class=\"dialog-backdrop\" (click)=\"close()\">\n    <section class=\"form-dialog\" role=\"dialog\" aria-modal=\"true\" (click)=\"$event.stopPropagation()\">\n      <div class=\"dialog-heading\">\n        <div><p class=\"eyebrow\">{{ typeLabels[item.type] }} \u00B7 #{{ item.id || item._id }}</p><h2>{{ item.title }}</h2></div>\n        <button class=\"icon-button\" (click)=\"close()\"><i class=\"pi pi-times\"></i></button>\n      </div>\n      <div class=\"feedback-detail\">\n        <div class=\"feedback-detail-meta\">\n          <span><i class=\"pi pi-user\"></i> {{ item.userSnapshot?.fullName || item.userSnapshot?.email || \"\u2014\" }}</span>\n          @if (item.userSnapshot?.companyName) { <span><i class=\"pi pi-building\"></i> {{ item.userSnapshot?.companyName }}</span> }\n          <span><i class=\"pi pi-calendar\"></i> {{ item.createdAt | date: \"d MMM yyyy, HH:mm\" : \"\" : \"es-CO\" }}</span>\n        </div>\n        <p class=\"feedback-detail-body\">{{ item.description }}</p>\n        <div class=\"feedback-detail-status\">\n          <span>Estado:</span>\n          @for (status of statuses; track status) {\n            <button class=\"button button-small\" [class.button-primary]=\"item.status === status\" [class.button-secondary]=\"item.status !== status\" (click)=\"changeStatus(item, status)\">{{ statusLabels[status] }}</button>\n          }\n        </div>\n      </div>\n      <div class=\"dialog-actions\"><button class=\"button button-secondary\" (click)=\"close()\">Cerrar</button></div>\n    </section>\n  </div>\n}\n" }]
+        }] });
+
+var feedbackInbox_component = /*#__PURE__*/Object.freeze({
+    __proto__: null,
+    FeedbackInboxComponent: FeedbackInboxComponent
+});
+
+class BusinessProfileSectionComponent {
+    companyName = "";
+    saving = false;
+    saveChanges = new EventEmitter();
+    name = "";
+    ngOnChanges(_changes) {
+        this.name = this.companyName;
+    }
+    submit() {
+        this.saveChanges.emit({ companyName: this.name.trim() });
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: BusinessProfileSectionComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "14.0.0", version: "19.2.25", type: BusinessProfileSectionComponent, isStandalone: true, selector: "app-business-profile-section", inputs: { companyName: "companyName", saving: "saving" }, outputs: { saveChanges: "saveChanges" }, usesOnChanges: true, ngImport: i0, template: "<section class=\"panel profile-settings-card\">\n  <div class=\"section-heading\">\n    <div>\n      <p class=\"eyebrow\">DETALLES DE LA EMPRESA</p>\n      <h3>Negocio</h3>\n      <p>Configura el nombre y el tipo de operaci\u00F3n de tu empresa.</p>\n    </div>\n    <span class=\"section-mark\"><i class=\"pi pi-shop\" aria-hidden=\"true\"></i></span>\n  </div>\n\n  <form class=\"profile-form\" (ngSubmit)=\"submit()\">\n    <label class=\"form-field\">\n      <span>Nombre del negocio <b>*</b></span>\n      <input\n        [(ngModel)]=\"name\"\n        name=\"companyName\"\n        autocomplete=\"organization\"\n        maxlength=\"100\"\n        minlength=\"2\"\n        required\n      />\n    </label>\n\n    <p class=\"form-hint\">\n      <i class=\"pi pi-info-circle\" aria-hidden=\"true\"></i>\n      Si cambias el tipo de negocio, cierra sesi\u00F3n y vuelve a entrar para actualizar la navegaci\u00F3n.\n    </p>\n\n    <div class=\"profile-form-footer\">\n      <button class=\"button button-primary\" [disabled]=\"saving\">\n        <i [class]=\"saving ? 'pi pi-spin pi-spinner' : 'pi pi-check'\" aria-hidden=\"true\"></i>\n        {{ saving ? \"Guardando\u2026\" : \"Guardar negocio\" }}\n      </button>\n    </div>\n  </form>\n</section>\n", dependencies: [{ kind: "ngmodule", type: FormsModule }, { kind: "directive", type: i1.ɵNgNoValidate, selector: "form:not([ngNoForm]):not([ngNativeValidate])" }, { kind: "directive", type: i1.DefaultValueAccessor, selector: "input:not([type=checkbox])[formControlName],textarea[formControlName],input:not([type=checkbox])[formControl],textarea[formControl],input:not([type=checkbox])[ngModel],textarea[ngModel],[ngDefaultControl]" }, { kind: "directive", type: i1.NgControlStatus, selector: "[formControlName],[ngModel],[formControl]" }, { kind: "directive", type: i1.NgControlStatusGroup, selector: "[formGroupName],[formArrayName],[ngModelGroup],[formGroup],form:not([ngNoForm]),[ngForm]" }, { kind: "directive", type: i1.RequiredValidator, selector: ":not([type=checkbox])[required][formControlName],:not([type=checkbox])[required][formControl],:not([type=checkbox])[required][ngModel]", inputs: ["required"] }, { kind: "directive", type: i1.MinLengthValidator, selector: "[minlength][formControlName],[minlength][formControl],[minlength][ngModel]", inputs: ["minlength"] }, { kind: "directive", type: i1.MaxLengthValidator, selector: "[maxlength][formControlName],[maxlength][formControl],[maxlength][ngModel]", inputs: ["maxlength"] }, { kind: "directive", type: i1.NgModel, selector: "[ngModel]:not([formControlName]):not([formControl])", inputs: ["name", "disabled", "ngModel", "ngModelOptions"], outputs: ["ngModelChange"], exportAs: ["ngModel"] }, { kind: "directive", type: i1.NgForm, selector: "form:not([ngNoForm]):not([formGroup]),ng-form,[ngForm]", inputs: ["ngFormOptions"], outputs: ["ngSubmit"], exportAs: ["ngForm"] }], changeDetection: i0.ChangeDetectionStrategy.OnPush });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: BusinessProfileSectionComponent, decorators: [{
+            type: Component,
+            args: [{ selector: "app-business-profile-section", standalone: true, imports: [FormsModule], changeDetection: ChangeDetectionStrategy.OnPush, template: "<section class=\"panel profile-settings-card\">\n  <div class=\"section-heading\">\n    <div>\n      <p class=\"eyebrow\">DETALLES DE LA EMPRESA</p>\n      <h3>Negocio</h3>\n      <p>Configura el nombre y el tipo de operaci\u00F3n de tu empresa.</p>\n    </div>\n    <span class=\"section-mark\"><i class=\"pi pi-shop\" aria-hidden=\"true\"></i></span>\n  </div>\n\n  <form class=\"profile-form\" (ngSubmit)=\"submit()\">\n    <label class=\"form-field\">\n      <span>Nombre del negocio <b>*</b></span>\n      <input\n        [(ngModel)]=\"name\"\n        name=\"companyName\"\n        autocomplete=\"organization\"\n        maxlength=\"100\"\n        minlength=\"2\"\n        required\n      />\n    </label>\n\n    <p class=\"form-hint\">\n      <i class=\"pi pi-info-circle\" aria-hidden=\"true\"></i>\n      Si cambias el tipo de negocio, cierra sesi\u00F3n y vuelve a entrar para actualizar la navegaci\u00F3n.\n    </p>\n\n    <div class=\"profile-form-footer\">\n      <button class=\"button button-primary\" [disabled]=\"saving\">\n        <i [class]=\"saving ? 'pi pi-spin pi-spinner' : 'pi pi-check'\" aria-hidden=\"true\"></i>\n        {{ saving ? \"Guardando\u2026\" : \"Guardar negocio\" }}\n      </button>\n    </div>\n  </form>\n</section>\n" }]
+        }], propDecorators: { companyName: [{
+                type: Input
+            }], saving: [{
+                type: Input
+            }], saveChanges: [{
+                type: Output
+            }] } });
+
+class ProfileComponent {
+    api = inject(ApiService);
+    notifications = inject(NotificationService);
+    authStore = inject(AuthStore);
+    limits = inject(LimitsService);
+    limitLabels = {
+        employees: "Empleados",
+        products: "Productos",
+        contacts: "Contactos",
+    };
+    profile = signal(null);
+    loading = signal(true);
+    savingProfile = signal(false);
+    savingBusinessProfile = signal(false);
+    passwordDialogVisible = signal(false);
+    savingPassword = signal(false);
+    /** Base del endpoint de perfil según el tipo de sesión (empresa o empleado). */
+    get base() {
+        return this.authStore.sessionType() === "employee" ? "/foundation/employees/profile" : "/foundation/users/profile";
+    }
+    editName = "";
+    editEmail = "";
+    currentPassword = "";
+    newPassword = "";
+    confirmPassword = "";
+    get showBusinessSettings() {
+        const profile = this.profile();
+        return Boolean(profile?.companyName && profile.roles.includes("ADMIN"));
+    }
+    /** El plan es del tenant: solo lo ve el titular, no empleados ni superadmin. */
+    get showPlanSection() {
+        const roles = this.authStore.user()?.roles ?? [];
+        return this.authStore.sessionType() !== "employee" && !roles.includes("SUPERADMIN");
+    }
+    limitKeys(usage) {
+        return Object.keys(usage.limits);
+    }
+    limitLabel(key) {
+        return this.limitLabels[key] ?? key;
+    }
+    usagePercent(status) {
+        return status.max > 0 ? Math.min(100, Math.round((status.used / status.max) * 100)) : 0;
+    }
+    catalogSummary(plan) {
+        return Object.entries(plan.limits)
+            .map(([key, config]) => `${this.limitLabel(key)}: ${config.max}${config.period === "month" ? "/mes" : ""}`)
+            .join(" · ");
+    }
+    ngOnInit() {
+        this.loadProfile();
+        this.loadPlan();
+    }
+    loadPlan() {
+        if (!this.showPlanSection)
+            return;
+        this.limits.load().subscribe({ error: () => undefined });
+        this.limits.loadPlans().subscribe({ error: () => undefined });
+    }
+    loadProfile() {
+        this.loading.set(true);
+        this.api
+            .get(this.base)
+            .pipe(timeout(15000), finalize(() => this.loading.set(false)))
+            .subscribe({
+            next: (response) => {
+                if (!response.data) {
+                    this.profile.set(null);
+                    return;
+                }
+                const profile = {
+                    ...response.data,
+                    // El perfil de empleado usa 'name'; el de empresa 'fullName'.
+                    fullName: response.data.fullName ?? response.data.name ?? "",
+                    security: {
+                        loginAttempts: 0,
+                        lastLockedAt: null,
+                        lockedUntil: null,
+                        lastLoginAt: null,
+                        ...response.data.security,
+                    },
+                };
+                this.profile.set(profile);
+                this.editName = profile.fullName;
+                this.editEmail = profile.email;
+            },
+            error: (error) => {
+                this.profile.set(null);
+                this.notifications.error("No se pudo cargar el perfil", error?.error?.message ?? error?.message ?? "Inténtalo nuevamente.");
+            },
+        });
+    }
+    saveProfile() {
+        const fullName = this.editName.trim();
+        const email = this.editEmail.trim().toLowerCase();
+        if (fullName.length < 2 || !this.isValidEmail(email)) {
+            this.notifications.warn("Revisa tus datos", "Escribe tu nombre y un correo electrónico válido.");
+            return;
+        }
+        this.savingProfile.set(true);
+        const body = this.authStore.sessionType() === "employee"
+            ? { name: fullName, email }
+            : { fullName, email };
+        this.api.put(this.base, body).subscribe({
+            next: (response) => {
+                const updatedProfile = {
+                    ...this.profile(),
+                    ...response.data,
+                    fullName: response.data.fullName ?? response.data.name ?? this.profile().fullName,
+                };
+                this.profile.set(updatedProfile);
+                this.authStore.updateUser({
+                    ...this.authStore.user(),
+                    fullName: updatedProfile.fullName,
+                    email: updatedProfile.email,
+                });
+                this.editName = updatedProfile.fullName;
+                this.editEmail = updatedProfile.email;
+                this.savingProfile.set(false);
+                this.notifications.success("Perfil actualizado");
+            },
+            error: () => this.savingProfile.set(false),
+        });
+    }
+    saveBusinessProfile(changes) {
+        if (changes.companyName.length < 2) {
+            this.notifications.warn("Revisa el nombre", "Escribe al menos dos caracteres para el negocio.");
+            return;
+        }
+        this.savingBusinessProfile.set(true);
+        this.api.put("/foundation/users/profile", changes).subscribe({
+            next: (response) => {
+                const currentProfile = this.profile();
+                if (currentProfile)
+                    this.profile.set({ ...currentProfile, ...response.data });
+                const currentCompany = this.authStore.company();
+                this.authStore.updateCompany({
+                    id: currentCompany?.id ?? currentProfile?.id ?? 0,
+                    name: changes.companyName,
+                    businessType: currentCompany?.businessType ?? "retail",
+                });
+                this.savingBusinessProfile.set(false);
+                this.notifications.success("Negocio actualizado", "Los datos del negocio se guardaron correctamente.");
+            },
+            error: () => this.savingBusinessProfile.set(false),
+        });
+    }
+    openPasswordDialog() {
+        this.currentPassword = "";
+        this.newPassword = "";
+        this.confirmPassword = "";
+        this.passwordDialogVisible.set(true);
+    }
+    changePassword() {
+        if (!this.currentPassword || !this.newPassword) {
+            this.notifications.warn("Completa los campos", "Todos los campos son obligatorios.");
+            return;
+        }
+        if (this.newPassword.length < 6) {
+            this.notifications.warn("Contraseña muy corta", "Usa al menos seis caracteres.");
+            return;
+        }
+        if (this.newPassword !== this.confirmPassword) {
+            this.notifications.warn("Las contraseñas no coinciden", "Confirma la contraseña nueva correctamente.");
+            return;
+        }
+        this.savingPassword.set(true);
+        this.api
+            .put(`${this.base}/password`, {
+            currentPassword: this.currentPassword,
+            newPassword: this.newPassword,
+        })
+            .subscribe({
+            next: () => {
+                this.savingPassword.set(false);
+                this.passwordDialogVisible.set(false);
+                this.notifications.success("Contraseña actualizada");
+            },
+            error: () => this.savingPassword.set(false),
+        });
+    }
+    closePasswordDialog() {
+        this.passwordDialogVisible.set(false);
+    }
+    isValidEmail(email) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: ProfileComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "19.2.25", type: ProfileComponent, isStandalone: true, selector: "app-profile", ngImport: i0, template: "<div class=\"page-heading\">\n  <div>\n    <p class=\"eyebrow\">TU ESPACIO</p>\n    <h1>Mi perfil</h1>\n    <p class=\"heading-subtitle\">\n      Administra tus datos personales y la seguridad de tu cuenta.\n    </p>\n  </div>\n</div>\n\n@if (loading()) {\n  <div class=\"loading-panel panel\">\n    <i class=\"pi pi-spin pi-spinner\"></i>\n    <span>Cargando perfil\u2026</span>\n  </div>\n} @else {\n  @if (profile(); as user) {\n    <div class=\"profile-grid\">\n      <div class=\"profile-main-column\">\n        <section class=\"panel profile-card\">\n          <div class=\"profile-hero\">\n            <span class=\"profile-avatar\">\n              {{ user.fullName.charAt(0).toUpperCase() }}\n            </span>\n            <div class=\"profile-identity\">\n              <span class=\"eyebrow\">CUENTA PERSONAL</span>\n              <h2>{{ user.fullName }}</h2>\n              <p>{{ user.email }}</p>\n            </div>\n            <span class=\"profile-verified\">\n              <i class=\"pi pi-check-circle\"></i>\n              Activa\n            </span>\n          </div>\n\n          <form (ngSubmit)=\"saveProfile()\" class=\"profile-form\">\n            <div class=\"section-heading\">\n              <div>\n                <h3>Informaci\u00F3n personal</h3>\n                <p>Estos datos se usan en tu cuenta y tus registros.</p>\n              </div>\n              <span class=\"section-mark\"><i class=\"pi pi-user-edit\"></i></span>\n            </div>\n\n            <label class=\"form-field\">\n              <span>Nombre completo</span>\n              <input\n                [(ngModel)]=\"editName\"\n                name=\"fullName\"\n                autocomplete=\"name\"\n                required\n                minlength=\"2\"\n                maxlength=\"100\"\n              />\n            </label>\n\n            <label class=\"form-field profile-field-spaced\">\n              <span>Correo electr\u00F3nico</span>\n              <input\n                [(ngModel)]=\"editEmail\"\n                name=\"email\"\n                type=\"email\"\n                autocomplete=\"email\"\n                required\n                maxlength=\"254\"\n              />\n            </label>\n\n            <div class=\"profile-form-footer\">\n              <span\n                ><i class=\"pi pi-info-circle\"></i> Guarda para aplicar los\n                cambios.</span\n              >\n              <button class=\"button button-primary\" [disabled]=\"savingProfile()\">\n                <i\n                  [class]=\"\n                    savingProfile() ? 'pi pi-spin pi-spinner' : 'pi pi-check'\n                  \"\n                ></i>\n                {{ savingProfile() ? \"Guardando\u2026\" : \"Guardar cambios\" }}\n              </button>\n            </div>\n          </form>\n        </section>\n\n        @if (showBusinessSettings && user.companyName && user.businessType) {\n          <app-business-profile-section\n            [companyName]=\"user.companyName\"\n            [saving]=\"savingBusinessProfile()\"\n            (saveChanges)=\"saveBusinessProfile($event)\"\n          />\n        }\n\n        @if (showPlanSection) {\n          <section class=\"panel plan-card\">\n            <div class=\"section-heading\">\n              <div>\n                <p class=\"eyebrow\">SUSCRIPCI\u00D3N</p>\n                <h3>Plan y l\u00EDmites</h3>\n                <p>Uso actual de tu empresa y planes disponibles.</p>\n              </div>\n              <span class=\"section-mark\"><i class=\"pi pi-chart-pie\"></i></span>\n            </div>\n\n            @if (limits.usage(); as usage) {\n              <div class=\"plan-summary\">\n                <div class=\"plan-summary-item\">\n                  <small>Plan actual</small>\n                  <strong>{{ usage.plan.name }}</strong>\n                </div>\n                <div class=\"plan-summary-item\">\n                  <small>Precio</small>\n                  <strong>{{ usage.plan.price === 0 ? \"Gratis\" : (usage.plan.price | currency: usage.plan.currency) }}</strong>\n                </div>\n                <div class=\"plan-summary-item\">\n                  <small>Periodo</small>\n                  <strong>{{ usage.period }}</strong>\n                </div>\n              </div>\n\n              <div class=\"plan-usage-list\">\n                @for (key of limitKeys(usage); track key) {\n                  @let status = usage.limits[key];\n                  <div class=\"plan-usage-row\">\n                    <div class=\"plan-usage-head\">\n                      <span>{{ limitLabel(key) }}</span>\n                      <strong>{{ status.used }}/{{ status.max }}</strong>\n                    </div>\n                    <div class=\"plan-usage-bar\">\n                      <span\n                        [style.width.%]=\"usagePercent(status)\"\n                        [class.plan-usage-bar--full]=\"status.remaining === 0\"\n                      ></span>\n                    </div>\n                    <small>{{ status.period === \"month\" ? \"Se reinicia cada mes\" : \"L\u00EDmite total de la cuenta\" }}</small>\n                  </div>\n                }\n              </div>\n\n              @if (limits.plans().length) {\n                <div class=\"plan-catalog\">\n                  <p class=\"eyebrow\">PLANES DISPONIBLES</p>\n                  @for (plan of limits.plans(); track plan.code) {\n                    <div\n                      class=\"plan-catalog-row\"\n                      [class.plan-catalog-row--current]=\"plan.code === usage.plan.code\"\n                    >\n                      <div class=\"plan-catalog-info\">\n                        <strong>{{ plan.name }}</strong>\n                        <small>{{ catalogSummary(plan) }}</small>\n                      </div>\n                      <span class=\"plan-catalog-price\">{{ plan.price === 0 ? \"Gratis\" : (plan.price | currency: plan.currency) }}</span>\n                      @if (plan.code === usage.plan.code) {\n                        <span class=\"plan-current-pill\">Actual</span>\n                      }\n                    </div>\n                  }\n                  <p class=\"plan-note\">\n                    <i class=\"pi pi-info-circle\"></i>\n                    El cambio de plan estar\u00E1 disponible al habilitar planes de pago.\n                  </p>\n                </div>\n              }\n            } @else {\n              <p class=\"plan-usage-empty\">No pudimos cargar el uso de tu plan.</p>\n            }\n          </section>\n        }\n\n        <section class=\"panel security-card\">\n          <div class=\"section-heading\">\n            <div>\n              <p class=\"eyebrow\">PROTECCI\u00D3N DE LA CUENTA</p>\n              <h3>Seguridad</h3>\n              <p>Mant\u00E9n tu contrase\u00F1a privada y actualizada.</p>\n            </div>\n            <span class=\"section-mark section-mark--gold\">\n              <i class=\"pi pi-shield\"></i>\n            </span>\n          </div>\n          <div class=\"security-details\">\n            <div class=\"security-detail\">\n              <small>\u00DAltimo acceso</small>\n              <strong>\n                {{ user.security.lastLoginAt ? (user.security.lastLoginAt | date: \"d MMM y, HH:mm\") : \"Sin registros\" }}\n              </strong>\n            </div>\n            <div class=\"security-detail\">\n              <small>\u00DAltimo bloqueo</small>\n              <strong>\n                {{ user.security.lastLockedAt ? (user.security.lastLockedAt | date: \"d MMM y, HH:mm\") : \"Nunca\" }}\n              </strong>\n            </div>\n            <div class=\"security-detail\">\n              <small>Intentos fallidos actuales</small>\n              <strong [class.security-warning]=\"user.security.loginAttempts > 0\">\n                {{ user.security.loginAttempts }}\n              </strong>\n            </div>\n            <div class=\"security-detail\">\n              <small>Estado del acceso</small>\n              <strong [class.security-warning]=\"user.security.lockedUntil\">\n                {{ user.security.lockedUntil ? (\"Bloqueada hasta \" + (user.security.lockedUntil | date: \"d MMM y, HH:mm\")) : \"Sin bloqueo\" }}\n              </strong>\n            </div>\n          </div>\n          <div class=\"password-row\">\n            <span class=\"password-icon\"><i class=\"pi pi-lock\"></i></span>\n            <div>\n              <strong>Contrase\u00F1a</strong>\n              <small>Actualiza tu contrase\u00F1a cuando lo necesites.</small>\n            </div>\n            <button\n              class=\"button button-secondary\"\n              (click)=\"openPasswordDialog()\"\n            >\n              Cambiar contrase\u00F1a\n              <i class=\"pi pi-arrow-right\"></i>\n            </button>\n          </div>\n        </section>\n\n      </div>\n\n      <aside class=\"profile-side-column\">\n        <section class=\"panel account-card\">\n          <div class=\"section-heading\">\n            <div>\n              <p class=\"eyebrow\">DETALLES</p>\n              <h3>Tu cuenta</h3>\n            </div>\n            <span class=\"section-mark\"><i class=\"pi pi-id-card\"></i></span>\n          </div>\n\n          <div class=\"account-detail\">\n            <span class=\"account-detail-icon\"\n              ><i class=\"pi pi-hashtag\"></i\n            ></span>\n            <div>\n              <small>ID de usuario</small>\n              <strong class=\"profile-id\">{{ user.id }}</strong>\n            </div>\n          </div>\n\n          <div class=\"account-detail\">\n            <span class=\"account-detail-icon account-detail-icon--ochre\">\n              <i class=\"pi pi-users\"></i>\n            </span>\n            <div>\n              <small>Roles</small>\n              <span class=\"role-list\">\n                @for (role of user.roles; track role) {\n                  <span class=\"role-pill\">{{ role }}</span>\n                }\n              </span>\n            </div>\n          </div>\n\n          <div class=\"account-detail\">\n            <span class=\"account-detail-icon account-detail-icon--lavender\">\n              <i class=\"pi pi-calendar\"></i>\n            </span>\n            <div>\n              <small>Miembro desde</small>\n              <strong>{{ user.createdAt | date: \"d MMMM y\" }}</strong>\n            </div>\n          </div>\n\n          <div class=\"account-detail\">\n            <span class=\"account-detail-icon\"><i class=\"pi pi-sync\"></i></span>\n            <div>\n              <small>\u00DAltima actualizaci\u00F3n</small>\n              <strong>{{ user.updatedAt | date: \"d MMM y, HH:mm\" }}</strong>\n            </div>\n          </div>\n        </section>\n\n        <section class=\"profile-note\">\n          <span><i class=\"pi pi-sparkles\"></i></span>\n          <div>\n            <strong>Todo en un solo lugar</strong>\n            <p>Tu perfil identifica tus movimientos y cambios de inventario.</p>\n          </div>\n        </section>\n      </aside>\n    </div>\n  } @else {\n    <section class=\"panel\">\n      <div class=\"empty-state\">\n        <span class=\"empty-icon\"><i class=\"pi pi-user\"></i></span>\n        <strong>No pudimos cargar tu perfil</strong>\n        <p>Comprueba la conexi\u00F3n e int\u00E9ntalo de nuevo.</p>\n        <button\n          class=\"button button-primary button-small\"\n          (click)=\"loadProfile()\"\n        >\n          Intentar de nuevo\n        </button>\n      </div>\n    </section>\n  }\n}\n\n@if (passwordDialogVisible()) {\n  <div class=\"dialog-backdrop\" (click)=\"closePasswordDialog()\">\n    <section\n      class=\"form-dialog form-dialog--narrow\"\n      role=\"dialog\"\n      aria-modal=\"true\"\n      aria-labelledby=\"password-dialog-title\"\n      (click)=\"$event.stopPropagation()\"\n    >\n      <div class=\"dialog-heading\">\n        <div>\n          <p class=\"eyebrow\">PROTECCI\u00D3N DE LA CUENTA</p>\n          <h2 id=\"password-dialog-title\">Cambiar contrase\u00F1a</h2>\n        </div>\n        <button class=\"icon-button\" (click)=\"closePasswordDialog()\" aria-label=\"Cerrar\">\n          <i class=\"pi pi-times\"></i>\n        </button>\n      </div>\n\n      <form (ngSubmit)=\"changePassword()\" class=\"dialog-form\">\n        <label class=\"form-field\">\n          <span>Contrase\u00F1a actual</span>\n          <input\n            [(ngModel)]=\"currentPassword\"\n            name=\"currentPassword\"\n            type=\"password\"\n            autocomplete=\"current-password\"\n            required\n            maxlength=\"128\"\n          />\n        </label>\n        <label class=\"form-field profile-field-spaced\">\n          <span>Nueva contrase\u00F1a</span>\n          <input\n            [(ngModel)]=\"newPassword\"\n            name=\"newPassword\"\n            type=\"password\"\n            autocomplete=\"new-password\"\n            required\n            minlength=\"6\"\n            maxlength=\"128\"\n          />\n        </label>\n        <label class=\"form-field profile-field-spaced\">\n          <span>Confirmar nueva contrase\u00F1a</span>\n          <input\n            [(ngModel)]=\"confirmPassword\"\n            name=\"confirmPassword\"\n            type=\"password\"\n            autocomplete=\"new-password\"\n            required\n            minlength=\"6\"\n            maxlength=\"128\"\n          />\n        </label>\n\n        <div class=\"dialog-actions\">\n          <button\n            type=\"button\"\n            class=\"button button-secondary\"\n            (click)=\"closePasswordDialog()\"\n          >\n            Cancelar\n          </button>\n          <button class=\"button button-primary\" [disabled]=\"savingPassword()\">\n            <i\n              [class]=\"savingPassword() ? 'pi pi-spin pi-spinner' : 'pi pi-lock'\"\n            ></i>\n            {{ savingPassword() ? \"Actualizando\u2026\" : \"Actualizar contrase\u00F1a\" }}\n          </button>\n        </div>\n      </form>\n    </section>\n  </div>\n}\n", dependencies: [{ kind: "ngmodule", type: CommonModule }, { kind: "pipe", type: i1$2.CurrencyPipe, name: "currency" }, { kind: "pipe", type: i1$2.DatePipe, name: "date" }, { kind: "ngmodule", type: FormsModule }, { kind: "directive", type: i1.ɵNgNoValidate, selector: "form:not([ngNoForm]):not([ngNativeValidate])" }, { kind: "directive", type: i1.DefaultValueAccessor, selector: "input:not([type=checkbox])[formControlName],textarea[formControlName],input:not([type=checkbox])[formControl],textarea[formControl],input:not([type=checkbox])[ngModel],textarea[ngModel],[ngDefaultControl]" }, { kind: "directive", type: i1.NgControlStatus, selector: "[formControlName],[ngModel],[formControl]" }, { kind: "directive", type: i1.NgControlStatusGroup, selector: "[formGroupName],[formArrayName],[ngModelGroup],[formGroup],form:not([ngNoForm]),[ngForm]" }, { kind: "directive", type: i1.RequiredValidator, selector: ":not([type=checkbox])[required][formControlName],:not([type=checkbox])[required][formControl],:not([type=checkbox])[required][ngModel]", inputs: ["required"] }, { kind: "directive", type: i1.MinLengthValidator, selector: "[minlength][formControlName],[minlength][formControl],[minlength][ngModel]", inputs: ["minlength"] }, { kind: "directive", type: i1.MaxLengthValidator, selector: "[maxlength][formControlName],[maxlength][formControl],[maxlength][ngModel]", inputs: ["maxlength"] }, { kind: "directive", type: i1.NgModel, selector: "[ngModel]:not([formControlName]):not([formControl])", inputs: ["name", "disabled", "ngModel", "ngModelOptions"], outputs: ["ngModelChange"], exportAs: ["ngModel"] }, { kind: "directive", type: i1.NgForm, selector: "form:not([ngNoForm]):not([formGroup]),ng-form,[ngForm]", inputs: ["ngFormOptions"], outputs: ["ngSubmit"], exportAs: ["ngForm"] }, { kind: "component", type: BusinessProfileSectionComponent, selector: "app-business-profile-section", inputs: ["companyName", "saving"], outputs: ["saveChanges"] }] });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: ProfileComponent, decorators: [{
+            type: Component,
+            args: [{ selector: "app-profile", standalone: true, imports: [CommonModule, FormsModule, BusinessProfileSectionComponent], template: "<div class=\"page-heading\">\n  <div>\n    <p class=\"eyebrow\">TU ESPACIO</p>\n    <h1>Mi perfil</h1>\n    <p class=\"heading-subtitle\">\n      Administra tus datos personales y la seguridad de tu cuenta.\n    </p>\n  </div>\n</div>\n\n@if (loading()) {\n  <div class=\"loading-panel panel\">\n    <i class=\"pi pi-spin pi-spinner\"></i>\n    <span>Cargando perfil\u2026</span>\n  </div>\n} @else {\n  @if (profile(); as user) {\n    <div class=\"profile-grid\">\n      <div class=\"profile-main-column\">\n        <section class=\"panel profile-card\">\n          <div class=\"profile-hero\">\n            <span class=\"profile-avatar\">\n              {{ user.fullName.charAt(0).toUpperCase() }}\n            </span>\n            <div class=\"profile-identity\">\n              <span class=\"eyebrow\">CUENTA PERSONAL</span>\n              <h2>{{ user.fullName }}</h2>\n              <p>{{ user.email }}</p>\n            </div>\n            <span class=\"profile-verified\">\n              <i class=\"pi pi-check-circle\"></i>\n              Activa\n            </span>\n          </div>\n\n          <form (ngSubmit)=\"saveProfile()\" class=\"profile-form\">\n            <div class=\"section-heading\">\n              <div>\n                <h3>Informaci\u00F3n personal</h3>\n                <p>Estos datos se usan en tu cuenta y tus registros.</p>\n              </div>\n              <span class=\"section-mark\"><i class=\"pi pi-user-edit\"></i></span>\n            </div>\n\n            <label class=\"form-field\">\n              <span>Nombre completo</span>\n              <input\n                [(ngModel)]=\"editName\"\n                name=\"fullName\"\n                autocomplete=\"name\"\n                required\n                minlength=\"2\"\n                maxlength=\"100\"\n              />\n            </label>\n\n            <label class=\"form-field profile-field-spaced\">\n              <span>Correo electr\u00F3nico</span>\n              <input\n                [(ngModel)]=\"editEmail\"\n                name=\"email\"\n                type=\"email\"\n                autocomplete=\"email\"\n                required\n                maxlength=\"254\"\n              />\n            </label>\n\n            <div class=\"profile-form-footer\">\n              <span\n                ><i class=\"pi pi-info-circle\"></i> Guarda para aplicar los\n                cambios.</span\n              >\n              <button class=\"button button-primary\" [disabled]=\"savingProfile()\">\n                <i\n                  [class]=\"\n                    savingProfile() ? 'pi pi-spin pi-spinner' : 'pi pi-check'\n                  \"\n                ></i>\n                {{ savingProfile() ? \"Guardando\u2026\" : \"Guardar cambios\" }}\n              </button>\n            </div>\n          </form>\n        </section>\n\n        @if (showBusinessSettings && user.companyName && user.businessType) {\n          <app-business-profile-section\n            [companyName]=\"user.companyName\"\n            [saving]=\"savingBusinessProfile()\"\n            (saveChanges)=\"saveBusinessProfile($event)\"\n          />\n        }\n\n        @if (showPlanSection) {\n          <section class=\"panel plan-card\">\n            <div class=\"section-heading\">\n              <div>\n                <p class=\"eyebrow\">SUSCRIPCI\u00D3N</p>\n                <h3>Plan y l\u00EDmites</h3>\n                <p>Uso actual de tu empresa y planes disponibles.</p>\n              </div>\n              <span class=\"section-mark\"><i class=\"pi pi-chart-pie\"></i></span>\n            </div>\n\n            @if (limits.usage(); as usage) {\n              <div class=\"plan-summary\">\n                <div class=\"plan-summary-item\">\n                  <small>Plan actual</small>\n                  <strong>{{ usage.plan.name }}</strong>\n                </div>\n                <div class=\"plan-summary-item\">\n                  <small>Precio</small>\n                  <strong>{{ usage.plan.price === 0 ? \"Gratis\" : (usage.plan.price | currency: usage.plan.currency) }}</strong>\n                </div>\n                <div class=\"plan-summary-item\">\n                  <small>Periodo</small>\n                  <strong>{{ usage.period }}</strong>\n                </div>\n              </div>\n\n              <div class=\"plan-usage-list\">\n                @for (key of limitKeys(usage); track key) {\n                  @let status = usage.limits[key];\n                  <div class=\"plan-usage-row\">\n                    <div class=\"plan-usage-head\">\n                      <span>{{ limitLabel(key) }}</span>\n                      <strong>{{ status.used }}/{{ status.max }}</strong>\n                    </div>\n                    <div class=\"plan-usage-bar\">\n                      <span\n                        [style.width.%]=\"usagePercent(status)\"\n                        [class.plan-usage-bar--full]=\"status.remaining === 0\"\n                      ></span>\n                    </div>\n                    <small>{{ status.period === \"month\" ? \"Se reinicia cada mes\" : \"L\u00EDmite total de la cuenta\" }}</small>\n                  </div>\n                }\n              </div>\n\n              @if (limits.plans().length) {\n                <div class=\"plan-catalog\">\n                  <p class=\"eyebrow\">PLANES DISPONIBLES</p>\n                  @for (plan of limits.plans(); track plan.code) {\n                    <div\n                      class=\"plan-catalog-row\"\n                      [class.plan-catalog-row--current]=\"plan.code === usage.plan.code\"\n                    >\n                      <div class=\"plan-catalog-info\">\n                        <strong>{{ plan.name }}</strong>\n                        <small>{{ catalogSummary(plan) }}</small>\n                      </div>\n                      <span class=\"plan-catalog-price\">{{ plan.price === 0 ? \"Gratis\" : (plan.price | currency: plan.currency) }}</span>\n                      @if (plan.code === usage.plan.code) {\n                        <span class=\"plan-current-pill\">Actual</span>\n                      }\n                    </div>\n                  }\n                  <p class=\"plan-note\">\n                    <i class=\"pi pi-info-circle\"></i>\n                    El cambio de plan estar\u00E1 disponible al habilitar planes de pago.\n                  </p>\n                </div>\n              }\n            } @else {\n              <p class=\"plan-usage-empty\">No pudimos cargar el uso de tu plan.</p>\n            }\n          </section>\n        }\n\n        <section class=\"panel security-card\">\n          <div class=\"section-heading\">\n            <div>\n              <p class=\"eyebrow\">PROTECCI\u00D3N DE LA CUENTA</p>\n              <h3>Seguridad</h3>\n              <p>Mant\u00E9n tu contrase\u00F1a privada y actualizada.</p>\n            </div>\n            <span class=\"section-mark section-mark--gold\">\n              <i class=\"pi pi-shield\"></i>\n            </span>\n          </div>\n          <div class=\"security-details\">\n            <div class=\"security-detail\">\n              <small>\u00DAltimo acceso</small>\n              <strong>\n                {{ user.security.lastLoginAt ? (user.security.lastLoginAt | date: \"d MMM y, HH:mm\") : \"Sin registros\" }}\n              </strong>\n            </div>\n            <div class=\"security-detail\">\n              <small>\u00DAltimo bloqueo</small>\n              <strong>\n                {{ user.security.lastLockedAt ? (user.security.lastLockedAt | date: \"d MMM y, HH:mm\") : \"Nunca\" }}\n              </strong>\n            </div>\n            <div class=\"security-detail\">\n              <small>Intentos fallidos actuales</small>\n              <strong [class.security-warning]=\"user.security.loginAttempts > 0\">\n                {{ user.security.loginAttempts }}\n              </strong>\n            </div>\n            <div class=\"security-detail\">\n              <small>Estado del acceso</small>\n              <strong [class.security-warning]=\"user.security.lockedUntil\">\n                {{ user.security.lockedUntil ? (\"Bloqueada hasta \" + (user.security.lockedUntil | date: \"d MMM y, HH:mm\")) : \"Sin bloqueo\" }}\n              </strong>\n            </div>\n          </div>\n          <div class=\"password-row\">\n            <span class=\"password-icon\"><i class=\"pi pi-lock\"></i></span>\n            <div>\n              <strong>Contrase\u00F1a</strong>\n              <small>Actualiza tu contrase\u00F1a cuando lo necesites.</small>\n            </div>\n            <button\n              class=\"button button-secondary\"\n              (click)=\"openPasswordDialog()\"\n            >\n              Cambiar contrase\u00F1a\n              <i class=\"pi pi-arrow-right\"></i>\n            </button>\n          </div>\n        </section>\n\n      </div>\n\n      <aside class=\"profile-side-column\">\n        <section class=\"panel account-card\">\n          <div class=\"section-heading\">\n            <div>\n              <p class=\"eyebrow\">DETALLES</p>\n              <h3>Tu cuenta</h3>\n            </div>\n            <span class=\"section-mark\"><i class=\"pi pi-id-card\"></i></span>\n          </div>\n\n          <div class=\"account-detail\">\n            <span class=\"account-detail-icon\"\n              ><i class=\"pi pi-hashtag\"></i\n            ></span>\n            <div>\n              <small>ID de usuario</small>\n              <strong class=\"profile-id\">{{ user.id }}</strong>\n            </div>\n          </div>\n\n          <div class=\"account-detail\">\n            <span class=\"account-detail-icon account-detail-icon--ochre\">\n              <i class=\"pi pi-users\"></i>\n            </span>\n            <div>\n              <small>Roles</small>\n              <span class=\"role-list\">\n                @for (role of user.roles; track role) {\n                  <span class=\"role-pill\">{{ role }}</span>\n                }\n              </span>\n            </div>\n          </div>\n\n          <div class=\"account-detail\">\n            <span class=\"account-detail-icon account-detail-icon--lavender\">\n              <i class=\"pi pi-calendar\"></i>\n            </span>\n            <div>\n              <small>Miembro desde</small>\n              <strong>{{ user.createdAt | date: \"d MMMM y\" }}</strong>\n            </div>\n          </div>\n\n          <div class=\"account-detail\">\n            <span class=\"account-detail-icon\"><i class=\"pi pi-sync\"></i></span>\n            <div>\n              <small>\u00DAltima actualizaci\u00F3n</small>\n              <strong>{{ user.updatedAt | date: \"d MMM y, HH:mm\" }}</strong>\n            </div>\n          </div>\n        </section>\n\n        <section class=\"profile-note\">\n          <span><i class=\"pi pi-sparkles\"></i></span>\n          <div>\n            <strong>Todo en un solo lugar</strong>\n            <p>Tu perfil identifica tus movimientos y cambios de inventario.</p>\n          </div>\n        </section>\n      </aside>\n    </div>\n  } @else {\n    <section class=\"panel\">\n      <div class=\"empty-state\">\n        <span class=\"empty-icon\"><i class=\"pi pi-user\"></i></span>\n        <strong>No pudimos cargar tu perfil</strong>\n        <p>Comprueba la conexi\u00F3n e int\u00E9ntalo de nuevo.</p>\n        <button\n          class=\"button button-primary button-small\"\n          (click)=\"loadProfile()\"\n        >\n          Intentar de nuevo\n        </button>\n      </div>\n    </section>\n  }\n}\n\n@if (passwordDialogVisible()) {\n  <div class=\"dialog-backdrop\" (click)=\"closePasswordDialog()\">\n    <section\n      class=\"form-dialog form-dialog--narrow\"\n      role=\"dialog\"\n      aria-modal=\"true\"\n      aria-labelledby=\"password-dialog-title\"\n      (click)=\"$event.stopPropagation()\"\n    >\n      <div class=\"dialog-heading\">\n        <div>\n          <p class=\"eyebrow\">PROTECCI\u00D3N DE LA CUENTA</p>\n          <h2 id=\"password-dialog-title\">Cambiar contrase\u00F1a</h2>\n        </div>\n        <button class=\"icon-button\" (click)=\"closePasswordDialog()\" aria-label=\"Cerrar\">\n          <i class=\"pi pi-times\"></i>\n        </button>\n      </div>\n\n      <form (ngSubmit)=\"changePassword()\" class=\"dialog-form\">\n        <label class=\"form-field\">\n          <span>Contrase\u00F1a actual</span>\n          <input\n            [(ngModel)]=\"currentPassword\"\n            name=\"currentPassword\"\n            type=\"password\"\n            autocomplete=\"current-password\"\n            required\n            maxlength=\"128\"\n          />\n        </label>\n        <label class=\"form-field profile-field-spaced\">\n          <span>Nueva contrase\u00F1a</span>\n          <input\n            [(ngModel)]=\"newPassword\"\n            name=\"newPassword\"\n            type=\"password\"\n            autocomplete=\"new-password\"\n            required\n            minlength=\"6\"\n            maxlength=\"128\"\n          />\n        </label>\n        <label class=\"form-field profile-field-spaced\">\n          <span>Confirmar nueva contrase\u00F1a</span>\n          <input\n            [(ngModel)]=\"confirmPassword\"\n            name=\"confirmPassword\"\n            type=\"password\"\n            autocomplete=\"new-password\"\n            required\n            minlength=\"6\"\n            maxlength=\"128\"\n          />\n        </label>\n\n        <div class=\"dialog-actions\">\n          <button\n            type=\"button\"\n            class=\"button button-secondary\"\n            (click)=\"closePasswordDialog()\"\n          >\n            Cancelar\n          </button>\n          <button class=\"button button-primary\" [disabled]=\"savingPassword()\">\n            <i\n              [class]=\"savingPassword() ? 'pi pi-spin pi-spinner' : 'pi pi-lock'\"\n            ></i>\n            {{ savingPassword() ? \"Actualizando\u2026\" : \"Actualizar contrase\u00F1a\" }}\n          </button>\n        </div>\n      </form>\n    </section>\n  </div>\n}\n" }]
+        }] });
+
+var profile_component = /*#__PURE__*/Object.freeze({
+    __proto__: null,
+    ProfileComponent: ProfileComponent
+});
+
+/**
+ * Control inline de escaneo para páginas operativas: muestra el estado de la
+ * pistola (actividad reciente) y el acceso a la cámara. La pistola HID no se
+ * puede detectar como dispositivo desde el navegador; el estado refleja si ha
+ * enviado códigos recientemente.
+ */
+class BarcodeScanToolsComponent {
+    scanner = inject(BarcodeScannerService);
+    tools = inject(BarcodeToolsService);
+    /** Etiqueta accesible del botón de cámara. */
+    cameraLabel = input("Escanear con la cámara");
+    /** Texto visible del botón de cámara. */
+    cameraText = input("Cámara");
+    /** Permite ocultar la segunda línea de estado en espacios muy reducidos. */
+    showStatusText = input(true);
+    scanned = output();
+    state = this.scanner.state;
+    statusLabel = computed(() => {
+        switch (this.state()) {
+            case "active":
+                return "Activa";
+            case "configured":
+                return "Sin actividad";
+            case "off":
+                return "Desactivada";
+            default:
+                return "Escanea";
+        }
+    });
+    statusTitle = computed(() => {
+        switch (this.state()) {
+            case "active":
+                return "Pistola activa: escanea un código o haz clic para probarla";
+            case "configured":
+                return "Pistola configurada sin actividad reciente: haz clic para probarla";
+            case "off":
+                return "Pistola desactivada: haz clic para activarla";
+            default:
+                return "Pistola lista: escanea un código o haz clic para configurarla";
+        }
+    });
+    openConfig() {
+        this.tools.openConfig();
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: BarcodeScanToolsComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "19.2.25", type: BarcodeScanToolsComponent, isStandalone: true, selector: "app-barcode-scan-tools", inputs: { cameraLabel: { classPropertyName: "cameraLabel", publicName: "cameraLabel", isSignal: true, isRequired: false, transformFunction: null }, cameraText: { classPropertyName: "cameraText", publicName: "cameraText", isSignal: true, isRequired: false, transformFunction: null }, showStatusText: { classPropertyName: "showStatusText", publicName: "showStatusText", isSignal: true, isRequired: false, transformFunction: null } }, outputs: { scanned: "scanned" }, ngImport: i0, template: "<div class=\"barcode-scan-tools\">\n  <button\n    type=\"button\"\n    class=\"barcode-scan-tools__gun barcode-scan-tools__gun--{{ state() }}\"\n    [title]=\"statusTitle()\"\n    [attr.aria-label]=\"statusTitle()\"\n    (click)=\"openConfig()\"\n  >\n    <i class=\"pi pi-barcode\" aria-hidden=\"true\"></i>\n    <span class=\"barcode-scan-tools__copy\">\n      <strong>Pistola</strong>\n      @if (showStatusText()) {\n        <small>{{ statusLabel() }}</small>\n      }\n    </span>\n    <span class=\"barcode-scan-tools__dot\" aria-hidden=\"true\"></span>\n  </button>\n\n  <app-barcode-camera-bar\n    [label]=\"cameraLabel()\"\n    [text]=\"cameraText()\"\n    [withLabel]=\"true\"\n    (scanned)=\"scanned.emit($event)\"\n  />\n</div>\n", styles: [":host{display:inline-flex;min-width:0}.barcode-scan-tools{display:flex;min-width:0;align-items:stretch;gap:6px}.barcode-scan-tools__gun{display:inline-flex;min-height:40px;align-items:center;gap:8px;padding:0 11px;border:1px solid rgba(30,42,36,.32);border-radius:10px;color:#dce5df;background:#0d1310;font:inherit;text-align:left;white-space:nowrap;cursor:pointer;transition:color .18s,border-color .18s,background .18s,box-shadow .18s}.barcode-scan-tools__gun:hover{color:#5fa98c;border-color:#1e2a247a;background:#111a15}.barcode-scan-tools__gun:focus-visible{outline:2px solid #5FA98C;outline-offset:2px}.barcode-scan-tools__gun i{font-size:14px}.barcode-scan-tools__copy{display:flex;flex-direction:column;gap:1px;line-height:1.1}.barcode-scan-tools__copy strong{font-size:10px;font-weight:650}.barcode-scan-tools__copy small{color:#a6b3ab;font-size:8px;font-weight:550}.barcode-scan-tools__dot{width:6px;height:6px;flex:0 0 auto;border-radius:50%;background:#111a15;box-shadow:0 0 0 2px #f3f6f4}.barcode-scan-tools__gun--active{color:#5fa98c;border-color:#1e2a2470;background:#5fa98c21}.barcode-scan-tools__gun--active .barcode-scan-tools__dot{background:#10b98124}.barcode-scan-tools__gun--configured{color:#f2c46b;border-color:#5fa98c57;background:#f59e0b1f}.barcode-scan-tools__gun--configured .barcode-scan-tools__dot{background:#f59e0b24}.barcode-scan-tools__gun--off{color:#a6b3ab;background:#0d1310}.barcode-scan-tools__gun--off .barcode-scan-tools__dot{background:#111a15}@media(max-width:760px){:host{flex:1 1 100%}.barcode-scan-tools{flex:1 1 100%}.barcode-scan-tools__gun{min-height:46px;flex:1}.barcode-scan-tools__copy strong{font-size:11px}.barcode-scan-tools__copy small{font-size:9px}}\n"], dependencies: [{ kind: "component", type: BarcodeCameraBarComponent, selector: "app-barcode-camera-bar", inputs: ["label", "text", "withLabel", "showTrigger", "openToken"], outputs: ["scanned"] }], changeDetection: i0.ChangeDetectionStrategy.OnPush });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: BarcodeScanToolsComponent, decorators: [{
+            type: Component,
+            args: [{ selector: "app-barcode-scan-tools", standalone: true, imports: [BarcodeCameraBarComponent], changeDetection: ChangeDetectionStrategy.OnPush, template: "<div class=\"barcode-scan-tools\">\n  <button\n    type=\"button\"\n    class=\"barcode-scan-tools__gun barcode-scan-tools__gun--{{ state() }}\"\n    [title]=\"statusTitle()\"\n    [attr.aria-label]=\"statusTitle()\"\n    (click)=\"openConfig()\"\n  >\n    <i class=\"pi pi-barcode\" aria-hidden=\"true\"></i>\n    <span class=\"barcode-scan-tools__copy\">\n      <strong>Pistola</strong>\n      @if (showStatusText()) {\n        <small>{{ statusLabel() }}</small>\n      }\n    </span>\n    <span class=\"barcode-scan-tools__dot\" aria-hidden=\"true\"></span>\n  </button>\n\n  <app-barcode-camera-bar\n    [label]=\"cameraLabel()\"\n    [text]=\"cameraText()\"\n    [withLabel]=\"true\"\n    (scanned)=\"scanned.emit($event)\"\n  />\n</div>\n", styles: [":host{display:inline-flex;min-width:0}.barcode-scan-tools{display:flex;min-width:0;align-items:stretch;gap:6px}.barcode-scan-tools__gun{display:inline-flex;min-height:40px;align-items:center;gap:8px;padding:0 11px;border:1px solid rgba(30,42,36,.32);border-radius:10px;color:#dce5df;background:#0d1310;font:inherit;text-align:left;white-space:nowrap;cursor:pointer;transition:color .18s,border-color .18s,background .18s,box-shadow .18s}.barcode-scan-tools__gun:hover{color:#5fa98c;border-color:#1e2a247a;background:#111a15}.barcode-scan-tools__gun:focus-visible{outline:2px solid #5FA98C;outline-offset:2px}.barcode-scan-tools__gun i{font-size:14px}.barcode-scan-tools__copy{display:flex;flex-direction:column;gap:1px;line-height:1.1}.barcode-scan-tools__copy strong{font-size:10px;font-weight:650}.barcode-scan-tools__copy small{color:#a6b3ab;font-size:8px;font-weight:550}.barcode-scan-tools__dot{width:6px;height:6px;flex:0 0 auto;border-radius:50%;background:#111a15;box-shadow:0 0 0 2px #f3f6f4}.barcode-scan-tools__gun--active{color:#5fa98c;border-color:#1e2a2470;background:#5fa98c21}.barcode-scan-tools__gun--active .barcode-scan-tools__dot{background:#10b98124}.barcode-scan-tools__gun--configured{color:#f2c46b;border-color:#5fa98c57;background:#f59e0b1f}.barcode-scan-tools__gun--configured .barcode-scan-tools__dot{background:#f59e0b24}.barcode-scan-tools__gun--off{color:#a6b3ab;background:#0d1310}.barcode-scan-tools__gun--off .barcode-scan-tools__dot{background:#111a15}@media(max-width:760px){:host{flex:1 1 100%}.barcode-scan-tools{flex:1 1 100%}.barcode-scan-tools__gun{min-height:46px;flex:1}.barcode-scan-tools__copy strong{font-size:11px}.barcode-scan-tools__copy small{font-size:9px}}\n"] }]
+        }] });
+
+const EMPTY_SCAN = { code: "", seq: 0 };
+function nextScan(current, code) {
+    return { code, seq: current.seq + 1 };
+}
+
+const CANCEL_REASONS = [
+    { value: "customer_left", label: "El cliente abandonó el lugar" },
+    { value: "order_error", label: "Error al tomar el pedido" },
+    { value: "out_of_stock", label: "Sin insumos para prepararlo" },
+    { value: "customer_changed", label: "El cliente cambió de opinión" },
+    { value: "other", label: "Otro motivo" },
+];
+function cancelReasonLabel(value) {
+    return CANCEL_REASONS.find((r) => r.value === value)?.label ?? "";
+}
+
+/**
+ * Diálogo para cancelar un pedido/venta con un motivo predefinido y una nota
+ * opcional (obligatoria cuando el motivo es "Otro"). Reutilizable en cocina y
+ * en la pantalla de ventas.
+ */
+class CancelOrderDialogComponent {
+    title = "Cancelar pedido";
+    confirm = new EventEmitter();
+    cancel = new EventEmitter();
+    reasons = CANCEL_REASONS;
+    reason = signal(null);
+    note = signal("");
+    canConfirm() {
+        const r = this.reason();
+        if (!r)
+            return false;
+        if (r === "other")
+            return this.note().trim().length > 0;
+        return true;
+    }
+    submit() {
+        const r = this.reason();
+        if (!r || !this.canConfirm())
+            return;
+        this.confirm.emit({ reason: r, note: this.note().trim() });
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: CancelOrderDialogComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "19.2.25", type: CancelOrderDialogComponent, isStandalone: true, selector: "app-cancel-order-dialog", inputs: { title: "title" }, outputs: { confirm: "confirm", cancel: "cancel" }, ngImport: i0, template: "<div class=\"dialog-backdrop\" (click)=\"cancel.emit()\">\n  <section class=\"form-dialog cancel-dialog\" role=\"dialog\" aria-modal=\"true\" (click)=\"$event.stopPropagation()\">\n    <div class=\"dialog-heading\">\n      <div><p class=\"eyebrow\">CANCELAR</p><h2>{{ title }}</h2></div>\n      <button class=\"icon-button\" (click)=\"cancel.emit()\" aria-label=\"Cerrar\"><i class=\"pi pi-times\"></i></button>\n    </div>\n    <div class=\"dialog-form\">\n      <p class=\"cancel-hint\">Selecciona el motivo de la cancelaci\u00F3n. El pedido saldr\u00E1 de la cola y se repondr\u00E1 el stock.</p>\n      <div class=\"cancel-reasons\">\n        @for (r of reasons; track r.value) {\n          <button type=\"button\" class=\"cancel-reason\" [class.cancel-reason--active]=\"reason() === r.value\" (click)=\"reason.set(r.value)\">\n            {{ r.label }}\n          </button>\n        }\n      </div>\n      @if (reason() === \"other\") {\n        <label class=\"form-field\">\n          <span>Describe el motivo <b>*</b></span>\n          <input [ngModel]=\"note()\" (ngModelChange)=\"note.set($event)\" name=\"note\" maxlength=\"300\" placeholder=\"Ej. Falla en la cocina\" />\n        </label>\n      } @else {\n        <label class=\"form-field\">\n          <span>Nota (opcional)</span>\n          <input [ngModel]=\"note()\" (ngModelChange)=\"note.set($event)\" name=\"note\" maxlength=\"300\" placeholder=\"Detalle adicional\" />\n        </label>\n      }\n      <div class=\"dialog-actions\">\n        <button class=\"button button-secondary\" (click)=\"cancel.emit()\">Volver</button>\n        <button class=\"button button-danger\" [disabled]=\"!canConfirm()\" (click)=\"submit()\"><i class=\"pi pi-ban\"></i> Cancelar pedido</button>\n      </div>\n    </div>\n  </section>\n</div>\n", dependencies: [{ kind: "ngmodule", type: CommonModule }, { kind: "ngmodule", type: FormsModule }, { kind: "directive", type: i1.DefaultValueAccessor, selector: "input:not([type=checkbox])[formControlName],textarea[formControlName],input:not([type=checkbox])[formControl],textarea[formControl],input:not([type=checkbox])[ngModel],textarea[ngModel],[ngDefaultControl]" }, { kind: "directive", type: i1.NgControlStatus, selector: "[formControlName],[ngModel],[formControl]" }, { kind: "directive", type: i1.MaxLengthValidator, selector: "[maxlength][formControlName],[maxlength][formControl],[maxlength][ngModel]", inputs: ["maxlength"] }, { kind: "directive", type: i1.NgModel, selector: "[ngModel]:not([formControlName]):not([formControl])", inputs: ["name", "disabled", "ngModel", "ngModelOptions"], outputs: ["ngModelChange"], exportAs: ["ngModel"] }] });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: CancelOrderDialogComponent, decorators: [{
+            type: Component,
+            args: [{ selector: "app-cancel-order-dialog", standalone: true, imports: [CommonModule, FormsModule], template: "<div class=\"dialog-backdrop\" (click)=\"cancel.emit()\">\n  <section class=\"form-dialog cancel-dialog\" role=\"dialog\" aria-modal=\"true\" (click)=\"$event.stopPropagation()\">\n    <div class=\"dialog-heading\">\n      <div><p class=\"eyebrow\">CANCELAR</p><h2>{{ title }}</h2></div>\n      <button class=\"icon-button\" (click)=\"cancel.emit()\" aria-label=\"Cerrar\"><i class=\"pi pi-times\"></i></button>\n    </div>\n    <div class=\"dialog-form\">\n      <p class=\"cancel-hint\">Selecciona el motivo de la cancelaci\u00F3n. El pedido saldr\u00E1 de la cola y se repondr\u00E1 el stock.</p>\n      <div class=\"cancel-reasons\">\n        @for (r of reasons; track r.value) {\n          <button type=\"button\" class=\"cancel-reason\" [class.cancel-reason--active]=\"reason() === r.value\" (click)=\"reason.set(r.value)\">\n            {{ r.label }}\n          </button>\n        }\n      </div>\n      @if (reason() === \"other\") {\n        <label class=\"form-field\">\n          <span>Describe el motivo <b>*</b></span>\n          <input [ngModel]=\"note()\" (ngModelChange)=\"note.set($event)\" name=\"note\" maxlength=\"300\" placeholder=\"Ej. Falla en la cocina\" />\n        </label>\n      } @else {\n        <label class=\"form-field\">\n          <span>Nota (opcional)</span>\n          <input [ngModel]=\"note()\" (ngModelChange)=\"note.set($event)\" name=\"note\" maxlength=\"300\" placeholder=\"Detalle adicional\" />\n        </label>\n      }\n      <div class=\"dialog-actions\">\n        <button class=\"button button-secondary\" (click)=\"cancel.emit()\">Volver</button>\n        <button class=\"button button-danger\" [disabled]=\"!canConfirm()\" (click)=\"submit()\"><i class=\"pi pi-ban\"></i> Cancelar pedido</button>\n      </div>\n    </div>\n  </section>\n</div>\n" }]
+        }], propDecorators: { title: [{
+                type: Input
+            }], confirm: [{
+                type: Output
+            }], cancel: [{
+                type: Output
+            }] } });
+
+class ConfirmDialogComponent {
+    confirmService = inject(ConfirmService);
+    // Si el usuario cierra el diálogo (ESC/overlay), se trata como rechazo.
+    onVisibleChange(visible) {
+        if (!visible)
+            this.confirmService.reject();
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: ConfirmDialogComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "14.0.0", version: "19.2.25", type: ConfirmDialogComponent, isStandalone: true, selector: "app-confirm-dialog", ngImport: i0, template: "<p-dialog [header]=\"confirmService.options().title\"\n          [visible]=\"confirmService.visible()\"\n          (visibleChange)=\"onVisibleChange($event)\"\n          [modal]=\"true\" [closable]=\"false\" [draggable]=\"false\"\n          [style]=\"{width: '400px'}\">\n  <p class=\"text-sm\" style=\"color: var(--deploy-text-muted)\">{{ confirmService.options().message }}</p>\n  <ng-template #footer>\n    <div class=\"flex justify-end gap-2 mt-4\">\n      <p-button [label]=\"confirmService.options().cancelLabel ?? 'Cancelar'\" [text]=\"true\" (onClick)=\"confirmService.reject()\" />\n      <p-button [label]=\"confirmService.options().confirmLabel ?? 'Confirmar'\"\n                [severity]=\"confirmService.options().severity === 'danger' ? 'danger' : 'primary'\"\n                (onClick)=\"confirmService.accept()\" />\n    </div>\n  </ng-template>\n</p-dialog>\n", dependencies: [{ kind: "ngmodule", type: DialogModule }, { kind: "component", type: i1$3.Dialog, selector: "p-dialog", inputs: ["header", "draggable", "resizable", "positionLeft", "positionTop", "contentStyle", "contentStyleClass", "modal", "closeOnEscape", "dismissableMask", "rtl", "closable", "responsive", "appendTo", "breakpoints", "styleClass", "maskStyleClass", "maskStyle", "showHeader", "breakpoint", "blockScroll", "autoZIndex", "baseZIndex", "minX", "minY", "focusOnShow", "maximizable", "keepInViewport", "focusTrap", "transitionOptions", "closeIcon", "closeAriaLabel", "closeTabindex", "minimizeIcon", "maximizeIcon", "closeButtonProps", "maximizeButtonProps", "visible", "style", "position", "role", "content", "contentTemplate", "footerTemplate", "closeIconTemplate", "maximizeIconTemplate", "minimizeIconTemplate", "headlessTemplate"], outputs: ["onShow", "onHide", "visibleChange", "onResizeInit", "onResizeEnd", "onDragEnd", "onMaximize"] }, { kind: "ngmodule", type: ButtonModule }, { kind: "component", type: i2.Button, selector: "p-button", inputs: ["type", "iconPos", "icon", "badge", "label", "disabled", "loading", "loadingIcon", "raised", "rounded", "text", "plain", "severity", "outlined", "link", "tabindex", "size", "variant", "style", "styleClass", "badgeClass", "badgeSeverity", "ariaLabel", "autofocus", "fluid", "buttonProps"], outputs: ["onClick", "onFocus", "onBlur"] }] });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: ConfirmDialogComponent, decorators: [{
+            type: Component,
+            args: [{ selector: 'app-confirm-dialog', standalone: true, imports: [DialogModule, ButtonModule], template: "<p-dialog [header]=\"confirmService.options().title\"\n          [visible]=\"confirmService.visible()\"\n          (visibleChange)=\"onVisibleChange($event)\"\n          [modal]=\"true\" [closable]=\"false\" [draggable]=\"false\"\n          [style]=\"{width: '400px'}\">\n  <p class=\"text-sm\" style=\"color: var(--deploy-text-muted)\">{{ confirmService.options().message }}</p>\n  <ng-template #footer>\n    <div class=\"flex justify-end gap-2 mt-4\">\n      <p-button [label]=\"confirmService.options().cancelLabel ?? 'Cancelar'\" [text]=\"true\" (onClick)=\"confirmService.reject()\" />\n      <p-button [label]=\"confirmService.options().confirmLabel ?? 'Confirmar'\"\n                [severity]=\"confirmService.options().severity === 'danger' ? 'danger' : 'primary'\"\n                (onClick)=\"confirmService.accept()\" />\n    </div>\n  </ng-template>\n</p-dialog>\n" }]
+        }] });
+
+class ContentLoaderComponent {
+    message = input('Cargando…');
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: ContentLoaderComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.1.0", version: "19.2.25", type: ContentLoaderComponent, isStandalone: true, selector: "app-content-loader", inputs: { message: { classPropertyName: "message", publicName: "message", isSignal: true, isRequired: false, transformFunction: null } }, ngImport: i0, template: "<section class=\"content-loader\" role=\"status\" aria-live=\"polite\" aria-busy=\"true\">\n  <i class=\"pi pi-spin pi-spinner content-loader__icon\" aria-hidden=\"true\"></i>\n  <span>{{ message() }}</span>\n</section>\n", styles: [".content-loader{min-height:16rem;display:flex;align-items:center;justify-content:center;gap:.625rem;color:var(--deploy-text-muted);font-size:.8125rem}.content-loader__icon{color:var(--deploy-accent);font-size:1rem}\n"], changeDetection: i0.ChangeDetectionStrategy.OnPush });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: ContentLoaderComponent, decorators: [{
+            type: Component,
+            args: [{ selector: 'app-content-loader', standalone: true, changeDetection: ChangeDetectionStrategy.OnPush, template: "<section class=\"content-loader\" role=\"status\" aria-live=\"polite\" aria-busy=\"true\">\n  <i class=\"pi pi-spin pi-spinner content-loader__icon\" aria-hidden=\"true\"></i>\n  <span>{{ message() }}</span>\n</section>\n", styles: [".content-loader{min-height:16rem;display:flex;align-items:center;justify-content:center;gap:.625rem;color:var(--deploy-text-muted);font-size:.8125rem}.content-loader__icon{color:var(--deploy-accent);font-size:1rem}\n"] }]
+        }] });
+
+class LoadingBarComponent {
+    loading = inject(LoadingService);
+    router = inject(Router);
+    routerSubscription;
+    ngOnInit() {
+        this.routerSubscription = this.router.events.subscribe((event) => {
+            if (event instanceof RouteConfigLoadStart)
+                this.loading.start();
+            if (event instanceof RouteConfigLoadEnd || event instanceof NavigationCancel || event instanceof NavigationError) {
+                this.loading.stop();
+            }
+        });
+    }
+    ngOnDestroy() { this.routerSubscription?.unsubscribe(); }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: LoadingBarComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "19.2.25", type: LoadingBarComponent, isStandalone: true, selector: "app-loading-bar", ngImport: i0, template: "@if (loading.loading()) {\n  <div class=\"loading-bar\">\n    <div class=\"loading-bar__progress\"></div>\n  </div>\n}\n", styles: [".loading-bar{position:fixed;top:0;left:0;right:0;height:3px;z-index:9999;background:transparent;overflow:hidden}.loading-bar__progress{height:100%;width:40%;background:linear-gradient(90deg,transparent,var(--deploy-primary),var(--deploy-primary),transparent);border-radius:0 2px 2px 0;animation:loading-slide 1.2s ease-in-out infinite}@keyframes loading-slide{0%{transform:translate(-100%)}to{transform:translate(350%)}}\n"] });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: LoadingBarComponent, decorators: [{
+            type: Component,
+            args: [{ selector: 'app-loading-bar', standalone: true, template: "@if (loading.loading()) {\n  <div class=\"loading-bar\">\n    <div class=\"loading-bar__progress\"></div>\n  </div>\n}\n", styles: [".loading-bar{position:fixed;top:0;left:0;right:0;height:3px;z-index:9999;background:transparent;overflow:hidden}.loading-bar__progress{height:100%;width:40%;background:linear-gradient(90deg,transparent,var(--deploy-primary),var(--deploy-primary),transparent);border-radius:0 2px 2px 0;animation:loading-slide 1.2s ease-in-out infinite}@keyframes loading-slide{0%{transform:translate(-100%)}to{transform:translate(350%)}}\n"] }]
+        }] });
+
+class PlanLimitBannerComponent {
+    label = input.required();
+    plan = input.required();
+    limit = input(null);
+    atLimit = computed(() => (this.limit()?.remaining ?? 1) === 0);
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: PlanLimitBannerComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "19.2.25", type: PlanLimitBannerComponent, isStandalone: true, selector: "app-plan-limit-banner", inputs: { label: { classPropertyName: "label", publicName: "label", isSignal: true, isRequired: true, transformFunction: null }, plan: { classPropertyName: "plan", publicName: "plan", isSignal: true, isRequired: true, transformFunction: null }, limit: { classPropertyName: "limit", publicName: "limit", isSignal: true, isRequired: false, transformFunction: null } }, ngImport: i0, template: "@if (limit(); as usage) {\n  <div class=\"plan-limit-banner\" [class.plan-limit-banner--reached]=\"atLimit()\">\n    <i class=\"pi\" [class.pi-info-circle]=\"!atLimit()\" [class.pi-exclamation-circle]=\"atLimit()\" aria-hidden=\"true\"></i>\n    <span>\n      Plan <strong>{{ plan() }}</strong>: {{ usage.used }}/{{ usage.max }} {{ label() }}\n      @if (atLimit()) {\n        \u2014 alcanzaste el l\u00EDmite. Desactiva o elimina registros para crear nuevos.\n      }\n    </span>\n  </div>\n}\n", styles: [".plan-limit-banner{display:flex;align-items:center;gap:.5rem;margin-bottom:1rem;padding:.625rem .875rem;border:1px solid var(--deploy-surface-3);border-radius:.75rem;background:var(--deploy-surface-1);color:var(--deploy-text-muted);font-size:.8125rem}.plan-limit-banner i{color:var(--deploy-accent);font-size:.9375rem}.plan-limit-banner strong{color:var(--deploy-text);text-transform:capitalize}.plan-limit-banner--reached{border-color:#5fa98c66;background:#5fa98c2b;color:var(--deploy-text)}.plan-limit-banner--reached i{color:var(--deploy-warning)}\n"], changeDetection: i0.ChangeDetectionStrategy.OnPush });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: PlanLimitBannerComponent, decorators: [{
+            type: Component,
+            args: [{ selector: "app-plan-limit-banner", standalone: true, changeDetection: ChangeDetectionStrategy.OnPush, template: "@if (limit(); as usage) {\n  <div class=\"plan-limit-banner\" [class.plan-limit-banner--reached]=\"atLimit()\">\n    <i class=\"pi\" [class.pi-info-circle]=\"!atLimit()\" [class.pi-exclamation-circle]=\"atLimit()\" aria-hidden=\"true\"></i>\n    <span>\n      Plan <strong>{{ plan() }}</strong>: {{ usage.used }}/{{ usage.max }} {{ label() }}\n      @if (atLimit()) {\n        \u2014 alcanzaste el l\u00EDmite. Desactiva o elimina registros para crear nuevos.\n      }\n    </span>\n  </div>\n}\n", styles: [".plan-limit-banner{display:flex;align-items:center;gap:.5rem;margin-bottom:1rem;padding:.625rem .875rem;border:1px solid var(--deploy-surface-3);border-radius:.75rem;background:var(--deploy-surface-1);color:var(--deploy-text-muted);font-size:.8125rem}.plan-limit-banner i{color:var(--deploy-accent);font-size:.9375rem}.plan-limit-banner strong{color:var(--deploy-text);text-transform:capitalize}.plan-limit-banner--reached{border-color:#5fa98c66;background:#5fa98c2b;color:var(--deploy-text)}.plan-limit-banner--reached i{color:var(--deploy-warning)}\n"] }]
+        }] });
+
+class ToastComponent {
+    notificationService = inject(NotificationService);
+    getClasses(s) {
+        switch (s) {
+            case 'success': return 'bg-green-50 border-green-200 text-green-800';
+            case 'error': return 'bg-red-50 border-red-200 text-red-800';
+            case 'warn': return 'bg-yellow-50 border-yellow-200 text-yellow-800';
+            default: return 'bg-blue-50 border-blue-200 text-blue-800';
+        }
+    }
+    getIcon(s) {
+        switch (s) {
+            case 'success': return 'pi pi-check-circle';
+            case 'error': return 'pi pi-times-circle';
+            case 'warn': return 'pi pi-exclamation-triangle';
+            default: return 'pi pi-info-circle';
+        }
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: ToastComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "19.2.25", type: ToastComponent, isStandalone: true, selector: "app-toast", ngImport: i0, template: "<div class=\"fixed top-4 right-4 flex flex-col gap-2 max-w-sm w-full\" style=\"z-index: 20000\">\n  @for (n of notificationService.notifications(); track n.id) {\n    <div class=\"rounded-lg px-4 py-3 shadow-lg border flex items-start gap-3 animate-slide-in\"\n         [class]=\"getClasses(n.severity)\">\n      <i [class]=\"getIcon(n.severity)\" class=\"mt-0.5\"></i>\n      <div class=\"flex-1 min-w-0\">\n        <p class=\"text-sm font-semibold\">{{ n.summary }}</p>\n        @if (n.detail) { <p class=\"text-xs mt-0.5 opacity-80\">{{ n.detail }}</p> }\n      </div>\n      <button (click)=\"notificationService.remove(n.id)\" class=\"text-current opacity-50 hover:opacity-100\">\n        <i class=\"pi pi-times text-xs\"></i>\n      </button>\n    </div>\n  }\n</div>\n", styles: ["@keyframes slideIn{0%{transform:translate(100%);opacity:0}to{transform:translate(0);opacity:1}}.animate-slide-in{animation:slideIn .2s ease-out}\n"] });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: ToastComponent, decorators: [{
+            type: Component,
+            args: [{ selector: 'app-toast', standalone: true, template: "<div class=\"fixed top-4 right-4 flex flex-col gap-2 max-w-sm w-full\" style=\"z-index: 20000\">\n  @for (n of notificationService.notifications(); track n.id) {\n    <div class=\"rounded-lg px-4 py-3 shadow-lg border flex items-start gap-3 animate-slide-in\"\n         [class]=\"getClasses(n.severity)\">\n      <i [class]=\"getIcon(n.severity)\" class=\"mt-0.5\"></i>\n      <div class=\"flex-1 min-w-0\">\n        <p class=\"text-sm font-semibold\">{{ n.summary }}</p>\n        @if (n.detail) { <p class=\"text-xs mt-0.5 opacity-80\">{{ n.detail }}</p> }\n      </div>\n      <button (click)=\"notificationService.remove(n.id)\" class=\"text-current opacity-50 hover:opacity-100\">\n        <i class=\"pi pi-times text-xs\"></i>\n      </button>\n    </div>\n  }\n</div>\n", styles: ["@keyframes slideIn{0%{transform:translate(100%);opacity:0}to{transform:translate(0);opacity:1}}.animate-slide-in{animation:slideIn .2s ease-out}\n"] }]
+        }] });
+
+const COP_FORMATTER = new Intl.NumberFormat("es-CO", {
+    style: "currency",
+    currency: "COP",
+    maximumFractionDigits: 0,
+});
+function formatCurrency(value) {
+    return COP_FORMATTER.format(Number.isFinite(value) ? Number(value) : 0);
+}
+
+function formatDuration(ms) {
+    if (!ms || ms < 0)
+        ms = 0;
+    const totalSec = Math.floor(ms / 1000);
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${pad(h)}:${pad(m)}:${pad(s)}`;
+}
+function formatDurationShort(ms) {
+    if (!ms || ms < 0)
+        return '0m';
+    const totalMin = Math.floor(ms / 60000);
+    const h = Math.floor(totalMin / 60);
+    const m = totalMin % 60;
+    if (h > 0)
+        return m > 0 ? `${h}h ${m}m` : `${h}h`;
+    if (m > 0)
+        return `${m}m`;
+    return `${Math.floor(ms / 1000)}s`;
+}
+
+// Configuración del producto y providers del foundation.
+
+/**
+ * Generated bundle index. Do not edit.
+ */
+
+export { ApiService, ApplicationShellComponent, AuthStore, BARCODE_CAMERA_FORMATS, BARCODE_SENSITIVITIES, BackendEndpointService, BackendStatusTagComponent, BarcodeCameraBarComponent, BarcodeCameraService, BarcodeConfigDialogComponent, BarcodeConfigService, BarcodeDiscoveryBannerComponent, BarcodeDispatcherService, BarcodeOverlaysComponent, BarcodeScanToolsComponent, BarcodeScannerService, BarcodeStatusComponent, BarcodeToolsService, BusinessProfileSectionComponent, CANCEL_REASONS, CancelOrderDialogComponent, ConfirmDialogComponent, ConfirmService, ContentLoaderComponent, DEFAULT_PAGE_SIZE, EMPTY_SCAN, EmployeeLoginComponent, EndpointBalancer, FAILOVER_ATTEMPTED, FOUNDATION_CONFIG, FOUNDATION_PRODUCT_PRESETS, FeedbackComponent, FeedbackInboxComponent, LimitsService, LoadingBarComponent, LoadingService, LoginComponent, NEMKIT_PRIMARY_PALETTES, NotificationService, PROBES_TO_RETURN, PaginationComponent, PlanLimitBannerComponent, PlatformService, ProfileComponent, RegisterComponent, RoleHomeService, SKIP_AUTH, SKIP_ERROR_TOAST, SKIP_LOADING, SuperadminCompaniesComponent, SuperadminCompanyDetailComponent, SuperadminDashboardComponent, SuperadminEmployeesComponent, SuperadminShellComponent, SuperadminUserDetailComponent, SuperadminUsersComponent, ToastComponent, VerifyEmailComponent, authGuard, authInterceptor, cancelReasonLabel, createFoundationAuthRoutes, createNemkitPreset, errorInterceptor, failoverInterceptor, formatCurrency, formatDuration, formatDurationShort, foundationAuthRoutes, foundationFeedbackRoutes, foundationProfileRoutes, homeForRoles, loadingInterceptor, nextScan, platformRoutes, primaryRole, primengSpanish, provideFoundationHttp, provideFoundationLocale, provideFoundationWeb, provideNemkitPrimeNG, roleGuard, rootRedirectGuard, shouldRetryOnOtherNode, superadminGuard };
+//# sourceMappingURL=nemkit-foundation-web.mjs.map

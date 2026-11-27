@@ -1,0 +1,11 @@
+/* Nemkit Restaurant · acento terracota/ámbar sobre la base oscura compartida. */
+:root {
+  --deploy-primary: #B5653A;
+  --deploy-primary-hover: #C97648;
+  --deploy-primary-50: rgba(181, 101, 58, 0.16);
+  --deploy-primary-subtle: rgba(224, 164, 88, 0.14);
+  --deploy-primary-glow: rgba(181, 101, 58, 0.38);
+  --deploy-accent: #E0A458;
+  --deploy-accent-hover: #EDBB7A;
+  --deploy-accent-subtle: rgba(224, 164, 88, 0.14);
+}

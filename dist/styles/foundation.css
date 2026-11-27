@@ -1,0 +1,29 @@
+/* ═══════════════════════════════════════════════════
+   NEMKIT FOUNDATION — base visual compartida
+   El producto solo aporta su acento (styles/accents/*)
+   y los estilos de su dominio.
+   ═══════════════════════════════════════════════════ */
+
+@import "./tokens.css";
+@import "./base/reset.css";
+@import "./base/app.css";
+
+@import "./components/design-system.css";
+@import "./layout/sidebar.css";
+@import "./components/feedback.css";
+@import "./components/forms.css";
+@import "./utilities.css";
+@import "./responsive/deploy.css";
+
+@import "./layout/shell.css";
+@import "./components/page-actions.css";
+@import "./components/states.css";
+
+@import "./features/auth.css";
+@import "./features/profile.css";
+@import "./features/feedback.css";
+@import "./features/order-cancel.css";
+
+@import "./responsive/core.css";
+@import "./print.css";
+@import "./responsive/mobile.css";

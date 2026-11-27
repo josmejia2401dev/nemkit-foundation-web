@@ -1,0 +1,39 @@
+{
+  "name": "@nemkit/foundation-web",
+  "version": "1.0.0",
+  "description": "Foundation Angular compartido de Nemkit: autenticación, perfil, feedback, plataforma, layout, HTTP y sistema visual.",
+  "license": "UNLICENSED",
+  "private": false,
+  "main": "dist/fesm2022/nemkit-foundation-web.mjs",
+  "module": "fesm2022/nemkit-foundation-web.mjs",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./fesm2022/nemkit-foundation-web.mjs"
+    },
+    "./styles/*": "./dist/styles/*",
+    "./package.json": {
+      "default": "./package.json"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "peerDependencies": {
+    "@angular/common": "^19.2.0",
+    "@angular/core": "^19.2.0",
+    "@angular/forms": "^19.2.0",
+    "@angular/router": "^19.2.0",
+    "@primeng/themes": "^19.1.4",
+    "primeicons": "^7.0.0",
+    "primeng": "^19.1.4",
+    "rxjs": "^7.8.0"
+  },
+  "typings": "index.d.ts",
+  "sideEffects": false,
+  "dependencies": {
+    "tslib": "^2.3.0"
+  }
+}
