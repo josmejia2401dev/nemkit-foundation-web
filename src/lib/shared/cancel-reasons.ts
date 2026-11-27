@@ -9,7 +9,7 @@ export type CancelReason =
 export const CANCEL_REASONS: Array<{ value: CancelReason; label: string }> = [
   { value: "customer_left", label: "El cliente abandonó el lugar" },
   { value: "order_error", label: "Error al tomar el pedido" },
-  { value: "out_of_stock", label: "Sin insumos para prepararlo" },
+  { value: "out_of_stock", label: "Sin stock disponible" },
   { value: "customer_changed", label: "El cliente cambió de opinión" },
   { value: "other", label: "Otro motivo" },
 ];
