@@ -1,0 +1,90 @@
+/* Utilidades de UI usadas por el foundation en todos los productos. */
+
+/* Tablas de datos */
+.table-scroll { width: 100%; overflow-x: auto; }
+.inventory-table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+.inventory-table th {
+  padding: 12px 14px;
+  color: var(--deploy-text-secondary);
+  background: var(--deploy-surface-0);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .75px;
+  text-align: left;
+}
+.inventory-table th:first-child,
+.inventory-table td:first-child { padding-left: 20px; }
+.inventory-table td {
+  padding: 12px 14px;
+  border-top: 1px solid rgba(30, 42, 36, 0.27);
+  color: #DCE5DF;
+  font-size: 9px;
+  vertical-align: middle;
+}
+.inventory-table tbody tr:hover { background: var(--deploy-surface-2); }
+.table-subtext { display: block; margin-top: 3px; color: var(--deploy-text-muted); font-size: 8px; }
+
+/* Filtros */
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 15px 17px;
+  border-bottom: 1px solid rgba(30, 42, 36, 0.28);
+}
+.filter-title { display: flex; align-items: center; gap: 9px; margin-right: auto; }
+.filter-title strong { color: #DCE5DF; font-size: 11px; }
+.filter-count {
+  display: grid;
+  min-width: 22px;
+  height: 20px;
+  place-items: center;
+  border-radius: 99px;
+  color: var(--deploy-text-secondary);
+  background: var(--deploy-surface-0);
+  font-size: 8px;
+  font-weight: 700;
+}
+
+/* Indicadores del shell */
+.nav-count {
+  display: inline-grid;
+  min-width: 17px;
+  height: 17px;
+  place-items: center;
+  padding: 0 4px;
+  border-radius: 99px;
+  color: var(--deploy-text);
+  background: rgba(239, 68, 68, .14);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+}
+.side-nav .nav-count { margin-left: auto; }
+
+.panel-icon {
+  display: grid;
+  width: 31px;
+  height: 31px;
+  place-items: center;
+  border-radius: 9px;
+  color: var(--deploy-accent);
+  background: var(--deploy-accent-subtle);
+  font-size: 12px;
+}
+
+/* Ayudas en formularios */
+.form-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 15px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--deploy-text-secondary);
+  background: var(--deploy-surface-0);
+  font-size: 9px;
+  line-height: 1.5;
+}
+.form-hint i { margin-top: 1px; color: var(--deploy-text-muted); }
+.field-hint-inline { color: var(--deploy-text-secondary); font-weight: 500; font-size: 9px; }

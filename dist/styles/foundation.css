@@ -9,6 +9,7 @@
 @import "./base/app.css";
 
 @import "./components/design-system.css";
+@import "./components/shared.css";
 @import "./layout/sidebar.css";
 @import "./components/feedback.css";
 @import "./components/forms.css";

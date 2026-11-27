@@ -45,6 +45,9 @@ export class ProfileComponent implements OnInit {
     employees: "Empleados",
     products: "Productos",
     contacts: "Contactos",
+    tables: "Mesas",
+    apiKeys: "API keys",
+    notifications: "Notificaciones",
   };
 
   profile = signal<UserProfile | null>(null);

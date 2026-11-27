@@ -3330,6 +3330,9 @@ class ProfileComponent {
         employees: "Empleados",
         products: "Productos",
         contacts: "Contactos",
+        tables: "Mesas",
+        apiKeys: "API keys",
+        notifications: "Notificaciones",
     };
     profile = signal(null);
     loading = signal(true);
