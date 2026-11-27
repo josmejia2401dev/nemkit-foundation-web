@@ -2,6 +2,7 @@ import { OnDestroy } from "@angular/core";
 import * as i0 from "@angular/core";
 export declare class VerifyEmailComponent implements OnDestroy {
     private api;
+    private readonly silent;
     private store;
     private router;
     private route;

@@ -1,6 +1,6 @@
 import * as i0 from '@angular/core';
 import { InjectionToken, makeEnvironmentProviders, signal, computed, Injectable, inject, DestroyRef, provideAppInitializer, LOCALE_ID, Component, input, ChangeDetectionStrategy, viewChild, EventEmitter, HostListener, Output, Input, output } from '@angular/core';
-import { HttpClient, HttpParams, HttpContextToken, HttpErrorResponse, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpClient, HttpParams, HttpContextToken, HttpContext, HttpErrorResponse, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { definePreset } from '@primeng/themes';
 import { providePrimeNG } from 'primeng/config';
 import Aura from '@primeng/themes/aura';
@@ -627,17 +627,17 @@ class ApiService {
     get(path, params) {
         return this.http.get(`${this.base}${path}`, { params: this.toParams(params) });
     }
-    post(path, body) {
-        return this.http.post(`${this.base}${path}`, body);
+    post(path, body, context) {
+        return this.http.post(`${this.base}${path}`, body, { context });
     }
-    put(path, body) {
-        return this.http.put(`${this.base}${path}`, body);
+    put(path, body, context) {
+        return this.http.put(`${this.base}${path}`, body, { context });
     }
-    patch(path, body) {
-        return this.http.patch(`${this.base}${path}`, body);
+    patch(path, body, context) {
+        return this.http.patch(`${this.base}${path}`, body, { context });
     }
-    delete(path) {
-        return this.http.delete(`${this.base}${path}`);
+    delete(path, context) {
+        return this.http.delete(`${this.base}${path}`, { context });
     }
     toParams(params) {
         let p = new HttpParams();
@@ -662,6 +662,8 @@ const SKIP_LOADING = new HttpContextToken(() => false);
 const SKIP_ERROR_TOAST = new HttpContextToken(() => false);
 /** Evita reintentos en bucle: el reintento por failover ocurre una sola vez. */
 const FAILOVER_ATTEMPTED = new HttpContextToken(() => false);
+/** Silencia el toast global en pantallas que muestran el error inline. */
+const SILENT_AUTH_CONTEXT = new HttpContext().set(SKIP_ERROR_TOAST, true);
 
 const PUBLIC_PATHS = [
     "/foundation/auth/users/login",
@@ -1892,6 +1894,7 @@ const authGuard = () => {
 
 class LoginComponent {
     api = inject(ApiService);
+    silent = SILENT_AUTH_CONTEXT;
     store = inject(AuthStore);
     router = inject(Router);
     roleHome = inject(RoleHomeService);
@@ -1904,7 +1907,7 @@ class LoginComponent {
         this.error.set(null);
         this.loading.set(true);
         this.api
-            .post("/foundation/auth/users/login", { email: this.email, password: this.password })
+            .post("/foundation/auth/users/login", { email: this.email, password: this.password }, this.silent)
             .subscribe({
             next: (res) => {
                 this.loading.set(false);
@@ -1946,6 +1949,7 @@ var login_component = /*#__PURE__*/Object.freeze({
 
 class RegisterComponent {
     api = inject(ApiService);
+    silent = SILENT_AUTH_CONTEXT;
     router = inject(Router);
     store = inject(AuthStore);
     roleHome = inject(RoleHomeService);
@@ -1968,7 +1972,7 @@ class RegisterComponent {
             ...(this.product.businessType
                 ? { businessType: this.product.businessType }
                 : {}),
-        })
+        }, this.silent)
             .subscribe({
             next: (response) => {
                 this.loading.set(false);
@@ -2013,6 +2017,7 @@ var register_component = /*#__PURE__*/Object.freeze({
 
 class VerifyEmailComponent {
     api = inject(ApiService);
+    silent = SILENT_AUTH_CONTEXT;
     store = inject(AuthStore);
     router = inject(Router);
     route = inject(ActivatedRoute);
@@ -2048,7 +2053,7 @@ class VerifyEmailComponent {
             .post("/foundation/auth/users/verify-email", {
             email: this.email,
             code: this.code.trim(),
-        })
+        }, this.silent)
             .subscribe({
             next: (response) => {
                 this.loading.set(false);
@@ -2077,7 +2082,7 @@ class VerifyEmailComponent {
         }
         this.resendLoading.set(true);
         this.api
-            .post("/foundation/auth/users/resend-verification", { email: this.email })
+            .post("/foundation/auth/users/resend-verification", { email: this.email }, this.silent)
             .subscribe({
             next: () => {
                 this.resendLoading.set(false);
@@ -2140,6 +2145,7 @@ var verifyEmail_component = /*#__PURE__*/Object.freeze({
 
 class EmployeeLoginComponent {
     api = inject(ApiService);
+    silent = SILENT_AUTH_CONTEXT;
     store = inject(AuthStore);
     router = inject(Router);
     roleHome = inject(RoleHomeService);
@@ -2152,7 +2158,7 @@ class EmployeeLoginComponent {
         this.error.set(null);
         this.loading.set(true);
         this.api
-            .post("/foundation/auth/employees/login", { email: this.email, password: this.password })
+            .post("/foundation/auth/employees/login", { email: this.email, password: this.password }, this.silent)
             .subscribe({
             next: (res) => {
                 this.loading.set(false);
@@ -3747,5 +3753,5 @@ function formatDurationShort(ms) {
  * Generated bundle index. Do not edit.
  */
 
-export { ApiService, ApplicationShellComponent, AuthStore, BARCODE_CAMERA_FORMATS, BARCODE_SENSITIVITIES, BackendEndpointService, BackendStatusTagComponent, BarcodeCameraBarComponent, BarcodeCameraService, BarcodeConfigDialogComponent, BarcodeConfigService, BarcodeDiscoveryBannerComponent, BarcodeDispatcherService, BarcodeOverlaysComponent, BarcodeScanToolsComponent, BarcodeScannerService, BarcodeStatusComponent, BarcodeToolsService, BusinessProfileSectionComponent, CANCEL_REASONS, CancelOrderDialogComponent, ConfirmDialogComponent, ConfirmService, ContentLoaderComponent, DEFAULT_PAGE_SIZE, EMPTY_SCAN, EmployeeLoginComponent, EndpointBalancer, FAILOVER_ATTEMPTED, FOUNDATION_CONFIG, FOUNDATION_PRODUCT_PRESETS, FeedbackComponent, FeedbackInboxComponent, LimitsService, LoadingBarComponent, LoadingService, LoginComponent, NEMKIT_PRIMARY_PALETTES, NotificationService, PROBES_TO_RETURN, PaginationComponent, PlanLimitBannerComponent, PlatformService, ProfileComponent, RegisterComponent, RoleHomeService, SKIP_AUTH, SKIP_ERROR_TOAST, SKIP_LOADING, SuperadminCompaniesComponent, SuperadminCompanyDetailComponent, SuperadminDashboardComponent, SuperadminEmployeesComponent, SuperadminShellComponent, SuperadminUserDetailComponent, SuperadminUsersComponent, ToastComponent, VerifyEmailComponent, authGuard, authInterceptor, cancelReasonLabel, createFoundationAuthRoutes, createNemkitPreset, errorInterceptor, failoverInterceptor, formatCurrency, formatDuration, formatDurationShort, foundationAuthRoutes, foundationFeedbackRoutes, foundationProfileRoutes, homeForRoles, loadingInterceptor, nextScan, platformRoutes, primaryRole, primengSpanish, provideFoundationHttp, provideFoundationLocale, provideFoundationWeb, provideNemkitPrimeNG, roleGuard, rootRedirectGuard, shouldRetryOnOtherNode, superadminGuard };
+export { ApiService, ApplicationShellComponent, AuthStore, BARCODE_CAMERA_FORMATS, BARCODE_SENSITIVITIES, BackendEndpointService, BackendStatusTagComponent, BarcodeCameraBarComponent, BarcodeCameraService, BarcodeConfigDialogComponent, BarcodeConfigService, BarcodeDiscoveryBannerComponent, BarcodeDispatcherService, BarcodeOverlaysComponent, BarcodeScanToolsComponent, BarcodeScannerService, BarcodeStatusComponent, BarcodeToolsService, BusinessProfileSectionComponent, CANCEL_REASONS, CancelOrderDialogComponent, ConfirmDialogComponent, ConfirmService, ContentLoaderComponent, DEFAULT_PAGE_SIZE, EMPTY_SCAN, EmployeeLoginComponent, EndpointBalancer, FAILOVER_ATTEMPTED, FOUNDATION_CONFIG, FOUNDATION_PRODUCT_PRESETS, FeedbackComponent, FeedbackInboxComponent, LimitsService, LoadingBarComponent, LoadingService, LoginComponent, NEMKIT_PRIMARY_PALETTES, NotificationService, PROBES_TO_RETURN, PaginationComponent, PlanLimitBannerComponent, PlatformService, ProfileComponent, RegisterComponent, RoleHomeService, SILENT_AUTH_CONTEXT, SKIP_AUTH, SKIP_ERROR_TOAST, SKIP_LOADING, SuperadminCompaniesComponent, SuperadminCompanyDetailComponent, SuperadminDashboardComponent, SuperadminEmployeesComponent, SuperadminShellComponent, SuperadminUserDetailComponent, SuperadminUsersComponent, ToastComponent, VerifyEmailComponent, authGuard, authInterceptor, cancelReasonLabel, createFoundationAuthRoutes, createNemkitPreset, errorInterceptor, failoverInterceptor, formatCurrency, formatDuration, formatDurationShort, foundationAuthRoutes, foundationFeedbackRoutes, foundationProfileRoutes, homeForRoles, loadingInterceptor, nextScan, platformRoutes, primaryRole, primengSpanish, provideFoundationHttp, provideFoundationLocale, provideFoundationWeb, provideNemkitPrimeNG, roleGuard, rootRedirectGuard, shouldRetryOnOtherNode, superadminGuard };
 //# sourceMappingURL=nemkit-foundation-web.mjs.map

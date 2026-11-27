@@ -9,6 +9,7 @@ import { ApiService } from "../../../core/services/api.service";
 import { AuthStore } from "../../../core/store/auth.store";
 import { RoleHomeService } from "../../../core/guards/role-home";
 import { FOUNDATION_CONFIG } from "../../../config/foundation.config";
+import { SILENT_AUTH_CONTEXT } from "../../../core/http/http-context.tokens";
 
 @Component({
   selector: "app-register",
@@ -25,6 +26,7 @@ import { FOUNDATION_CONFIG } from "../../../config/foundation.config";
 })
 export class RegisterComponent {
   private api = inject(ApiService);
+  private readonly silent = SILENT_AUTH_CONTEXT;
   private router = inject(Router);
   private store = inject(AuthStore);
   private roleHome = inject(RoleHomeService);
@@ -49,7 +51,7 @@ export class RegisterComponent {
         ...(this.product.businessType
           ? { businessType: this.product.businessType }
           : {}),
-      })
+      }, this.silent)
       .subscribe({
         next: (response) => {
           this.loading.set(false);

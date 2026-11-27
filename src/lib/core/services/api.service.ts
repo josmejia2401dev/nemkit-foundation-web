@@ -1,4 +1,4 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { BackendEndpointService } from './backend-endpoint.service';
@@ -20,20 +20,20 @@ export class ApiService {
     return this.http.get<ApiResponse<T>>(`${this.base}${path}`, { params: this.toParams(params) });
   }
 
-  post<T>(path: string, body: unknown): Observable<ApiResponse<T>> {
-    return this.http.post<ApiResponse<T>>(`${this.base}${path}`, body);
+  post<T>(path: string, body: unknown, context?: HttpContext): Observable<ApiResponse<T>> {
+    return this.http.post<ApiResponse<T>>(`${this.base}${path}`, body, { context });
   }
 
-  put<T>(path: string, body: unknown): Observable<ApiResponse<T>> {
-    return this.http.put<ApiResponse<T>>(`${this.base}${path}`, body);
+  put<T>(path: string, body: unknown, context?: HttpContext): Observable<ApiResponse<T>> {
+    return this.http.put<ApiResponse<T>>(`${this.base}${path}`, body, { context });
   }
 
-  patch<T>(path: string, body: unknown): Observable<ApiResponse<T>> {
-    return this.http.patch<ApiResponse<T>>(`${this.base}${path}`, body);
+  patch<T>(path: string, body: unknown, context?: HttpContext): Observable<ApiResponse<T>> {
+    return this.http.patch<ApiResponse<T>>(`${this.base}${path}`, body, { context });
   }
 
-  delete<T>(path: string): Observable<ApiResponse<T>> {
-    return this.http.delete<ApiResponse<T>>(`${this.base}${path}`);
+  delete<T>(path: string, context?: HttpContext): Observable<ApiResponse<T>> {
+    return this.http.delete<ApiResponse<T>>(`${this.base}${path}`, { context });
   }
 
   private toParams(params?: Record<string, unknown>): HttpParams {

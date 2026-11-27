@@ -8,6 +8,7 @@ import { ApiService } from "../../../core/services/api.service";
 import { AuthStore } from "../../../core/store/auth.store";
 import { RoleHomeService } from "../../../core/guards/role-home";
 import { FOUNDATION_CONFIG } from "../../../config/foundation.config";
+import { SILENT_AUTH_CONTEXT } from "../../../core/http/http-context.tokens";
 
 @Component({
   selector: "app-verify-email",
@@ -17,6 +18,7 @@ import { FOUNDATION_CONFIG } from "../../../config/foundation.config";
 })
 export class VerifyEmailComponent implements OnDestroy {
   private api = inject(ApiService);
+  private readonly silent = SILENT_AUTH_CONTEXT;
   private store = inject(AuthStore);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
@@ -57,7 +59,7 @@ export class VerifyEmailComponent implements OnDestroy {
       .post<any>("/foundation/auth/users/verify-email", {
         email: this.email,
         code: this.code.trim(),
-      })
+      }, this.silent)
       .subscribe({
         next: (response) => {
           this.loading.set(false);
@@ -93,7 +95,7 @@ export class VerifyEmailComponent implements OnDestroy {
 
     this.resendLoading.set(true);
     this.api
-      .post<any>("/foundation/auth/users/resend-verification", { email: this.email })
+      .post<any>("/foundation/auth/users/resend-verification", { email: this.email }, this.silent)
       .subscribe({
         next: () => {
           this.resendLoading.set(false);

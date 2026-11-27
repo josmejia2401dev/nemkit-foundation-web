@@ -1,6 +1,7 @@
 import * as i0 from "@angular/core";
 export declare class RegisterComponent {
     private api;
+    private readonly silent;
     private router;
     private store;
     private roleHome;

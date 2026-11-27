@@ -1,6 +1,7 @@
 import * as i0 from "@angular/core";
 export declare class EmployeeLoginComponent {
     private api;
+    private readonly silent;
     private store;
     private router;
     private roleHome;
