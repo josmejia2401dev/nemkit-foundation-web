@@ -1,0 +1,54 @@
+import { OnInit } from "@angular/core";
+import { SecurityAudit } from "../security.service";
+import { reasonLabel } from "../security.labels";
+import * as i0 from "@angular/core";
+type BlockScope = "email" | "domain" | "ip";
+export declare class SecurityAuditComponent implements OnInit {
+    readonly pageSize = 10;
+    readonly decisionLabels: Record<import("@nemkit/foundation-web").RegistrationDecision, string>;
+    readonly reasonOptions: {
+        value: string;
+        label: string;
+    }[];
+    readonly blockReasons: {
+        value: string;
+        label: string;
+    }[];
+    private service;
+    private notifications;
+    items: import("@angular/core").WritableSignal<SecurityAudit[]>;
+    loading: import("@angular/core").WritableSignal<boolean>;
+    error: import("@angular/core").WritableSignal<string>;
+    page: import("@angular/core").WritableSignal<number>;
+    pageCount: import("@angular/core").WritableSignal<number>;
+    total: import("@angular/core").WritableSignal<number>;
+    search: string;
+    decision: string;
+    reasonCode: string;
+    country: string;
+    from: string;
+    to: string;
+    selected: import("@angular/core").WritableSignal<SecurityAudit | null>;
+    blockTarget: import("@angular/core").WritableSignal<SecurityAudit | null>;
+    blockScope: BlockScope;
+    blockReason: string;
+    blockNotes: string;
+    blockError: import("@angular/core").WritableSignal<string>;
+    savingBlock: import("@angular/core").WritableSignal<boolean>;
+    ngOnInit(): void;
+    load(): void;
+    applyFilters(): void;
+    clearFilters(): void;
+    goToPage(page: number): void;
+    openDetail(item: SecurityAudit): void;
+    closeDetail(): void;
+    openBlock(item: SecurityAudit, scope?: BlockScope): void;
+    closeBlock(): void;
+    submitBlock(): void;
+    blockValue(item: SecurityAudit): string;
+    reasonLabel: typeof reasonLabel;
+    captchaLabel(item: SecurityAudit): string;
+    static ɵfac: i0.ɵɵFactoryDeclaration<SecurityAuditComponent, never>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<SecurityAuditComponent, "app-security-audit", never, {}, {}, never, never, true, never>;
+}
+export {};

@@ -109,12 +109,20 @@
           required
           minlength="6"
         />
+        @if (security.turnstileSiteKey) {
+          <app-turnstile
+            [siteKey]="security.turnstileSiteKey"
+            [action]="security.turnstileAction || 'register'"
+            (tokenChange)="turnstileToken.set($event)"
+          />
+        }
         <p-button
           type="submit"
           [label]="product.copy.register.cta"
           icon="pi pi-arrow-right"
           iconPos="right"
           [loading]="loading()"
+          [disabled]="captchaRequired && !turnstileToken()"
           styleClass="auth-submit"
         />
       </form>

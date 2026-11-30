@@ -1,0 +1,29 @@
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">SUPER ADMIN</p>
+    <h1>Seguridad de registro</h1>
+    <p class="heading-subtitle">Captcha, listas negras, geocercado y auditoría de nuevas cuentas.</p>
+  </div>
+</div>
+
+<nav class="security-tabs" aria-label="Secciones de seguridad">
+  @for (tab of tabs; track tab.id) {
+    <button
+      class="security-tab"
+      type="button"
+      [class.security-tab--active]="activeTab() === tab.id"
+      [attr.aria-current]="activeTab() === tab.id ? 'page' : null"
+      (click)="select(tab.id)"
+    >
+      <i [class]="tab.icon" aria-hidden="true"></i>
+      {{ tab.label }}
+    </button>
+  }
+</nav>
+
+@switch (activeTab()) {
+  @case ("summary") { <app-security-summary /> }
+  @case ("audit") { <app-security-audit /> }
+  @case ("emails") { <app-security-blocked-emails /> }
+  @case ("ips") { <app-security-blocked-ips /> }
+}

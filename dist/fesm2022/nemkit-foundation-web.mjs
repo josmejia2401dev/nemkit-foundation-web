@@ -1,5 +1,5 @@
 import * as i0 from '@angular/core';
-import { InjectionToken, makeEnvironmentProviders, signal, computed, Injectable, inject, DestroyRef, provideAppInitializer, LOCALE_ID, Component, input, ChangeDetectionStrategy, viewChild, EventEmitter, HostListener, Output, Input, output } from '@angular/core';
+import { InjectionToken, makeEnvironmentProviders, signal, computed, Injectable, inject, DestroyRef, provideAppInitializer, LOCALE_ID, Component, EventEmitter, ViewChild, Output, Input, input, ChangeDetectionStrategy, viewChild, HostListener, output } from '@angular/core';
 import { HttpClient, HttpParams, HttpContextToken, HttpContext, HttpErrorResponse, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { definePreset } from '@primeng/themes';
 import { providePrimeNG } from 'primeng/config';
@@ -198,6 +198,10 @@ function provideFoundationWeb(options) {
     const config = {
         product: mergeProduct(options.product),
         runtime: options.runtime,
+        security: {
+            turnstileSiteKey: options.security?.turnstileSiteKey?.trim() ?? "",
+            turnstileAction: options.security?.turnstileAction?.trim() || "register",
+        },
     };
     return makeEnvironmentProviders([
         { provide: FOUNDATION_CONFIG, useValue: config },
@@ -1947,21 +1951,180 @@ var login_component = /*#__PURE__*/Object.freeze({
     LoginComponent: LoginComponent
 });
 
+const SCRIPT_ID = "nemkit-turnstile-script";
+const SCRIPT_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+let scriptPromise = null;
+/** Carga el script de Turnstile una sola vez por sesión del navegador. */
+function loadTurnstile() {
+    if (typeof window === "undefined")
+        return Promise.reject(new Error("no-window"));
+    if (window.turnstile)
+        return Promise.resolve();
+    if (scriptPromise)
+        return scriptPromise;
+    scriptPromise = new Promise((resolve, reject) => {
+        const existing = document.getElementById(SCRIPT_ID);
+        if (existing) {
+            existing.addEventListener("load", () => resolve(), { once: true });
+            existing.addEventListener("error", () => reject(new Error("turnstile-script-failed")), { once: true });
+            return;
+        }
+        const script = document.createElement("script");
+        script.id = SCRIPT_ID;
+        script.src = SCRIPT_SRC;
+        script.async = true;
+        script.defer = true;
+        script.onload = () => resolve();
+        script.onerror = () => {
+            scriptPromise = null;
+            reject(new Error("turnstile-script-failed"));
+        };
+        document.head.appendChild(script);
+    });
+    return scriptPromise;
+}
+/**
+ * Widget compartido de Cloudflare Turnstile.
+ *
+ * `tokenChange` emite el token cuando el reto se resuelve y una cadena vacía
+ * cuando expira o se reinicia. El consumidor decide cómo enviarlo al backend.
+ */
+class TurnstileWidgetComponent {
+    siteKey = "";
+    action = "register";
+    theme = "dark";
+    language = "es";
+    tokenChange = new EventEmitter();
+    failed = new EventEmitter();
+    host;
+    scriptError = false;
+    widgetId = null;
+    ngAfterViewInit() {
+        if (!this.siteKey)
+            return;
+        loadTurnstile()
+            .then(() => this.render())
+            .catch(() => {
+            this.scriptError = true;
+            this.failed.emit("turnstile-script-failed");
+        });
+    }
+    ngOnDestroy() {
+        this.removeWidget();
+    }
+    /** Reinicia el reto para que el usuario pueda resolverlo de nuevo. */
+    reset() {
+        this.tokenChange.emit("");
+        if (this.widgetId && window.turnstile) {
+            window.turnstile.reset(this.widgetId);
+        }
+    }
+    render() {
+        if (!window.turnstile || !this.host?.nativeElement)
+            return;
+        this.removeWidget();
+        try {
+            this.widgetId = window.turnstile.render(this.host.nativeElement, {
+                sitekey: this.siteKey,
+                action: this.action,
+                theme: this.theme,
+                language: this.language,
+                callback: (token) => this.tokenChange.emit(token),
+                "expired-callback": () => this.tokenChange.emit(""),
+                "timeout-callback": () => this.tokenChange.emit(""),
+                "error-callback": (error) => {
+                    this.tokenChange.emit("");
+                    this.failed.emit(String(error ?? "turnstile-error"));
+                },
+            });
+        }
+        catch (error) {
+            this.scriptError = true;
+            this.failed.emit(String(error?.message ?? error));
+        }
+    }
+    removeWidget() {
+        if (this.widgetId && window.turnstile) {
+            try {
+                window.turnstile.remove(this.widgetId);
+            }
+            catch {
+                /* el widget ya no existe */
+            }
+        }
+        this.widgetId = null;
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: TurnstileWidgetComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "19.2.25", type: TurnstileWidgetComponent, isStandalone: true, selector: "app-turnstile", inputs: { siteKey: "siteKey", action: "action", theme: "theme", language: "language" }, outputs: { tokenChange: "tokenChange", failed: "failed" }, viewQueries: [{ propertyName: "host", first: true, predicate: ["host"], descendants: true, static: true }], ngImport: i0, template: `
+    @if (siteKey) {
+      <div class="turnstile-field">
+        <div #host class="turnstile-host"></div>
+        @if (scriptError) {
+          <p class="turnstile-error" role="alert">
+            No pudimos cargar la verificación de seguridad. Recarga la página.
+          </p>
+        }
+      </div>
+    }
+  `, isInline: true, styles: [".turnstile-field{display:flex;flex-direction:column;gap:6px;min-height:66px}.turnstile-host{min-height:65px}.turnstile-error{margin:0;color:#f08a7e;font-size:11px;line-height:1.5}\n"] });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: TurnstileWidgetComponent, decorators: [{
+            type: Component,
+            args: [{ selector: "app-turnstile", standalone: true, template: `
+    @if (siteKey) {
+      <div class="turnstile-field">
+        <div #host class="turnstile-host"></div>
+        @if (scriptError) {
+          <p class="turnstile-error" role="alert">
+            No pudimos cargar la verificación de seguridad. Recarga la página.
+          </p>
+        }
+      </div>
+    }
+  `, styles: [".turnstile-field{display:flex;flex-direction:column;gap:6px;min-height:66px}.turnstile-host{min-height:65px}.turnstile-error{margin:0;color:#f08a7e;font-size:11px;line-height:1.5}\n"] }]
+        }], propDecorators: { siteKey: [{
+                type: Input
+            }], action: [{
+                type: Input
+            }], theme: [{
+                type: Input
+            }], language: [{
+                type: Input
+            }], tokenChange: [{
+                type: Output
+            }], failed: [{
+                type: Output
+            }], host: [{
+                type: ViewChild,
+                args: ["host", { static: true }]
+            }] } });
+
 class RegisterComponent {
     api = inject(ApiService);
     silent = SILENT_AUTH_CONTEXT;
     router = inject(Router);
     store = inject(AuthStore);
     roleHome = inject(RoleHomeService);
-    product = inject(FOUNDATION_CONFIG).product;
+    config = inject(FOUNDATION_CONFIG);
+    product = this.config.product;
+    security = this.config.security;
+    turnstile;
     fullName = "";
     companyName = "";
     email = "";
     password = "";
+    turnstileToken = signal("");
     error = signal(null);
     loading = signal(false);
+    get captchaRequired() {
+        return Boolean(this.security?.turnstileSiteKey);
+    }
     onSubmit() {
         this.error.set(null);
+        if (this.captchaRequired && !this.turnstileToken()) {
+            this.error.set("Completa la verificación de seguridad para continuar.");
+            return;
+        }
         this.loading.set(true);
         this.api
             .post("/foundation/auth/users/register", {
@@ -1969,6 +2132,7 @@ class RegisterComponent {
             companyName: this.companyName,
             email: this.email,
             password: this.password,
+            ...(this.captchaRequired ? { turnstileToken: this.turnstileToken() } : {}),
             ...(this.product.businessType
                 ? { businessType: this.product.businessType }
                 : {}),
@@ -1990,13 +2154,14 @@ class RegisterComponent {
             },
             error: (error) => {
                 this.loading.set(false);
+                this.turnstile?.reset();
                 this.error.set(error.error?.message ??
                     "No pudimos crear tu cuenta. Inténtalo de nuevo.");
             },
         });
     }
     static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: RegisterComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
-    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "19.2.25", type: RegisterComponent, isStandalone: true, selector: "app-register", ngImport: i0, template: "<main class=\"auth-page\">\n  <div class=\"auth-art\">\n    <a routerLink=\"/login\" class=\"brand brand--light\"\n      ><span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span><span class=\"brand-copy\"\n        ><strong>nemkit</strong><small>{{ product.brandLabel }}</small></span\n      ></a\n    >\n    <div class=\"auth-art-copy\">\n      <span class=\"art-kicker\"\n        ><i class=\"pi pi-sparkles\"></i> {{ product.copy.register.kicker }}</span\n      >\n      <h1>{{ product.copy.register.titleLead }}<br /><em>{{ product.copy.register.titleAccent }}</em></h1>\n      <p>\n        {{ product.copy.register.description }}\n      </p>\n    </div>\n    <div class=\"art-orbit orbit-one\"></div>\n    <div class=\"art-orbit orbit-two\"></div>\n    <div class=\"art-card art-card--one\">\n      <span class=\"art-card-icon\"><i class=\"pi pi-chart-line\"></i></span\n      ><span\n        ><small>{{ product.copy.register.highlightLabel }}</small><strong>{{ product.copy.register.highlightValue }}</strong></span\n      ><i class=\"pi pi-check-circle art-check\"></i>\n    </div>\n    <span class=\"art-footer\">{{ product.copy.register.footer }}</span>\n  </div>\n  <section class=\"auth-form-side\">\n    <div class=\"auth-mobile-brand\">\n      <a routerLink=\"/login\" class=\"brand\"\n        ><span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span><span class=\"brand-copy\"\n          ><strong>nemkit</strong><small>{{ product.brandLabel }}</small></span\n        ></a\n      >\n    </div>\n    <div class=\"auth-form-wrap\">\n      <span class=\"auth-overline\">EMPIEZA GRATIS</span>\n      <h2>Crea tu cuenta</h2>\n      <p class=\"auth-lead\">\n        {{ product.copy.register.lead }}\n      </p>\n      @if (error()) {\n        <p-message severity=\"error\" [text]=\"error()!\" class=\"auth-message\" />\n      }\n      <form (ngSubmit)=\"onSubmit()\" class=\"auth-form\">\n        <label class=\"field-label\" for=\"fullName\">Nombre completo</label>\n        <span class=\"input-wrap\"\n          ><i class=\"pi pi-user\"></i\n          ><input\n            id=\"fullName\"\n            pInputText\n            [(ngModel)]=\"fullName\"\n            name=\"fullName\"\n            placeholder=\"Tu nombre\"\n            autocomplete=\"name\"\n            required\n            minlength=\"2\"\n            maxlength=\"100\"\n        /></span>\n        <label class=\"field-label\" for=\"companyName\">{{ product.copy.register.companyLabel }}</label>\n        <span class=\"input-wrap\"\n          ><i class=\"pi pi-building\"></i\n          ><input\n            id=\"companyName\"\n            pInputText\n            [(ngModel)]=\"companyName\"\n            name=\"companyName\"\n            [placeholder]=\"product.copy.register.companyPlaceholder\"\n            autocomplete=\"organization\"\n            maxlength=\"100\"\n        /></span>\n        <label class=\"field-label\" for=\"email\">Correo electr\u00F3nico</label>\n        <span class=\"input-wrap\"\n          ><i class=\"pi pi-envelope\"></i\n          ><input\n            id=\"email\"\n            pInputText\n            [(ngModel)]=\"email\"\n            name=\"email\"\n            type=\"email\"\n            placeholder=\"tu@negocio.com\"\n            autocomplete=\"email\"\n            required\n            maxlength=\"254\"\n        /></span>\n        <label class=\"field-label\" for=\"password\">Contrase\u00F1a</label>\n        <p-password\n          inputId=\"password\"\n          [(ngModel)]=\"password\"\n          name=\"password\"\n          placeholder=\"Al menos 6 caracteres\"\n          autocomplete=\"new-password\"\n          [toggleMask]=\"true\"\n          [feedback]=\"false\"\n          [maxLength]=\"128\"\n          styleClass=\"auth-password\"\n          inputStyleClass=\"auth-password-input\"\n          required\n          minlength=\"6\"\n        />\n        <p-button\n          type=\"submit\"\n          [label]=\"product.copy.register.cta\"\n          icon=\"pi pi-arrow-right\"\n          iconPos=\"right\"\n          [loading]=\"loading()\"\n          styleClass=\"auth-submit\"\n        />\n      </form>\n      <p class=\"auth-switch\">\n        \u00BFYa tienes una cuenta?\n        <a routerLink=\"/login\"\n          >Inicia sesi\u00F3n <i class=\"pi pi-arrow-up-right\"></i\n        ></a>\n      </p>\n    </div>\n    <span class=\"auth-legal\"\n      >{{ product.copy.register.legal }}</span\n    >\n  </section>\n</main>\n", dependencies: [{ kind: "ngmodule", type: FormsModule }, { kind: "directive", type: i1.ɵNgNoValidate, selector: "form:not([ngNoForm]):not([ngNativeValidate])" }, { kind: "directive", type: i1.DefaultValueAccessor, selector: "input:not([type=checkbox])[formControlName],textarea[formControlName],input:not([type=checkbox])[formControl],textarea[formControl],input:not([type=checkbox])[ngModel],textarea[ngModel],[ngDefaultControl]" }, { kind: "directive", type: i1.NgControlStatus, selector: "[formControlName],[ngModel],[formControl]" }, { kind: "directive", type: i1.NgControlStatusGroup, selector: "[formGroupName],[formArrayName],[ngModelGroup],[formGroup],form:not([ngNoForm]),[ngForm]" }, { kind: "directive", type: i1.RequiredValidator, selector: ":not([type=checkbox])[required][formControlName],:not([type=checkbox])[required][formControl],:not([type=checkbox])[required][ngModel]", inputs: ["required"] }, { kind: "directive", type: i1.MinLengthValidator, selector: "[minlength][formControlName],[minlength][formControl],[minlength][ngModel]", inputs: ["minlength"] }, { kind: "directive", type: i1.MaxLengthValidator, selector: "[maxlength][formControlName],[maxlength][formControl],[maxlength][ngModel]", inputs: ["maxlength"] }, { kind: "directive", type: i1.NgModel, selector: "[ngModel]:not([formControlName]):not([formControl])", inputs: ["name", "disabled", "ngModel", "ngModelOptions"], outputs: ["ngModelChange"], exportAs: ["ngModel"] }, { kind: "directive", type: i1.NgForm, selector: "form:not([ngNoForm]):not([formGroup]),ng-form,[ngForm]", inputs: ["ngFormOptions"], outputs: ["ngSubmit"], exportAs: ["ngForm"] }, { kind: "ngmodule", type: ButtonModule }, { kind: "component", type: i2.Button, selector: "p-button", inputs: ["type", "iconPos", "icon", "badge", "label", "disabled", "loading", "loadingIcon", "raised", "rounded", "text", "plain", "severity", "outlined", "link", "tabindex", "size", "variant", "style", "styleClass", "badgeClass", "badgeSeverity", "ariaLabel", "autofocus", "fluid", "buttonProps"], outputs: ["onClick", "onFocus", "onBlur"] }, { kind: "ngmodule", type: InputTextModule }, { kind: "directive", type: i3.InputText, selector: "[pInputText]", inputs: ["variant", "fluid", "pSize"] }, { kind: "ngmodule", type: PasswordModule }, { kind: "component", type: i4.Password, selector: "p-password", inputs: ["ariaLabel", "fluid", "ariaLabelledBy", "label", "disabled", "promptLabel", "mediumRegex", "strongRegex", "weakLabel", "mediumLabel", "maxLength", "strongLabel", "inputId", "feedback", "appendTo", "toggleMask", "size", "inputStyleClass", "styleClass", "style", "inputStyle", "showTransitionOptions", "hideTransitionOptions", "autocomplete", "placeholder", "showClear", "autofocus", "variant", "tabindex"], outputs: ["onFocus", "onBlur", "onClear"] }, { kind: "ngmodule", type: MessageModule }, { kind: "component", type: i5.Message, selector: "p-message", inputs: ["severity", "text", "escape", "style", "styleClass", "closable", "icon", "closeIcon", "life", "showTransitionOptions", "hideTransitionOptions", "size", "variant"], outputs: ["onClose"] }, { kind: "directive", type: RouterLink, selector: "[routerLink]", inputs: ["target", "queryParams", "fragment", "queryParamsHandling", "state", "info", "relativeTo", "preserveFragment", "skipLocationChange", "replaceUrl", "routerLink"] }] });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "19.2.25", type: RegisterComponent, isStandalone: true, selector: "app-register", viewQueries: [{ propertyName: "turnstile", first: true, predicate: TurnstileWidgetComponent, descendants: true }], ngImport: i0, template: "<main class=\"auth-page\">\n  <div class=\"auth-art\">\n    <a routerLink=\"/login\" class=\"brand brand--light\"\n      ><span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span><span class=\"brand-copy\"\n        ><strong>nemkit</strong><small>{{ product.brandLabel }}</small></span\n      ></a\n    >\n    <div class=\"auth-art-copy\">\n      <span class=\"art-kicker\"\n        ><i class=\"pi pi-sparkles\"></i> {{ product.copy.register.kicker }}</span\n      >\n      <h1>{{ product.copy.register.titleLead }}<br /><em>{{ product.copy.register.titleAccent }}</em></h1>\n      <p>\n        {{ product.copy.register.description }}\n      </p>\n    </div>\n    <div class=\"art-orbit orbit-one\"></div>\n    <div class=\"art-orbit orbit-two\"></div>\n    <div class=\"art-card art-card--one\">\n      <span class=\"art-card-icon\"><i class=\"pi pi-chart-line\"></i></span\n      ><span\n        ><small>{{ product.copy.register.highlightLabel }}</small><strong>{{ product.copy.register.highlightValue }}</strong></span\n      ><i class=\"pi pi-check-circle art-check\"></i>\n    </div>\n    <span class=\"art-footer\">{{ product.copy.register.footer }}</span>\n  </div>\n  <section class=\"auth-form-side\">\n    <div class=\"auth-mobile-brand\">\n      <a routerLink=\"/login\" class=\"brand\"\n        ><span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span><span class=\"brand-copy\"\n          ><strong>nemkit</strong><small>{{ product.brandLabel }}</small></span\n        ></a\n      >\n    </div>\n    <div class=\"auth-form-wrap\">\n      <span class=\"auth-overline\">EMPIEZA GRATIS</span>\n      <h2>Crea tu cuenta</h2>\n      <p class=\"auth-lead\">\n        {{ product.copy.register.lead }}\n      </p>\n      @if (error()) {\n        <p-message severity=\"error\" [text]=\"error()!\" class=\"auth-message\" />\n      }\n      <form (ngSubmit)=\"onSubmit()\" class=\"auth-form\">\n        <label class=\"field-label\" for=\"fullName\">Nombre completo</label>\n        <span class=\"input-wrap\"\n          ><i class=\"pi pi-user\"></i\n          ><input\n            id=\"fullName\"\n            pInputText\n            [(ngModel)]=\"fullName\"\n            name=\"fullName\"\n            placeholder=\"Tu nombre\"\n            autocomplete=\"name\"\n            required\n            minlength=\"2\"\n            maxlength=\"100\"\n        /></span>\n        <label class=\"field-label\" for=\"companyName\">{{ product.copy.register.companyLabel }}</label>\n        <span class=\"input-wrap\"\n          ><i class=\"pi pi-building\"></i\n          ><input\n            id=\"companyName\"\n            pInputText\n            [(ngModel)]=\"companyName\"\n            name=\"companyName\"\n            [placeholder]=\"product.copy.register.companyPlaceholder\"\n            autocomplete=\"organization\"\n            maxlength=\"100\"\n        /></span>\n        <label class=\"field-label\" for=\"email\">Correo electr\u00F3nico</label>\n        <span class=\"input-wrap\"\n          ><i class=\"pi pi-envelope\"></i\n          ><input\n            id=\"email\"\n            pInputText\n            [(ngModel)]=\"email\"\n            name=\"email\"\n            type=\"email\"\n            placeholder=\"tu@negocio.com\"\n            autocomplete=\"email\"\n            required\n            maxlength=\"254\"\n        /></span>\n        <label class=\"field-label\" for=\"password\">Contrase\u00F1a</label>\n        <p-password\n          inputId=\"password\"\n          [(ngModel)]=\"password\"\n          name=\"password\"\n          placeholder=\"Al menos 6 caracteres\"\n          autocomplete=\"new-password\"\n          [toggleMask]=\"true\"\n          [feedback]=\"false\"\n          [maxLength]=\"128\"\n          styleClass=\"auth-password\"\n          inputStyleClass=\"auth-password-input\"\n          required\n          minlength=\"6\"\n        />\n        @if (security.turnstileSiteKey) {\n          <app-turnstile\n            [siteKey]=\"security.turnstileSiteKey\"\n            [action]=\"security.turnstileAction || 'register'\"\n            (tokenChange)=\"turnstileToken.set($event)\"\n          />\n        }\n        <p-button\n          type=\"submit\"\n          [label]=\"product.copy.register.cta\"\n          icon=\"pi pi-arrow-right\"\n          iconPos=\"right\"\n          [loading]=\"loading()\"\n          [disabled]=\"captchaRequired && !turnstileToken()\"\n          styleClass=\"auth-submit\"\n        />\n      </form>\n      <p class=\"auth-switch\">\n        \u00BFYa tienes una cuenta?\n        <a routerLink=\"/login\"\n          >Inicia sesi\u00F3n <i class=\"pi pi-arrow-up-right\"></i\n        ></a>\n      </p>\n    </div>\n    <span class=\"auth-legal\"\n      >{{ product.copy.register.legal }}</span\n    >\n  </section>\n</main>\n", dependencies: [{ kind: "ngmodule", type: FormsModule }, { kind: "directive", type: i1.ɵNgNoValidate, selector: "form:not([ngNoForm]):not([ngNativeValidate])" }, { kind: "directive", type: i1.DefaultValueAccessor, selector: "input:not([type=checkbox])[formControlName],textarea[formControlName],input:not([type=checkbox])[formControl],textarea[formControl],input:not([type=checkbox])[ngModel],textarea[ngModel],[ngDefaultControl]" }, { kind: "directive", type: i1.NgControlStatus, selector: "[formControlName],[ngModel],[formControl]" }, { kind: "directive", type: i1.NgControlStatusGroup, selector: "[formGroupName],[formArrayName],[ngModelGroup],[formGroup],form:not([ngNoForm]),[ngForm]" }, { kind: "directive", type: i1.RequiredValidator, selector: ":not([type=checkbox])[required][formControlName],:not([type=checkbox])[required][formControl],:not([type=checkbox])[required][ngModel]", inputs: ["required"] }, { kind: "directive", type: i1.MinLengthValidator, selector: "[minlength][formControlName],[minlength][formControl],[minlength][ngModel]", inputs: ["minlength"] }, { kind: "directive", type: i1.MaxLengthValidator, selector: "[maxlength][formControlName],[maxlength][formControl],[maxlength][ngModel]", inputs: ["maxlength"] }, { kind: "directive", type: i1.NgModel, selector: "[ngModel]:not([formControlName]):not([formControl])", inputs: ["name", "disabled", "ngModel", "ngModelOptions"], outputs: ["ngModelChange"], exportAs: ["ngModel"] }, { kind: "directive", type: i1.NgForm, selector: "form:not([ngNoForm]):not([formGroup]),ng-form,[ngForm]", inputs: ["ngFormOptions"], outputs: ["ngSubmit"], exportAs: ["ngForm"] }, { kind: "ngmodule", type: ButtonModule }, { kind: "component", type: i2.Button, selector: "p-button", inputs: ["type", "iconPos", "icon", "badge", "label", "disabled", "loading", "loadingIcon", "raised", "rounded", "text", "plain", "severity", "outlined", "link", "tabindex", "size", "variant", "style", "styleClass", "badgeClass", "badgeSeverity", "ariaLabel", "autofocus", "fluid", "buttonProps"], outputs: ["onClick", "onFocus", "onBlur"] }, { kind: "ngmodule", type: InputTextModule }, { kind: "directive", type: i3.InputText, selector: "[pInputText]", inputs: ["variant", "fluid", "pSize"] }, { kind: "ngmodule", type: PasswordModule }, { kind: "component", type: i4.Password, selector: "p-password", inputs: ["ariaLabel", "fluid", "ariaLabelledBy", "label", "disabled", "promptLabel", "mediumRegex", "strongRegex", "weakLabel", "mediumLabel", "maxLength", "strongLabel", "inputId", "feedback", "appendTo", "toggleMask", "size", "inputStyleClass", "styleClass", "style", "inputStyle", "showTransitionOptions", "hideTransitionOptions", "autocomplete", "placeholder", "showClear", "autofocus", "variant", "tabindex"], outputs: ["onFocus", "onBlur", "onClear"] }, { kind: "ngmodule", type: MessageModule }, { kind: "component", type: i5.Message, selector: "p-message", inputs: ["severity", "text", "escape", "style", "styleClass", "closable", "icon", "closeIcon", "life", "showTransitionOptions", "hideTransitionOptions", "size", "variant"], outputs: ["onClose"] }, { kind: "directive", type: RouterLink, selector: "[routerLink]", inputs: ["target", "queryParams", "fragment", "queryParamsHandling", "state", "info", "relativeTo", "preserveFragment", "skipLocationChange", "replaceUrl", "routerLink"] }, { kind: "component", type: TurnstileWidgetComponent, selector: "app-turnstile", inputs: ["siteKey", "action", "theme", "language"], outputs: ["tokenChange", "failed"] }] });
 }
 i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: RegisterComponent, decorators: [{
             type: Component,
@@ -2007,8 +2172,12 @@ i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImpo
                         PasswordModule,
                         MessageModule,
                         RouterLink,
-                    ], template: "<main class=\"auth-page\">\n  <div class=\"auth-art\">\n    <a routerLink=\"/login\" class=\"brand brand--light\"\n      ><span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span><span class=\"brand-copy\"\n        ><strong>nemkit</strong><small>{{ product.brandLabel }}</small></span\n      ></a\n    >\n    <div class=\"auth-art-copy\">\n      <span class=\"art-kicker\"\n        ><i class=\"pi pi-sparkles\"></i> {{ product.copy.register.kicker }}</span\n      >\n      <h1>{{ product.copy.register.titleLead }}<br /><em>{{ product.copy.register.titleAccent }}</em></h1>\n      <p>\n        {{ product.copy.register.description }}\n      </p>\n    </div>\n    <div class=\"art-orbit orbit-one\"></div>\n    <div class=\"art-orbit orbit-two\"></div>\n    <div class=\"art-card art-card--one\">\n      <span class=\"art-card-icon\"><i class=\"pi pi-chart-line\"></i></span\n      ><span\n        ><small>{{ product.copy.register.highlightLabel }}</small><strong>{{ product.copy.register.highlightValue }}</strong></span\n      ><i class=\"pi pi-check-circle art-check\"></i>\n    </div>\n    <span class=\"art-footer\">{{ product.copy.register.footer }}</span>\n  </div>\n  <section class=\"auth-form-side\">\n    <div class=\"auth-mobile-brand\">\n      <a routerLink=\"/login\" class=\"brand\"\n        ><span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span><span class=\"brand-copy\"\n          ><strong>nemkit</strong><small>{{ product.brandLabel }}</small></span\n        ></a\n      >\n    </div>\n    <div class=\"auth-form-wrap\">\n      <span class=\"auth-overline\">EMPIEZA GRATIS</span>\n      <h2>Crea tu cuenta</h2>\n      <p class=\"auth-lead\">\n        {{ product.copy.register.lead }}\n      </p>\n      @if (error()) {\n        <p-message severity=\"error\" [text]=\"error()!\" class=\"auth-message\" />\n      }\n      <form (ngSubmit)=\"onSubmit()\" class=\"auth-form\">\n        <label class=\"field-label\" for=\"fullName\">Nombre completo</label>\n        <span class=\"input-wrap\"\n          ><i class=\"pi pi-user\"></i\n          ><input\n            id=\"fullName\"\n            pInputText\n            [(ngModel)]=\"fullName\"\n            name=\"fullName\"\n            placeholder=\"Tu nombre\"\n            autocomplete=\"name\"\n            required\n            minlength=\"2\"\n            maxlength=\"100\"\n        /></span>\n        <label class=\"field-label\" for=\"companyName\">{{ product.copy.register.companyLabel }}</label>\n        <span class=\"input-wrap\"\n          ><i class=\"pi pi-building\"></i\n          ><input\n            id=\"companyName\"\n            pInputText\n            [(ngModel)]=\"companyName\"\n            name=\"companyName\"\n            [placeholder]=\"product.copy.register.companyPlaceholder\"\n            autocomplete=\"organization\"\n            maxlength=\"100\"\n        /></span>\n        <label class=\"field-label\" for=\"email\">Correo electr\u00F3nico</label>\n        <span class=\"input-wrap\"\n          ><i class=\"pi pi-envelope\"></i\n          ><input\n            id=\"email\"\n            pInputText\n            [(ngModel)]=\"email\"\n            name=\"email\"\n            type=\"email\"\n            placeholder=\"tu@negocio.com\"\n            autocomplete=\"email\"\n            required\n            maxlength=\"254\"\n        /></span>\n        <label class=\"field-label\" for=\"password\">Contrase\u00F1a</label>\n        <p-password\n          inputId=\"password\"\n          [(ngModel)]=\"password\"\n          name=\"password\"\n          placeholder=\"Al menos 6 caracteres\"\n          autocomplete=\"new-password\"\n          [toggleMask]=\"true\"\n          [feedback]=\"false\"\n          [maxLength]=\"128\"\n          styleClass=\"auth-password\"\n          inputStyleClass=\"auth-password-input\"\n          required\n          minlength=\"6\"\n        />\n        <p-button\n          type=\"submit\"\n          [label]=\"product.copy.register.cta\"\n          icon=\"pi pi-arrow-right\"\n          iconPos=\"right\"\n          [loading]=\"loading()\"\n          styleClass=\"auth-submit\"\n        />\n      </form>\n      <p class=\"auth-switch\">\n        \u00BFYa tienes una cuenta?\n        <a routerLink=\"/login\"\n          >Inicia sesi\u00F3n <i class=\"pi pi-arrow-up-right\"></i\n        ></a>\n      </p>\n    </div>\n    <span class=\"auth-legal\"\n      >{{ product.copy.register.legal }}</span\n    >\n  </section>\n</main>\n" }]
-        }] });
+                        TurnstileWidgetComponent,
+                    ], template: "<main class=\"auth-page\">\n  <div class=\"auth-art\">\n    <a routerLink=\"/login\" class=\"brand brand--light\"\n      ><span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span><span class=\"brand-copy\"\n        ><strong>nemkit</strong><small>{{ product.brandLabel }}</small></span\n      ></a\n    >\n    <div class=\"auth-art-copy\">\n      <span class=\"art-kicker\"\n        ><i class=\"pi pi-sparkles\"></i> {{ product.copy.register.kicker }}</span\n      >\n      <h1>{{ product.copy.register.titleLead }}<br /><em>{{ product.copy.register.titleAccent }}</em></h1>\n      <p>\n        {{ product.copy.register.description }}\n      </p>\n    </div>\n    <div class=\"art-orbit orbit-one\"></div>\n    <div class=\"art-orbit orbit-two\"></div>\n    <div class=\"art-card art-card--one\">\n      <span class=\"art-card-icon\"><i class=\"pi pi-chart-line\"></i></span\n      ><span\n        ><small>{{ product.copy.register.highlightLabel }}</small><strong>{{ product.copy.register.highlightValue }}</strong></span\n      ><i class=\"pi pi-check-circle art-check\"></i>\n    </div>\n    <span class=\"art-footer\">{{ product.copy.register.footer }}</span>\n  </div>\n  <section class=\"auth-form-side\">\n    <div class=\"auth-mobile-brand\">\n      <a routerLink=\"/login\" class=\"brand\"\n        ><span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span><span class=\"brand-copy\"\n          ><strong>nemkit</strong><small>{{ product.brandLabel }}</small></span\n        ></a\n      >\n    </div>\n    <div class=\"auth-form-wrap\">\n      <span class=\"auth-overline\">EMPIEZA GRATIS</span>\n      <h2>Crea tu cuenta</h2>\n      <p class=\"auth-lead\">\n        {{ product.copy.register.lead }}\n      </p>\n      @if (error()) {\n        <p-message severity=\"error\" [text]=\"error()!\" class=\"auth-message\" />\n      }\n      <form (ngSubmit)=\"onSubmit()\" class=\"auth-form\">\n        <label class=\"field-label\" for=\"fullName\">Nombre completo</label>\n        <span class=\"input-wrap\"\n          ><i class=\"pi pi-user\"></i\n          ><input\n            id=\"fullName\"\n            pInputText\n            [(ngModel)]=\"fullName\"\n            name=\"fullName\"\n            placeholder=\"Tu nombre\"\n            autocomplete=\"name\"\n            required\n            minlength=\"2\"\n            maxlength=\"100\"\n        /></span>\n        <label class=\"field-label\" for=\"companyName\">{{ product.copy.register.companyLabel }}</label>\n        <span class=\"input-wrap\"\n          ><i class=\"pi pi-building\"></i\n          ><input\n            id=\"companyName\"\n            pInputText\n            [(ngModel)]=\"companyName\"\n            name=\"companyName\"\n            [placeholder]=\"product.copy.register.companyPlaceholder\"\n            autocomplete=\"organization\"\n            maxlength=\"100\"\n        /></span>\n        <label class=\"field-label\" for=\"email\">Correo electr\u00F3nico</label>\n        <span class=\"input-wrap\"\n          ><i class=\"pi pi-envelope\"></i\n          ><input\n            id=\"email\"\n            pInputText\n            [(ngModel)]=\"email\"\n            name=\"email\"\n            type=\"email\"\n            placeholder=\"tu@negocio.com\"\n            autocomplete=\"email\"\n            required\n            maxlength=\"254\"\n        /></span>\n        <label class=\"field-label\" for=\"password\">Contrase\u00F1a</label>\n        <p-password\n          inputId=\"password\"\n          [(ngModel)]=\"password\"\n          name=\"password\"\n          placeholder=\"Al menos 6 caracteres\"\n          autocomplete=\"new-password\"\n          [toggleMask]=\"true\"\n          [feedback]=\"false\"\n          [maxLength]=\"128\"\n          styleClass=\"auth-password\"\n          inputStyleClass=\"auth-password-input\"\n          required\n          minlength=\"6\"\n        />\n        @if (security.turnstileSiteKey) {\n          <app-turnstile\n            [siteKey]=\"security.turnstileSiteKey\"\n            [action]=\"security.turnstileAction || 'register'\"\n            (tokenChange)=\"turnstileToken.set($event)\"\n          />\n        }\n        <p-button\n          type=\"submit\"\n          [label]=\"product.copy.register.cta\"\n          icon=\"pi pi-arrow-right\"\n          iconPos=\"right\"\n          [loading]=\"loading()\"\n          [disabled]=\"captchaRequired && !turnstileToken()\"\n          styleClass=\"auth-submit\"\n        />\n      </form>\n      <p class=\"auth-switch\">\n        \u00BFYa tienes una cuenta?\n        <a routerLink=\"/login\"\n          >Inicia sesi\u00F3n <i class=\"pi pi-arrow-up-right\"></i\n        ></a>\n      </p>\n    </div>\n    <span class=\"auth-legal\"\n      >{{ product.copy.register.legal }}</span\n    >\n  </section>\n</main>\n" }]
+        }], propDecorators: { turnstile: [{
+                type: ViewChild,
+                args: [TurnstileWidgetComponent]
+            }] } });
 
 var register_component = /*#__PURE__*/Object.freeze({
     __proto__: null,
@@ -2767,13 +2936,14 @@ class SuperadminShellComponent {
         { path: "/superadmin/employees", label: "Empleados", icon: "pi pi-id-card" },
         { path: "/superadmin/companies", label: "Empresas", icon: "pi pi-building" },
         { path: "/superadmin/feedback-inbox", label: "Reportes de usuarios", icon: "pi pi-inbox" },
+        { path: "/superadmin/security", label: "Seguridad de registro", icon: "pi pi-shield" },
     ];
     static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: SuperadminShellComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
-    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "14.0.0", version: "19.2.25", type: SuperadminShellComponent, isStandalone: true, selector: "app-superadmin-shell", ngImport: i0, template: "<app-application-shell\n    [navItems]=\"navItems\"\n    [dashboardPath]=\"'/superadmin/dashboard'\"\n    [profilePath]=\"'/superadmin/profile'\"\n    [reportPath]=\"'/superadmin/feedback'\"\n    [showAlerts]=\"false\"\n    [showBarcodeTools]=\"false\"\n    [mobilePaths]=\"['/superadmin/dashboard', '/superadmin/users', '/superadmin/employees', '/superadmin/companies', '/superadmin/feedback-inbox']\"\n    workspaceLabel=\"PLATAFORMA\"\n  />\n", dependencies: [{ kind: "component", type: ApplicationShellComponent, selector: "app-application-shell", inputs: ["navItems", "mobilePaths", "showAlerts", "alertCount", "dashboardPath", "alertsPath", "profilePath", "reportPath", "showBarcodeTools", "workspaceLabel"] }] });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "14.0.0", version: "19.2.25", type: SuperadminShellComponent, isStandalone: true, selector: "app-superadmin-shell", ngImport: i0, template: "<app-application-shell\n    [navItems]=\"navItems\"\n    [dashboardPath]=\"'/superadmin/dashboard'\"\n    [profilePath]=\"'/superadmin/profile'\"\n    [reportPath]=\"'/superadmin/feedback'\"\n    [showAlerts]=\"false\"\n    [showBarcodeTools]=\"false\"\n    [mobilePaths]=\"['/superadmin/dashboard', '/superadmin/users', '/superadmin/employees', '/superadmin/companies', '/superadmin/feedback-inbox', '/superadmin/security']\"\n    workspaceLabel=\"PLATAFORMA\"\n  />\n", dependencies: [{ kind: "component", type: ApplicationShellComponent, selector: "app-application-shell", inputs: ["navItems", "mobilePaths", "showAlerts", "alertCount", "dashboardPath", "alertsPath", "profilePath", "reportPath", "showBarcodeTools", "workspaceLabel"] }] });
 }
 i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: SuperadminShellComponent, decorators: [{
             type: Component,
-            args: [{ selector: "app-superadmin-shell", standalone: true, imports: [ApplicationShellComponent], template: "<app-application-shell\n    [navItems]=\"navItems\"\n    [dashboardPath]=\"'/superadmin/dashboard'\"\n    [profilePath]=\"'/superadmin/profile'\"\n    [reportPath]=\"'/superadmin/feedback'\"\n    [showAlerts]=\"false\"\n    [showBarcodeTools]=\"false\"\n    [mobilePaths]=\"['/superadmin/dashboard', '/superadmin/users', '/superadmin/employees', '/superadmin/companies', '/superadmin/feedback-inbox']\"\n    workspaceLabel=\"PLATAFORMA\"\n  />\n" }]
+            args: [{ selector: "app-superadmin-shell", standalone: true, imports: [ApplicationShellComponent], template: "<app-application-shell\n    [navItems]=\"navItems\"\n    [dashboardPath]=\"'/superadmin/dashboard'\"\n    [profilePath]=\"'/superadmin/profile'\"\n    [reportPath]=\"'/superadmin/feedback'\"\n    [showAlerts]=\"false\"\n    [showBarcodeTools]=\"false\"\n    [mobilePaths]=\"['/superadmin/dashboard', '/superadmin/users', '/superadmin/employees', '/superadmin/companies', '/superadmin/feedback-inbox', '/superadmin/security']\"\n    workspaceLabel=\"PLATAFORMA\"\n  />\n" }]
         }] });
 
 const foundationProfileRoutes = [
@@ -2817,6 +2987,10 @@ const platformRoutes = [
             {
                 path: "feedback-inbox",
                 loadComponent: () => Promise.resolve().then(function () { return feedbackInbox_component; }).then((m) => m.FeedbackInboxComponent),
+            },
+            {
+                path: "security",
+                loadComponent: () => Promise.resolve().then(function () { return superadminSecurity_component; }).then((m) => m.SuperadminSecurityComponent),
             },
             ...foundationProfileRoutes,
             ...foundationFeedbackRoutes,
@@ -3300,6 +3474,563 @@ var feedbackInbox_component = /*#__PURE__*/Object.freeze({
     FeedbackInboxComponent: FeedbackInboxComponent
 });
 
+/** Cliente del panel de seguridad de registro (solo super admin). */
+class PlatformSecurityService {
+    api = inject(ApiService);
+    summary() {
+        return this.api.get("/foundation/sys/security/summary");
+    }
+    listRegistrations(params) {
+        return this.api.get("/foundation/sys/security/registrations", params);
+    }
+    getRegistration(id) {
+        return this.api.get(`/foundation/sys/security/registrations/${id}`);
+    }
+    listBlockedEmails(params) {
+        return this.api.get("/foundation/sys/security/blocked-emails", params);
+    }
+    createBlockedEmail(body) {
+        return this.api.post("/foundation/sys/security/blocked-emails", body);
+    }
+    updateBlockedEmail(id, body) {
+        return this.api.patch(`/foundation/sys/security/blocked-emails/${id}`, body);
+    }
+    deleteBlockedEmail(id) {
+        return this.api.delete(`/foundation/sys/security/blocked-emails/${id}`);
+    }
+    listBlockedIps(params) {
+        return this.api.get("/foundation/sys/security/blocked-ips", params);
+    }
+    createBlockedIp(body) {
+        return this.api.post("/foundation/sys/security/blocked-ips", body);
+    }
+    updateBlockedIp(id, body) {
+        return this.api.patch(`/foundation/sys/security/blocked-ips/${id}`, body);
+    }
+    deleteBlockedIp(id) {
+        return this.api.delete(`/foundation/sys/security/blocked-ips/${id}`);
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: PlatformSecurityService, deps: [], target: i0.ɵɵFactoryTarget.Injectable });
+    static ɵprov = i0.ɵɵngDeclareInjectable({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: PlatformSecurityService, providedIn: "root" });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: PlatformSecurityService, decorators: [{
+            type: Injectable,
+            args: [{ providedIn: "root" }]
+        }] });
+
+const DECISION_LABELS = {
+    allowed: "Permitido",
+    rejected: "Rechazado",
+};
+const REASON_LABELS = {
+    OK: "Registro permitido",
+    IP_BLOCKED: "IP bloqueada",
+    EMAIL_BLOCKED: "Correo bloqueado",
+    DOMAIN_BLOCKED: "Dominio bloqueado",
+    COUNTRY_NOT_ALLOWED: "País no permitido",
+    COUNTRY_UNKNOWN: "País desconocido",
+    CAPTCHA_REQUIRED: "Captcha requerido",
+    CAPTCHA_FAILED: "Captcha inválido",
+    RATE_LIMIT_IP: "Límite por IP",
+    RATE_LIMIT_EMAIL: "Límite por correo",
+    RATE_LIMIT_SUBNET: "Límite por subred",
+    REGISTRATION_FAILED: "Fallo al registrar",
+};
+const BLOCK_REASONS = [
+    { value: "manual", label: "Manual" },
+    { value: "abuse", label: "Abuso" },
+    { value: "bot", label: "Bot" },
+    { value: "fraud", label: "Fraude" },
+    { value: "disposable", label: "Correo temporal" },
+    { value: "import", label: "Importación" },
+];
+function reasonLabel(code) {
+    return REASON_LABELS[code] ?? code;
+}
+
+class SecuritySummaryComponent {
+    service = inject(PlatformSecurityService);
+    decisionLabels = DECISION_LABELS;
+    summary = signal(null);
+    loading = signal(true);
+    error = signal("");
+    ngOnInit() {
+        this.load();
+    }
+    load() {
+        this.loading.set(true);
+        this.error.set("");
+        this.service.summary().subscribe({
+            next: (response) => {
+                this.summary.set(response.data);
+                this.loading.set(false);
+            },
+            error: (error) => {
+                this.loading.set(false);
+                this.error.set(error?.error?.message || "No se pudo cargar el resumen.");
+            },
+        });
+    }
+    reasonLabel = reasonLabel;
+    share(count) {
+        const rejected = this.summary()?.today.rejected ?? 0;
+        return rejected > 0 ? Math.round((count / rejected) * 100) : 0;
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: SecuritySummaryComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "19.2.25", type: SecuritySummaryComponent, isStandalone: true, selector: "app-security-summary", ngImport: i0, template: "<div class=\"security-section-heading\">\n  <div>\n    <p class=\"eyebrow\">HOY</p>\n    <h2>Actividad de registro</h2>\n    <p>Intentos de creaci\u00F3n de cuentas y bloqueos activos en toda la plataforma.</p>\n  </div>\n  <button class=\"button button-secondary\" type=\"button\" (click)=\"load()\">\n    <i class=\"pi pi-refresh\" aria-hidden=\"true\"></i>\n    Actualizar\n  </button>\n</div>\n\n@if (loading()) {\n  <div class=\"loading-panel\" role=\"status\">\n    <i class=\"pi pi-spin pi-spinner\" aria-hidden=\"true\"></i>\n    <span>Cargando resumen\u2026</span>\n  </div>\n} @else if (error()) {\n  <div class=\"empty-state\" role=\"alert\">\n    <span class=\"empty-icon\"><i class=\"pi pi-exclamation-circle\" aria-hidden=\"true\"></i></span>\n    <strong>No se pudo abrir el resumen</strong>\n    <p>{{ error() }}</p>\n    <button class=\"button button-secondary\" type=\"button\" (click)=\"load()\">\n      <i class=\"pi pi-refresh\" aria-hidden=\"true\"></i> Reintentar\n    </button>\n  </div>\n} @else {\n  @if (summary(); as data) {\n  <section class=\"security-summary-grid\" aria-label=\"Indicadores de seguridad\">\n    <article class=\"security-stat\">\n      <span class=\"security-stat-icon\"><i class=\"pi pi-sign-in\" aria-hidden=\"true\"></i></span>\n      <strong>{{ data.today.total }}</strong>\n      <span>Intentos hoy</span>\n    </article>\n    <article class=\"security-stat security-stat--success\">\n      <span class=\"security-stat-icon\"><i class=\"pi pi-check-circle\" aria-hidden=\"true\"></i></span>\n      <strong>{{ data.today.allowed }}</strong>\n      <span>Registros permitidos</span>\n    </article>\n    <article class=\"security-stat security-stat--danger\">\n      <span class=\"security-stat-icon\"><i class=\"pi pi-ban\" aria-hidden=\"true\"></i></span>\n      <strong>{{ data.today.rejected }}</strong>\n      <span>Registros rechazados</span>\n    </article>\n    <article class=\"security-stat security-stat--warning\">\n      <span class=\"security-stat-icon\"><i class=\"pi pi-envelope\" aria-hidden=\"true\"></i></span>\n      <strong>{{ data.blockedEmails.active }}</strong>\n      <span>Correos/dominios bloqueados</span>\n    </article>\n    <article class=\"security-stat security-stat--warning\">\n      <span class=\"security-stat-icon\"><i class=\"pi pi-globe\" aria-hidden=\"true\"></i></span>\n      <strong>{{ data.blockedIps.active }}</strong>\n      <span>IPs/CIDR bloqueadas</span>\n    </article>\n  </section>\n\n  <div class=\"security-two-columns\">\n    <section class=\"panel\">\n      <div class=\"security-section-heading security-section-heading--compact\">\n        <div>\n          <p class=\"eyebrow\">MOTIVOS</p>\n          <h2>Rechazos de hoy</h2>\n        </div>\n      </div>\n      @if (data.topReasons.length) {\n        <div class=\"security-reason-list\">\n          @for (reason of data.topReasons; track reason.code) {\n            <div class=\"security-reason\">\n              <div class=\"security-reason-head\">\n                <span>{{ reasonLabel(reason.code) }}</span>\n                <strong>{{ reason.count }}</strong>\n              </div>\n              <div class=\"security-reason-track\">\n                <span [style.width.%]=\"share(reason.count)\"></span>\n              </div>\n            </div>\n          }\n        </div>\n      } @else {\n        <div class=\"empty-state empty-state--compact\">\n          <span class=\"empty-icon\"><i class=\"pi pi-check\" aria-hidden=\"true\"></i></span>\n          <strong>Sin rechazos hoy</strong>\n          <p>No hay intentos bloqueados en la jornada.</p>\n        </div>\n      }\n    </section>\n\n    <section class=\"panel\">\n      <div class=\"security-section-heading security-section-heading--compact\">\n        <div>\n          <p class=\"eyebrow\">\u00DALTIMOS</p>\n          <h2>Intentos recientes</h2>\n        </div>\n      </div>\n      @if (data.recent.length) {\n        <ul class=\"security-recent\">\n          @for (item of data.recent; track item.id) {\n            <li>\n              <span class=\"security-decision\" [class.security-decision--allowed]=\"item.decision === 'allowed'\">\n                <i class=\"pi\" [class.pi-check]=\"item.decision === 'allowed'\" [class.pi-ban]=\"item.decision !== 'allowed'\" aria-hidden=\"true\"></i>\n                {{ decisionLabels[item.decision] }}\n              </span>\n              <div class=\"security-recent-copy\">\n                <strong>{{ item.email || \"Sin correo\" }}</strong>\n                <small>{{ item.reasonCode }} \u00B7 {{ item.ip || \"IP desconocida\" }} \u00B7 {{ item.country || \"\u2014\" }}</small>\n              </div>\n              <time>{{ item.createdAt | date: \"HH:mm\" : \"\" : \"es-CO\" }}</time>\n            </li>\n          }\n        </ul>\n      } @else {\n        <div class=\"empty-state empty-state--compact\">\n          <span class=\"empty-icon\"><i class=\"pi pi-inbox\" aria-hidden=\"true\"></i></span>\n          <strong>Sin actividad</strong>\n          <p>Los intentos aparecer\u00E1n aqu\u00ED apenas ocurran.</p>\n        </div>\n      }\n    </section>\n  </div>\n  }\n}\n", styles: [".security-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px}.security-section-heading h2{margin:0;color:#f3f6f4;font-size:18px;font-weight:650;letter-spacing:-.4px}.security-section-heading p{margin:6px 0 0;color:#a6b3ab;font-size:11px;line-height:1.55}.security-section-heading--compact{align-items:flex-start;padding:17px 18px 0}.security-summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}.security-stat{display:flex;flex-direction:column;gap:5px;padding:16px;border:1px solid rgba(30,42,36,.4);border-radius:14px;background:#0d1310}.security-stat-icon{display:grid;width:30px;height:30px;margin-bottom:4px;place-items:center;border-radius:9px;color:#dce5df;background:#5fa98c21;font-size:12px}.security-stat--success .security-stat-icon{color:#5fa98c}.security-stat--danger .security-stat-icon{color:#f08a7e;background:#f08a7e1f}.security-stat--warning .security-stat-icon{color:#e7b45a;background:#e7b45a1f}.security-stat strong{color:#f3f6f4;font-size:26px;font-weight:650;letter-spacing:-1px;line-height:1}.security-stat>span:last-child{color:#a6b3ab;font-size:9px;line-height:1.4}.security-two-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}.security-reason-list{display:flex;flex-direction:column;gap:13px;padding:17px 18px 20px}.security-reason-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;color:#dce5df;font-size:10px}.security-reason-head strong{color:#f3f6f4;font-size:11px}.security-reason-track{height:5px;overflow:hidden;border-radius:99px;background:#101814}.security-reason-track span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#276650,#5fa98c)}.security-recent{margin:0;padding:8px 18px 14px;list-style:none}.security-recent li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(30,42,36,.27)}.security-recent li:last-child{border-bottom:0}.security-recent-copy{display:flex;min-width:0;flex:1;flex-direction:column;gap:3px}.security-recent-copy strong{overflow:hidden;color:#dce5df;font-size:10px;text-overflow:ellipsis;white-space:nowrap}.security-recent-copy small{overflow:hidden;color:#7d8a82;font-size:8px;text-overflow:ellipsis;white-space:nowrap}.security-recent time{color:#7d8a82;font-size:8px}.security-decision{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:99px;color:#f08a7e;background:#f08a7e1f;font-size:8px;font-weight:700;white-space:nowrap}.security-decision--allowed{color:#5fa98c;background:#5fa98c21}@media(max-width:640px){.security-section-heading{align-items:flex-start}.security-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.security-stat strong{font-size:22px}}\n"], dependencies: [{ kind: "ngmodule", type: CommonModule }, { kind: "pipe", type: i1$2.DatePipe, name: "date" }] });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: SecuritySummaryComponent, decorators: [{
+            type: Component,
+            args: [{ selector: "app-security-summary", standalone: true, imports: [CommonModule], template: "<div class=\"security-section-heading\">\n  <div>\n    <p class=\"eyebrow\">HOY</p>\n    <h2>Actividad de registro</h2>\n    <p>Intentos de creaci\u00F3n de cuentas y bloqueos activos en toda la plataforma.</p>\n  </div>\n  <button class=\"button button-secondary\" type=\"button\" (click)=\"load()\">\n    <i class=\"pi pi-refresh\" aria-hidden=\"true\"></i>\n    Actualizar\n  </button>\n</div>\n\n@if (loading()) {\n  <div class=\"loading-panel\" role=\"status\">\n    <i class=\"pi pi-spin pi-spinner\" aria-hidden=\"true\"></i>\n    <span>Cargando resumen\u2026</span>\n  </div>\n} @else if (error()) {\n  <div class=\"empty-state\" role=\"alert\">\n    <span class=\"empty-icon\"><i class=\"pi pi-exclamation-circle\" aria-hidden=\"true\"></i></span>\n    <strong>No se pudo abrir el resumen</strong>\n    <p>{{ error() }}</p>\n    <button class=\"button button-secondary\" type=\"button\" (click)=\"load()\">\n      <i class=\"pi pi-refresh\" aria-hidden=\"true\"></i> Reintentar\n    </button>\n  </div>\n} @else {\n  @if (summary(); as data) {\n  <section class=\"security-summary-grid\" aria-label=\"Indicadores de seguridad\">\n    <article class=\"security-stat\">\n      <span class=\"security-stat-icon\"><i class=\"pi pi-sign-in\" aria-hidden=\"true\"></i></span>\n      <strong>{{ data.today.total }}</strong>\n      <span>Intentos hoy</span>\n    </article>\n    <article class=\"security-stat security-stat--success\">\n      <span class=\"security-stat-icon\"><i class=\"pi pi-check-circle\" aria-hidden=\"true\"></i></span>\n      <strong>{{ data.today.allowed }}</strong>\n      <span>Registros permitidos</span>\n    </article>\n    <article class=\"security-stat security-stat--danger\">\n      <span class=\"security-stat-icon\"><i class=\"pi pi-ban\" aria-hidden=\"true\"></i></span>\n      <strong>{{ data.today.rejected }}</strong>\n      <span>Registros rechazados</span>\n    </article>\n    <article class=\"security-stat security-stat--warning\">\n      <span class=\"security-stat-icon\"><i class=\"pi pi-envelope\" aria-hidden=\"true\"></i></span>\n      <strong>{{ data.blockedEmails.active }}</strong>\n      <span>Correos/dominios bloqueados</span>\n    </article>\n    <article class=\"security-stat security-stat--warning\">\n      <span class=\"security-stat-icon\"><i class=\"pi pi-globe\" aria-hidden=\"true\"></i></span>\n      <strong>{{ data.blockedIps.active }}</strong>\n      <span>IPs/CIDR bloqueadas</span>\n    </article>\n  </section>\n\n  <div class=\"security-two-columns\">\n    <section class=\"panel\">\n      <div class=\"security-section-heading security-section-heading--compact\">\n        <div>\n          <p class=\"eyebrow\">MOTIVOS</p>\n          <h2>Rechazos de hoy</h2>\n        </div>\n      </div>\n      @if (data.topReasons.length) {\n        <div class=\"security-reason-list\">\n          @for (reason of data.topReasons; track reason.code) {\n            <div class=\"security-reason\">\n              <div class=\"security-reason-head\">\n                <span>{{ reasonLabel(reason.code) }}</span>\n                <strong>{{ reason.count }}</strong>\n              </div>\n              <div class=\"security-reason-track\">\n                <span [style.width.%]=\"share(reason.count)\"></span>\n              </div>\n            </div>\n          }\n        </div>\n      } @else {\n        <div class=\"empty-state empty-state--compact\">\n          <span class=\"empty-icon\"><i class=\"pi pi-check\" aria-hidden=\"true\"></i></span>\n          <strong>Sin rechazos hoy</strong>\n          <p>No hay intentos bloqueados en la jornada.</p>\n        </div>\n      }\n    </section>\n\n    <section class=\"panel\">\n      <div class=\"security-section-heading security-section-heading--compact\">\n        <div>\n          <p class=\"eyebrow\">\u00DALTIMOS</p>\n          <h2>Intentos recientes</h2>\n        </div>\n      </div>\n      @if (data.recent.length) {\n        <ul class=\"security-recent\">\n          @for (item of data.recent; track item.id) {\n            <li>\n              <span class=\"security-decision\" [class.security-decision--allowed]=\"item.decision === 'allowed'\">\n                <i class=\"pi\" [class.pi-check]=\"item.decision === 'allowed'\" [class.pi-ban]=\"item.decision !== 'allowed'\" aria-hidden=\"true\"></i>\n                {{ decisionLabels[item.decision] }}\n              </span>\n              <div class=\"security-recent-copy\">\n                <strong>{{ item.email || \"Sin correo\" }}</strong>\n                <small>{{ item.reasonCode }} \u00B7 {{ item.ip || \"IP desconocida\" }} \u00B7 {{ item.country || \"\u2014\" }}</small>\n              </div>\n              <time>{{ item.createdAt | date: \"HH:mm\" : \"\" : \"es-CO\" }}</time>\n            </li>\n          }\n        </ul>\n      } @else {\n        <div class=\"empty-state empty-state--compact\">\n          <span class=\"empty-icon\"><i class=\"pi pi-inbox\" aria-hidden=\"true\"></i></span>\n          <strong>Sin actividad</strong>\n          <p>Los intentos aparecer\u00E1n aqu\u00ED apenas ocurran.</p>\n        </div>\n      }\n    </section>\n  </div>\n  }\n}\n", styles: [".security-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px}.security-section-heading h2{margin:0;color:#f3f6f4;font-size:18px;font-weight:650;letter-spacing:-.4px}.security-section-heading p{margin:6px 0 0;color:#a6b3ab;font-size:11px;line-height:1.55}.security-section-heading--compact{align-items:flex-start;padding:17px 18px 0}.security-summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}.security-stat{display:flex;flex-direction:column;gap:5px;padding:16px;border:1px solid rgba(30,42,36,.4);border-radius:14px;background:#0d1310}.security-stat-icon{display:grid;width:30px;height:30px;margin-bottom:4px;place-items:center;border-radius:9px;color:#dce5df;background:#5fa98c21;font-size:12px}.security-stat--success .security-stat-icon{color:#5fa98c}.security-stat--danger .security-stat-icon{color:#f08a7e;background:#f08a7e1f}.security-stat--warning .security-stat-icon{color:#e7b45a;background:#e7b45a1f}.security-stat strong{color:#f3f6f4;font-size:26px;font-weight:650;letter-spacing:-1px;line-height:1}.security-stat>span:last-child{color:#a6b3ab;font-size:9px;line-height:1.4}.security-two-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}.security-reason-list{display:flex;flex-direction:column;gap:13px;padding:17px 18px 20px}.security-reason-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;color:#dce5df;font-size:10px}.security-reason-head strong{color:#f3f6f4;font-size:11px}.security-reason-track{height:5px;overflow:hidden;border-radius:99px;background:#101814}.security-reason-track span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#276650,#5fa98c)}.security-recent{margin:0;padding:8px 18px 14px;list-style:none}.security-recent li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(30,42,36,.27)}.security-recent li:last-child{border-bottom:0}.security-recent-copy{display:flex;min-width:0;flex:1;flex-direction:column;gap:3px}.security-recent-copy strong{overflow:hidden;color:#dce5df;font-size:10px;text-overflow:ellipsis;white-space:nowrap}.security-recent-copy small{overflow:hidden;color:#7d8a82;font-size:8px;text-overflow:ellipsis;white-space:nowrap}.security-recent time{color:#7d8a82;font-size:8px}.security-decision{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:99px;color:#f08a7e;background:#f08a7e1f;font-size:8px;font-weight:700;white-space:nowrap}.security-decision--allowed{color:#5fa98c;background:#5fa98c21}@media(max-width:640px){.security-section-heading{align-items:flex-start}.security-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.security-stat strong{font-size:22px}}\n"] }]
+        }] });
+
+const REASON_OPTIONS = Object.entries(REASON_LABELS).map(([value, label]) => ({ value, label }));
+class SecurityAuditComponent {
+    pageSize = DEFAULT_PAGE_SIZE;
+    decisionLabels = DECISION_LABELS;
+    reasonOptions = REASON_OPTIONS;
+    blockReasons = BLOCK_REASONS;
+    service = inject(PlatformSecurityService);
+    notifications = inject(NotificationService);
+    items = signal([]);
+    loading = signal(true);
+    error = signal("");
+    page = signal(1);
+    pageCount = signal(1);
+    total = signal(0);
+    search = "";
+    decision = "";
+    reasonCode = "";
+    country = "";
+    from = "";
+    to = "";
+    selected = signal(null);
+    blockTarget = signal(null);
+    blockScope = "email";
+    blockReason = "manual";
+    blockNotes = "";
+    blockError = signal("");
+    savingBlock = signal(false);
+    ngOnInit() {
+        this.load();
+    }
+    load() {
+        this.loading.set(true);
+        this.error.set("");
+        this.service.listRegistrations({
+            page: this.page(),
+            limit: this.pageSize,
+            search: this.search.trim() || undefined,
+            decision: this.decision || undefined,
+            reasonCode: this.reasonCode || undefined,
+            country: this.country.trim() || undefined,
+            from: this.from ? `${this.from}T00:00:00.000Z` : undefined,
+            to: this.to ? `${this.to}T23:59:59.999Z` : undefined,
+        }).subscribe({
+            next: (response) => {
+                const totalPages = Math.max(1, response.pagination?.totalPages ?? 1);
+                if (this.page() > totalPages) {
+                    this.page.set(totalPages);
+                    this.load();
+                    return;
+                }
+                this.items.set(response.data ?? []);
+                this.total.set(response.pagination?.total ?? 0);
+                this.pageCount.set(totalPages);
+                this.loading.set(false);
+            },
+            error: (error) => {
+                this.loading.set(false);
+                this.error.set(error?.error?.message || "No se pudo cargar la auditoría.");
+            },
+        });
+    }
+    applyFilters() {
+        this.page.set(1);
+        this.load();
+    }
+    clearFilters() {
+        this.search = "";
+        this.decision = "";
+        this.reasonCode = "";
+        this.country = "";
+        this.from = "";
+        this.to = "";
+        this.applyFilters();
+    }
+    goToPage(page) {
+        if (page < 1 || page > this.pageCount())
+            return;
+        this.page.set(page);
+        this.load();
+    }
+    openDetail(item) {
+        this.selected.set(item);
+    }
+    closeDetail() {
+        this.selected.set(null);
+    }
+    openBlock(item, scope) {
+        this.blockTarget.set(item);
+        this.blockScope = scope ?? (item.email ? "email" : "ip");
+        this.blockReason = "manual";
+        this.blockNotes = "";
+        this.blockError.set("");
+    }
+    closeBlock() {
+        if (this.savingBlock())
+            return;
+        this.blockTarget.set(null);
+    }
+    submitBlock() {
+        const target = this.blockTarget();
+        if (!target)
+            return;
+        const value = this.blockValue(target);
+        if (!value) {
+            this.blockError.set("El intento no tiene el dato necesario para bloquear.");
+            return;
+        }
+        this.savingBlock.set(true);
+        this.blockError.set("");
+        const body = {
+            value,
+            kind: this.blockScope,
+            reason: this.blockReason,
+            notes: this.blockNotes.trim() || undefined,
+        };
+        const request = this.blockScope === "ip"
+            ? this.service.createBlockedIp(body)
+            : this.service.createBlockedEmail(body);
+        request.subscribe({
+            next: () => {
+                this.savingBlock.set(false);
+                this.notifications.success("Bloqueo creado", "El valor ya no podrá registrarse.");
+                this.blockTarget.set(null);
+                this.load();
+            },
+            error: (error) => {
+                this.savingBlock.set(false);
+                this.blockError.set(error?.error?.message || "No se pudo crear el bloqueo.");
+            },
+        });
+    }
+    blockValue(item) {
+        if (this.blockScope === "email")
+            return item.email;
+        if (this.blockScope === "ip")
+            return item.ip ?? "";
+        return item.emailDomain || item.email.split("@")[1] || "";
+    }
+    reasonLabel = reasonLabel;
+    captchaLabel(item) {
+        if (item.captchaSuccess)
+            return "Verificado";
+        if (item.captchaRequired)
+            return item.captchaError || "Falló";
+        return "No exigido";
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: SecurityAuditComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "19.2.25", type: SecurityAuditComponent, isStandalone: true, selector: "app-security-audit", ngImport: i0, template: "<div class=\"security-section-heading\">\n  <div>\n    <p class=\"eyebrow\">AUDITOR\u00CDA</p>\n    <h2>Intentos de registro</h2>\n    <p>IP, pa\u00EDs, captcha y decisi\u00F3n de cada intento en toda la plataforma.</p>\n  </div>\n  <button class=\"button button-secondary\" type=\"button\" (click)=\"load()\">\n    <i class=\"pi pi-refresh\" aria-hidden=\"true\"></i>\n    Actualizar\n  </button>\n</div>\n\n<section class=\"panel\">\n  <div class=\"filter-bar\">\n    <div class=\"filter-title\">\n      <span class=\"panel-icon\"><i class=\"pi pi-history\" aria-hidden=\"true\"></i></span>\n      <strong>Registros</strong>\n      <span class=\"filter-count\">{{ total() }}</span>\n    </div>\n    <div class=\"feedback-filters\">\n      <input [(ngModel)]=\"search\" name=\"search\" (keyup.enter)=\"applyFilters()\" maxlength=\"100\" placeholder=\"Buscar correo, IP o detalle\" aria-label=\"Buscar registros\" />\n      <select [(ngModel)]=\"decision\" name=\"decision\" (ngModelChange)=\"applyFilters()\" aria-label=\"Filtrar por decisi\u00F3n\">\n        <option value=\"\">Todas las decisiones</option>\n        <option value=\"allowed\">Permitidos</option>\n        <option value=\"rejected\">Rechazados</option>\n      </select>\n      <select [(ngModel)]=\"reasonCode\" name=\"reasonCode\" (ngModelChange)=\"applyFilters()\" aria-label=\"Filtrar por motivo\">\n        <option value=\"\">Todos los motivos</option>\n        @for (reason of reasonOptions; track reason.value) {\n          <option [value]=\"reason.value\">{{ reason.label }}</option>\n        }\n      </select>\n      <input [(ngModel)]=\"country\" name=\"country\" (keyup.enter)=\"applyFilters()\" maxlength=\"2\" placeholder=\"Pa\u00EDs (CO)\" aria-label=\"Filtrar por pa\u00EDs\" />\n      <input type=\"date\" [(ngModel)]=\"from\" name=\"from\" (change)=\"applyFilters()\" aria-label=\"Desde\" />\n      <input type=\"date\" [(ngModel)]=\"to\" name=\"to\" (change)=\"applyFilters()\" aria-label=\"Hasta\" />\n      <button class=\"button button-secondary button-small\" type=\"button\" (click)=\"applyFilters()\"><i class=\"pi pi-search\" aria-hidden=\"true\"></i> Buscar</button>\n      <button class=\"button button-secondary button-small\" type=\"button\" (click)=\"clearFilters()\"><i class=\"pi pi-filter-slash\" aria-hidden=\"true\"></i> Limpiar</button>\n    </div>\n  </div>\n\n  @if (loading()) {\n    <div class=\"loading-panel\" role=\"status\">\n      <i class=\"pi pi-spin pi-spinner\" aria-hidden=\"true\"></i>\n      <span>Cargando auditor\u00EDa\u2026</span>\n    </div>\n  } @else if (error()) {\n    <div class=\"empty-state\" role=\"alert\">\n      <span class=\"empty-icon\"><i class=\"pi pi-exclamation-circle\" aria-hidden=\"true\"></i></span>\n      <strong>No se pudo abrir la auditor\u00EDa</strong>\n      <p>{{ error() }}</p>\n      <button class=\"button button-secondary\" type=\"button\" (click)=\"load()\"><i class=\"pi pi-refresh\"></i> Reintentar</button>\n    </div>\n  } @else if (items().length) {\n    <div class=\"table-scroll\">\n      <table class=\"inventory-table\">\n        <thead>\n          <tr>\n            <th scope=\"col\">FECHA</th>\n            <th scope=\"col\">CORREO</th>\n            <th scope=\"col\">IP</th>\n            <th scope=\"col\">PA\u00CDS</th>\n            <th scope=\"col\">CAPTCHA</th>\n            <th scope=\"col\">DECISI\u00D3N</th>\n            <th scope=\"col\">MOTIVO</th>\n            <th scope=\"col\">ACCIONES</th>\n          </tr>\n        </thead>\n        <tbody>\n          @for (item of items(); track item.id) {\n            <tr>\n              <td data-label=\"Fecha\">{{ item.createdAt | date: \"d MMM yyyy, HH:mm\" : \"\" : \"es-CO\" }}</td>\n              <td data-label=\"Correo\">\n                <strong>{{ item.email || \"\u2014\" }}</strong>\n                @if (item.emailDomain) { <small class=\"table-subtext\">{{ item.emailDomain }}</small> }\n              </td>\n              <td data-label=\"IP\">{{ item.ip || \"\u2014\" }}</td>\n              <td data-label=\"Pa\u00EDs\">{{ item.country || \"\u2014\" }}@if (item.countrySource) { <small class=\"table-subtext\">{{ item.countrySource }}</small> }</td>\n              <td data-label=\"Captcha\">\n                <span class=\"security-tag\" [class.security-tag--active]=\"item.captchaSuccess\" [class.security-tag--warning]=\"item.captchaRequired && !item.captchaSuccess\" [class.security-tag--inactive]=\"!item.captchaRequired\">\n                  {{ captchaLabel(item) }}\n                </span>\n              </td>\n              <td data-label=\"Decisi\u00F3n\">\n                <span class=\"security-tag\" [class.security-tag--allowed]=\"item.decision === 'allowed'\" [class.security-tag--rejected]=\"item.decision !== 'allowed'\">\n                  {{ decisionLabels[item.decision] }}\n                </span>\n              </td>\n              <td data-label=\"Motivo\">{{ reasonLabel(item.reasonCode) }}</td>\n              <td data-label=\"Acciones\">\n                <div class=\"security-table-actions\">\n                  <button class=\"icon-button\" type=\"button\" title=\"Ver detalle\" aria-label=\"Ver detalle\" (click)=\"openDetail(item)\"><i class=\"pi pi-eye\"></i></button>\n                  <button class=\"icon-button\" type=\"button\" title=\"Bloquear\" aria-label=\"Bloquear\" (click)=\"openBlock(item)\"><i class=\"pi pi-ban\"></i></button>\n                </div>\n              </td>\n            </tr>\n          }\n        </tbody>\n      </table>\n    </div>\n    <app-pagination [page]=\"page()\" [pageSize]=\"pageSize\" [totalItems]=\"total()\" (pageChange)=\"goToPage($event)\" />\n  } @else {\n    <div class=\"empty-state\">\n      <span class=\"empty-icon\"><i class=\"pi pi-history\" aria-hidden=\"true\"></i></span>\n      <strong>Sin intentos</strong>\n      <p>No hay registros que coincidan con los filtros.</p>\n    </div>\n  }\n</section>\n\n@if (selected(); as item) {\n  <div class=\"security-dialog-backdrop\" (click)=\"closeDetail()\">\n    <section class=\"security-dialog\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"audit-detail-title\" (click)=\"$event.stopPropagation()\">\n      <header class=\"security-dialog__heading\">\n        <div>\n          <p class=\"eyebrow\">INTENTO #{{ item.id }}</p>\n          <h2 id=\"audit-detail-title\">{{ decisionLabels[item.decision] }}</h2>\n          <p>{{ item.email || \"Sin correo\" }}</p>\n        </div>\n        <button class=\"icon-button\" type=\"button\" aria-label=\"Cerrar\" (click)=\"closeDetail()\"><i class=\"pi pi-times\"></i></button>\n      </header>\n      <div class=\"security-dialog__body\">\n        <dl class=\"security-detail-list\">\n          <div><dt>Fecha</dt><dd>{{ item.createdAt | date: \"d MMM yyyy, HH:mm:ss\" : \"\" : \"es-CO\" }}</dd></div>\n          <div><dt>Motivo</dt><dd>{{ reasonLabel(item.reasonCode) }} ({{ item.reasonCode }})</dd></div>\n          <div><dt>IP</dt><dd>{{ item.ip || \"\u2014\" }}</dd></div>\n          <div><dt>Subred</dt><dd>{{ item.subnet || \"\u2014\" }}</dd></div>\n          <div><dt>Pa\u00EDs</dt><dd>{{ item.country || \"\u2014\" }}{{ item.countrySource ? \" \u00B7 \" + item.countrySource : \"\" }}</dd></div>\n          <div><dt>Captcha</dt><dd>{{ captchaLabel(item) }}</dd></div>\n          <div><dt>Ruta</dt><dd>{{ item.requestPath || \"\u2014\" }}</dd></div>\n          <div><dt>Request ID</dt><dd>{{ item.requestId || \"\u2014\" }}</dd></div>\n          <div><dt>Usuario creado</dt><dd>{{ item.userId ?? \"\u2014\" }}</dd></div>\n          <div><dt>Navegador</dt><dd>{{ item.userAgent || \"\u2014\" }}</dd></div>\n          @if (item.reasonDetail) {\n            <div class=\"security-field--wide\"><dt>Detalle</dt><dd>{{ item.reasonDetail }}</dd></div>\n          }\n        </dl>\n        <div class=\"security-dialog__actions\">\n          <button class=\"button button-secondary\" type=\"button\" (click)=\"closeDetail()\">Cerrar</button>\n          <button class=\"button button-primary\" type=\"button\" (click)=\"openBlock(item)\"><i class=\"pi pi-ban\"></i> Bloquear</button>\n        </div>\n      </div>\n    </section>\n  </div>\n}\n\n@if (blockTarget(); as target) {\n  <div class=\"security-dialog-backdrop\" (click)=\"closeBlock()\">\n    <section class=\"security-dialog\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"audit-block-title\" (click)=\"$event.stopPropagation()\">\n      <header class=\"security-dialog__heading\">\n        <div>\n          <p class=\"eyebrow\">NUEVO BLOQUEO</p>\n          <h2 id=\"audit-block-title\">Bloquear acceso</h2>\n          <p>{{ target.email || target.ip || \"Intento sin datos\" }}</p>\n        </div>\n        <button class=\"icon-button\" type=\"button\" aria-label=\"Cerrar\" (click)=\"closeBlock()\"><i class=\"pi pi-times\"></i></button>\n      </header>\n      <div class=\"security-dialog__body\">\n        @if (blockError()) { <p class=\"security-error\" role=\"alert\">{{ blockError() }}</p> }\n        <div class=\"security-form\">\n          <label class=\"security-field\">\n            <span>Tipo de bloqueo</span>\n            <select [(ngModel)]=\"blockScope\" name=\"blockScope\">\n              <option value=\"email\">Correo exacto</option>\n              <option value=\"domain\">Dominio del correo</option>\n              <option value=\"ip\">IP exacta</option>\n            </select>\n          </label>\n          <label class=\"security-field\">\n            <span>Motivo</span>\n            <select [(ngModel)]=\"blockReason\" name=\"blockReason\">\n              @for (reason of blockReasons; track reason.value) {\n                <option [value]=\"reason.value\">{{ reason.label }}</option>\n              }\n            </select>\n          </label>\n          <label class=\"security-field security-field--wide\">\n            <span>Valor a bloquear</span>\n            <input [value]=\"blockValue(target)\" readonly aria-readonly=\"true\" />\n            <small>El valor se toma del intento auditado para evitar errores de digitaci\u00F3n.</small>\n          </label>\n          <label class=\"security-field security-field--wide\">\n            <span>Notas</span>\n            <textarea [(ngModel)]=\"blockNotes\" name=\"blockNotes\" maxlength=\"500\" placeholder=\"Contexto del bloqueo (opcional)\"></textarea>\n          </label>\n        </div>\n        <div class=\"security-dialog__actions\">\n          <button class=\"button button-secondary\" type=\"button\" (click)=\"closeBlock()\" [disabled]=\"savingBlock()\">Cancelar</button>\n          <button class=\"button button-primary\" type=\"button\" (click)=\"submitBlock()\" [disabled]=\"savingBlock()\">\n            <i class=\"pi\" [class.pi-spin]=\"savingBlock()\" [class.pi-spinner]=\"savingBlock()\" [class.pi-ban]=\"!savingBlock()\"></i>\n            {{ savingBlock() ? \"Bloqueando\u2026\" : \"Bloquear\" }}\n          </button>\n        </div>\n      </div>\n    </section>\n  </div>\n}\n", dependencies: [{ kind: "ngmodule", type: CommonModule }, { kind: "pipe", type: i1$2.DatePipe, name: "date" }, { kind: "ngmodule", type: FormsModule }, { kind: "directive", type: i1.NgSelectOption, selector: "option", inputs: ["ngValue", "value"] }, { kind: "directive", type: i1.ɵNgSelectMultipleOption, selector: "option", inputs: ["ngValue", "value"] }, { kind: "directive", type: i1.DefaultValueAccessor, selector: "input:not([type=checkbox])[formControlName],textarea[formControlName],input:not([type=checkbox])[formControl],textarea[formControl],input:not([type=checkbox])[ngModel],textarea[ngModel],[ngDefaultControl]" }, { kind: "directive", type: i1.SelectControlValueAccessor, selector: "select:not([multiple])[formControlName],select:not([multiple])[formControl],select:not([multiple])[ngModel]", inputs: ["compareWith"] }, { kind: "directive", type: i1.NgControlStatus, selector: "[formControlName],[ngModel],[formControl]" }, { kind: "directive", type: i1.MaxLengthValidator, selector: "[maxlength][formControlName],[maxlength][formControl],[maxlength][ngModel]", inputs: ["maxlength"] }, { kind: "directive", type: i1.NgModel, selector: "[ngModel]:not([formControlName]):not([formControl])", inputs: ["name", "disabled", "ngModel", "ngModelOptions"], outputs: ["ngModelChange"], exportAs: ["ngModel"] }, { kind: "component", type: PaginationComponent, selector: "app-pagination", inputs: ["page", "pageSize", "totalItems", "itemLabel"], outputs: ["pageChange"] }] });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: SecurityAuditComponent, decorators: [{
+            type: Component,
+            args: [{ selector: "app-security-audit", standalone: true, imports: [CommonModule, FormsModule, PaginationComponent], template: "<div class=\"security-section-heading\">\n  <div>\n    <p class=\"eyebrow\">AUDITOR\u00CDA</p>\n    <h2>Intentos de registro</h2>\n    <p>IP, pa\u00EDs, captcha y decisi\u00F3n de cada intento en toda la plataforma.</p>\n  </div>\n  <button class=\"button button-secondary\" type=\"button\" (click)=\"load()\">\n    <i class=\"pi pi-refresh\" aria-hidden=\"true\"></i>\n    Actualizar\n  </button>\n</div>\n\n<section class=\"panel\">\n  <div class=\"filter-bar\">\n    <div class=\"filter-title\">\n      <span class=\"panel-icon\"><i class=\"pi pi-history\" aria-hidden=\"true\"></i></span>\n      <strong>Registros</strong>\n      <span class=\"filter-count\">{{ total() }}</span>\n    </div>\n    <div class=\"feedback-filters\">\n      <input [(ngModel)]=\"search\" name=\"search\" (keyup.enter)=\"applyFilters()\" maxlength=\"100\" placeholder=\"Buscar correo, IP o detalle\" aria-label=\"Buscar registros\" />\n      <select [(ngModel)]=\"decision\" name=\"decision\" (ngModelChange)=\"applyFilters()\" aria-label=\"Filtrar por decisi\u00F3n\">\n        <option value=\"\">Todas las decisiones</option>\n        <option value=\"allowed\">Permitidos</option>\n        <option value=\"rejected\">Rechazados</option>\n      </select>\n      <select [(ngModel)]=\"reasonCode\" name=\"reasonCode\" (ngModelChange)=\"applyFilters()\" aria-label=\"Filtrar por motivo\">\n        <option value=\"\">Todos los motivos</option>\n        @for (reason of reasonOptions; track reason.value) {\n          <option [value]=\"reason.value\">{{ reason.label }}</option>\n        }\n      </select>\n      <input [(ngModel)]=\"country\" name=\"country\" (keyup.enter)=\"applyFilters()\" maxlength=\"2\" placeholder=\"Pa\u00EDs (CO)\" aria-label=\"Filtrar por pa\u00EDs\" />\n      <input type=\"date\" [(ngModel)]=\"from\" name=\"from\" (change)=\"applyFilters()\" aria-label=\"Desde\" />\n      <input type=\"date\" [(ngModel)]=\"to\" name=\"to\" (change)=\"applyFilters()\" aria-label=\"Hasta\" />\n      <button class=\"button button-secondary button-small\" type=\"button\" (click)=\"applyFilters()\"><i class=\"pi pi-search\" aria-hidden=\"true\"></i> Buscar</button>\n      <button class=\"button button-secondary button-small\" type=\"button\" (click)=\"clearFilters()\"><i class=\"pi pi-filter-slash\" aria-hidden=\"true\"></i> Limpiar</button>\n    </div>\n  </div>\n\n  @if (loading()) {\n    <div class=\"loading-panel\" role=\"status\">\n      <i class=\"pi pi-spin pi-spinner\" aria-hidden=\"true\"></i>\n      <span>Cargando auditor\u00EDa\u2026</span>\n    </div>\n  } @else if (error()) {\n    <div class=\"empty-state\" role=\"alert\">\n      <span class=\"empty-icon\"><i class=\"pi pi-exclamation-circle\" aria-hidden=\"true\"></i></span>\n      <strong>No se pudo abrir la auditor\u00EDa</strong>\n      <p>{{ error() }}</p>\n      <button class=\"button button-secondary\" type=\"button\" (click)=\"load()\"><i class=\"pi pi-refresh\"></i> Reintentar</button>\n    </div>\n  } @else if (items().length) {\n    <div class=\"table-scroll\">\n      <table class=\"inventory-table\">\n        <thead>\n          <tr>\n            <th scope=\"col\">FECHA</th>\n            <th scope=\"col\">CORREO</th>\n            <th scope=\"col\">IP</th>\n            <th scope=\"col\">PA\u00CDS</th>\n            <th scope=\"col\">CAPTCHA</th>\n            <th scope=\"col\">DECISI\u00D3N</th>\n            <th scope=\"col\">MOTIVO</th>\n            <th scope=\"col\">ACCIONES</th>\n          </tr>\n        </thead>\n        <tbody>\n          @for (item of items(); track item.id) {\n            <tr>\n              <td data-label=\"Fecha\">{{ item.createdAt | date: \"d MMM yyyy, HH:mm\" : \"\" : \"es-CO\" }}</td>\n              <td data-label=\"Correo\">\n                <strong>{{ item.email || \"\u2014\" }}</strong>\n                @if (item.emailDomain) { <small class=\"table-subtext\">{{ item.emailDomain }}</small> }\n              </td>\n              <td data-label=\"IP\">{{ item.ip || \"\u2014\" }}</td>\n              <td data-label=\"Pa\u00EDs\">{{ item.country || \"\u2014\" }}@if (item.countrySource) { <small class=\"table-subtext\">{{ item.countrySource }}</small> }</td>\n              <td data-label=\"Captcha\">\n                <span class=\"security-tag\" [class.security-tag--active]=\"item.captchaSuccess\" [class.security-tag--warning]=\"item.captchaRequired && !item.captchaSuccess\" [class.security-tag--inactive]=\"!item.captchaRequired\">\n                  {{ captchaLabel(item) }}\n                </span>\n              </td>\n              <td data-label=\"Decisi\u00F3n\">\n                <span class=\"security-tag\" [class.security-tag--allowed]=\"item.decision === 'allowed'\" [class.security-tag--rejected]=\"item.decision !== 'allowed'\">\n                  {{ decisionLabels[item.decision] }}\n                </span>\n              </td>\n              <td data-label=\"Motivo\">{{ reasonLabel(item.reasonCode) }}</td>\n              <td data-label=\"Acciones\">\n                <div class=\"security-table-actions\">\n                  <button class=\"icon-button\" type=\"button\" title=\"Ver detalle\" aria-label=\"Ver detalle\" (click)=\"openDetail(item)\"><i class=\"pi pi-eye\"></i></button>\n                  <button class=\"icon-button\" type=\"button\" title=\"Bloquear\" aria-label=\"Bloquear\" (click)=\"openBlock(item)\"><i class=\"pi pi-ban\"></i></button>\n                </div>\n              </td>\n            </tr>\n          }\n        </tbody>\n      </table>\n    </div>\n    <app-pagination [page]=\"page()\" [pageSize]=\"pageSize\" [totalItems]=\"total()\" (pageChange)=\"goToPage($event)\" />\n  } @else {\n    <div class=\"empty-state\">\n      <span class=\"empty-icon\"><i class=\"pi pi-history\" aria-hidden=\"true\"></i></span>\n      <strong>Sin intentos</strong>\n      <p>No hay registros que coincidan con los filtros.</p>\n    </div>\n  }\n</section>\n\n@if (selected(); as item) {\n  <div class=\"security-dialog-backdrop\" (click)=\"closeDetail()\">\n    <section class=\"security-dialog\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"audit-detail-title\" (click)=\"$event.stopPropagation()\">\n      <header class=\"security-dialog__heading\">\n        <div>\n          <p class=\"eyebrow\">INTENTO #{{ item.id }}</p>\n          <h2 id=\"audit-detail-title\">{{ decisionLabels[item.decision] }}</h2>\n          <p>{{ item.email || \"Sin correo\" }}</p>\n        </div>\n        <button class=\"icon-button\" type=\"button\" aria-label=\"Cerrar\" (click)=\"closeDetail()\"><i class=\"pi pi-times\"></i></button>\n      </header>\n      <div class=\"security-dialog__body\">\n        <dl class=\"security-detail-list\">\n          <div><dt>Fecha</dt><dd>{{ item.createdAt | date: \"d MMM yyyy, HH:mm:ss\" : \"\" : \"es-CO\" }}</dd></div>\n          <div><dt>Motivo</dt><dd>{{ reasonLabel(item.reasonCode) }} ({{ item.reasonCode }})</dd></div>\n          <div><dt>IP</dt><dd>{{ item.ip || \"\u2014\" }}</dd></div>\n          <div><dt>Subred</dt><dd>{{ item.subnet || \"\u2014\" }}</dd></div>\n          <div><dt>Pa\u00EDs</dt><dd>{{ item.country || \"\u2014\" }}{{ item.countrySource ? \" \u00B7 \" + item.countrySource : \"\" }}</dd></div>\n          <div><dt>Captcha</dt><dd>{{ captchaLabel(item) }}</dd></div>\n          <div><dt>Ruta</dt><dd>{{ item.requestPath || \"\u2014\" }}</dd></div>\n          <div><dt>Request ID</dt><dd>{{ item.requestId || \"\u2014\" }}</dd></div>\n          <div><dt>Usuario creado</dt><dd>{{ item.userId ?? \"\u2014\" }}</dd></div>\n          <div><dt>Navegador</dt><dd>{{ item.userAgent || \"\u2014\" }}</dd></div>\n          @if (item.reasonDetail) {\n            <div class=\"security-field--wide\"><dt>Detalle</dt><dd>{{ item.reasonDetail }}</dd></div>\n          }\n        </dl>\n        <div class=\"security-dialog__actions\">\n          <button class=\"button button-secondary\" type=\"button\" (click)=\"closeDetail()\">Cerrar</button>\n          <button class=\"button button-primary\" type=\"button\" (click)=\"openBlock(item)\"><i class=\"pi pi-ban\"></i> Bloquear</button>\n        </div>\n      </div>\n    </section>\n  </div>\n}\n\n@if (blockTarget(); as target) {\n  <div class=\"security-dialog-backdrop\" (click)=\"closeBlock()\">\n    <section class=\"security-dialog\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"audit-block-title\" (click)=\"$event.stopPropagation()\">\n      <header class=\"security-dialog__heading\">\n        <div>\n          <p class=\"eyebrow\">NUEVO BLOQUEO</p>\n          <h2 id=\"audit-block-title\">Bloquear acceso</h2>\n          <p>{{ target.email || target.ip || \"Intento sin datos\" }}</p>\n        </div>\n        <button class=\"icon-button\" type=\"button\" aria-label=\"Cerrar\" (click)=\"closeBlock()\"><i class=\"pi pi-times\"></i></button>\n      </header>\n      <div class=\"security-dialog__body\">\n        @if (blockError()) { <p class=\"security-error\" role=\"alert\">{{ blockError() }}</p> }\n        <div class=\"security-form\">\n          <label class=\"security-field\">\n            <span>Tipo de bloqueo</span>\n            <select [(ngModel)]=\"blockScope\" name=\"blockScope\">\n              <option value=\"email\">Correo exacto</option>\n              <option value=\"domain\">Dominio del correo</option>\n              <option value=\"ip\">IP exacta</option>\n            </select>\n          </label>\n          <label class=\"security-field\">\n            <span>Motivo</span>\n            <select [(ngModel)]=\"blockReason\" name=\"blockReason\">\n              @for (reason of blockReasons; track reason.value) {\n                <option [value]=\"reason.value\">{{ reason.label }}</option>\n              }\n            </select>\n          </label>\n          <label class=\"security-field security-field--wide\">\n            <span>Valor a bloquear</span>\n            <input [value]=\"blockValue(target)\" readonly aria-readonly=\"true\" />\n            <small>El valor se toma del intento auditado para evitar errores de digitaci\u00F3n.</small>\n          </label>\n          <label class=\"security-field security-field--wide\">\n            <span>Notas</span>\n            <textarea [(ngModel)]=\"blockNotes\" name=\"blockNotes\" maxlength=\"500\" placeholder=\"Contexto del bloqueo (opcional)\"></textarea>\n          </label>\n        </div>\n        <div class=\"security-dialog__actions\">\n          <button class=\"button button-secondary\" type=\"button\" (click)=\"closeBlock()\" [disabled]=\"savingBlock()\">Cancelar</button>\n          <button class=\"button button-primary\" type=\"button\" (click)=\"submitBlock()\" [disabled]=\"savingBlock()\">\n            <i class=\"pi\" [class.pi-spin]=\"savingBlock()\" [class.pi-spinner]=\"savingBlock()\" [class.pi-ban]=\"!savingBlock()\"></i>\n            {{ savingBlock() ? \"Bloqueando\u2026\" : \"Bloquear\" }}\n          </button>\n        </div>\n      </div>\n    </section>\n  </div>\n}\n" }]
+        }] });
+
+class SecurityBlockedEmailsComponent {
+    pageSize = DEFAULT_PAGE_SIZE;
+    blockReasons = BLOCK_REASONS;
+    service = inject(PlatformSecurityService);
+    notifications = inject(NotificationService);
+    items = signal([]);
+    loading = signal(true);
+    error = signal("");
+    page = signal(1);
+    pageCount = signal(1);
+    total = signal(0);
+    search = "";
+    kind = "";
+    status = "";
+    dialogOpen = signal(false);
+    saving = signal(false);
+    dialogError = signal("");
+    form = this.emptyForm();
+    ngOnInit() {
+        this.load();
+    }
+    load() {
+        this.loading.set(true);
+        this.error.set("");
+        this.service.listBlockedEmails({
+            page: this.page(),
+            limit: this.pageSize,
+            search: this.search.trim() || undefined,
+            kind: this.kind || undefined,
+            status: this.status || undefined,
+        }).subscribe({
+            next: (response) => {
+                const totalPages = Math.max(1, response.pagination?.totalPages ?? 1);
+                if (this.page() > totalPages) {
+                    this.page.set(totalPages);
+                    this.load();
+                    return;
+                }
+                this.items.set(response.data ?? []);
+                this.total.set(response.pagination?.total ?? 0);
+                this.pageCount.set(totalPages);
+                this.loading.set(false);
+            },
+            error: (error) => {
+                this.loading.set(false);
+                this.error.set(error?.error?.message || "No se pudieron cargar los correos bloqueados.");
+            },
+        });
+    }
+    applyFilters() {
+        this.page.set(1);
+        this.load();
+    }
+    goToPage(page) {
+        if (page < 1 || page > this.pageCount())
+            return;
+        this.page.set(page);
+        this.load();
+    }
+    openCreate() {
+        this.form = this.emptyForm();
+        this.dialogError.set("");
+        this.dialogOpen.set(true);
+    }
+    closeDialog() {
+        if (this.saving())
+            return;
+        this.dialogOpen.set(false);
+    }
+    save() {
+        if (!this.form.value.trim()) {
+            this.dialogError.set("El correo o dominio es obligatorio.");
+            return;
+        }
+        this.saving.set(true);
+        this.dialogError.set("");
+        this.service.createBlockedEmail({
+            value: this.form.value.trim(),
+            kind: this.form.kind,
+            reason: this.form.reason,
+            notes: this.form.notes.trim() || undefined,
+            expiresAt: this.form.expiresAt ? new Date(`${this.form.expiresAt}T23:59:59`).toISOString() : null,
+        }).subscribe({
+            next: () => {
+                this.saving.set(false);
+                this.dialogOpen.set(false);
+                this.notifications.success("Bloqueo creado", "El correo o dominio ya no podrá registrarse.");
+                this.applyFilters();
+            },
+            error: (error) => {
+                this.saving.set(false);
+                this.dialogError.set(error?.error?.message || "No se pudo crear el bloqueo.");
+            },
+        });
+    }
+    toggleStatus(item) {
+        const status = item.status === "active" ? "inactive" : "active";
+        this.service.updateBlockedEmail(item.id, { status }).subscribe({
+            next: () => {
+                this.notifications.success("Estado actualizado", status === "active" ? "El bloqueo vuelve a estar activo." : "El bloqueo quedó inactivo.");
+                this.load();
+            },
+            error: (error) => this.notifications.error("No se pudo actualizar", error?.error?.message || "Intenta nuevamente."),
+        });
+    }
+    remove(item) {
+        this.service.deleteBlockedEmail(item.id).subscribe({
+            next: () => {
+                this.notifications.success("Bloqueo eliminado", item.value);
+                this.load();
+            },
+            error: (error) => this.notifications.error("No se pudo eliminar", error?.error?.message || "Intenta nuevamente."),
+        });
+    }
+    emptyForm() {
+        return {
+            kind: "domain",
+            value: "",
+            reason: "manual",
+            expiresAt: "",
+            notes: "",
+        };
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: SecurityBlockedEmailsComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "19.2.25", type: SecurityBlockedEmailsComponent, isStandalone: true, selector: "app-security-blocked-emails", ngImport: i0, template: "<div class=\"security-section-heading\">\n  <div>\n    <p class=\"eyebrow\">LISTA NEGRA</p>\n    <h2>Correos y dominios</h2>\n    <p>Bloquea correos exactos o dominios completos (temporales, abuso o fraude).</p>\n  </div>\n  <button class=\"button button-primary\" type=\"button\" (click)=\"openCreate()\">\n    <i class=\"pi pi-plus\" aria-hidden=\"true\"></i>\n    Agregar bloqueo\n  </button>\n</div>\n\n<section class=\"panel\">\n  <div class=\"filter-bar\">\n    <div class=\"filter-title\">\n      <span class=\"panel-icon\"><i class=\"pi pi-envelope\" aria-hidden=\"true\"></i></span>\n      <strong>Bloqueos</strong>\n      <span class=\"filter-count\">{{ total() }}</span>\n    </div>\n    <div class=\"feedback-filters\">\n      <input [(ngModel)]=\"search\" name=\"search\" (keyup.enter)=\"applyFilters()\" maxlength=\"100\" placeholder=\"Buscar correo o dominio\" aria-label=\"Buscar bloqueos\" />\n      <select [(ngModel)]=\"kind\" name=\"kind\" (ngModelChange)=\"applyFilters()\" aria-label=\"Filtrar por tipo\">\n        <option value=\"\">Todos los tipos</option>\n        <option value=\"email\">Correo exacto</option>\n        <option value=\"domain\">Dominio</option>\n      </select>\n      <select [(ngModel)]=\"status\" name=\"status\" (ngModelChange)=\"applyFilters()\" aria-label=\"Filtrar por estado\">\n        <option value=\"\">Todos los estados</option>\n        <option value=\"active\">Activos</option>\n        <option value=\"inactive\">Inactivos</option>\n      </select>\n      <button class=\"button button-secondary button-small\" type=\"button\" (click)=\"applyFilters()\"><i class=\"pi pi-search\"></i> Buscar</button>\n    </div>\n  </div>\n\n  @if (loading()) {\n    <div class=\"loading-panel\" role=\"status\"><i class=\"pi pi-spin pi-spinner\"></i><span>Cargando bloqueos\u2026</span></div>\n  } @else if (error()) {\n    <div class=\"empty-state\" role=\"alert\">\n      <span class=\"empty-icon\"><i class=\"pi pi-exclamation-circle\"></i></span>\n      <strong>No se pudieron cargar los bloqueos</strong>\n      <p>{{ error() }}</p>\n      <button class=\"button button-secondary\" type=\"button\" (click)=\"load()\"><i class=\"pi pi-refresh\"></i> Reintentar</button>\n    </div>\n  } @else if (items().length) {\n    <div class=\"table-scroll\">\n      <table class=\"inventory-table\">\n        <thead>\n          <tr>\n            <th scope=\"col\">VALOR</th>\n            <th scope=\"col\">TIPO</th>\n            <th scope=\"col\">MOTIVO</th>\n            <th scope=\"col\">ORIGEN</th>\n            <th scope=\"col\">EXPIRA</th>\n            <th scope=\"col\">ESTADO</th>\n            <th scope=\"col\">ACCIONES</th>\n          </tr>\n        </thead>\n        <tbody>\n          @for (item of items(); track item.id) {\n            <tr>\n              <td data-label=\"Valor\"><strong>{{ item.value }}</strong>@if (item.notes) { <small class=\"table-subtext\">{{ item.notes }}</small> }</td>\n              <td data-label=\"Tipo\">{{ item.kind === \"email\" ? \"Correo\" : \"Dominio\" }}</td>\n              <td data-label=\"Motivo\">{{ item.reason }}</td>\n              <td data-label=\"Origen\"><span class=\"security-tag\">{{ item.source }}</span></td>\n              <td data-label=\"Expira\">{{ item.expiresAt ? (item.expiresAt | date: \"d MMM yyyy\" : \"\" : \"es-CO\") : \"Sin vencimiento\" }}</td>\n              <td data-label=\"Estado\">\n                <span class=\"security-tag\" [class.security-tag--active]=\"item.status === 'active'\" [class.security-tag--inactive]=\"item.status !== 'active'\">\n                  {{ item.status === \"active\" ? \"Activo\" : \"Inactivo\" }}\n                </span>\n              </td>\n              <td data-label=\"Acciones\">\n                <div class=\"security-table-actions\">\n                  <button class=\"icon-button\" type=\"button\" [title]=\"item.status === 'active' ? 'Desactivar' : 'Activar'\" [attr.aria-label]=\"item.status === 'active' ? 'Desactivar' : 'Activar'\" (click)=\"toggleStatus(item)\">\n                    <i class=\"pi\" [class.pi-pause]=\"item.status === 'active'\" [class.pi-play]=\"item.status !== 'active'\"></i>\n                  </button>\n                  <button class=\"icon-button\" type=\"button\" title=\"Eliminar\" aria-label=\"Eliminar\" (click)=\"remove(item)\"><i class=\"pi pi-trash\"></i></button>\n                </div>\n              </td>\n            </tr>\n          }\n        </tbody>\n      </table>\n    </div>\n    <app-pagination [page]=\"page()\" [pageSize]=\"pageSize\" [totalItems]=\"total()\" (pageChange)=\"goToPage($event)\" />\n  } @else {\n    <div class=\"empty-state\">\n      <span class=\"empty-icon\"><i class=\"pi pi-envelope\"></i></span>\n      <strong>Sin correos bloqueados</strong>\n      <p>Agrega un correo o dominio para impedir nuevos registros.</p>\n    </div>\n  }\n</section>\n\n@if (dialogOpen()) {\n  <div class=\"security-dialog-backdrop\" (click)=\"closeDialog()\">\n    <section class=\"security-dialog\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"blocked-email-title\" (click)=\"$event.stopPropagation()\">\n      <header class=\"security-dialog__heading\">\n        <div>\n          <p class=\"eyebrow\">NUEVO BLOQUEO</p>\n          <h2 id=\"blocked-email-title\">Correo o dominio</h2>\n          <p>Los bloqueos activos aplican solo a registros nuevos.</p>\n        </div>\n        <button class=\"icon-button\" type=\"button\" aria-label=\"Cerrar\" (click)=\"closeDialog()\"><i class=\"pi pi-times\"></i></button>\n      </header>\n      <div class=\"security-dialog__body\">\n        @if (dialogError()) { <p class=\"security-error\" role=\"alert\">{{ dialogError() }}</p> }\n        <div class=\"security-form\">\n          <label class=\"security-field\">\n            <span>Tipo</span>\n            <select [(ngModel)]=\"form.kind\" name=\"blockedEmailKind\">\n              <option value=\"domain\">Dominio completo</option>\n              <option value=\"email\">Correo exacto</option>\n            </select>\n          </label>\n          <label class=\"security-field\">\n            <span>Motivo</span>\n            <select [(ngModel)]=\"form.reason\" name=\"blockedEmailReason\">\n              @for (reason of blockReasons; track reason.value) {\n                <option [value]=\"reason.value\">{{ reason.label }}</option>\n              }\n            </select>\n          </label>\n          <label class=\"security-field security-field--wide\">\n            <span>{{ form.kind === \"email\" ? \"Correo\" : \"Dominio\" }}</span>\n            <input [(ngModel)]=\"form.value\" name=\"blockedEmailValue\" [placeholder]=\"form.kind === 'email' ? 'usuario@dominio.com' : 'dominio.com'\" maxlength=\"254\" autocomplete=\"off\" />\n            <small>Se normaliza a min\u00FAsculas. Un dominio bloquea todos sus correos.</small>\n          </label>\n          <label class=\"security-field\">\n            <span>Expira (opcional)</span>\n            <input type=\"date\" [(ngModel)]=\"form.expiresAt\" name=\"blockedEmailExpires\" />\n          </label>\n          <label class=\"security-field security-field--wide\">\n            <span>Notas</span>\n            <textarea [(ngModel)]=\"form.notes\" name=\"blockedEmailNotes\" maxlength=\"500\" placeholder=\"Contexto del bloqueo (opcional)\"></textarea>\n          </label>\n        </div>\n        <div class=\"security-dialog__actions\">\n          <button class=\"button button-secondary\" type=\"button\" (click)=\"closeDialog()\" [disabled]=\"saving()\">Cancelar</button>\n          <button class=\"button button-primary\" type=\"button\" (click)=\"save()\" [disabled]=\"saving()\">\n            <i class=\"pi\" [class.pi-spin]=\"saving()\" [class.pi-spinner]=\"saving()\" [class.pi-plus]=\"!saving()\"></i>\n            {{ saving() ? \"Guardando\u2026\" : \"Bloquear\" }}\n          </button>\n        </div>\n      </div>\n    </section>\n  </div>\n}\n", dependencies: [{ kind: "ngmodule", type: CommonModule }, { kind: "pipe", type: i1$2.DatePipe, name: "date" }, { kind: "ngmodule", type: FormsModule }, { kind: "directive", type: i1.NgSelectOption, selector: "option", inputs: ["ngValue", "value"] }, { kind: "directive", type: i1.ɵNgSelectMultipleOption, selector: "option", inputs: ["ngValue", "value"] }, { kind: "directive", type: i1.DefaultValueAccessor, selector: "input:not([type=checkbox])[formControlName],textarea[formControlName],input:not([type=checkbox])[formControl],textarea[formControl],input:not([type=checkbox])[ngModel],textarea[ngModel],[ngDefaultControl]" }, { kind: "directive", type: i1.SelectControlValueAccessor, selector: "select:not([multiple])[formControlName],select:not([multiple])[formControl],select:not([multiple])[ngModel]", inputs: ["compareWith"] }, { kind: "directive", type: i1.NgControlStatus, selector: "[formControlName],[ngModel],[formControl]" }, { kind: "directive", type: i1.MaxLengthValidator, selector: "[maxlength][formControlName],[maxlength][formControl],[maxlength][ngModel]", inputs: ["maxlength"] }, { kind: "directive", type: i1.NgModel, selector: "[ngModel]:not([formControlName]):not([formControl])", inputs: ["name", "disabled", "ngModel", "ngModelOptions"], outputs: ["ngModelChange"], exportAs: ["ngModel"] }, { kind: "component", type: PaginationComponent, selector: "app-pagination", inputs: ["page", "pageSize", "totalItems", "itemLabel"], outputs: ["pageChange"] }] });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: SecurityBlockedEmailsComponent, decorators: [{
+            type: Component,
+            args: [{ selector: "app-security-blocked-emails", standalone: true, imports: [CommonModule, FormsModule, PaginationComponent], template: "<div class=\"security-section-heading\">\n  <div>\n    <p class=\"eyebrow\">LISTA NEGRA</p>\n    <h2>Correos y dominios</h2>\n    <p>Bloquea correos exactos o dominios completos (temporales, abuso o fraude).</p>\n  </div>\n  <button class=\"button button-primary\" type=\"button\" (click)=\"openCreate()\">\n    <i class=\"pi pi-plus\" aria-hidden=\"true\"></i>\n    Agregar bloqueo\n  </button>\n</div>\n\n<section class=\"panel\">\n  <div class=\"filter-bar\">\n    <div class=\"filter-title\">\n      <span class=\"panel-icon\"><i class=\"pi pi-envelope\" aria-hidden=\"true\"></i></span>\n      <strong>Bloqueos</strong>\n      <span class=\"filter-count\">{{ total() }}</span>\n    </div>\n    <div class=\"feedback-filters\">\n      <input [(ngModel)]=\"search\" name=\"search\" (keyup.enter)=\"applyFilters()\" maxlength=\"100\" placeholder=\"Buscar correo o dominio\" aria-label=\"Buscar bloqueos\" />\n      <select [(ngModel)]=\"kind\" name=\"kind\" (ngModelChange)=\"applyFilters()\" aria-label=\"Filtrar por tipo\">\n        <option value=\"\">Todos los tipos</option>\n        <option value=\"email\">Correo exacto</option>\n        <option value=\"domain\">Dominio</option>\n      </select>\n      <select [(ngModel)]=\"status\" name=\"status\" (ngModelChange)=\"applyFilters()\" aria-label=\"Filtrar por estado\">\n        <option value=\"\">Todos los estados</option>\n        <option value=\"active\">Activos</option>\n        <option value=\"inactive\">Inactivos</option>\n      </select>\n      <button class=\"button button-secondary button-small\" type=\"button\" (click)=\"applyFilters()\"><i class=\"pi pi-search\"></i> Buscar</button>\n    </div>\n  </div>\n\n  @if (loading()) {\n    <div class=\"loading-panel\" role=\"status\"><i class=\"pi pi-spin pi-spinner\"></i><span>Cargando bloqueos\u2026</span></div>\n  } @else if (error()) {\n    <div class=\"empty-state\" role=\"alert\">\n      <span class=\"empty-icon\"><i class=\"pi pi-exclamation-circle\"></i></span>\n      <strong>No se pudieron cargar los bloqueos</strong>\n      <p>{{ error() }}</p>\n      <button class=\"button button-secondary\" type=\"button\" (click)=\"load()\"><i class=\"pi pi-refresh\"></i> Reintentar</button>\n    </div>\n  } @else if (items().length) {\n    <div class=\"table-scroll\">\n      <table class=\"inventory-table\">\n        <thead>\n          <tr>\n            <th scope=\"col\">VALOR</th>\n            <th scope=\"col\">TIPO</th>\n            <th scope=\"col\">MOTIVO</th>\n            <th scope=\"col\">ORIGEN</th>\n            <th scope=\"col\">EXPIRA</th>\n            <th scope=\"col\">ESTADO</th>\n            <th scope=\"col\">ACCIONES</th>\n          </tr>\n        </thead>\n        <tbody>\n          @for (item of items(); track item.id) {\n            <tr>\n              <td data-label=\"Valor\"><strong>{{ item.value }}</strong>@if (item.notes) { <small class=\"table-subtext\">{{ item.notes }}</small> }</td>\n              <td data-label=\"Tipo\">{{ item.kind === \"email\" ? \"Correo\" : \"Dominio\" }}</td>\n              <td data-label=\"Motivo\">{{ item.reason }}</td>\n              <td data-label=\"Origen\"><span class=\"security-tag\">{{ item.source }}</span></td>\n              <td data-label=\"Expira\">{{ item.expiresAt ? (item.expiresAt | date: \"d MMM yyyy\" : \"\" : \"es-CO\") : \"Sin vencimiento\" }}</td>\n              <td data-label=\"Estado\">\n                <span class=\"security-tag\" [class.security-tag--active]=\"item.status === 'active'\" [class.security-tag--inactive]=\"item.status !== 'active'\">\n                  {{ item.status === \"active\" ? \"Activo\" : \"Inactivo\" }}\n                </span>\n              </td>\n              <td data-label=\"Acciones\">\n                <div class=\"security-table-actions\">\n                  <button class=\"icon-button\" type=\"button\" [title]=\"item.status === 'active' ? 'Desactivar' : 'Activar'\" [attr.aria-label]=\"item.status === 'active' ? 'Desactivar' : 'Activar'\" (click)=\"toggleStatus(item)\">\n                    <i class=\"pi\" [class.pi-pause]=\"item.status === 'active'\" [class.pi-play]=\"item.status !== 'active'\"></i>\n                  </button>\n                  <button class=\"icon-button\" type=\"button\" title=\"Eliminar\" aria-label=\"Eliminar\" (click)=\"remove(item)\"><i class=\"pi pi-trash\"></i></button>\n                </div>\n              </td>\n            </tr>\n          }\n        </tbody>\n      </table>\n    </div>\n    <app-pagination [page]=\"page()\" [pageSize]=\"pageSize\" [totalItems]=\"total()\" (pageChange)=\"goToPage($event)\" />\n  } @else {\n    <div class=\"empty-state\">\n      <span class=\"empty-icon\"><i class=\"pi pi-envelope\"></i></span>\n      <strong>Sin correos bloqueados</strong>\n      <p>Agrega un correo o dominio para impedir nuevos registros.</p>\n    </div>\n  }\n</section>\n\n@if (dialogOpen()) {\n  <div class=\"security-dialog-backdrop\" (click)=\"closeDialog()\">\n    <section class=\"security-dialog\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"blocked-email-title\" (click)=\"$event.stopPropagation()\">\n      <header class=\"security-dialog__heading\">\n        <div>\n          <p class=\"eyebrow\">NUEVO BLOQUEO</p>\n          <h2 id=\"blocked-email-title\">Correo o dominio</h2>\n          <p>Los bloqueos activos aplican solo a registros nuevos.</p>\n        </div>\n        <button class=\"icon-button\" type=\"button\" aria-label=\"Cerrar\" (click)=\"closeDialog()\"><i class=\"pi pi-times\"></i></button>\n      </header>\n      <div class=\"security-dialog__body\">\n        @if (dialogError()) { <p class=\"security-error\" role=\"alert\">{{ dialogError() }}</p> }\n        <div class=\"security-form\">\n          <label class=\"security-field\">\n            <span>Tipo</span>\n            <select [(ngModel)]=\"form.kind\" name=\"blockedEmailKind\">\n              <option value=\"domain\">Dominio completo</option>\n              <option value=\"email\">Correo exacto</option>\n            </select>\n          </label>\n          <label class=\"security-field\">\n            <span>Motivo</span>\n            <select [(ngModel)]=\"form.reason\" name=\"blockedEmailReason\">\n              @for (reason of blockReasons; track reason.value) {\n                <option [value]=\"reason.value\">{{ reason.label }}</option>\n              }\n            </select>\n          </label>\n          <label class=\"security-field security-field--wide\">\n            <span>{{ form.kind === \"email\" ? \"Correo\" : \"Dominio\" }}</span>\n            <input [(ngModel)]=\"form.value\" name=\"blockedEmailValue\" [placeholder]=\"form.kind === 'email' ? 'usuario@dominio.com' : 'dominio.com'\" maxlength=\"254\" autocomplete=\"off\" />\n            <small>Se normaliza a min\u00FAsculas. Un dominio bloquea todos sus correos.</small>\n          </label>\n          <label class=\"security-field\">\n            <span>Expira (opcional)</span>\n            <input type=\"date\" [(ngModel)]=\"form.expiresAt\" name=\"blockedEmailExpires\" />\n          </label>\n          <label class=\"security-field security-field--wide\">\n            <span>Notas</span>\n            <textarea [(ngModel)]=\"form.notes\" name=\"blockedEmailNotes\" maxlength=\"500\" placeholder=\"Contexto del bloqueo (opcional)\"></textarea>\n          </label>\n        </div>\n        <div class=\"security-dialog__actions\">\n          <button class=\"button button-secondary\" type=\"button\" (click)=\"closeDialog()\" [disabled]=\"saving()\">Cancelar</button>\n          <button class=\"button button-primary\" type=\"button\" (click)=\"save()\" [disabled]=\"saving()\">\n            <i class=\"pi\" [class.pi-spin]=\"saving()\" [class.pi-spinner]=\"saving()\" [class.pi-plus]=\"!saving()\"></i>\n            {{ saving() ? \"Guardando\u2026\" : \"Bloquear\" }}\n          </button>\n        </div>\n      </div>\n    </section>\n  </div>\n}\n" }]
+        }] });
+
+class SecurityBlockedIpsComponent {
+    pageSize = DEFAULT_PAGE_SIZE;
+    blockReasons = BLOCK_REASONS;
+    service = inject(PlatformSecurityService);
+    notifications = inject(NotificationService);
+    items = signal([]);
+    loading = signal(true);
+    error = signal("");
+    page = signal(1);
+    pageCount = signal(1);
+    total = signal(0);
+    search = "";
+    kind = "";
+    status = "";
+    dialogOpen = signal(false);
+    saving = signal(false);
+    dialogError = signal("");
+    form = this.emptyForm();
+    ngOnInit() {
+        this.load();
+    }
+    load() {
+        this.loading.set(true);
+        this.error.set("");
+        this.service.listBlockedIps({
+            page: this.page(),
+            limit: this.pageSize,
+            search: this.search.trim() || undefined,
+            kind: this.kind || undefined,
+            status: this.status || undefined,
+        }).subscribe({
+            next: (response) => {
+                const totalPages = Math.max(1, response.pagination?.totalPages ?? 1);
+                if (this.page() > totalPages) {
+                    this.page.set(totalPages);
+                    this.load();
+                    return;
+                }
+                this.items.set(response.data ?? []);
+                this.total.set(response.pagination?.total ?? 0);
+                this.pageCount.set(totalPages);
+                this.loading.set(false);
+            },
+            error: (error) => {
+                this.loading.set(false);
+                this.error.set(error?.error?.message || "No se pudieron cargar las IPs bloqueadas.");
+            },
+        });
+    }
+    applyFilters() {
+        this.page.set(1);
+        this.load();
+    }
+    goToPage(page) {
+        if (page < 1 || page > this.pageCount())
+            return;
+        this.page.set(page);
+        this.load();
+    }
+    openCreate() {
+        this.form = this.emptyForm();
+        this.dialogError.set("");
+        this.dialogOpen.set(true);
+    }
+    closeDialog() {
+        if (this.saving())
+            return;
+        this.dialogOpen.set(false);
+    }
+    save() {
+        if (!this.form.value.trim()) {
+            this.dialogError.set("La IP o el rango CIDR es obligatorio.");
+            return;
+        }
+        this.saving.set(true);
+        this.dialogError.set("");
+        this.service.createBlockedIp({
+            value: this.form.value.trim(),
+            kind: this.form.kind,
+            reason: this.form.reason,
+            country: this.form.country.trim().toUpperCase() || undefined,
+            notes: this.form.notes.trim() || undefined,
+            expiresAt: this.form.expiresAt ? new Date(`${this.form.expiresAt}T23:59:59`).toISOString() : null,
+        }).subscribe({
+            next: () => {
+                this.saving.set(false);
+                this.dialogOpen.set(false);
+                this.notifications.success("Bloqueo creado", "La IP o el rango ya no podrá registrarse.");
+                this.applyFilters();
+            },
+            error: (error) => {
+                this.saving.set(false);
+                this.dialogError.set(error?.error?.message || "No se pudo crear el bloqueo.");
+            },
+        });
+    }
+    toggleStatus(item) {
+        const status = item.status === "active" ? "inactive" : "active";
+        this.service.updateBlockedIp(item.id, { status }).subscribe({
+            next: () => {
+                this.notifications.success("Estado actualizado", status === "active" ? "El bloqueo vuelve a estar activo." : "El bloqueo quedó inactivo.");
+                this.load();
+            },
+            error: (error) => this.notifications.error("No se pudo actualizar", error?.error?.message || "Intenta nuevamente."),
+        });
+    }
+    remove(item) {
+        this.service.deleteBlockedIp(item.id).subscribe({
+            next: () => {
+                this.notifications.success("Bloqueo eliminado", item.value);
+                this.load();
+            },
+            error: (error) => this.notifications.error("No se pudo eliminar", error?.error?.message || "Intenta nuevamente."),
+        });
+    }
+    emptyForm() {
+        return {
+            kind: "ip",
+            value: "",
+            reason: "manual",
+            country: "",
+            expiresAt: "",
+            notes: "",
+        };
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: SecurityBlockedIpsComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "19.2.25", type: SecurityBlockedIpsComponent, isStandalone: true, selector: "app-security-blocked-ips", ngImport: i0, template: "<div class=\"security-section-heading\">\n  <div>\n    <p class=\"eyebrow\">LISTA NEGRA</p>\n    <h2>IPs y rangos CIDR</h2>\n    <p>Bloquea direcciones exactas o rangos completos en IPv4 e IPv6.</p>\n  </div>\n  <button class=\"button button-primary\" type=\"button\" (click)=\"openCreate()\">\n    <i class=\"pi pi-plus\" aria-hidden=\"true\"></i>\n    Agregar bloqueo\n  </button>\n</div>\n\n<section class=\"panel\">\n  <div class=\"filter-bar\">\n    <div class=\"filter-title\">\n      <span class=\"panel-icon\"><i class=\"pi pi-globe\" aria-hidden=\"true\"></i></span>\n      <strong>Bloqueos</strong>\n      <span class=\"filter-count\">{{ total() }}</span>\n    </div>\n    <div class=\"feedback-filters\">\n      <input [(ngModel)]=\"search\" name=\"search\" (keyup.enter)=\"applyFilters()\" maxlength=\"100\" placeholder=\"Buscar IP o nota\" aria-label=\"Buscar bloqueos\" />\n      <select [(ngModel)]=\"kind\" name=\"kind\" (ngModelChange)=\"applyFilters()\" aria-label=\"Filtrar por tipo\">\n        <option value=\"\">Todos los tipos</option>\n        <option value=\"ip\">IP exacta</option>\n        <option value=\"cidr\">Rango CIDR</option>\n      </select>\n      <select [(ngModel)]=\"status\" name=\"status\" (ngModelChange)=\"applyFilters()\" aria-label=\"Filtrar por estado\">\n        <option value=\"\">Todos los estados</option>\n        <option value=\"active\">Activos</option>\n        <option value=\"inactive\">Inactivos</option>\n      </select>\n      <button class=\"button button-secondary button-small\" type=\"button\" (click)=\"applyFilters()\"><i class=\"pi pi-search\"></i> Buscar</button>\n    </div>\n  </div>\n\n  @if (loading()) {\n    <div class=\"loading-panel\" role=\"status\"><i class=\"pi pi-spin pi-spinner\"></i><span>Cargando bloqueos\u2026</span></div>\n  } @else if (error()) {\n    <div class=\"empty-state\" role=\"alert\">\n      <span class=\"empty-icon\"><i class=\"pi pi-exclamation-circle\"></i></span>\n      <strong>No se pudieron cargar los bloqueos</strong>\n      <p>{{ error() }}</p>\n      <button class=\"button button-secondary\" type=\"button\" (click)=\"load()\"><i class=\"pi pi-refresh\"></i> Reintentar</button>\n    </div>\n  } @else if (items().length) {\n    <div class=\"table-scroll\">\n      <table class=\"inventory-table\">\n        <thead>\n          <tr>\n            <th scope=\"col\">VALOR</th>\n            <th scope=\"col\">TIPO</th>\n            <th scope=\"col\">PA\u00CDS</th>\n            <th scope=\"col\">MOTIVO</th>\n            <th scope=\"col\">EXPIRA</th>\n            <th scope=\"col\">ESTADO</th>\n            <th scope=\"col\">ACCIONES</th>\n          </tr>\n        </thead>\n        <tbody>\n          @for (item of items(); track item.id) {\n            <tr>\n              <td data-label=\"Valor\"><strong>{{ item.value }}</strong>@if (item.notes) { <small class=\"table-subtext\">{{ item.notes }}</small> }</td>\n              <td data-label=\"Tipo\">{{ item.kind === \"cidr\" ? \"Rango CIDR\" : \"IP exacta\" }}</td>\n              <td data-label=\"Pa\u00EDs\">{{ item.country || \"\u2014\" }}</td>\n              <td data-label=\"Motivo\">{{ item.reason }}</td>\n              <td data-label=\"Expira\">{{ item.expiresAt ? (item.expiresAt | date: \"d MMM yyyy\" : \"\" : \"es-CO\") : \"Sin vencimiento\" }}</td>\n              <td data-label=\"Estado\">\n                <span class=\"security-tag\" [class.security-tag--active]=\"item.status === 'active'\" [class.security-tag--inactive]=\"item.status !== 'active'\">\n                  {{ item.status === \"active\" ? \"Activo\" : \"Inactivo\" }}\n                </span>\n              </td>\n              <td data-label=\"Acciones\">\n                <div class=\"security-table-actions\">\n                  <button class=\"icon-button\" type=\"button\" [title]=\"item.status === 'active' ? 'Desactivar' : 'Activar'\" [attr.aria-label]=\"item.status === 'active' ? 'Desactivar' : 'Activar'\" (click)=\"toggleStatus(item)\">\n                    <i class=\"pi\" [class.pi-pause]=\"item.status === 'active'\" [class.pi-play]=\"item.status !== 'active'\"></i>\n                  </button>\n                  <button class=\"icon-button\" type=\"button\" title=\"Eliminar\" aria-label=\"Eliminar\" (click)=\"remove(item)\"><i class=\"pi pi-trash\"></i></button>\n                </div>\n              </td>\n            </tr>\n          }\n        </tbody>\n      </table>\n    </div>\n    <app-pagination [page]=\"page()\" [pageSize]=\"pageSize\" [totalItems]=\"total()\" (pageChange)=\"goToPage($event)\" />\n  } @else {\n    <div class=\"empty-state\">\n      <span class=\"empty-icon\"><i class=\"pi pi-globe\"></i></span>\n      <strong>Sin IPs bloqueadas</strong>\n      <p>Agrega una IP o rango CIDR para impedir nuevos registros.</p>\n    </div>\n  }\n</section>\n\n@if (dialogOpen()) {\n  <div class=\"security-dialog-backdrop\" (click)=\"closeDialog()\">\n    <section class=\"security-dialog\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"blocked-ip-title\" (click)=\"$event.stopPropagation()\">\n      <header class=\"security-dialog__heading\">\n        <div>\n          <p class=\"eyebrow\">NUEVO BLOQUEO</p>\n          <h2 id=\"blocked-ip-title\">IP o rango CIDR</h2>\n          <p>Los bloqueos activos aplican solo a registros nuevos.</p>\n        </div>\n        <button class=\"icon-button\" type=\"button\" aria-label=\"Cerrar\" (click)=\"closeDialog()\"><i class=\"pi pi-times\"></i></button>\n      </header>\n      <div class=\"security-dialog__body\">\n        @if (dialogError()) { <p class=\"security-error\" role=\"alert\">{{ dialogError() }}</p> }\n        <div class=\"security-form\">\n          <label class=\"security-field\">\n            <span>Tipo</span>\n            <select [(ngModel)]=\"form.kind\" name=\"blockedIpKind\">\n              <option value=\"ip\">IP exacta</option>\n              <option value=\"cidr\">Rango CIDR</option>\n            </select>\n          </label>\n          <label class=\"security-field\">\n            <span>Motivo</span>\n            <select [(ngModel)]=\"form.reason\" name=\"blockedIpReason\">\n              @for (reason of blockReasons; track reason.value) {\n                <option [value]=\"reason.value\">{{ reason.label }}</option>\n              }\n            </select>\n          </label>\n          <label class=\"security-field security-field--wide\">\n            <span>{{ form.kind === \"cidr\" ? \"Rango CIDR\" : \"IP\" }}</span>\n            <input [(ngModel)]=\"form.value\" name=\"blockedIpValue\" [placeholder]=\"form.kind === 'cidr' ? '190.85.0.0/24 o 2001:db8::/32' : '190.85.1.2 o 2001:db8::1'\" maxlength=\"64\" autocomplete=\"off\" />\n            <small>Se admiten IPv4 e IPv6. El rango debe incluir el prefijo.</small>\n          </label>\n          <label class=\"security-field\">\n            <span>Pa\u00EDs (opcional)</span>\n            <input [(ngModel)]=\"form.country\" name=\"blockedIpCountry\" maxlength=\"2\" placeholder=\"CO\" autocomplete=\"off\" />\n          </label>\n          <label class=\"security-field\">\n            <span>Expira (opcional)</span>\n            <input type=\"date\" [(ngModel)]=\"form.expiresAt\" name=\"blockedIpExpires\" />\n          </label>\n          <label class=\"security-field security-field--wide\">\n            <span>Notas</span>\n            <textarea [(ngModel)]=\"form.notes\" name=\"blockedIpNotes\" maxlength=\"500\" placeholder=\"Contexto del bloqueo (opcional)\"></textarea>\n          </label>\n        </div>\n        <div class=\"security-dialog__actions\">\n          <button class=\"button button-secondary\" type=\"button\" (click)=\"closeDialog()\" [disabled]=\"saving()\">Cancelar</button>\n          <button class=\"button button-primary\" type=\"button\" (click)=\"save()\" [disabled]=\"saving()\">\n            <i class=\"pi\" [class.pi-spin]=\"saving()\" [class.pi-spinner]=\"saving()\" [class.pi-plus]=\"!saving()\"></i>\n            {{ saving() ? \"Guardando\u2026\" : \"Bloquear\" }}\n          </button>\n        </div>\n      </div>\n    </section>\n  </div>\n}\n", dependencies: [{ kind: "ngmodule", type: CommonModule }, { kind: "pipe", type: i1$2.DatePipe, name: "date" }, { kind: "ngmodule", type: FormsModule }, { kind: "directive", type: i1.NgSelectOption, selector: "option", inputs: ["ngValue", "value"] }, { kind: "directive", type: i1.ɵNgSelectMultipleOption, selector: "option", inputs: ["ngValue", "value"] }, { kind: "directive", type: i1.DefaultValueAccessor, selector: "input:not([type=checkbox])[formControlName],textarea[formControlName],input:not([type=checkbox])[formControl],textarea[formControl],input:not([type=checkbox])[ngModel],textarea[ngModel],[ngDefaultControl]" }, { kind: "directive", type: i1.SelectControlValueAccessor, selector: "select:not([multiple])[formControlName],select:not([multiple])[formControl],select:not([multiple])[ngModel]", inputs: ["compareWith"] }, { kind: "directive", type: i1.NgControlStatus, selector: "[formControlName],[ngModel],[formControl]" }, { kind: "directive", type: i1.MaxLengthValidator, selector: "[maxlength][formControlName],[maxlength][formControl],[maxlength][ngModel]", inputs: ["maxlength"] }, { kind: "directive", type: i1.NgModel, selector: "[ngModel]:not([formControlName]):not([formControl])", inputs: ["name", "disabled", "ngModel", "ngModelOptions"], outputs: ["ngModelChange"], exportAs: ["ngModel"] }, { kind: "component", type: PaginationComponent, selector: "app-pagination", inputs: ["page", "pageSize", "totalItems", "itemLabel"], outputs: ["pageChange"] }] });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: SecurityBlockedIpsComponent, decorators: [{
+            type: Component,
+            args: [{ selector: "app-security-blocked-ips", standalone: true, imports: [CommonModule, FormsModule, PaginationComponent], template: "<div class=\"security-section-heading\">\n  <div>\n    <p class=\"eyebrow\">LISTA NEGRA</p>\n    <h2>IPs y rangos CIDR</h2>\n    <p>Bloquea direcciones exactas o rangos completos en IPv4 e IPv6.</p>\n  </div>\n  <button class=\"button button-primary\" type=\"button\" (click)=\"openCreate()\">\n    <i class=\"pi pi-plus\" aria-hidden=\"true\"></i>\n    Agregar bloqueo\n  </button>\n</div>\n\n<section class=\"panel\">\n  <div class=\"filter-bar\">\n    <div class=\"filter-title\">\n      <span class=\"panel-icon\"><i class=\"pi pi-globe\" aria-hidden=\"true\"></i></span>\n      <strong>Bloqueos</strong>\n      <span class=\"filter-count\">{{ total() }}</span>\n    </div>\n    <div class=\"feedback-filters\">\n      <input [(ngModel)]=\"search\" name=\"search\" (keyup.enter)=\"applyFilters()\" maxlength=\"100\" placeholder=\"Buscar IP o nota\" aria-label=\"Buscar bloqueos\" />\n      <select [(ngModel)]=\"kind\" name=\"kind\" (ngModelChange)=\"applyFilters()\" aria-label=\"Filtrar por tipo\">\n        <option value=\"\">Todos los tipos</option>\n        <option value=\"ip\">IP exacta</option>\n        <option value=\"cidr\">Rango CIDR</option>\n      </select>\n      <select [(ngModel)]=\"status\" name=\"status\" (ngModelChange)=\"applyFilters()\" aria-label=\"Filtrar por estado\">\n        <option value=\"\">Todos los estados</option>\n        <option value=\"active\">Activos</option>\n        <option value=\"inactive\">Inactivos</option>\n      </select>\n      <button class=\"button button-secondary button-small\" type=\"button\" (click)=\"applyFilters()\"><i class=\"pi pi-search\"></i> Buscar</button>\n    </div>\n  </div>\n\n  @if (loading()) {\n    <div class=\"loading-panel\" role=\"status\"><i class=\"pi pi-spin pi-spinner\"></i><span>Cargando bloqueos\u2026</span></div>\n  } @else if (error()) {\n    <div class=\"empty-state\" role=\"alert\">\n      <span class=\"empty-icon\"><i class=\"pi pi-exclamation-circle\"></i></span>\n      <strong>No se pudieron cargar los bloqueos</strong>\n      <p>{{ error() }}</p>\n      <button class=\"button button-secondary\" type=\"button\" (click)=\"load()\"><i class=\"pi pi-refresh\"></i> Reintentar</button>\n    </div>\n  } @else if (items().length) {\n    <div class=\"table-scroll\">\n      <table class=\"inventory-table\">\n        <thead>\n          <tr>\n            <th scope=\"col\">VALOR</th>\n            <th scope=\"col\">TIPO</th>\n            <th scope=\"col\">PA\u00CDS</th>\n            <th scope=\"col\">MOTIVO</th>\n            <th scope=\"col\">EXPIRA</th>\n            <th scope=\"col\">ESTADO</th>\n            <th scope=\"col\">ACCIONES</th>\n          </tr>\n        </thead>\n        <tbody>\n          @for (item of items(); track item.id) {\n            <tr>\n              <td data-label=\"Valor\"><strong>{{ item.value }}</strong>@if (item.notes) { <small class=\"table-subtext\">{{ item.notes }}</small> }</td>\n              <td data-label=\"Tipo\">{{ item.kind === \"cidr\" ? \"Rango CIDR\" : \"IP exacta\" }}</td>\n              <td data-label=\"Pa\u00EDs\">{{ item.country || \"\u2014\" }}</td>\n              <td data-label=\"Motivo\">{{ item.reason }}</td>\n              <td data-label=\"Expira\">{{ item.expiresAt ? (item.expiresAt | date: \"d MMM yyyy\" : \"\" : \"es-CO\") : \"Sin vencimiento\" }}</td>\n              <td data-label=\"Estado\">\n                <span class=\"security-tag\" [class.security-tag--active]=\"item.status === 'active'\" [class.security-tag--inactive]=\"item.status !== 'active'\">\n                  {{ item.status === \"active\" ? \"Activo\" : \"Inactivo\" }}\n                </span>\n              </td>\n              <td data-label=\"Acciones\">\n                <div class=\"security-table-actions\">\n                  <button class=\"icon-button\" type=\"button\" [title]=\"item.status === 'active' ? 'Desactivar' : 'Activar'\" [attr.aria-label]=\"item.status === 'active' ? 'Desactivar' : 'Activar'\" (click)=\"toggleStatus(item)\">\n                    <i class=\"pi\" [class.pi-pause]=\"item.status === 'active'\" [class.pi-play]=\"item.status !== 'active'\"></i>\n                  </button>\n                  <button class=\"icon-button\" type=\"button\" title=\"Eliminar\" aria-label=\"Eliminar\" (click)=\"remove(item)\"><i class=\"pi pi-trash\"></i></button>\n                </div>\n              </td>\n            </tr>\n          }\n        </tbody>\n      </table>\n    </div>\n    <app-pagination [page]=\"page()\" [pageSize]=\"pageSize\" [totalItems]=\"total()\" (pageChange)=\"goToPage($event)\" />\n  } @else {\n    <div class=\"empty-state\">\n      <span class=\"empty-icon\"><i class=\"pi pi-globe\"></i></span>\n      <strong>Sin IPs bloqueadas</strong>\n      <p>Agrega una IP o rango CIDR para impedir nuevos registros.</p>\n    </div>\n  }\n</section>\n\n@if (dialogOpen()) {\n  <div class=\"security-dialog-backdrop\" (click)=\"closeDialog()\">\n    <section class=\"security-dialog\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"blocked-ip-title\" (click)=\"$event.stopPropagation()\">\n      <header class=\"security-dialog__heading\">\n        <div>\n          <p class=\"eyebrow\">NUEVO BLOQUEO</p>\n          <h2 id=\"blocked-ip-title\">IP o rango CIDR</h2>\n          <p>Los bloqueos activos aplican solo a registros nuevos.</p>\n        </div>\n        <button class=\"icon-button\" type=\"button\" aria-label=\"Cerrar\" (click)=\"closeDialog()\"><i class=\"pi pi-times\"></i></button>\n      </header>\n      <div class=\"security-dialog__body\">\n        @if (dialogError()) { <p class=\"security-error\" role=\"alert\">{{ dialogError() }}</p> }\n        <div class=\"security-form\">\n          <label class=\"security-field\">\n            <span>Tipo</span>\n            <select [(ngModel)]=\"form.kind\" name=\"blockedIpKind\">\n              <option value=\"ip\">IP exacta</option>\n              <option value=\"cidr\">Rango CIDR</option>\n            </select>\n          </label>\n          <label class=\"security-field\">\n            <span>Motivo</span>\n            <select [(ngModel)]=\"form.reason\" name=\"blockedIpReason\">\n              @for (reason of blockReasons; track reason.value) {\n                <option [value]=\"reason.value\">{{ reason.label }}</option>\n              }\n            </select>\n          </label>\n          <label class=\"security-field security-field--wide\">\n            <span>{{ form.kind === \"cidr\" ? \"Rango CIDR\" : \"IP\" }}</span>\n            <input [(ngModel)]=\"form.value\" name=\"blockedIpValue\" [placeholder]=\"form.kind === 'cidr' ? '190.85.0.0/24 o 2001:db8::/32' : '190.85.1.2 o 2001:db8::1'\" maxlength=\"64\" autocomplete=\"off\" />\n            <small>Se admiten IPv4 e IPv6. El rango debe incluir el prefijo.</small>\n          </label>\n          <label class=\"security-field\">\n            <span>Pa\u00EDs (opcional)</span>\n            <input [(ngModel)]=\"form.country\" name=\"blockedIpCountry\" maxlength=\"2\" placeholder=\"CO\" autocomplete=\"off\" />\n          </label>\n          <label class=\"security-field\">\n            <span>Expira (opcional)</span>\n            <input type=\"date\" [(ngModel)]=\"form.expiresAt\" name=\"blockedIpExpires\" />\n          </label>\n          <label class=\"security-field security-field--wide\">\n            <span>Notas</span>\n            <textarea [(ngModel)]=\"form.notes\" name=\"blockedIpNotes\" maxlength=\"500\" placeholder=\"Contexto del bloqueo (opcional)\"></textarea>\n          </label>\n        </div>\n        <div class=\"security-dialog__actions\">\n          <button class=\"button button-secondary\" type=\"button\" (click)=\"closeDialog()\" [disabled]=\"saving()\">Cancelar</button>\n          <button class=\"button button-primary\" type=\"button\" (click)=\"save()\" [disabled]=\"saving()\">\n            <i class=\"pi\" [class.pi-spin]=\"saving()\" [class.pi-spinner]=\"saving()\" [class.pi-plus]=\"!saving()\"></i>\n            {{ saving() ? \"Guardando\u2026\" : \"Bloquear\" }}\n          </button>\n        </div>\n      </div>\n    </section>\n  </div>\n}\n" }]
+        }] });
+
+class SuperadminSecurityComponent {
+    activeTab = signal("summary");
+    tabs = [
+        { id: "summary", label: "Resumen", icon: "pi pi-shield" },
+        { id: "audit", label: "Registros", icon: "pi pi-history" },
+        { id: "emails", label: "Correos bloqueados", icon: "pi pi-envelope" },
+        { id: "ips", label: "IPs bloqueadas", icon: "pi pi-globe" },
+    ];
+    select(tab) {
+        this.activeTab.set(tab);
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: SuperadminSecurityComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "19.2.25", type: SuperadminSecurityComponent, isStandalone: true, selector: "app-superadmin-security", ngImport: i0, template: "<div class=\"page-heading\">\n  <div>\n    <p class=\"eyebrow\">SUPER ADMIN</p>\n    <h1>Seguridad de registro</h1>\n    <p class=\"heading-subtitle\">Captcha, listas negras, geocercado y auditor\u00EDa de nuevas cuentas.</p>\n  </div>\n</div>\n\n<nav class=\"security-tabs\" aria-label=\"Secciones de seguridad\">\n  @for (tab of tabs; track tab.id) {\n    <button\n      class=\"security-tab\"\n      type=\"button\"\n      [class.security-tab--active]=\"activeTab() === tab.id\"\n      [attr.aria-current]=\"activeTab() === tab.id ? 'page' : null\"\n      (click)=\"select(tab.id)\"\n    >\n      <i [class]=\"tab.icon\" aria-hidden=\"true\"></i>\n      {{ tab.label }}\n    </button>\n  }\n</nav>\n\n@switch (activeTab()) {\n  @case (\"summary\") { <app-security-summary /> }\n  @case (\"audit\") { <app-security-audit /> }\n  @case (\"emails\") { <app-security-blocked-emails /> }\n  @case (\"ips\") { <app-security-blocked-ips /> }\n}\n", dependencies: [{ kind: "component", type: SecuritySummaryComponent, selector: "app-security-summary" }, { kind: "component", type: SecurityAuditComponent, selector: "app-security-audit" }, { kind: "component", type: SecurityBlockedEmailsComponent, selector: "app-security-blocked-emails" }, { kind: "component", type: SecurityBlockedIpsComponent, selector: "app-security-blocked-ips" }] });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: SuperadminSecurityComponent, decorators: [{
+            type: Component,
+            args: [{ selector: "app-superadmin-security", standalone: true, imports: [
+                        SecuritySummaryComponent,
+                        SecurityAuditComponent,
+                        SecurityBlockedEmailsComponent,
+                        SecurityBlockedIpsComponent,
+                    ], template: "<div class=\"page-heading\">\n  <div>\n    <p class=\"eyebrow\">SUPER ADMIN</p>\n    <h1>Seguridad de registro</h1>\n    <p class=\"heading-subtitle\">Captcha, listas negras, geocercado y auditor\u00EDa de nuevas cuentas.</p>\n  </div>\n</div>\n\n<nav class=\"security-tabs\" aria-label=\"Secciones de seguridad\">\n  @for (tab of tabs; track tab.id) {\n    <button\n      class=\"security-tab\"\n      type=\"button\"\n      [class.security-tab--active]=\"activeTab() === tab.id\"\n      [attr.aria-current]=\"activeTab() === tab.id ? 'page' : null\"\n      (click)=\"select(tab.id)\"\n    >\n      <i [class]=\"tab.icon\" aria-hidden=\"true\"></i>\n      {{ tab.label }}\n    </button>\n  }\n</nav>\n\n@switch (activeTab()) {\n  @case (\"summary\") { <app-security-summary /> }\n  @case (\"audit\") { <app-security-audit /> }\n  @case (\"emails\") { <app-security-blocked-emails /> }\n  @case (\"ips\") { <app-security-blocked-ips /> }\n}\n" }]
+        }] });
+
+var superadminSecurity_component = /*#__PURE__*/Object.freeze({
+    __proto__: null,
+    SuperadminSecurityComponent: SuperadminSecurityComponent
+});
+
 class BusinessProfileSectionComponent {
     companyName = "";
     saving = false;
@@ -3751,5 +4482,5 @@ function formatDurationShort(ms) {
  * Generated bundle index. Do not edit.
  */
 
-export { ApiService, ApplicationShellComponent, AuthStore, BARCODE_CAMERA_FORMATS, BARCODE_SENSITIVITIES, BackendEndpointService, BackendStatusTagComponent, BarcodeCameraBarComponent, BarcodeCameraService, BarcodeConfigDialogComponent, BarcodeConfigService, BarcodeDiscoveryBannerComponent, BarcodeDispatcherService, BarcodeOverlaysComponent, BarcodeScanToolsComponent, BarcodeScannerService, BarcodeStatusComponent, BarcodeToolsService, BusinessProfileSectionComponent, CANCEL_REASONS, CancelOrderDialogComponent, ConfirmDialogComponent, ConfirmService, ContentLoaderComponent, DEFAULT_PAGE_SIZE, EMPTY_SCAN, EmployeeLoginComponent, EndpointBalancer, FAILOVER_ATTEMPTED, FOUNDATION_CONFIG, FOUNDATION_PRODUCT_PRESETS, FeedbackComponent, FeedbackInboxComponent, LimitsService, LoadingBarComponent, LoadingService, LoginComponent, NEMKIT_PRIMARY_PALETTES, NotificationService, PROBES_TO_RETURN, PaginationComponent, PlanLimitBannerComponent, PlatformService, ProfileComponent, RegisterComponent, RoleHomeService, SILENT_AUTH_CONTEXT, SKIP_AUTH, SKIP_ERROR_TOAST, SKIP_LOADING, SuperadminCompaniesComponent, SuperadminCompanyDetailComponent, SuperadminDashboardComponent, SuperadminEmployeesComponent, SuperadminShellComponent, SuperadminUserDetailComponent, SuperadminUsersComponent, ToastComponent, VerifyEmailComponent, authGuard, authInterceptor, cancelReasonLabel, createFoundationAuthRoutes, createNemkitPreset, errorInterceptor, failoverInterceptor, formatCurrency, formatDuration, formatDurationShort, foundationAuthRoutes, foundationFeedbackRoutes, foundationProfileRoutes, homeForRoles, loadingInterceptor, nextScan, platformRoutes, primaryRole, primengSpanish, provideFoundationHttp, provideFoundationLocale, provideFoundationWeb, provideNemkitPrimeNG, roleGuard, rootRedirectGuard, shouldRetryOnOtherNode, superadminGuard };
+export { ApiService, ApplicationShellComponent, AuthStore, BARCODE_CAMERA_FORMATS, BARCODE_SENSITIVITIES, BackendEndpointService, BackendStatusTagComponent, BarcodeCameraBarComponent, BarcodeCameraService, BarcodeConfigDialogComponent, BarcodeConfigService, BarcodeDiscoveryBannerComponent, BarcodeDispatcherService, BarcodeOverlaysComponent, BarcodeScanToolsComponent, BarcodeScannerService, BarcodeStatusComponent, BarcodeToolsService, BusinessProfileSectionComponent, CANCEL_REASONS, CancelOrderDialogComponent, ConfirmDialogComponent, ConfirmService, ContentLoaderComponent, DEFAULT_PAGE_SIZE, EMPTY_SCAN, EmployeeLoginComponent, EndpointBalancer, FAILOVER_ATTEMPTED, FOUNDATION_CONFIG, FOUNDATION_PRODUCT_PRESETS, FeedbackComponent, FeedbackInboxComponent, LimitsService, LoadingBarComponent, LoadingService, LoginComponent, NEMKIT_PRIMARY_PALETTES, NotificationService, PROBES_TO_RETURN, PaginationComponent, PlanLimitBannerComponent, PlatformSecurityService, PlatformService, ProfileComponent, RegisterComponent, RoleHomeService, SILENT_AUTH_CONTEXT, SKIP_AUTH, SKIP_ERROR_TOAST, SKIP_LOADING, SecurityAuditComponent, SecurityBlockedEmailsComponent, SecurityBlockedIpsComponent, SecuritySummaryComponent, SuperadminCompaniesComponent, SuperadminCompanyDetailComponent, SuperadminDashboardComponent, SuperadminEmployeesComponent, SuperadminSecurityComponent, SuperadminShellComponent, SuperadminUserDetailComponent, SuperadminUsersComponent, ToastComponent, TurnstileWidgetComponent, VerifyEmailComponent, authGuard, authInterceptor, cancelReasonLabel, createFoundationAuthRoutes, createNemkitPreset, errorInterceptor, failoverInterceptor, formatCurrency, formatDuration, formatDurationShort, foundationAuthRoutes, foundationFeedbackRoutes, foundationProfileRoutes, homeForRoles, loadingInterceptor, nextScan, platformRoutes, primaryRole, primengSpanish, provideFoundationHttp, provideFoundationLocale, provideFoundationWeb, provideNemkitPrimeNG, roleGuard, rootRedirectGuard, shouldRetryOnOtherNode, superadminGuard };
 //# sourceMappingURL=nemkit-foundation-web.mjs.map

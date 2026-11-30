@@ -1,0 +1,152 @@
+<div class="security-section-heading">
+  <div>
+    <p class="eyebrow">LISTA NEGRA</p>
+    <h2>IPs y rangos CIDR</h2>
+    <p>Bloquea direcciones exactas o rangos completos en IPv4 e IPv6.</p>
+  </div>
+  <button class="button button-primary" type="button" (click)="openCreate()">
+    <i class="pi pi-plus" aria-hidden="true"></i>
+    Agregar bloqueo
+  </button>
+</div>
+
+<section class="panel">
+  <div class="filter-bar">
+    <div class="filter-title">
+      <span class="panel-icon"><i class="pi pi-globe" aria-hidden="true"></i></span>
+      <strong>Bloqueos</strong>
+      <span class="filter-count">{{ total() }}</span>
+    </div>
+    <div class="feedback-filters">
+      <input [(ngModel)]="search" name="search" (keyup.enter)="applyFilters()" maxlength="100" placeholder="Buscar IP o nota" aria-label="Buscar bloqueos" />
+      <select [(ngModel)]="kind" name="kind" (ngModelChange)="applyFilters()" aria-label="Filtrar por tipo">
+        <option value="">Todos los tipos</option>
+        <option value="ip">IP exacta</option>
+        <option value="cidr">Rango CIDR</option>
+      </select>
+      <select [(ngModel)]="status" name="status" (ngModelChange)="applyFilters()" aria-label="Filtrar por estado">
+        <option value="">Todos los estados</option>
+        <option value="active">Activos</option>
+        <option value="inactive">Inactivos</option>
+      </select>
+      <button class="button button-secondary button-small" type="button" (click)="applyFilters()"><i class="pi pi-search"></i> Buscar</button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-panel" role="status"><i class="pi pi-spin pi-spinner"></i><span>Cargando bloqueos…</span></div>
+  } @else if (error()) {
+    <div class="empty-state" role="alert">
+      <span class="empty-icon"><i class="pi pi-exclamation-circle"></i></span>
+      <strong>No se pudieron cargar los bloqueos</strong>
+      <p>{{ error() }}</p>
+      <button class="button button-secondary" type="button" (click)="load()"><i class="pi pi-refresh"></i> Reintentar</button>
+    </div>
+  } @else if (items().length) {
+    <div class="table-scroll">
+      <table class="inventory-table">
+        <thead>
+          <tr>
+            <th scope="col">VALOR</th>
+            <th scope="col">TIPO</th>
+            <th scope="col">PAÍS</th>
+            <th scope="col">MOTIVO</th>
+            <th scope="col">EXPIRA</th>
+            <th scope="col">ESTADO</th>
+            <th scope="col">ACCIONES</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of items(); track item.id) {
+            <tr>
+              <td data-label="Valor"><strong>{{ item.value }}</strong>@if (item.notes) { <small class="table-subtext">{{ item.notes }}</small> }</td>
+              <td data-label="Tipo">{{ item.kind === "cidr" ? "Rango CIDR" : "IP exacta" }}</td>
+              <td data-label="País">{{ item.country || "—" }}</td>
+              <td data-label="Motivo">{{ item.reason }}</td>
+              <td data-label="Expira">{{ item.expiresAt ? (item.expiresAt | date: "d MMM yyyy" : "" : "es-CO") : "Sin vencimiento" }}</td>
+              <td data-label="Estado">
+                <span class="security-tag" [class.security-tag--active]="item.status === 'active'" [class.security-tag--inactive]="item.status !== 'active'">
+                  {{ item.status === "active" ? "Activo" : "Inactivo" }}
+                </span>
+              </td>
+              <td data-label="Acciones">
+                <div class="security-table-actions">
+                  <button class="icon-button" type="button" [title]="item.status === 'active' ? 'Desactivar' : 'Activar'" [attr.aria-label]="item.status === 'active' ? 'Desactivar' : 'Activar'" (click)="toggleStatus(item)">
+                    <i class="pi" [class.pi-pause]="item.status === 'active'" [class.pi-play]="item.status !== 'active'"></i>
+                  </button>
+                  <button class="icon-button" type="button" title="Eliminar" aria-label="Eliminar" (click)="remove(item)"><i class="pi pi-trash"></i></button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pagination [page]="page()" [pageSize]="pageSize" [totalItems]="total()" (pageChange)="goToPage($event)" />
+  } @else {
+    <div class="empty-state">
+      <span class="empty-icon"><i class="pi pi-globe"></i></span>
+      <strong>Sin IPs bloqueadas</strong>
+      <p>Agrega una IP o rango CIDR para impedir nuevos registros.</p>
+    </div>
+  }
+</section>
+
+@if (dialogOpen()) {
+  <div class="security-dialog-backdrop" (click)="closeDialog()">
+    <section class="security-dialog" role="dialog" aria-modal="true" aria-labelledby="blocked-ip-title" (click)="$event.stopPropagation()">
+      <header class="security-dialog__heading">
+        <div>
+          <p class="eyebrow">NUEVO BLOQUEO</p>
+          <h2 id="blocked-ip-title">IP o rango CIDR</h2>
+          <p>Los bloqueos activos aplican solo a registros nuevos.</p>
+        </div>
+        <button class="icon-button" type="button" aria-label="Cerrar" (click)="closeDialog()"><i class="pi pi-times"></i></button>
+      </header>
+      <div class="security-dialog__body">
+        @if (dialogError()) { <p class="security-error" role="alert">{{ dialogError() }}</p> }
+        <div class="security-form">
+          <label class="security-field">
+            <span>Tipo</span>
+            <select [(ngModel)]="form.kind" name="blockedIpKind">
+              <option value="ip">IP exacta</option>
+              <option value="cidr">Rango CIDR</option>
+            </select>
+          </label>
+          <label class="security-field">
+            <span>Motivo</span>
+            <select [(ngModel)]="form.reason" name="blockedIpReason">
+              @for (reason of blockReasons; track reason.value) {
+                <option [value]="reason.value">{{ reason.label }}</option>
+              }
+            </select>
+          </label>
+          <label class="security-field security-field--wide">
+            <span>{{ form.kind === "cidr" ? "Rango CIDR" : "IP" }}</span>
+            <input [(ngModel)]="form.value" name="blockedIpValue" [placeholder]="form.kind === 'cidr' ? '190.85.0.0/24 o 2001:db8::/32' : '190.85.1.2 o 2001:db8::1'" maxlength="64" autocomplete="off" />
+            <small>Se admiten IPv4 e IPv6. El rango debe incluir el prefijo.</small>
+          </label>
+          <label class="security-field">
+            <span>País (opcional)</span>
+            <input [(ngModel)]="form.country" name="blockedIpCountry" maxlength="2" placeholder="CO" autocomplete="off" />
+          </label>
+          <label class="security-field">
+            <span>Expira (opcional)</span>
+            <input type="date" [(ngModel)]="form.expiresAt" name="blockedIpExpires" />
+          </label>
+          <label class="security-field security-field--wide">
+            <span>Notas</span>
+            <textarea [(ngModel)]="form.notes" name="blockedIpNotes" maxlength="500" placeholder="Contexto del bloqueo (opcional)"></textarea>
+          </label>
+        </div>
+        <div class="security-dialog__actions">
+          <button class="button button-secondary" type="button" (click)="closeDialog()" [disabled]="saving()">Cancelar</button>
+          <button class="button button-primary" type="button" (click)="save()" [disabled]="saving()">
+            <i class="pi" [class.pi-spin]="saving()" [class.pi-spinner]="saving()" [class.pi-plus]="!saving()"></i>
+            {{ saving() ? "Guardando…" : "Bloquear" }}
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+}

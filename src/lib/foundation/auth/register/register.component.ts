@@ -1,4 +1,4 @@
-import { Component, inject, signal } from "@angular/core";
+import { Component, ViewChild, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { Router, RouterLink } from "@angular/router";
 import { ButtonModule } from "primeng/button";
@@ -10,6 +10,7 @@ import { AuthStore } from "../../../core/store/auth.store";
 import { RoleHomeService } from "../../../core/guards/role-home";
 import { FOUNDATION_CONFIG } from "../../../config/foundation.config";
 import { SILENT_AUTH_CONTEXT } from "../../../core/http/http-context.tokens";
+import { TurnstileWidgetComponent } from "../../../shared/security/turnstile/turnstile-widget.component";
 
 @Component({
   selector: "app-register",
@@ -21,6 +22,7 @@ import { SILENT_AUTH_CONTEXT } from "../../../core/http/http-context.tokens";
     PasswordModule,
     MessageModule,
     RouterLink,
+    TurnstileWidgetComponent,
   ],
   templateUrl: "./register.component.html",
 })
@@ -30,17 +32,30 @@ export class RegisterComponent {
   private router = inject(Router);
   private store = inject(AuthStore);
   private roleHome = inject(RoleHomeService);
-  readonly product = inject(FOUNDATION_CONFIG).product;
+  private readonly config = inject(FOUNDATION_CONFIG);
+  readonly product = this.config.product;
+  readonly security = this.config.security;
+
+  @ViewChild(TurnstileWidgetComponent) turnstile?: TurnstileWidgetComponent;
 
   fullName = "";
   companyName = "";
   email = "";
   password = "";
+  turnstileToken = signal("");
   error = signal<string | null>(null);
   loading = signal(false);
 
+  get captchaRequired(): boolean {
+    return Boolean(this.security?.turnstileSiteKey);
+  }
+
   onSubmit(): void {
     this.error.set(null);
+    if (this.captchaRequired && !this.turnstileToken()) {
+      this.error.set("Completa la verificación de seguridad para continuar.");
+      return;
+    }
     this.loading.set(true);
     this.api
       .post<any>("/foundation/auth/users/register", {
@@ -48,6 +63,7 @@ export class RegisterComponent {
         companyName: this.companyName,
         email: this.email,
         password: this.password,
+        ...(this.captchaRequired ? { turnstileToken: this.turnstileToken() } : {}),
         ...(this.product.businessType
           ? { businessType: this.product.businessType }
           : {}),
@@ -76,6 +92,7 @@ export class RegisterComponent {
         },
         error: (error) => {
           this.loading.set(false);
+          this.turnstile?.reset();
           this.error.set(
             error.error?.message ??
               "No pudimos crear tu cuenta. Inténtalo de nuevo.",

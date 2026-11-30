@@ -43,6 +43,12 @@ export * from "./lib/foundation/platform/employees/superadmin-employees.componen
 export * from "./lib/foundation/platform/companies/superadmin-companies.component";
 export * from "./lib/foundation/platform/company-detail/superadmin-company-detail.component";
 export * from "./lib/foundation/platform/reports/feedback-inbox.component";
+export * from "./lib/foundation/platform/security/security.service";
+export * from "./lib/foundation/platform/security/superadmin-security.component";
+export * from "./lib/foundation/platform/security/summary/security-summary.component";
+export * from "./lib/foundation/platform/security/audit/security-audit.component";
+export * from "./lib/foundation/platform/security/blocked-emails/security-blocked-emails.component";
+export * from "./lib/foundation/platform/security/blocked-ips/security-blocked-ips.component";
 export * from "./lib/foundation/profile/profile.component";
 export * from "./lib/foundation/profile/profile.routes";
 export * from "./lib/foundation/profile/components/business-profile-section/business-profile-section.component";
@@ -64,3 +70,4 @@ export * from "./lib/shared/components/toast/toast.component";
 export * from "./lib/shared/utils/currency.util";
 export * from "./lib/shared/utils/time.util";
 export * from "./lib/shared/cancel-reasons";
+export * from "./lib/shared/security/turnstile/turnstile-widget.component";

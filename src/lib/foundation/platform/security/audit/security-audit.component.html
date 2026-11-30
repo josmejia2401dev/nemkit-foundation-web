@@ -1,0 +1,196 @@
+<div class="security-section-heading">
+  <div>
+    <p class="eyebrow">AUDITORÍA</p>
+    <h2>Intentos de registro</h2>
+    <p>IP, país, captcha y decisión de cada intento en toda la plataforma.</p>
+  </div>
+  <button class="button button-secondary" type="button" (click)="load()">
+    <i class="pi pi-refresh" aria-hidden="true"></i>
+    Actualizar
+  </button>
+</div>
+
+<section class="panel">
+  <div class="filter-bar">
+    <div class="filter-title">
+      <span class="panel-icon"><i class="pi pi-history" aria-hidden="true"></i></span>
+      <strong>Registros</strong>
+      <span class="filter-count">{{ total() }}</span>
+    </div>
+    <div class="feedback-filters">
+      <input [(ngModel)]="search" name="search" (keyup.enter)="applyFilters()" maxlength="100" placeholder="Buscar correo, IP o detalle" aria-label="Buscar registros" />
+      <select [(ngModel)]="decision" name="decision" (ngModelChange)="applyFilters()" aria-label="Filtrar por decisión">
+        <option value="">Todas las decisiones</option>
+        <option value="allowed">Permitidos</option>
+        <option value="rejected">Rechazados</option>
+      </select>
+      <select [(ngModel)]="reasonCode" name="reasonCode" (ngModelChange)="applyFilters()" aria-label="Filtrar por motivo">
+        <option value="">Todos los motivos</option>
+        @for (reason of reasonOptions; track reason.value) {
+          <option [value]="reason.value">{{ reason.label }}</option>
+        }
+      </select>
+      <input [(ngModel)]="country" name="country" (keyup.enter)="applyFilters()" maxlength="2" placeholder="País (CO)" aria-label="Filtrar por país" />
+      <input type="date" [(ngModel)]="from" name="from" (change)="applyFilters()" aria-label="Desde" />
+      <input type="date" [(ngModel)]="to" name="to" (change)="applyFilters()" aria-label="Hasta" />
+      <button class="button button-secondary button-small" type="button" (click)="applyFilters()"><i class="pi pi-search" aria-hidden="true"></i> Buscar</button>
+      <button class="button button-secondary button-small" type="button" (click)="clearFilters()"><i class="pi pi-filter-slash" aria-hidden="true"></i> Limpiar</button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-panel" role="status">
+      <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+      <span>Cargando auditoría…</span>
+    </div>
+  } @else if (error()) {
+    <div class="empty-state" role="alert">
+      <span class="empty-icon"><i class="pi pi-exclamation-circle" aria-hidden="true"></i></span>
+      <strong>No se pudo abrir la auditoría</strong>
+      <p>{{ error() }}</p>
+      <button class="button button-secondary" type="button" (click)="load()"><i class="pi pi-refresh"></i> Reintentar</button>
+    </div>
+  } @else if (items().length) {
+    <div class="table-scroll">
+      <table class="inventory-table">
+        <thead>
+          <tr>
+            <th scope="col">FECHA</th>
+            <th scope="col">CORREO</th>
+            <th scope="col">IP</th>
+            <th scope="col">PAÍS</th>
+            <th scope="col">CAPTCHA</th>
+            <th scope="col">DECISIÓN</th>
+            <th scope="col">MOTIVO</th>
+            <th scope="col">ACCIONES</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of items(); track item.id) {
+            <tr>
+              <td data-label="Fecha">{{ item.createdAt | date: "d MMM yyyy, HH:mm" : "" : "es-CO" }}</td>
+              <td data-label="Correo">
+                <strong>{{ item.email || "—" }}</strong>
+                @if (item.emailDomain) { <small class="table-subtext">{{ item.emailDomain }}</small> }
+              </td>
+              <td data-label="IP">{{ item.ip || "—" }}</td>
+              <td data-label="País">{{ item.country || "—" }}@if (item.countrySource) { <small class="table-subtext">{{ item.countrySource }}</small> }</td>
+              <td data-label="Captcha">
+                <span class="security-tag" [class.security-tag--active]="item.captchaSuccess" [class.security-tag--warning]="item.captchaRequired && !item.captchaSuccess" [class.security-tag--inactive]="!item.captchaRequired">
+                  {{ captchaLabel(item) }}
+                </span>
+              </td>
+              <td data-label="Decisión">
+                <span class="security-tag" [class.security-tag--allowed]="item.decision === 'allowed'" [class.security-tag--rejected]="item.decision !== 'allowed'">
+                  {{ decisionLabels[item.decision] }}
+                </span>
+              </td>
+              <td data-label="Motivo">{{ reasonLabel(item.reasonCode) }}</td>
+              <td data-label="Acciones">
+                <div class="security-table-actions">
+                  <button class="icon-button" type="button" title="Ver detalle" aria-label="Ver detalle" (click)="openDetail(item)"><i class="pi pi-eye"></i></button>
+                  <button class="icon-button" type="button" title="Bloquear" aria-label="Bloquear" (click)="openBlock(item)"><i class="pi pi-ban"></i></button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pagination [page]="page()" [pageSize]="pageSize" [totalItems]="total()" (pageChange)="goToPage($event)" />
+  } @else {
+    <div class="empty-state">
+      <span class="empty-icon"><i class="pi pi-history" aria-hidden="true"></i></span>
+      <strong>Sin intentos</strong>
+      <p>No hay registros que coincidan con los filtros.</p>
+    </div>
+  }
+</section>
+
+@if (selected(); as item) {
+  <div class="security-dialog-backdrop" (click)="closeDetail()">
+    <section class="security-dialog" role="dialog" aria-modal="true" aria-labelledby="audit-detail-title" (click)="$event.stopPropagation()">
+      <header class="security-dialog__heading">
+        <div>
+          <p class="eyebrow">INTENTO #{{ item.id }}</p>
+          <h2 id="audit-detail-title">{{ decisionLabels[item.decision] }}</h2>
+          <p>{{ item.email || "Sin correo" }}</p>
+        </div>
+        <button class="icon-button" type="button" aria-label="Cerrar" (click)="closeDetail()"><i class="pi pi-times"></i></button>
+      </header>
+      <div class="security-dialog__body">
+        <dl class="security-detail-list">
+          <div><dt>Fecha</dt><dd>{{ item.createdAt | date: "d MMM yyyy, HH:mm:ss" : "" : "es-CO" }}</dd></div>
+          <div><dt>Motivo</dt><dd>{{ reasonLabel(item.reasonCode) }} ({{ item.reasonCode }})</dd></div>
+          <div><dt>IP</dt><dd>{{ item.ip || "—" }}</dd></div>
+          <div><dt>Subred</dt><dd>{{ item.subnet || "—" }}</dd></div>
+          <div><dt>País</dt><dd>{{ item.country || "—" }}{{ item.countrySource ? " · " + item.countrySource : "" }}</dd></div>
+          <div><dt>Captcha</dt><dd>{{ captchaLabel(item) }}</dd></div>
+          <div><dt>Ruta</dt><dd>{{ item.requestPath || "—" }}</dd></div>
+          <div><dt>Request ID</dt><dd>{{ item.requestId || "—" }}</dd></div>
+          <div><dt>Usuario creado</dt><dd>{{ item.userId ?? "—" }}</dd></div>
+          <div><dt>Navegador</dt><dd>{{ item.userAgent || "—" }}</dd></div>
+          @if (item.reasonDetail) {
+            <div class="security-field--wide"><dt>Detalle</dt><dd>{{ item.reasonDetail }}</dd></div>
+          }
+        </dl>
+        <div class="security-dialog__actions">
+          <button class="button button-secondary" type="button" (click)="closeDetail()">Cerrar</button>
+          <button class="button button-primary" type="button" (click)="openBlock(item)"><i class="pi pi-ban"></i> Bloquear</button>
+        </div>
+      </div>
+    </section>
+  </div>
+}
+
+@if (blockTarget(); as target) {
+  <div class="security-dialog-backdrop" (click)="closeBlock()">
+    <section class="security-dialog" role="dialog" aria-modal="true" aria-labelledby="audit-block-title" (click)="$event.stopPropagation()">
+      <header class="security-dialog__heading">
+        <div>
+          <p class="eyebrow">NUEVO BLOQUEO</p>
+          <h2 id="audit-block-title">Bloquear acceso</h2>
+          <p>{{ target.email || target.ip || "Intento sin datos" }}</p>
+        </div>
+        <button class="icon-button" type="button" aria-label="Cerrar" (click)="closeBlock()"><i class="pi pi-times"></i></button>
+      </header>
+      <div class="security-dialog__body">
+        @if (blockError()) { <p class="security-error" role="alert">{{ blockError() }}</p> }
+        <div class="security-form">
+          <label class="security-field">
+            <span>Tipo de bloqueo</span>
+            <select [(ngModel)]="blockScope" name="blockScope">
+              <option value="email">Correo exacto</option>
+              <option value="domain">Dominio del correo</option>
+              <option value="ip">IP exacta</option>
+            </select>
+          </label>
+          <label class="security-field">
+            <span>Motivo</span>
+            <select [(ngModel)]="blockReason" name="blockReason">
+              @for (reason of blockReasons; track reason.value) {
+                <option [value]="reason.value">{{ reason.label }}</option>
+              }
+            </select>
+          </label>
+          <label class="security-field security-field--wide">
+            <span>Valor a bloquear</span>
+            <input [value]="blockValue(target)" readonly aria-readonly="true" />
+            <small>El valor se toma del intento auditado para evitar errores de digitación.</small>
+          </label>
+          <label class="security-field security-field--wide">
+            <span>Notas</span>
+            <textarea [(ngModel)]="blockNotes" name="blockNotes" maxlength="500" placeholder="Contexto del bloqueo (opcional)"></textarea>
+          </label>
+        </div>
+        <div class="security-dialog__actions">
+          <button class="button button-secondary" type="button" (click)="closeBlock()" [disabled]="savingBlock()">Cancelar</button>
+          <button class="button button-primary" type="button" (click)="submitBlock()" [disabled]="savingBlock()">
+            <i class="pi" [class.pi-spin]="savingBlock()" [class.pi-spinner]="savingBlock()" [class.pi-ban]="!savingBlock()"></i>
+            {{ savingBlock() ? "Bloqueando…" : "Bloquear" }}
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+}

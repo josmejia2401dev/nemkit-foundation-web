@@ -53,9 +53,21 @@ export interface FoundationRuntimeConfig {
   tokenRefreshThresholdMs: number;
 }
 
+/**
+ * Seguridad compartida del registro.
+ *
+ * `turnstileSiteKey` es la clave pública de Cloudflare Turnstile. Si está
+ * vacía, el widget no se renderiza y el backend decide si exige el captcha.
+ */
+export interface FoundationSecurityConfig {
+  turnstileSiteKey?: string;
+  turnstileAction?: string;
+}
+
 export interface FoundationConfig {
   product: FoundationProductPreset;
   runtime: FoundationRuntimeConfig;
+  security: FoundationSecurityConfig;
 }
 
 export type FoundationProductInput = { id: FoundationProductId } & Partial<
@@ -70,6 +82,7 @@ export type FoundationProductInput = { id: FoundationProductId } & Partial<
 export interface FoundationWebOptions {
   product: FoundationProductInput;
   runtime: FoundationRuntimeConfig;
+  security?: FoundationSecurityConfig;
 }
 
 export const FOUNDATION_CONFIG = new InjectionToken<FoundationConfig>(
@@ -264,6 +277,10 @@ export function provideFoundationWeb(
   const config: FoundationConfig = {
     product: mergeProduct(options.product),
     runtime: options.runtime,
+    security: {
+      turnstileSiteKey: options.security?.turnstileSiteKey?.trim() ?? "",
+      turnstileAction: options.security?.turnstileAction?.trim() || "register",
+    },
   };
 
   return makeEnvironmentProviders([

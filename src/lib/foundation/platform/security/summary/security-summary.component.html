@@ -1,0 +1,121 @@
+<div class="security-section-heading">
+  <div>
+    <p class="eyebrow">HOY</p>
+    <h2>Actividad de registro</h2>
+    <p>Intentos de creación de cuentas y bloqueos activos en toda la plataforma.</p>
+  </div>
+  <button class="button button-secondary" type="button" (click)="load()">
+    <i class="pi pi-refresh" aria-hidden="true"></i>
+    Actualizar
+  </button>
+</div>
+
+@if (loading()) {
+  <div class="loading-panel" role="status">
+    <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+    <span>Cargando resumen…</span>
+  </div>
+} @else if (error()) {
+  <div class="empty-state" role="alert">
+    <span class="empty-icon"><i class="pi pi-exclamation-circle" aria-hidden="true"></i></span>
+    <strong>No se pudo abrir el resumen</strong>
+    <p>{{ error() }}</p>
+    <button class="button button-secondary" type="button" (click)="load()">
+      <i class="pi pi-refresh" aria-hidden="true"></i> Reintentar
+    </button>
+  </div>
+} @else {
+  @if (summary(); as data) {
+  <section class="security-summary-grid" aria-label="Indicadores de seguridad">
+    <article class="security-stat">
+      <span class="security-stat-icon"><i class="pi pi-sign-in" aria-hidden="true"></i></span>
+      <strong>{{ data.today.total }}</strong>
+      <span>Intentos hoy</span>
+    </article>
+    <article class="security-stat security-stat--success">
+      <span class="security-stat-icon"><i class="pi pi-check-circle" aria-hidden="true"></i></span>
+      <strong>{{ data.today.allowed }}</strong>
+      <span>Registros permitidos</span>
+    </article>
+    <article class="security-stat security-stat--danger">
+      <span class="security-stat-icon"><i class="pi pi-ban" aria-hidden="true"></i></span>
+      <strong>{{ data.today.rejected }}</strong>
+      <span>Registros rechazados</span>
+    </article>
+    <article class="security-stat security-stat--warning">
+      <span class="security-stat-icon"><i class="pi pi-envelope" aria-hidden="true"></i></span>
+      <strong>{{ data.blockedEmails.active }}</strong>
+      <span>Correos/dominios bloqueados</span>
+    </article>
+    <article class="security-stat security-stat--warning">
+      <span class="security-stat-icon"><i class="pi pi-globe" aria-hidden="true"></i></span>
+      <strong>{{ data.blockedIps.active }}</strong>
+      <span>IPs/CIDR bloqueadas</span>
+    </article>
+  </section>
+
+  <div class="security-two-columns">
+    <section class="panel">
+      <div class="security-section-heading security-section-heading--compact">
+        <div>
+          <p class="eyebrow">MOTIVOS</p>
+          <h2>Rechazos de hoy</h2>
+        </div>
+      </div>
+      @if (data.topReasons.length) {
+        <div class="security-reason-list">
+          @for (reason of data.topReasons; track reason.code) {
+            <div class="security-reason">
+              <div class="security-reason-head">
+                <span>{{ reasonLabel(reason.code) }}</span>
+                <strong>{{ reason.count }}</strong>
+              </div>
+              <div class="security-reason-track">
+                <span [style.width.%]="share(reason.count)"></span>
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="empty-state empty-state--compact">
+          <span class="empty-icon"><i class="pi pi-check" aria-hidden="true"></i></span>
+          <strong>Sin rechazos hoy</strong>
+          <p>No hay intentos bloqueados en la jornada.</p>
+        </div>
+      }
+    </section>
+
+    <section class="panel">
+      <div class="security-section-heading security-section-heading--compact">
+        <div>
+          <p class="eyebrow">ÚLTIMOS</p>
+          <h2>Intentos recientes</h2>
+        </div>
+      </div>
+      @if (data.recent.length) {
+        <ul class="security-recent">
+          @for (item of data.recent; track item.id) {
+            <li>
+              <span class="security-decision" [class.security-decision--allowed]="item.decision === 'allowed'">
+                <i class="pi" [class.pi-check]="item.decision === 'allowed'" [class.pi-ban]="item.decision !== 'allowed'" aria-hidden="true"></i>
+                {{ decisionLabels[item.decision] }}
+              </span>
+              <div class="security-recent-copy">
+                <strong>{{ item.email || "Sin correo" }}</strong>
+                <small>{{ item.reasonCode }} · {{ item.ip || "IP desconocida" }} · {{ item.country || "—" }}</small>
+              </div>
+              <time>{{ item.createdAt | date: "HH:mm" : "" : "es-CO" }}</time>
+            </li>
+          }
+        </ul>
+      } @else {
+        <div class="empty-state empty-state--compact">
+          <span class="empty-icon"><i class="pi pi-inbox" aria-hidden="true"></i></span>
+          <strong>Sin actividad</strong>
+          <p>Los intentos aparecerán aquí apenas ocurran.</p>
+        </div>
+      }
+    </section>
+  </div>
+  }
+}

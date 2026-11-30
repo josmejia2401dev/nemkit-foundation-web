@@ -39,6 +39,10 @@ export const platformRoutes: Routes = [
         path: "feedback-inbox",
         loadComponent: () => import("./reports/feedback-inbox.component").then((m) => m.FeedbackInboxComponent),
       },
+      {
+        path: "security",
+        loadComponent: () => import("./security/superadmin-security.component").then((m) => m.SuperadminSecurityComponent),
+      },
       ...foundationProfileRoutes,
       ...foundationFeedbackRoutes,
     ],

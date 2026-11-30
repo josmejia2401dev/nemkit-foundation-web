@@ -23,5 +23,6 @@
 @import "./features/profile.css";
 @import "./features/feedback.css";
 @import "./features/order-cancel.css";
+@import "./features/security.css";
 
 @import "./print.css";
