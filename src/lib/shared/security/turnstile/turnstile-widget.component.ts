@@ -68,10 +68,11 @@ function loadTurnstile(): Promise<void> {
   template: `
     @if (siteKey) {
       <div class="turnstile-field">
-        <div #host class="turnstile-host"></div>
-        @if (scriptError) {
+        <div #host class="turnstile-host" [class.turnstile-host--hidden]="!!errorCode"></div>
+        @if (errorCode) {
           <p class="turnstile-error" role="alert">
-            No pudimos cargar la verificación de seguridad. Recarga la página.
+            No pudimos cargar la verificación de seguridad ({{ errorCode }}).
+            <button type="button" class="turnstile-retry" (click)="retry()">Reintentar</button>
           </p>
         }
       </div>
@@ -88,11 +89,24 @@ function loadTurnstile(): Promise<void> {
       .turnstile-host {
         min-height: 65px;
       }
+      .turnstile-host--hidden {
+        display: none;
+      }
       .turnstile-error {
         margin: 0;
         color: #f08a7e;
         font-size: 11px;
         line-height: 1.5;
+      }
+      .turnstile-retry {
+        margin-left: 4px;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        text-decoration: underline;
+        cursor: pointer;
       }
     `,
   ],
@@ -106,19 +120,14 @@ export class TurnstileWidgetComponent implements AfterViewInit, OnDestroy {
   @Output() tokenChange = new EventEmitter<string>();
   @Output() failed = new EventEmitter<string>();
 
-  @ViewChild("host", { static: true }) host?: ElementRef<HTMLDivElement>;
+  @ViewChild("host") host?: ElementRef<HTMLDivElement>;
 
-  scriptError = false;
+  errorCode = "";
   private widgetId: string | null = null;
 
   ngAfterViewInit(): void {
     if (!this.siteKey) return;
-    loadTurnstile()
-      .then(() => this.render())
-      .catch(() => {
-        this.scriptError = true;
-        this.failed.emit("turnstile-script-failed");
-      });
+    this.mount(0);
   }
 
   ngOnDestroy(): void {
@@ -133,8 +142,39 @@ export class TurnstileWidgetComponent implements AfterViewInit, OnDestroy {
     }
   }
 
+  /** Reintenta el montaje tras un fallo de red o del propio widget. */
+  retry(): void {
+    this.errorCode = "";
+    this.removeWidget();
+    this.mount(0);
+  }
+
+  /**
+   * Monta el widget. `#host` vive dentro de `@if (siteKey)`, así que puede
+   * tardar un frame en existir: se reintenta antes de declarar el fallo.
+   */
+  private mount(attempt: number): void {
+    if (!this.siteKey) return;
+    loadTurnstile()
+      .then(() => {
+        if (!this.host?.nativeElement) {
+          if (attempt < 3) {
+            requestAnimationFrame(() => this.mount(attempt + 1));
+            return;
+          }
+          this.fail("widget-host-missing");
+          return;
+        }
+        this.render();
+      })
+      .catch(() => this.fail("script-load-failed"));
+  }
+
   private render(): void {
-    if (!window.turnstile || !this.host?.nativeElement) return;
+    if (!window.turnstile || !this.host?.nativeElement) {
+      this.fail("widget-unavailable");
+      return;
+    }
     this.removeWidget();
     try {
       this.widgetId = window.turnstile.render(this.host.nativeElement, {
@@ -143,17 +183,23 @@ export class TurnstileWidgetComponent implements AfterViewInit, OnDestroy {
         theme: this.theme,
         language: this.language,
         callback: (token: string) => this.tokenChange.emit(token),
-        "expired-callback": () => this.tokenChange.emit(""),
-        "timeout-callback": () => this.tokenChange.emit(""),
-        "error-callback": (error: string) => {
+        "expired-callback": () => {
           this.tokenChange.emit("");
-          this.failed.emit(String(error ?? "turnstile-error"));
+          this.fail("expired");
         },
+        "timeout-callback": () => this.fail("timeout"),
+        "error-callback": (error: string) => this.fail(String(error ?? "turnstile-error")),
       });
     } catch (error) {
-      this.scriptError = true;
-      this.failed.emit(String((error as Error)?.message ?? error));
+      this.fail(String((error as Error)?.message ?? error));
     }
+  }
+
+  /** Deja el widget en estado de error visible en vez de fallar en silencio. */
+  private fail(code: string): void {
+    this.tokenChange.emit("");
+    this.errorCode = code;
+    this.failed.emit(code);
   }
 
   private removeWidget(): void {

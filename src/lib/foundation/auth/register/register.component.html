@@ -115,6 +115,11 @@
             [action]="security.turnstileAction || 'register'"
             (tokenChange)="turnstileToken.set($event)"
           />
+          @if (!turnstileToken()) {
+            <p class="auth-captcha-hint">
+              Completa la verificación de seguridad para habilitar el registro.
+            </p>
+          }
         }
         <p-button
           type="submit"

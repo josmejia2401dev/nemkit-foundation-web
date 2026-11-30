@@ -48,6 +48,7 @@
 .auth-legal { position: absolute; bottom: 28px; color: #A6B3AB; font-size: 8px; }
 .auth-mobile-brand { display: none; }
 .auth-message { display: block; width: 100%; margin-bottom: 13px; }
+.auth-captcha-hint { margin: -4px 0 10px; color: var(--deploy-text-muted, #7f8c8d); font-size: 10px; line-height: 1.5; }
 
 .verify-note { display: flex; gap: 10px; margin: 0 0 18px; padding: 12px 13px; border: 1px solid rgba(224, 177, 95, .22); border-radius: 10px; background: rgba(224, 177, 95, .06); }
 .verify-note i { margin-top: 2px; color: #E0B15F; font-size: 13px; }
