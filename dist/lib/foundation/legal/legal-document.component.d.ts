@@ -1,9 +1,9 @@
 import { LegalDocument, formatLegalDate } from "./legal.service";
 import * as i0 from "@angular/core";
 /**
- * Página pública que renderiza un documento legal desde la API. La fuente de
- * verdad está en `nemkit`, así la versión que se muestra es la que el backend
- * exige aceptar y no puede desincronizarse del registro.
+ * Página pública que renderiza un documento legal empaquetado con el frontend.
+ * No consulta al backend: el contenido y su versión viajan en `legal.content.ts`
+ * y deben coincidir con `LEGAL_VERSION` del backend para el registro.
  */
 export declare class LegalDocumentComponent {
     private route;

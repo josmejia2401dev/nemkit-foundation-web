@@ -27,8 +27,9 @@ export declare class RegisterComponent implements OnInit {
     marketingConsent: boolean;
     ngOnInit(): void;
     /**
-     * Si la consulta falla no se bloquea el registro: el backend registra la
-     * versión vigente y el usuario igualmente vio los enlaces a los documentos.
+     * Las versiones salen del contenido legal empaquetado con el frontend; no se
+     * consulta al backend para mostrarlo. Se envían en el registro para que el
+     * backend rechace (409) una aceptación de una versión vieja.
      */
     private loadLegalVersions;
     get captchaRequired(): boolean;

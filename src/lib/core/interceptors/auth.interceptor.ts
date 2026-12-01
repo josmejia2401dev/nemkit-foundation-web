@@ -30,7 +30,8 @@ const PUBLIC_PATHS = [
   "/foundation/auth/employees/login",
   "/foundation/auth/employees/refresh",
   "/foundation/auth/employees/forgot-password",
-  // Documentos legales: se muestran en login, registro y páginas públicas.
+  // El contenido legal viaja en el frontend; el endpoint sigue público para
+  // clientes API y no debe expulsar a /login si alguien lo consulta.
   "/foundation/legal/documents",
 ];
 

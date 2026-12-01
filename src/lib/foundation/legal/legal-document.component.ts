@@ -8,9 +8,9 @@ import {
 } from "./legal.service";
 
 /**
- * Página pública que renderiza un documento legal desde la API. La fuente de
- * verdad está en `nemkit`, así la versión que se muestra es la que el backend
- * exige aceptar y no puede desincronizarse del registro.
+ * Página pública que renderiza un documento legal empaquetado con el frontend.
+ * No consulta al backend: el contenido y su versión viajan en `legal.content.ts`
+ * y deben coincidir con `LEGAL_VERSION` del backend para el registro.
  */
 @Component({
   selector: "app-legal-document",
@@ -42,9 +42,7 @@ export class LegalDocumentComponent {
         this.loading.set(false);
       },
       error: () => {
-        this.error.set(
-          "No pudimos cargar el documento. Revisa tu conexión e inténtalo de nuevo.",
-        );
+        this.error.set("No encontramos el documento solicitado.");
         this.loading.set(false);
       },
     });
