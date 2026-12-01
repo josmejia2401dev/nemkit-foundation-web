@@ -37,6 +37,7 @@ export interface LegalDocumentsResponse {
 export interface LegalConsent {
     userId: number;
     acceptedTerms: boolean;
+    acceptedPrivacy: boolean;
     acceptedAt: string | null;
     termsVersion: string | null;
     privacyVersion: string | null;

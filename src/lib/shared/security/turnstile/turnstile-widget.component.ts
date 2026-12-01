@@ -11,6 +11,7 @@ import {
 
 interface TurnstileApi {
   render(element: HTMLElement, options: Record<string, unknown>): string;
+  execute(widgetId?: string): Promise<string> | void;
   reset(widgetId?: string): void;
   remove(widgetId?: string): void;
 }
@@ -61,13 +62,18 @@ function loadTurnstile(): Promise<void> {
  *
  * `tokenChange` emite el token cuando el reto se resuelve y una cadena vacía
  * cuando expira o se reinicia. El consumidor decide cómo enviarlo al backend.
+ *
+ * Con `execution="execute"` el widget no resuelve el reto al montarse: espera a
+ * que el consumidor llame a `execute()`. Así entrar a una página no consume
+ * verificaciones ni muestra desafíos; solo se ejecuta cuando hay intención real
+ * (por ejemplo, al enviar el registro).
  */
 @Component({
   selector: "app-turnstile",
   standalone: true,
   template: `
     @if (siteKey) {
-      <div class="turnstile-field">
+      <div class="turnstile-field" [class.turnstile-field--inline]="execution === 'execute'">
         <div #host class="turnstile-host" [class.turnstile-host--hidden]="!!errorCode"></div>
         @if (errorCode) {
           <p class="turnstile-error" role="alert">
@@ -88,6 +94,12 @@ function loadTurnstile(): Promise<void> {
       }
       .turnstile-host {
         min-height: 65px;
+      }
+      .turnstile-field--inline {
+        min-height: 0;
+      }
+      .turnstile-field--inline .turnstile-host {
+        min-height: 0;
       }
       .turnstile-host--hidden {
         display: none;
@@ -116,6 +128,8 @@ export class TurnstileWidgetComponent implements AfterViewInit, OnDestroy {
   @Input() action = "register";
   @Input() theme: "dark" | "light" | "auto" = "dark";
   @Input() language = "es";
+  /** `execute` difiere el reto hasta que el consumidor llame a `execute()`. */
+  @Input() execution: "render" | "execute" = "render";
 
   @Output() tokenChange = new EventEmitter<string>();
   @Output() failed = new EventEmitter<string>();
@@ -124,6 +138,11 @@ export class TurnstileWidgetComponent implements AfterViewInit, OnDestroy {
 
   errorCode = "";
   private widgetId: string | null = null;
+  private token = "";
+  private pendingExecute: {
+    resolve: (token: string) => void;
+    reject: (error: Error) => void;
+  } | null = null;
 
   ngAfterViewInit(): void {
     if (!this.siteKey) return;
@@ -136,10 +155,59 @@ export class TurnstileWidgetComponent implements AfterViewInit, OnDestroy {
 
   /** Reinicia el reto para que el usuario pueda resolverlo de nuevo. */
   reset(): void {
+    this.token = "";
+    this.settleExecute("");
     this.tokenChange.emit("");
     if (this.widgetId && window.turnstile) {
       window.turnstile.reset(this.widgetId);
     }
+  }
+
+  /**
+   * Resuelve el reto y devuelve el token. Solo se usa con
+   * `execution="execute"`; es idempotente si ya hay un token vigente.
+   */
+  execute(): Promise<string> {
+    if (!this.siteKey) return Promise.resolve("");
+    if (this.token) return Promise.resolve(this.token);
+    if (!this.widgetId || !window.turnstile) {
+      return Promise.reject(new Error("widget-unavailable"));
+    }
+
+    return new Promise<string>((resolve, reject) => {
+      this.pendingExecute = { resolve, reject };
+      try {
+        const result = window.turnstile!.execute(this.widgetId!) as unknown;
+        // La API nueva devuelve una promesa; la antigua resuelve por callback.
+        if (result && typeof (result as Promise<string>).then === "function") {
+          (result as Promise<string>).then(
+            (token) => this.settleExecute(token),
+            (error) =>
+              this.settleExecute(
+                "",
+                error instanceof Error ? error : new Error(String(error)),
+              ),
+          );
+        }
+      } catch (error) {
+        this.settleExecute(
+          "",
+          error instanceof Error ? error : new Error(String(error)),
+        );
+      }
+    });
+  }
+
+  /** Cierra la ejecución pendiente (token, reinicio o error). */
+  private settleExecute(token: string, error?: Error): void {
+    const pending = this.pendingExecute;
+    if (!pending) return;
+    this.pendingExecute = null;
+    if (error || !token) {
+      pending.reject(error ?? new Error("turnstile-token-missing"));
+      return;
+    }
+    pending.resolve(token);
   }
 
   /** Reintenta el montaje tras un fallo de red o del propio widget. */
@@ -182,8 +250,15 @@ export class TurnstileWidgetComponent implements AfterViewInit, OnDestroy {
         action: this.action,
         theme: this.theme,
         language: this.language,
-        callback: (token: string) => this.tokenChange.emit(token),
+        execution: this.execution,
+        appearance: this.execution === "execute" ? "interaction-only" : "always",
+        callback: (token: string) => {
+          this.token = token;
+          this.settleExecute(token);
+          this.tokenChange.emit(token);
+        },
         "expired-callback": () => {
+          this.token = "";
           this.tokenChange.emit("");
           this.fail("expired");
         },
@@ -197,12 +272,15 @@ export class TurnstileWidgetComponent implements AfterViewInit, OnDestroy {
 
   /** Deja el widget en estado de error visible en vez de fallar en silencio. */
   private fail(code: string): void {
+    this.token = "";
+    this.settleExecute("", new Error(code));
     this.tokenChange.emit("");
     this.errorCode = code;
     this.failed.emit(code);
   }
 
   private removeWidget(): void {
+    this.settleExecute("", new Error("widget-removed"));
     if (this.widgetId && window.turnstile) {
       try {
         window.turnstile.remove(this.widgetId);

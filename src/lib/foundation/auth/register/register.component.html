@@ -53,7 +53,7 @@
       @if (error()) {
         <p-message severity="error" [text]="error()!" class="auth-message" />
       }
-      <form (ngSubmit)="onSubmit()" class="auth-form">
+      <form #registerForm="ngForm" (ngSubmit)="onSubmit(registerForm)" class="auth-form">
         <label class="field-label" for="fullName">Nombre completo</label>
         <span class="input-wrap"
           ><i class="pi pi-user"></i
@@ -110,16 +110,14 @@
           minlength="6"
         />
         @if (security.turnstileSiteKey) {
+          <!-- El reto de Turnstile se ejecuta al enviar el formulario, no al
+               entrar a la página: solo se consume cuando hay intención real. -->
           <app-turnstile
+            execution="execute"
             [siteKey]="security.turnstileSiteKey"
             [action]="security.turnstileAction || 'register'"
             (tokenChange)="turnstileToken.set($event)"
           />
-          @if (!turnstileToken()) {
-            <p class="auth-captcha-hint">
-              Completa la verificación de seguridad para habilitar el registro.
-            </p>
-          }
         }
         <div class="auth-consent">
           <label class="auth-consent-row">
@@ -167,7 +165,7 @@
           icon="pi pi-arrow-right"
           iconPos="right"
           [loading]="loading()"
-          [disabled]="captchaRequired && !turnstileToken()"
+          [disabled]="loading()"
           styleClass="auth-submit"
         />
       </form>

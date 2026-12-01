@@ -1,4 +1,5 @@
 import { OnInit } from "@angular/core";
+import { NgForm } from "@angular/forms";
 import { TurnstileWidgetComponent } from "../../../shared/security/turnstile/turnstile-widget.component";
 import { LegalVersions } from "../../legal/legal.service";
 import * as i0 from "@angular/core";
@@ -31,7 +32,13 @@ export declare class RegisterComponent implements OnInit {
      */
     private loadLegalVersions;
     get captchaRequired(): boolean;
-    onSubmit(): void;
+    onSubmit(form: NgForm): Promise<void>;
+    /**
+     * Obtiene el token de Turnstile. En modo `execute` el widget no resuelve el
+     * reto al montarse: se lanza aquí, cuando el usuario ya envió el formulario.
+     * Si el reto falla o se cancela se devuelve vacío y el registro se detiene.
+     */
+    private resolveTurnstileToken;
     static ɵfac: i0.ɵɵFactoryDeclaration<RegisterComponent, never>;
     static ɵcmp: i0.ɵɵComponentDeclaration<RegisterComponent, "app-register", never, {}, {}, never, never, true, never>;
 }

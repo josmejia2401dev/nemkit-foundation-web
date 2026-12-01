@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild, inject, signal } from "@angular/core";
-import { FormsModule } from "@angular/forms";
+import { FormsModule, NgForm } from "@angular/forms";
 import { Router, RouterLink } from "@angular/router";
 import { ButtonModule } from "primeng/button";
 import { InputTextModule } from "primeng/inputtext";
@@ -72,7 +72,7 @@ export class RegisterComponent implements OnInit {
     return Boolean(this.security?.turnstileSiteKey);
   }
 
-  onSubmit(): void {
+  async onSubmit(form: NgForm): Promise<void> {
     this.error.set(null);
     if (!this.acceptedTerms) {
       this.error.set(
@@ -80,11 +80,27 @@ export class RegisterComponent implements OnInit {
       );
       return;
     }
-    if (this.captchaRequired && !this.turnstileToken()) {
-      this.error.set("Completa la verificación de seguridad para continuar.");
+    // No se consume la verificación si faltan datos: el reto solo corre con un
+    // formulario válido y la intención explícita de registrarse.
+    if (form.invalid) {
+      form.control.markAllAsTouched();
+      this.error.set(
+        "Revisa los datos: hay campos obligatorios incompletos o con formato inválido.",
+      );
       return;
     }
+
     this.loading.set(true);
+
+    const turnstileToken = await this.resolveTurnstileToken();
+    if (this.captchaRequired && !turnstileToken) {
+      this.loading.set(false);
+      this.error.set(
+        "No pudimos completar la verificación de seguridad. Inténtalo de nuevo.",
+      );
+      return;
+    }
+
     const legal = this.legalVersions();
     this.api
       .post<any>("/foundation/auth/users/register", {
@@ -97,7 +113,7 @@ export class RegisterComponent implements OnInit {
         ...(legal
           ? { termsVersion: legal.termsVersion, privacyVersion: legal.privacyVersion }
           : {}),
-        ...(this.captchaRequired ? { turnstileToken: this.turnstileToken() } : {}),
+        ...(turnstileToken ? { turnstileToken } : {}),
         ...(this.product.businessType
           ? { businessType: this.product.businessType }
           : {}),
@@ -136,5 +152,23 @@ export class RegisterComponent implements OnInit {
           );
         },
       });
+  }
+
+  /**
+   * Obtiene el token de Turnstile. En modo `execute` el widget no resuelve el
+   * reto al montarse: se lanza aquí, cuando el usuario ya envió el formulario.
+   * Si el reto falla o se cancela se devuelve vacío y el registro se detiene.
+   */
+  private async resolveTurnstileToken(): Promise<string> {
+    if (!this.captchaRequired) return "";
+    const current = this.turnstileToken();
+    if (current) return current;
+    try {
+      const token = (await this.turnstile?.execute()) ?? "";
+      this.turnstileToken.set(token);
+      return token;
+    } catch {
+      return "";
+    }
   }
 }

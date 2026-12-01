@@ -2,6 +2,7 @@ import { AfterViewInit, ElementRef, EventEmitter, OnDestroy } from "@angular/cor
 import * as i0 from "@angular/core";
 interface TurnstileApi {
     render(element: HTMLElement, options: Record<string, unknown>): string;
+    execute(widgetId?: string): Promise<string> | void;
     reset(widgetId?: string): void;
     remove(widgetId?: string): void;
 }
@@ -15,21 +16,37 @@ declare global {
  *
  * `tokenChange` emite el token cuando el reto se resuelve y una cadena vacía
  * cuando expira o se reinicia. El consumidor decide cómo enviarlo al backend.
+ *
+ * Con `execution="execute"` el widget no resuelve el reto al montarse: espera a
+ * que el consumidor llame a `execute()`. Así entrar a una página no consume
+ * verificaciones ni muestra desafíos; solo se ejecuta cuando hay intención real
+ * (por ejemplo, al enviar el registro).
  */
 export declare class TurnstileWidgetComponent implements AfterViewInit, OnDestroy {
     siteKey: string;
     action: string;
     theme: "dark" | "light" | "auto";
     language: string;
+    /** `execute` difiere el reto hasta que el consumidor llame a `execute()`. */
+    execution: "render" | "execute";
     tokenChange: EventEmitter<string>;
     failed: EventEmitter<string>;
     host?: ElementRef<HTMLDivElement>;
     errorCode: string;
     private widgetId;
+    private token;
+    private pendingExecute;
     ngAfterViewInit(): void;
     ngOnDestroy(): void;
     /** Reinicia el reto para que el usuario pueda resolverlo de nuevo. */
     reset(): void;
+    /**
+     * Resuelve el reto y devuelve el token. Solo se usa con
+     * `execution="execute"`; es idempotente si ya hay un token vigente.
+     */
+    execute(): Promise<string>;
+    /** Cierra la ejecución pendiente (token, reinicio o error). */
+    private settleExecute;
     /** Reintenta el montaje tras un fallo de red o del propio widget. */
     retry(): void;
     /**
@@ -42,6 +59,6 @@ export declare class TurnstileWidgetComponent implements AfterViewInit, OnDestro
     private fail;
     private removeWidget;
     static ɵfac: i0.ɵɵFactoryDeclaration<TurnstileWidgetComponent, never>;
-    static ɵcmp: i0.ɵɵComponentDeclaration<TurnstileWidgetComponent, "app-turnstile", never, { "siteKey": { "alias": "siteKey"; "required": false; }; "action": { "alias": "action"; "required": false; }; "theme": { "alias": "theme"; "required": false; }; "language": { "alias": "language"; "required": false; }; }, { "tokenChange": "tokenChange"; "failed": "failed"; }, never, never, true, never>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<TurnstileWidgetComponent, "app-turnstile", never, { "siteKey": { "alias": "siteKey"; "required": false; }; "action": { "alias": "action"; "required": false; }; "theme": { "alias": "theme"; "required": false; }; "language": { "alias": "language"; "required": false; }; "execution": { "alias": "execution"; "required": false; }; }, { "tokenChange": "tokenChange"; "failed": "failed"; }, never, never, true, never>;
 }
 export {};
