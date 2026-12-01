@@ -121,6 +121,46 @@
             </p>
           }
         }
+        <div class="auth-consent">
+          <label class="auth-consent-row">
+            <input
+              type="checkbox"
+              [(ngModel)]="acceptedTerms"
+              name="acceptedTerms"
+              class="auth-consent-input"
+            />
+            <span class="auth-consent-text">
+              He leído y acepto los
+              <a routerLink="/legal/terminos" target="_blank" rel="noopener"
+                >Términos y Condiciones</a
+              >
+              y la
+              <a routerLink="/legal/privacidad" target="_blank" rel="noopener"
+                >Política de Tratamiento de Datos Personales</a
+              >
+              de NemKit.
+            </span>
+          </label>
+          <label class="auth-consent-row">
+            <input
+              type="checkbox"
+              [(ngModel)]="marketingConsent"
+              name="marketingConsent"
+              class="auth-consent-input"
+            />
+            <span class="auth-consent-text">
+              Autorizo recibir promociones, novedades y comunicaciones
+              comerciales de NemKit. <em>Opcional</em>
+            </span>
+          </label>
+          @if (legalVersions(); as legal) {
+            <p class="auth-consent-version">
+              Versión vigente: {{ legal.updatedAt }}. NemKit puede modificar
+              estos documentos en cualquier momento; la versión publicada es la
+              que aplica.
+            </p>
+          }
+        </div>
         <p-button
           type="submit"
           [label]="product.copy.register.cta"

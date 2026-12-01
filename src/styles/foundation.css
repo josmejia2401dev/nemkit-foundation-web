@@ -24,5 +24,6 @@
 @import "./features/feedback.css";
 @import "./features/order-cancel.css";
 @import "./features/security.css";
+@import "./features/legal.css";
 
 @import "./print.css";

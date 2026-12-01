@@ -1,0 +1,91 @@
+<section class="panel legal-consent-card">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">PRIVACIDAD</p>
+      <h3>Términos y datos personales</h3>
+      <p>
+        Revisa la versión de los documentos que aceptaste y administra tus
+        comunicaciones comerciales.
+      </p>
+    </div>
+    <span class="section-mark section-mark--gold">
+      <i class="pi pi-verified"></i>
+    </span>
+  </div>
+
+  @if (loading()) {
+    <p class="legal-consent-state">
+      <i class="pi pi-spin pi-spinner"></i> Cargando tus autorizaciones…
+    </p>
+  } @else if (error()) {
+    <p class="legal-consent-state legal-consent-state--error" role="alert">
+      <i class="pi pi-exclamation-circle"></i> {{ error() }}
+      <button type="button" class="text-button" (click)="load()">Reintentar</button>
+    </p>
+  } @else {
+    @if (consent(); as current) {
+    <div class="legal-consent-versions">
+      <span>
+        Términos y Condiciones
+        <strong>{{ current.termsVersion ?? "—" }}</strong>
+      </span>
+      <span>
+        Política de datos
+        <strong>{{ current.privacyVersion ?? "—" }}</strong>
+      </span>
+      <span>
+        Aceptados el
+        <strong>{{
+          current.acceptedAt ? (current.acceptedAt | date: "d MMM y, HH:mm") : "—"
+        }}</strong>
+      </span>
+    </div>
+
+    @if (current.needsAcceptance) {
+      <p class="legal-consent-version-warning">
+        <i class="pi pi-info-circle"></i>
+        Publicamos una versión nueva de los documentos legales. Revisa la
+        versión vigente desde los enlaces de abajo.
+      </p>
+    }
+
+    <label class="legal-consent-toggle">
+      <input
+        type="checkbox"
+        [(ngModel)]="marketingConsent"
+        name="marketingConsent"
+        class="legal-consent-input"
+      />
+      <span>
+        <strong>Comunicaciones comerciales (opcional)</strong>
+        <small>
+          Autorizo recibir promociones, novedades y comunicaciones comerciales de
+          NemKit. Puedo revocarlo en cualquier momento sin afectar mi cuenta.
+        </small>
+      </span>
+    </label>
+
+    <div class="legal-consent-footer">
+      <div class="legal-consent-links">
+        <a routerLink="/legal/terminos">
+          Leer términos <i class="pi pi-arrow-up-right"></i>
+        </a>
+        <a routerLink="/legal/privacidad">
+          Leer política de datos <i class="pi pi-arrow-up-right"></i>
+        </a>
+      </div>
+      <button
+        type="button"
+        class="button button-primary"
+        [disabled]="saving() || !dirty"
+        (click)="save()"
+      >
+        <i
+          [class]="saving() ? 'pi pi-spin pi-spinner' : 'pi pi-check'"
+        ></i>
+        {{ saving() ? "Guardando…" : "Guardar autorización" }}
+      </button>
+    </div>
+    }
+  }
+</section>

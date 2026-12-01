@@ -7,6 +7,7 @@ import { NotificationService } from "../../core/services/notification.service";
 import { LimitStatus, LimitUsage, LimitsService, PlanCatalogEntry } from "../../core/services/limits.service";
 import { AuthStore } from "../../core/store/auth.store";
 import { BusinessProfileChanges, BusinessProfileSectionComponent } from "./components/business-profile-section/business-profile-section.component";
+import { LegalConsentCardComponent } from "../legal/legal-consent-card.component";
 
 interface UserProfile {
   id: number;
@@ -32,7 +33,7 @@ type UserProfileResponse = Omit<UserProfile, "security"> & {
 @Component({
   selector: "app-profile",
   standalone: true,
-  imports: [CommonModule, FormsModule, BusinessProfileSectionComponent],
+  imports: [CommonModule, FormsModule, BusinessProfileSectionComponent, LegalConsentCardComponent],
   templateUrl: "./profile.component.html",
 })
 export class ProfileComponent implements OnInit {
