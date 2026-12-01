@@ -21,7 +21,8 @@
   "scripts": {
     "build": "ng build",
     "build:watch": "ng build --watch --configuration development",
-    "prepare": "node scripts/prepare.cjs"
+    "prepare": "node scripts/prepare.cjs",
+    "sync-legal": "node scripts/sync-legal.mjs"
   },
   "peerDependencies": {
     "@angular/common": "^19.2.0",

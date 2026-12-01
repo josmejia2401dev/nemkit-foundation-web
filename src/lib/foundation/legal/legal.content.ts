@@ -3,12 +3,13 @@ import type { LegalDocument, LegalVersions } from "./legal.types";
 /**
  * Textos legales de NemKit, empaquetados con el frontend.
  *
- * ARCHIVO GENERADO desde `nemkit/src/modules/foundation/legal/legal.content.js`.
+ * ARCHIVO GENERADO por scripts/sync-legal.mjs desde
+ * `nemkit/src/modules/foundation/legal/legal.content.js`. No editar a mano.
+ *
  * No se consulta al backend para mostrarlos: la copia vive aquí para que el
- * registro y las páginas legales funcionen sin red y sin exponer el contenido
- * a un despliegue de API pendiente. Al cambiar el texto se actualiza
- * `LEGAL_VERSION` en el backend y se regenera este archivo; la versión
- * enviada en el registro debe coincidir con la que exige el backend.
+ * registro y las páginas legales funcionen sin red. Al cambiar el texto se
+ * actualiza `LEGAL_VERSION` en el backend y se regenera este archivo; la
+ * versión enviada en el registro debe coincidir con la que exige el backend.
  */
 
 export const LEGAL_UPDATED_AT = "2026-11-27";
@@ -56,7 +57,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
         "bullets": [
           "Suministrar información veraz, completa y actualizada, y mantenerla al día.",
           "Custodiar la contraseña y los códigos de verificación de acceso.",
-          "Notificar de inmediato a contacto@nemkit.com cualquier uso no autorizado o sospecha de compromiso de la cuenta.",
+          "Notificar de inmediato a nemkit.local@gmail.com cualquier uso no autorizado o sospecha de compromiso de la cuenta.",
           "No crear cuentas múltiples para eludir límites, sanciones o controles de seguridad.",
           "Atender las verificaciones razonables que NemKit solicite para proteger la cuenta."
         ]
@@ -205,7 +206,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
         "id": "contacto",
         "title": "16. Contacto",
         "paragraphs": [
-          "Para consultas relacionadas con estos Términos y Condiciones puedes escribir a contacto@nemkit.com o usar el canal de contacto oficial que NemKit disponga en cada momento."
+          "Para consultas relacionadas con estos Términos y Condiciones puedes escribir a nemkit.local@gmail.com o usar el canal de contacto oficial que NemKit disponga en cada momento."
         ]
       }
     ]
@@ -233,7 +234,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
         "title": "2. Responsable del tratamiento",
         "paragraphs": [
           "NemKit actúa como responsable del tratamiento de los datos personales suministrados por los usuarios dentro de la plataforma.",
-          "Las solicitudes relacionadas con protección de datos podrán realizarse a través de contacto@nemkit.com, que es el canal oficial de atención para consultas, reclamos y ejercicio de derechos."
+          "Las solicitudes relacionadas con protección de datos podrán realizarse a través de nemkit.local@gmail.com, que es el canal oficial de atención para consultas, reclamos y ejercicio de derechos."
         ]
       },
       {
@@ -372,7 +373,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
           "Acceder de forma gratuita a sus datos personales."
         ],
         "paragraphsAfter": [
-          "Para ejercer estos derechos puedes escribir a contacto@nemkit.com indicando tu nombre, documento de identificación, la solicitud concreta y los datos que permitan atenderla. Las consultas se atienden dentro de los quince (15) días hábiles siguientes y los reclamos dentro de los quince (15) días hábiles siguientes, con posibilidad de prórroga de ocho (8) días hábiles cuando la ley lo permita.",
+          "Para ejercer estos derechos puedes escribir a nemkit.local@gmail.com indicando tu nombre, documento de identificación, la solicitud concreta y los datos que permitan atenderla. Las consultas se atienden dentro de los quince (15) días hábiles siguientes y los reclamos dentro de los quince (15) días hábiles siguientes, con posibilidad de prórroga de ocho (8) días hábiles cuando la ley lo permita.",
           "Si la solicitud se presenta de forma incompleta, se pedirá su subsanación dentro de los cinco (5) días siguientes. El titular también puede acudir a la SIC una vez agotado el trámite de consulta o reclamo ante NemKit."
         ]
       },
@@ -396,7 +397,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
         "id": "contacto",
         "title": "16. Contacto",
         "paragraphs": [
-          "Para consultas, solicitudes, actualizaciones, correcciones, revocatorias o eliminación de datos personales puedes escribir a contacto@nemkit.com o usar el canal oficial que NemKit disponga para tal fin."
+          "Para consultas, solicitudes, actualizaciones, correcciones, revocatorias o eliminación de datos personales puedes escribir a nemkit.local@gmail.com o usar el canal oficial que NemKit disponga para tal fin."
         ]
       }
     ]
