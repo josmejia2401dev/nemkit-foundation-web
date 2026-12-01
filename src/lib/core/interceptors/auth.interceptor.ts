@@ -30,6 +30,8 @@ const PUBLIC_PATHS = [
   "/foundation/auth/employees/login",
   "/foundation/auth/employees/refresh",
   "/foundation/auth/employees/forgot-password",
+  // Documentos legales: se muestran en login, registro y páginas públicas.
+  "/foundation/legal/documents",
 ];
 
 let isRefreshing = false;
