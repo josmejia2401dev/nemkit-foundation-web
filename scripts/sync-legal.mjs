@@ -35,7 +35,7 @@ if (!fs.existsSync(source) || !fs.existsSync(constants)) {
 }
 
 const { LEGAL_DOCUMENTS } = require(source);
-const { LEGAL_VERSION } = require(constants);
+const { LEGAL_VERSION, LEGAL_CONTACT_EMAIL } = require(constants);
 
 const documents = JSON.parse(JSON.stringify(LEGAL_DOCUMENTS));
 const terms = documents.find((document) => document.type === "terms");
@@ -63,6 +63,8 @@ const header = `/**
 `;
 
 const body = `export const LEGAL_UPDATED_AT = ${JSON.stringify(LEGAL_VERSION)};
+
+export const LEGAL_CONTACT_EMAIL = ${JSON.stringify(LEGAL_CONTACT_EMAIL)};
 
 export const LEGAL_DOCUMENTS: readonly LegalDocument[] = ${JSON.stringify(documents, null, 2)};
 

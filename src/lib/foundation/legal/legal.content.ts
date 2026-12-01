@@ -14,6 +14,8 @@ import type { LegalDocument, LegalVersions } from "./legal.types";
 
 export const LEGAL_UPDATED_AT = "2026-11-27";
 
+export const LEGAL_CONTACT_EMAIL = "nemkit.local@gmail.com";
+
 export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
   {
     "slug": "terminos",

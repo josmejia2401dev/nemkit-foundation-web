@@ -14,6 +14,7 @@ export declare class LegalDocumentComponent {
     readonly loading: import("@angular/core").WritableSignal<boolean>;
     readonly error: import("@angular/core").WritableSignal<string | null>;
     readonly formatDate: typeof formatLegalDate;
+    readonly contactEmail = "nemkit.local@gmail.com";
     constructor();
     load(): void;
     back(): void;

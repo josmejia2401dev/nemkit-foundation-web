@@ -11,6 +11,7 @@ import type { LegalDocument, LegalVersions } from "./legal.types";
  * versión enviada en el registro debe coincidir con la que exige el backend.
  */
 export declare const LEGAL_UPDATED_AT = "2026-11-27";
+export declare const LEGAL_CONTACT_EMAIL = "nemkit.local@gmail.com";
 export declare const LEGAL_DOCUMENTS: readonly LegalDocument[];
 export declare const LEGAL_VERSIONS: LegalVersions;
 /** Documento por slug para las páginas públicas. */

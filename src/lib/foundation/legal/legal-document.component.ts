@@ -6,6 +6,7 @@ import {
   LegalService,
   formatLegalDate,
 } from "./legal.service";
+import { LEGAL_CONTACT_EMAIL } from "./legal.content";
 
 /**
  * Página pública que renderiza un documento legal empaquetado con el frontend.
@@ -28,6 +29,7 @@ export class LegalDocumentComponent {
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   readonly formatDate = formatLegalDate;
+  readonly contactEmail = LEGAL_CONTACT_EMAIL;
 
   constructor() {
     this.load();
