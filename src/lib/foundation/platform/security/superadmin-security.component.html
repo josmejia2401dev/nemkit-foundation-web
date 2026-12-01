@@ -24,6 +24,9 @@
 @switch (activeTab()) {
   @case ("summary") { <app-security-summary /> }
   @case ("audit") { <app-security-audit /> }
+  @case ("countries") { <app-security-countries /> }
   @case ("emails") { <app-security-blocked-emails /> }
   @case ("ips") { <app-security-blocked-ips /> }
+  @case ("settings") { <app-security-settings /> }
+  @case ("log") { <app-security-admin-log /> }
 }

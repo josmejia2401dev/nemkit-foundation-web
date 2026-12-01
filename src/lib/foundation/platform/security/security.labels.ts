@@ -1,8 +1,46 @@
-import { RegistrationDecision } from "./security.service";
+import { CountryAction, RegistrationDecision, ReviewStatus } from "./security.service";
 
 export const DECISION_LABELS: Record<RegistrationDecision, string> = {
   allowed: "Permitido",
   rejected: "Rechazado",
+};
+
+export const REVIEW_LABELS: Record<ReviewStatus, string> = {
+  pending: "Sin revisar",
+  reviewed: "Revisado",
+  dismissed: "Descartado",
+};
+
+export const COUNTRY_ACTION_LABELS: Record<CountryAction, string> = {
+  allow: "Permitido",
+  block: "Bloqueado",
+};
+
+export const SIGNAL_LABELS: Record<string, string> = {
+  captcha_failed: "Captcha fallido",
+  rate_limit: "Límite de intentos",
+  blocked: "Indicador bloqueado",
+  country_blocked: "País bloqueado",
+  empty_user_agent: "Sin navegador",
+  disposable_email: "Correo temporal",
+};
+
+export const ADMIN_ACTION_LABELS: Record<string, string> = {
+  "settings.update": "Configuración actualizada",
+  "settings.reset": "Configuración restaurada",
+  "country.create": "País agregado",
+  "country.update": "País actualizado",
+  "country.bulk": "Países modificados en lote",
+  "country.delete": "País eliminado",
+  "blocked_email.create": "Correo bloqueado",
+  "blocked_email.update": "Bloqueo de correo actualizado",
+  "blocked_email.delete": "Bloqueo de correo eliminado",
+  "blocked_ip.create": "IP bloqueada",
+  "blocked_ip.update": "Bloqueo de IP actualizado",
+  "blocked_ip.delete": "Bloqueo de IP eliminado",
+  "attempt.review": "Intento revisado",
+  "attempt.bulk_block": "Bloqueo desde intentos",
+  "attempt.purge": "Intentos purgados",
 };
 
 export const REASON_LABELS: Record<string, string> = {
@@ -31,4 +69,12 @@ export const BLOCK_REASONS = [
 
 export function reasonLabel(code: string): string {
   return REASON_LABELS[code] ?? code;
+}
+
+export function signalLabel(code: string): string {
+  return SIGNAL_LABELS[code] ?? code;
+}
+
+export function adminActionLabel(action: string): string {
+  return ADMIN_ACTION_LABELS[action] ?? action;
 }

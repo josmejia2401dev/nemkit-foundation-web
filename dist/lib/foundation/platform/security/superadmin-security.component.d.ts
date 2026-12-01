@@ -1,5 +1,5 @@
 import * as i0 from "@angular/core";
-type SecurityTab = "summary" | "audit" | "emails" | "ips";
+type SecurityTab = "summary" | "audit" | "countries" | "emails" | "ips" | "settings" | "log";
 export declare class SuperadminSecurityComponent {
     activeTab: import("@angular/core").WritableSignal<SecurityTab>;
     readonly tabs: Array<{

@@ -1,0 +1,109 @@
+<div class="security-section-heading">
+  <div>
+    <p class="eyebrow">TRAZABILIDAD</p>
+    <h2>Bitácora del panel</h2>
+    <p>Quién cambió qué, desde dónde y con qué valores antes y después.</p>
+  </div>
+  <button class="button button-secondary" type="button" (click)="load()">
+    <i class="pi pi-refresh" aria-hidden="true"></i>
+    Actualizar
+  </button>
+</div>
+
+<section class="panel">
+  <div class="filter-bar">
+    <div class="filter-title">
+      <span class="panel-icon"><i class="pi pi-list" aria-hidden="true"></i></span>
+      <strong>Cambios</strong>
+      <span class="filter-count">{{ total() }}</span>
+    </div>
+    <div class="feedback-filters">
+      <input [(ngModel)]="action" name="logAction" (keyup.enter)="applyFilters()" maxlength="64" placeholder="Acción (settings.update)" aria-label="Filtrar por acción" />
+      <input [(ngModel)]="entity" name="logEntity" (keyup.enter)="applyFilters()" maxlength="48" placeholder="Entidad (country)" aria-label="Filtrar por entidad" />
+      <input type="date" [(ngModel)]="from" name="logFrom" (change)="applyFilters()" aria-label="Desde" />
+      <input type="date" [(ngModel)]="to" name="logTo" (change)="applyFilters()" aria-label="Hasta" />
+      <button class="button button-secondary button-small" type="button" (click)="applyFilters()"><i class="pi pi-search"></i> Buscar</button>
+      <button class="button button-secondary button-small" type="button" (click)="clearFilters()"><i class="pi pi-filter-slash"></i> Limpiar</button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-panel" role="status"><i class="pi pi-spin pi-spinner"></i><span>Cargando bitácora…</span></div>
+  } @else if (error()) {
+    <div class="empty-state" role="alert">
+      <span class="empty-icon"><i class="pi pi-exclamation-circle"></i></span>
+      <strong>No se pudo abrir la bitácora</strong>
+      <p>{{ error() }}</p>
+      <button class="button button-secondary" type="button" (click)="load()"><i class="pi pi-refresh"></i> Reintentar</button>
+    </div>
+  } @else if (items().length) {
+    <div class="table-scroll">
+      <table class="inventory-table">
+        <thead>
+          <tr>
+            <th scope="col">FECHA</th>
+            <th scope="col">ACCIÓN</th>
+            <th scope="col">ENTIDAD</th>
+            <th scope="col">ACTOR</th>
+            <th scope="col">IP</th>
+            <th scope="col">DETALLE</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of items(); track item.id) {
+            <tr>
+              <td data-label="Fecha">{{ item.createdAt | date: "d MMM yyyy, HH:mm" : "" : "es-CO" }}</td>
+              <td data-label="Acción"><strong>{{ actionLabel(item.action) }}</strong><small class="table-subtext">{{ item.action }}</small></td>
+              <td data-label="Entidad">{{ item.entity }}@if (item.entityId) { <small class="table-subtext">#{{ item.entityId }}</small> }</td>
+              <td data-label="Actor">{{ item.actorId }}</td>
+              <td data-label="IP">{{ item.ip || "—" }}</td>
+              <td data-label="Detalle">
+                <button class="icon-button" type="button" title="Ver detalle" aria-label="Ver detalle" (click)="openDetail(item)"><i class="pi pi-eye"></i></button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pagination [page]="page()" [pageSize]="pageSize" [totalItems]="total()" (pageChange)="goToPage($event)" />
+  } @else {
+    <div class="empty-state">
+      <span class="empty-icon"><i class="pi pi-list"></i></span>
+      <strong>Sin cambios registrados</strong>
+      <p>Las mutaciones del panel aparecerán aquí.</p>
+    </div>
+  }
+</section>
+
+@if (selected(); as item) {
+  <div class="security-dialog-backdrop" (click)="closeDetail()">
+    <section class="security-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-log-title" (click)="$event.stopPropagation()">
+      <header class="security-dialog__heading">
+        <div>
+          <p class="eyebrow">CAMBIO #{{ item.id }}</p>
+          <h2 id="admin-log-title">{{ actionLabel(item.action) }}</h2>
+          <p>{{ item.createdAt | date: "d MMM yyyy, HH:mm:ss" : "" : "es-CO" }}</p>
+        </div>
+        <button class="icon-button" type="button" aria-label="Cerrar" (click)="closeDetail()"><i class="pi pi-times"></i></button>
+      </header>
+      <div class="security-dialog__body">
+        <dl class="security-detail-list">
+          <div><dt>Acción</dt><dd>{{ item.action }}</dd></div>
+          <div><dt>Entidad</dt><dd>{{ item.entity }}{{ item.entityId ? " #" + item.entityId : "" }}</dd></div>
+          <div><dt>Actor</dt><dd>{{ item.actorId }}</dd></div>
+          <div><dt>IP</dt><dd>{{ item.ip || "—" }}</dd></div>
+          <div class="security-field--wide"><dt>Navegador</dt><dd>{{ item.userAgent || "—" }}</dd></div>
+          @if (item.before) {
+            <div class="security-field--wide"><dt>Antes</dt><dd><pre class="security-json">{{ item.before }}</pre></dd></div>
+          }
+          @if (item.after) {
+            <div class="security-field--wide"><dt>Después</dt><dd><pre class="security-json">{{ item.after }}</pre></dd></div>
+          }
+        </dl>
+        <div class="security-dialog__actions">
+          <button class="button button-secondary" type="button" (click)="closeDetail()">Cerrar</button>
+        </div>
+      </div>
+    </section>
+  </div>
+}

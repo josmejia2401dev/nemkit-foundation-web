@@ -2,13 +2,44 @@
   <div>
     <p class="eyebrow">AUDITORÍA</p>
     <h2>Intentos de registro</h2>
-    <p>IP, país, captcha y decisión de cada intento en toda la plataforma.</p>
+    <p>IP, país, captcha, señales de bot y decisión de cada intento.</p>
   </div>
-  <button class="button button-secondary" type="button" (click)="load()">
-    <i class="pi pi-refresh" aria-hidden="true"></i>
-    Actualizar
-  </button>
+  <div class="security-table-actions">
+    <button class="button button-secondary" type="button" (click)="exportCsv()">
+      <i class="pi pi-download" aria-hidden="true"></i>
+      Exportar
+    </button>
+    <button class="button button-secondary" type="button" (click)="openPurge()">
+      <i class="pi pi-trash" aria-hidden="true"></i>
+      Purgar
+    </button>
+    <button class="button button-secondary" type="button" (click)="load()">
+      <i class="pi pi-refresh" aria-hidden="true"></i>
+      Actualizar
+    </button>
+  </div>
 </div>
+
+@if (stats(); as summary) {
+  <section class="security-stats">
+    <article class="security-stat">
+      <span>Intentos filtrados</span>
+      <strong>{{ summary.total }}</strong>
+    </article>
+    @for (reason of summary.byReason.slice(0, 3); track reason.value) {
+      <article class="security-stat">
+        <span>{{ reasonLabel(reason.value || "") }}</span>
+        <strong>{{ reason.count }}</strong>
+      </article>
+    }
+    @for (signal of summary.bySignal.slice(0, 2); track signal.value) {
+      <article class="security-stat security-stat--warning">
+        <span>{{ signalLabel(signal.value || "") }}</span>
+        <strong>{{ signal.count }}</strong>
+      </article>
+    }
+  </section>
+}
 
 <section class="panel">
   <div class="filter-bar">
@@ -30,13 +61,34 @@
           <option [value]="reason.value">{{ reason.label }}</option>
         }
       </select>
+      <select [(ngModel)]="reviewStatus" name="reviewStatus" (ngModelChange)="applyFilters()" aria-label="Filtrar por revisión">
+        <option value="">Cualquier revisión</option>
+        <option value="pending">Sin revisar</option>
+        <option value="reviewed">Revisados</option>
+        <option value="dismissed">Descartados</option>
+      </select>
       <input [(ngModel)]="country" name="country" (keyup.enter)="applyFilters()" maxlength="2" placeholder="País (CO)" aria-label="Filtrar por país" />
       <input type="date" [(ngModel)]="from" name="from" (change)="applyFilters()" aria-label="Desde" />
       <input type="date" [(ngModel)]="to" name="to" (change)="applyFilters()" aria-label="Hasta" />
+      <label class="security-inline-check">
+        <input type="checkbox" [(ngModel)]="onlySuspicious" name="onlySuspicious" (ngModelChange)="applyFilters()" />
+        Solo sospechosos
+      </label>
       <button class="button button-secondary button-small" type="button" (click)="applyFilters()"><i class="pi pi-search" aria-hidden="true"></i> Buscar</button>
       <button class="button button-secondary button-small" type="button" (click)="clearFilters()"><i class="pi pi-filter-slash" aria-hidden="true"></i> Limpiar</button>
     </div>
   </div>
+
+  @if (selectedCount() > 0) {
+    <div class="security-bulk-bar">
+      <strong>{{ selectedCount() }} seleccionado{{ selectedCount() === 1 ? "" : "s" }}</strong>
+      <div class="security-table-actions">
+        <button class="button button-secondary button-small" type="button" (click)="reviewSelection('reviewed')"><i class="pi pi-check"></i> Marcar revisado</button>
+        <button class="button button-secondary button-small" type="button" (click)="reviewSelection('dismissed')"><i class="pi pi-eye-slash"></i> Descartar</button>
+        <button class="button button-secondary button-small" type="button" (click)="openBulk()"><i class="pi pi-ban"></i> Bloquear indicadores</button>
+      </div>
+    </div>
+  }
 
   @if (loading()) {
     <div class="loading-panel" role="status">
@@ -55,19 +107,26 @@
       <table class="inventory-table">
         <thead>
           <tr>
+            <th scope="col" class="security-check-cell">
+              <input type="checkbox" [checked]="selectedCount() === items().length" (change)="toggleAll()" aria-label="Seleccionar todos" />
+            </th>
             <th scope="col">FECHA</th>
             <th scope="col">CORREO</th>
             <th scope="col">IP</th>
             <th scope="col">PAÍS</th>
-            <th scope="col">CAPTCHA</th>
             <th scope="col">DECISIÓN</th>
             <th scope="col">MOTIVO</th>
+            <th scope="col">SEÑALES</th>
+            <th scope="col">REVISIÓN</th>
             <th scope="col">ACCIONES</th>
           </tr>
         </thead>
         <tbody>
           @for (item of items(); track item.id) {
             <tr>
+              <td data-label="Seleccionar" class="security-check-cell">
+                <input type="checkbox" [checked]="isSelected(item.id)" (change)="toggleSelection(item.id)" [attr.aria-label]="'Seleccionar intento ' + item.id" />
+              </td>
               <td data-label="Fecha">{{ item.createdAt | date: "d MMM yyyy, HH:mm" : "" : "es-CO" }}</td>
               <td data-label="Correo">
                 <strong>{{ item.email || "—" }}</strong>
@@ -75,17 +134,28 @@
               </td>
               <td data-label="IP">{{ item.ip || "—" }}</td>
               <td data-label="País">{{ item.country || "—" }}@if (item.countrySource) { <small class="table-subtext">{{ item.countrySource }}</small> }</td>
-              <td data-label="Captcha">
-                <span class="security-tag" [class.security-tag--active]="item.captchaSuccess" [class.security-tag--warning]="item.captchaRequired && !item.captchaSuccess" [class.security-tag--inactive]="!item.captchaRequired">
-                  {{ captchaLabel(item) }}
-                </span>
-              </td>
               <td data-label="Decisión">
                 <span class="security-tag" [class.security-tag--allowed]="item.decision === 'allowed'" [class.security-tag--rejected]="item.decision !== 'allowed'">
                   {{ decisionLabels[item.decision] }}
                 </span>
               </td>
               <td data-label="Motivo">{{ reasonLabel(item.reasonCode) }}</td>
+              <td data-label="Señales">
+                @if (item.signals.length) {
+                  <div class="security-signals">
+                    @for (signal of item.signals; track signal) {
+                      <span class="security-tag security-tag--warning">{{ signalLabel(signal) }}</span>
+                    }
+                  </div>
+                } @else {
+                  —
+                }
+              </td>
+              <td data-label="Revisión">
+                <span class="security-tag" [class.security-tag--active]="item.reviewStatus === 'reviewed'" [class.security-tag--inactive]="item.reviewStatus === 'dismissed'">
+                  {{ reviewLabels[item.reviewStatus] || "Sin revisar" }}
+                </span>
+              </td>
               <td data-label="Acciones">
                 <div class="security-table-actions">
                   <button class="icon-button" type="button" title="Ver detalle" aria-label="Ver detalle" (click)="openDetail(item)"><i class="pi pi-eye"></i></button>
@@ -129,9 +199,26 @@
           <div><dt>Ruta</dt><dd>{{ item.requestPath || "—" }}</dd></div>
           <div><dt>Request ID</dt><dd>{{ item.requestId || "—" }}</dd></div>
           <div><dt>Usuario creado</dt><dd>{{ item.userId ?? "—" }}</dd></div>
-          <div><dt>Navegador</dt><dd>{{ item.userAgent || "—" }}</dd></div>
+          <div><dt>Revisión</dt><dd>{{ reviewLabels[item.reviewStatus] || "Sin revisar" }}{{ item.reviewedAt ? " · " + (item.reviewedAt | date: "d MMM yyyy" : "" : "es-CO") : "" }}</dd></div>
+          <div class="security-field--wide">
+            <dt>Señales</dt>
+            <dd>
+              @if (item.signals.length) {
+                {{ item.signals.length }} detectada{{ item.signals.length === 1 ? "" : "s" }}:
+                @for (signal of item.signals; track signal) {
+                  <span class="security-tag security-tag--warning">{{ signalLabel(signal) }}</span>
+                }
+              } @else {
+                Ninguna
+              }
+            </dd>
+          </div>
+          <div class="security-field--wide"><dt>Navegador</dt><dd>{{ item.userAgent || "—" }}</dd></div>
           @if (item.reasonDetail) {
             <div class="security-field--wide"><dt>Detalle</dt><dd>{{ item.reasonDetail }}</dd></div>
+          }
+          @if (item.reviewNotes) {
+            <div class="security-field--wide"><dt>Notas de revisión</dt><dd>{{ item.reviewNotes }}</dd></div>
           }
         </dl>
         <div class="security-dialog__actions">
@@ -163,6 +250,7 @@
               <option value="email">Correo exacto</option>
               <option value="domain">Dominio del correo</option>
               <option value="ip">IP exacta</option>
+              <option value="subnet">Subred /24</option>
             </select>
           </label>
           <label class="security-field">
@@ -188,6 +276,84 @@
           <button class="button button-primary" type="button" (click)="submitBlock()" [disabled]="savingBlock()">
             <i class="pi" [class.pi-spin]="savingBlock()" [class.pi-spinner]="savingBlock()" [class.pi-ban]="!savingBlock()"></i>
             {{ savingBlock() ? "Bloqueando…" : "Bloquear" }}
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+}
+
+@if (bulkOpen()) {
+  <div class="security-dialog-backdrop" (click)="closeBulk()">
+    <section class="security-dialog" role="dialog" aria-modal="true" aria-labelledby="audit-bulk-title" (click)="$event.stopPropagation()">
+      <header class="security-dialog__heading">
+        <div>
+          <p class="eyebrow">BLOQUEO EN LOTE</p>
+          <h2 id="audit-bulk-title">{{ selectedCount() }} intentos</h2>
+          <p>Se bloquean los correos, dominios e IPs de los intentos seleccionados.</p>
+        </div>
+        <button class="icon-button" type="button" aria-label="Cerrar" (click)="closeBulk()"><i class="pi pi-times"></i></button>
+      </header>
+      <div class="security-dialog__body">
+        @if (bulkError()) { <p class="security-error" role="alert">{{ bulkError() }}</p> }
+        <div class="security-form">
+          <label class="security-switch security-field--wide">
+            <input type="checkbox" [(ngModel)]="bulkIncludeSubnet" name="bulkIncludeSubnet" />
+            <span>
+              <strong>Bloquear también la subred /24</strong>
+              <small>Útil contra granjas de bots; puede afectar vecinos de red legítimos.</small>
+            </span>
+          </label>
+        </div>
+        <div class="security-dialog__actions">
+          <button class="button button-secondary" type="button" (click)="closeBulk()" [disabled]="bulkSaving()">Cancelar</button>
+          <button class="button button-primary" type="button" (click)="submitBulk()" [disabled]="bulkSaving()">
+            <i class="pi" [class.pi-spin]="bulkSaving()" [class.pi-spinner]="bulkSaving()" [class.pi-ban]="!bulkSaving()"></i>
+            {{ bulkSaving() ? "Bloqueando…" : "Bloquear indicadores" }}
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+}
+
+@if (purgeOpen()) {
+  <div class="security-dialog-backdrop" (click)="closePurge()">
+    <section class="security-dialog" role="dialog" aria-modal="true" aria-labelledby="audit-purge-title" (click)="$event.stopPropagation()">
+      <header class="security-dialog__heading">
+        <div>
+          <p class="eyebrow">PURGA DEFINITIVA</p>
+          <h2 id="audit-purge-title">Eliminar intentos antiguos</h2>
+          <p>La evidencia se borra de forma permanente y no se puede recuperar.</p>
+        </div>
+        <button class="icon-button" type="button" aria-label="Cerrar" (click)="closePurge()"><i class="pi pi-times"></i></button>
+      </header>
+      <div class="security-dialog__body">
+        @if (purgeError()) { <p class="security-error" role="alert">{{ purgeError() }}</p> }
+        <div class="security-form">
+          <label class="security-field">
+            <span>Anteriores a</span>
+            <input type="date" [(ngModel)]="purgeBefore" name="purgeBefore" />
+            <small>No puede ser más reciente que la retención configurada.</small>
+          </label>
+          <label class="security-field">
+            <span>Decisión</span>
+            <select [(ngModel)]="purgeDecision" name="purgeDecision">
+              <option value="rejected">Solo rechazados</option>
+              <option value="allowed">Solo permitidos</option>
+              <option value="">Todas</option>
+            </select>
+          </label>
+          <label class="security-field security-field--wide">
+            <span>Escribe PURGAR para confirmar</span>
+            <input [(ngModel)]="purgeConfirm" name="purgeConfirm" autocomplete="off" placeholder="PURGAR" />
+          </label>
+        </div>
+        <div class="security-dialog__actions">
+          <button class="button button-secondary" type="button" (click)="closePurge()" [disabled]="purgeSaving()">Cancelar</button>
+          <button class="button button-primary" type="button" (click)="submitPurge()" [disabled]="purgeSaving()">
+            <i class="pi" [class.pi-spin]="purgeSaving()" [class.pi-spinner]="purgeSaving()" [class.pi-trash]="!purgeSaving()"></i>
+            {{ purgeSaving() ? "Purgando…" : "Purgar" }}
           </button>
         </div>
       </div>

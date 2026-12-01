@@ -1,0 +1,168 @@
+<div class="security-section-heading">
+  <div>
+    <p class="eyebrow">MOTOR</p>
+    <h2>Configuración de seguridad</h2>
+    <p>La base manda y el entorno queda como valor por defecto. Si la base no responde, el registro sigue usando el entorno.</p>
+  </div>
+  <div class="security-table-actions">
+    <button class="button button-secondary" type="button" (click)="load()" [disabled]="loading()">
+      <i class="pi pi-refresh" aria-hidden="true"></i>
+      Recargar
+    </button>
+    <button class="button button-secondary" type="button" (click)="reset()" [disabled]="resetting() || !hasOverrides()">
+      <i class="pi" [class.pi-spin]="resetting()" [class.pi-spinner]="resetting()" [class.pi-history]="!resetting()"></i>
+      Restaurar entorno
+    </button>
+  </div>
+</div>
+
+@if (loading()) {
+  <section class="panel">
+    <div class="loading-panel" role="status"><i class="pi pi-spin pi-spinner"></i><span>Cargando configuración…</span></div>
+  </section>
+} @else if (error()) {
+  <section class="panel">
+    <div class="empty-state" role="alert">
+      <span class="empty-icon"><i class="pi pi-exclamation-circle"></i></span>
+      <strong>No se pudo abrir la configuración</strong>
+      <p>{{ error() }}</p>
+      <button class="button button-secondary" type="button" (click)="load()"><i class="pi pi-refresh"></i> Reintentar</button>
+    </div>
+  </section>
+} @else {
+  <form class="security-settings" (ngSubmit)="save()">
+    <section class="panel">
+      <div class="filter-bar">
+        <div class="filter-title">
+          <span class="panel-icon"><i class="pi pi-sliders-h" aria-hidden="true"></i></span>
+          <strong>Interruptores</strong>
+          <span class="security-tag" [class.security-tag--warning]="hasOverrides()">
+            {{ hasOverrides() ? "Personalizado" : "Valores del entorno" }}
+          </span>
+        </div>
+      </div>
+
+      <div class="security-switch-list">
+        <label class="security-switch">
+          <input type="checkbox" [ngModel]="form().registrationEnabled" (ngModelChange)="patch('registrationEnabled', $event)" name="registrationEnabled" />
+          <span>
+            <strong>Registro de nuevas empresas</strong>
+            <small>Si se apaga, nadie puede crear cuentas nuevas; las existentes siguen entrando.</small>
+          </span>
+        </label>
+
+        <label class="security-switch" [class.security-switch--disabled]="!captchaConfigured()">
+          <input type="checkbox" [ngModel]="form().captchaRequired" (ngModelChange)="patch('captchaRequired', $event)" name="captchaRequired" [disabled]="!captchaConfigured()" />
+          <span>
+            <strong>Exigir captcha (Turnstile)</strong>
+            <small>{{ captchaConfigured() ? "El reto se resuelve al enviar el formulario de registro." : "Falta TURNSTILE_SECRET_KEY en el entorno: no se puede activar." }}</small>
+          </span>
+        </label>
+
+        <label class="security-switch">
+          <input type="checkbox" [ngModel]="form().geoEnabled" (ngModelChange)="patch('geoEnabled', $event)" name="geoEnabled" />
+          <span>
+            <strong>Geocerca por país</strong>
+            <small>Aplica solo al registro. Hoy hay {{ countryRuleCount() }} regla{{ countryRuleCount() === 1 ? "" : "s" }} configurada{{ countryRuleCount() === 1 ? "" : "s" }}.</small>
+          </span>
+        </label>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="filter-bar">
+        <div class="filter-title">
+          <span class="panel-icon"><i class="pi pi-map" aria-hidden="true"></i></span>
+          <strong>Geocerca</strong>
+        </div>
+      </div>
+      <div class="security-form security-form--padded">
+        <label class="security-field">
+          <span>Modo para países sin regla</span>
+          <select [ngModel]="form().geoMode" (ngModelChange)="patch('geoMode', $event)" name="geoMode">
+            <option value="allowlist">Lista blanca: rechazar</option>
+            <option value="blocklist">Lista negra: permitir</option>
+          </select>
+          <small>Una regla activa del país siempre manda sobre este modo.</small>
+        </label>
+        <label class="security-field">
+          <span>País desconocido</span>
+          <select [ngModel]="form().geoUnknownAction" (ngModelChange)="patch('geoUnknownAction', $event)" name="geoUnknownAction">
+            <option value="reject">Rechazar</option>
+            <option value="allow">Permitir</option>
+          </select>
+          <small>Se usa cuando la IP no se puede ubicar (proxies, VPN, redes sin datos).</small>
+        </label>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="filter-bar">
+        <div class="filter-title">
+          <span class="panel-icon"><i class="pi pi-gauge" aria-hidden="true"></i></span>
+          <strong>Límites y retención</strong>
+        </div>
+      </div>
+      <div class="security-form security-form--padded">
+        <label class="security-field">
+          <span>Intentos por IP</span>
+          <input type="number" min="1" max="10000" [ngModel]="form().rateLimitIp" (ngModelChange)="patch('rateLimitIp', +$event)" name="rateLimitIp" />
+          <small>Dentro de la ventana de tiempo.</small>
+        </label>
+        <label class="security-field">
+          <span>Intentos por correo</span>
+          <input type="number" min="1" max="10000" [ngModel]="form().rateLimitEmail" (ngModelChange)="patch('rateLimitEmail', +$event)" name="rateLimitEmail" />
+        </label>
+        <label class="security-field">
+          <span>Intentos por subred</span>
+          <input type="number" min="1" max="10000" [ngModel]="form().rateLimitSubnet" (ngModelChange)="patch('rateLimitSubnet', +$event)" name="rateLimitSubnet" />
+          <small>Protege contra granjas de bots en la misma red.</small>
+        </label>
+        <label class="security-field">
+          <span>Ventana (minutos)</span>
+          <input type="number" min="1" max="1440" [ngModel]="form().rateLimitWindowMinutes" (ngModelChange)="patch('rateLimitWindowMinutes', +$event)" name="rateLimitWindowMinutes" />
+        </label>
+        <label class="security-field">
+          <span>Retención de intentos (días)</span>
+          <input type="number" min="1" max="3650" [ngModel]="form().auditRetentionDays" (ngModelChange)="patch('auditRetentionDays', +$event)" name="auditRetentionDays" />
+          <small>La purga nunca borra evidencia más nueva que este plazo.</small>
+        </label>
+      </div>
+    </section>
+
+    @if (riskyChanges().length) {
+      <section class="panel security-risk-panel">
+        <div class="filter-bar">
+          <div class="filter-title">
+            <span class="panel-icon"><i class="pi pi-exclamation-triangle" aria-hidden="true"></i></span>
+            <strong>Confirma el cambio</strong>
+          </div>
+        </div>
+        <div class="security-form security-form--padded">
+          <ul class="security-risk-list">
+            @for (change of riskyChanges(); track change) {
+              <li>{{ change }}</li>
+            }
+          </ul>
+          <label class="security-switch security-field--wide">
+            <input type="checkbox" [ngModel]="acknowledged()" (ngModelChange)="acknowledged.set($event)" name="acknowledged" />
+            <span>
+              <strong>Entiendo que puede afectar registros legítimos</strong>
+              <small>El cambio queda registrado en la bitácora con tu usuario.</small>
+            </span>
+          </label>
+        </div>
+      </section>
+    }
+
+    <div class="security-settings__actions">
+      @if (updatedAt()) {
+        <small>Última actualización: {{ updatedAt() | date: "d MMM yyyy, HH:mm" : "" : "es-CO" }}</small>
+      }
+      <button class="button button-primary" type="submit" [disabled]="saving() || !canSave()">
+        <i class="pi" [class.pi-spin]="saving()" [class.pi-spinner]="saving()" [class.pi-check]="!saving()"></i>
+        {{ saving() ? "Guardando…" : "Guardar cambios" }}
+      </button>
+    </div>
+  </form>
+}

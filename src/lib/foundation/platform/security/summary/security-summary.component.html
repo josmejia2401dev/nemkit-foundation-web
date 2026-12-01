@@ -52,6 +52,21 @@
       <strong>{{ data.blockedIps.active }}</strong>
       <span>IPs/CIDR bloqueadas</span>
     </article>
+    <article class="security-stat security-stat--warning">
+      <span class="security-stat-icon"><i class="pi pi-exclamation-triangle" aria-hidden="true"></i></span>
+      <strong>{{ data.today.suspicious }}</strong>
+      <span>Con señales de bot hoy</span>
+    </article>
+    <article class="security-stat">
+      <span class="security-stat-icon"><i class="pi pi-eye" aria-hidden="true"></i></span>
+      <strong>{{ data.pendingReview }}</strong>
+      <span>Rechazos sin revisar</span>
+    </article>
+    <article class="security-stat">
+      <span class="security-stat-icon"><i class="pi pi-flag" aria-hidden="true"></i></span>
+      <strong>{{ data.countries.total }}</strong>
+      <span>Reglas de país</span>
+    </article>
   </section>
 
   <div class="security-two-columns">

@@ -5,12 +5,18 @@ export type BlockedEmailKind = "email" | "domain";
 export type BlockedIpKind = "ip" | "cidr";
 export type BlockStatus = "active" | "inactive";
 export type RegistrationDecision = "allowed" | "rejected";
+export type ReviewStatus = "pending" | "reviewed" | "dismissed";
+export type CountryAction = "allow" | "block";
+export type GeoMode = "allowlist" | "blocklist";
+export type GeoUnknownAction = "allow" | "reject";
 export interface SecuritySummary {
     today: {
         total: number;
         allowed: number;
         rejected: number;
+        suspicious: number;
     };
+    pendingReview: number;
     topReasons: Array<{
         code: string;
         count: number;
@@ -22,6 +28,9 @@ export interface SecuritySummary {
     };
     blockedIps: {
         active: number;
+        total: number;
+    };
+    countries: {
         total: number;
     };
 }
@@ -43,7 +52,34 @@ export interface SecurityAudit {
     reasonCode: string;
     reasonDetail: string;
     userId: number | null;
+    reviewStatus: ReviewStatus;
+    reviewedBy: number | null;
+    reviewedAt: string | null;
+    reviewNotes: string;
+    signals: string[];
     createdAt: string;
+}
+export interface AttemptStats {
+    total: number;
+    byReason: Array<{
+        value: string | null;
+        count: number;
+    }>;
+    byCountry: Array<{
+        value: string | null;
+        count: number;
+    }>;
+    bySignal: Array<{
+        value: string | null;
+        count: number;
+    }>;
+}
+export interface BulkBlockResult {
+    attempts: number;
+    emails: number;
+    domains: number;
+    ips: number;
+    skipped: number;
 }
 export interface BlockedEmail {
     id: number;
@@ -77,12 +113,131 @@ export interface BlockedEntryInput {
     notes?: string;
     country?: string | null;
 }
+export interface CountryRule {
+    id: number;
+    code: string;
+    name: string;
+    action: CountryAction;
+    status: BlockStatus;
+    expiresAt: string | null;
+    notes: string;
+    source: string;
+    createdAt?: string;
+}
+export interface CountryCatalogItem {
+    code: string;
+    name: string;
+    configured: boolean;
+    action: CountryAction | null;
+    status: BlockStatus | null;
+}
+export interface CountryBulkResult {
+    created: number;
+    updated: number;
+    countries: CountryRule[];
+}
+export interface CountryInput {
+    code?: string;
+    codes?: string[];
+    action?: CountryAction;
+    status?: BlockStatus;
+    expiresAt?: string | null;
+    clearExpiration?: boolean;
+    notes?: string;
+}
+/** Vista de la configuración: valores efectivos + defaults del entorno. */
+export interface SecuritySettings {
+    effective: {
+        enabled: boolean;
+        geoEnabled: boolean;
+        geoMode: GeoMode;
+        geoUnknownAction: GeoUnknownAction;
+        allowedCountries: string[];
+        captchaRequired: boolean;
+        captchaConfigured: boolean;
+        rateLimit: {
+            ip: number;
+            email: number;
+            subnet: number;
+            windowMs: number;
+        };
+        auditRetentionDays: number;
+        countryRules: Record<string, CountryAction>;
+        countryRuleCount: number;
+    };
+    defaults: Record<string, unknown>;
+    overrides: Record<string, unknown>;
+    updatedAt: string | null;
+    updatedBy: number | null;
+}
+export interface SettingsInput {
+    registrationEnabled?: boolean;
+    captchaRequired?: boolean;
+    geoEnabled?: boolean;
+    geoMode?: GeoMode;
+    geoUnknownAction?: GeoUnknownAction;
+    rateLimitIp?: number;
+    rateLimitEmail?: number;
+    rateLimitSubnet?: number;
+    rateLimitWindowMs?: number;
+    auditRetentionDays?: number;
+}
+export interface AdminLogEntry {
+    id: number;
+    actorId: number;
+    action: string;
+    entity: string;
+    entityId: number | null;
+    before: string | null;
+    after: string | null;
+    ip: string | null;
+    userAgent: string | null;
+    createdAt: string;
+}
 /** Cliente del panel de seguridad de registro (solo super admin). */
 export declare class PlatformSecurityService {
     private api;
+    private http;
+    private endpoint;
     summary(): Observable<ApiResponse<SecuritySummary>>;
+    getSettings(): Observable<ApiResponse<SecuritySettings>>;
+    updateSettings(body: SettingsInput): Observable<ApiResponse<SecuritySettings>>;
+    resetSettings(): Observable<ApiResponse<SecuritySettings>>;
+    listCountries(params?: Record<string, unknown>): Observable<PaginatedResponse<CountryRule>>;
+    countryCatalog(): Observable<ApiResponse<CountryCatalogItem[]>>;
+    createCountries(body: CountryInput): Observable<ApiResponse<CountryBulkResult>>;
+    updateCountry(id: number, body: CountryInput): Observable<ApiResponse<CountryRule>>;
+    bulkCountries(ids: number[], operation: "enable" | "disable" | "allow" | "block"): Observable<ApiResponse<{
+        matchedCount: number;
+        modifiedCount: number;
+    }>>;
+    deleteCountry(id: number): Observable<ApiResponse<CountryRule>>;
     listRegistrations(params?: Record<string, unknown>): Observable<PaginatedResponse<SecurityAudit>>;
+    registrationStats(params?: Record<string, unknown>): Observable<ApiResponse<AttemptStats>>;
     getRegistration(id: number): Observable<ApiResponse<SecurityAudit>>;
+    reviewRegistration(id: number, body: {
+        reviewStatus: ReviewStatus;
+        reviewNotes?: string;
+    }): Observable<ApiResponse<SecurityAudit>>;
+    bulkBlockRegistrations(body: {
+        ids: number[];
+        includeSubnet?: boolean;
+        blockEmail?: boolean;
+        blockIp?: boolean;
+        notes?: string;
+    }): Observable<ApiResponse<BulkBlockResult>>;
+    purgeRegistrations(body: {
+        before: string;
+        decision?: string;
+        reviewStatus?: string;
+    }): Observable<ApiResponse<{
+        deleted: number;
+        before: string;
+        retentionDays: number;
+    }>>;
+    /** Descarga el CSV con los filtros activos. */
+    exportRegistrations(params?: Record<string, unknown>): Observable<Blob>;
+    listAdminLog(params?: Record<string, unknown>): Observable<PaginatedResponse<AdminLogEntry>>;
     listBlockedEmails(params?: Record<string, unknown>): Observable<PaginatedResponse<BlockedEmail>>;
     createBlockedEmail(body: BlockedEntryInput): Observable<ApiResponse<BlockedEmail>>;
     updateBlockedEmail(id: number, body: Partial<BlockedEntryInput>): Observable<ApiResponse<BlockedEmail>>;
