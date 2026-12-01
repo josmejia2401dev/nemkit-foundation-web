@@ -1,0 +1,44 @@
+import { OnInit } from "@angular/core";
+import { ExceptionKind, SecurityException } from "../security.service";
+import * as i0 from "@angular/core";
+export declare class SecurityExceptionsComponent implements OnInit {
+    readonly pageSize = 10;
+    readonly kindLabels: Record<ExceptionKind, string>;
+    readonly kinds: ExceptionKind[];
+    private service;
+    private notifications;
+    items: import("@angular/core").WritableSignal<SecurityException[]>;
+    loading: import("@angular/core").WritableSignal<boolean>;
+    error: import("@angular/core").WritableSignal<string>;
+    page: import("@angular/core").WritableSignal<number>;
+    pageCount: import("@angular/core").WritableSignal<number>;
+    total: import("@angular/core").WritableSignal<number>;
+    search: string;
+    kind: string;
+    status: string;
+    dialogOpen: import("@angular/core").WritableSignal<boolean>;
+    editing: import("@angular/core").WritableSignal<SecurityException | null>;
+    saving: import("@angular/core").WritableSignal<boolean>;
+    dialogError: import("@angular/core").WritableSignal<string>;
+    form: {
+        kind: ExceptionKind;
+        value: string;
+        status: "active" | "inactive";
+        expiresAt: string;
+        notes: string;
+    };
+    ngOnInit(): void;
+    load(): void;
+    applyFilters(): void;
+    goToPage(page: number): void;
+    openCreate(): void;
+    openEdit(item: SecurityException): void;
+    closeDialog(): void;
+    save(): void;
+    toggleStatus(item: SecurityException): void;
+    remove(item: SecurityException): void;
+    placeholder(): string;
+    private emptyForm;
+    static ɵfac: i0.ɵɵFactoryDeclaration<SecurityExceptionsComponent, never>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<SecurityExceptionsComponent, "app-security-exceptions", never, {}, {}, never, never, true, never>;
+}

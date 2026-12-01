@@ -7,6 +7,7 @@ export type BlockStatus = "active" | "inactive";
 export type RegistrationDecision = "allowed" | "rejected";
 export type ReviewStatus = "pending" | "reviewed" | "dismissed";
 export type CountryAction = "allow" | "block";
+export type ExceptionKind = "email" | "domain" | "ip" | "cidr";
 export type GeoMode = "allowlist" | "blocklist";
 export type GeoUnknownAction = "allow" | "reject";
 export interface SecuritySummary {
@@ -131,6 +132,23 @@ export interface CountryCatalogItem {
     action: CountryAction | null;
     status: BlockStatus | null;
 }
+export interface SecurityException {
+    id: number;
+    kind: ExceptionKind;
+    value: string;
+    status: BlockStatus;
+    expiresAt: string | null;
+    notes: string;
+    createdAt?: string;
+}
+export interface ExceptionInput {
+    kind: ExceptionKind;
+    value: string;
+    status?: BlockStatus;
+    expiresAt?: string | null;
+    clearExpiration?: boolean;
+    notes?: string;
+}
 export interface CountryBulkResult {
     created: number;
     updated: number;
@@ -212,6 +230,10 @@ export declare class PlatformSecurityService {
         modifiedCount: number;
     }>>;
     deleteCountry(id: number): Observable<ApiResponse<CountryRule>>;
+    listExceptions(params?: Record<string, unknown>): Observable<PaginatedResponse<SecurityException>>;
+    createException(body: ExceptionInput): Observable<ApiResponse<SecurityException>>;
+    updateException(id: number, body: Partial<ExceptionInput>): Observable<ApiResponse<SecurityException>>;
+    deleteException(id: number): Observable<ApiResponse<SecurityException>>;
     listRegistrations(params?: Record<string, unknown>): Observable<PaginatedResponse<SecurityAudit>>;
     registrationStats(params?: Record<string, unknown>): Observable<ApiResponse<AttemptStats>>;
     getRegistration(id: number): Observable<ApiResponse<SecurityAudit>>;

@@ -10,6 +10,7 @@ export type BlockStatus = "active" | "inactive";
 export type RegistrationDecision = "allowed" | "rejected";
 export type ReviewStatus = "pending" | "reviewed" | "dismissed";
 export type CountryAction = "allow" | "block";
+export type ExceptionKind = "email" | "domain" | "ip" | "cidr";
 export type GeoMode = "allowlist" | "blocklist";
 export type GeoUnknownAction = "allow" | "reject";
 
@@ -117,6 +118,25 @@ export interface CountryCatalogItem {
   configured: boolean;
   action: CountryAction | null;
   status: BlockStatus | null;
+}
+
+export interface SecurityException {
+  id: number;
+  kind: ExceptionKind;
+  value: string;
+  status: BlockStatus;
+  expiresAt: string | null;
+  notes: string;
+  createdAt?: string;
+}
+
+export interface ExceptionInput {
+  kind: ExceptionKind;
+  value: string;
+  status?: BlockStatus;
+  expiresAt?: string | null;
+  clearExpiration?: boolean;
+  notes?: string;
 }
 
 export interface CountryBulkResult {
@@ -231,6 +251,24 @@ export class PlatformSecurityService {
 
   deleteCountry(id: number): Observable<ApiResponse<CountryRule>> {
     return this.api.delete<CountryRule>(`/foundation/sys/security/countries/${id}`);
+  }
+
+  // ── Excepciones ────────────────────────────────────────────
+
+  listExceptions(params?: Record<string, unknown>): Observable<PaginatedResponse<SecurityException>> {
+    return this.api.get<SecurityException[]>("/foundation/sys/security/exceptions", params) as unknown as Observable<PaginatedResponse<SecurityException>>;
+  }
+
+  createException(body: ExceptionInput): Observable<ApiResponse<SecurityException>> {
+    return this.api.post<SecurityException>("/foundation/sys/security/exceptions", body);
+  }
+
+  updateException(id: number, body: Partial<ExceptionInput>): Observable<ApiResponse<SecurityException>> {
+    return this.api.patch<SecurityException>(`/foundation/sys/security/exceptions/${id}`, body);
+  }
+
+  deleteException(id: number): Observable<ApiResponse<SecurityException>> {
+    return this.api.delete<SecurityException>(`/foundation/sys/security/exceptions/${id}`);
   }
 
   // ── Intentos de registro ───────────────────────────────────

@@ -1,0 +1,148 @@
+<div class="security-section-heading">
+  <div>
+    <p class="eyebrow">SOPORTE</p>
+    <h2>Excepciones</h2>
+    <p>Permiten registrarse a un correo, dominio, IP o rango aunque una regla lo bloquee. No borran la regla original.</p>
+  </div>
+  <button class="button button-primary" type="button" (click)="openCreate()">
+    <i class="pi pi-plus" aria-hidden="true"></i>
+    Agregar excepción
+  </button>
+</div>
+
+<section class="panel">
+  <div class="filter-bar">
+    <div class="filter-title">
+      <span class="panel-icon"><i class="pi pi-key" aria-hidden="true"></i></span>
+      <strong>Permitidos por excepción</strong>
+      <span class="filter-count">{{ total() }}</span>
+    </div>
+    <div class="feedback-filters">
+      <input [(ngModel)]="search" name="exceptionSearch" (keyup.enter)="applyFilters()" maxlength="100" placeholder="Buscar valor o nota" aria-label="Buscar excepciones" />
+      <select [(ngModel)]="kind" name="exceptionKind" (ngModelChange)="applyFilters()" aria-label="Filtrar por tipo">
+        <option value="">Todos los tipos</option>
+        <option value="email">Correo</option>
+        <option value="domain">Dominio</option>
+        <option value="ip">IP</option>
+        <option value="cidr">Rango CIDR</option>
+      </select>
+      <select [(ngModel)]="status" name="exceptionStatus" (ngModelChange)="applyFilters()" aria-label="Filtrar por estado">
+        <option value="">Todos los estados</option>
+        <option value="active">Activas</option>
+        <option value="inactive">Inactivas</option>
+      </select>
+      <button class="button button-secondary button-small" type="button" (click)="applyFilters()"><i class="pi pi-search"></i> Buscar</button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-panel" role="status"><i class="pi pi-spin pi-spinner"></i><span>Cargando excepciones…</span></div>
+  } @else if (error()) {
+    <div class="empty-state" role="alert">
+      <span class="empty-icon"><i class="pi pi-exclamation-circle"></i></span>
+      <strong>No se pudieron cargar las excepciones</strong>
+      <p>{{ error() }}</p>
+      <button class="button button-secondary" type="button" (click)="load()"><i class="pi pi-refresh"></i> Reintentar</button>
+    </div>
+  } @else if (items().length) {
+    <div class="table-scroll">
+      <table class="inventory-table">
+        <thead>
+          <tr>
+            <th scope="col">VALOR</th>
+            <th scope="col">TIPO</th>
+            <th scope="col">ESTADO</th>
+            <th scope="col">EXPIRA</th>
+            <th scope="col">NOTAS</th>
+            <th scope="col">ACCIONES</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of items(); track item.id) {
+            <tr>
+              <td data-label="Valor"><strong>{{ item.value }}</strong></td>
+              <td data-label="Tipo">{{ kindLabels[item.kind] }}</td>
+              <td data-label="Estado">
+                <span class="security-tag" [class.security-tag--active]="item.status === 'active'" [class.security-tag--inactive]="item.status !== 'active'">
+                  {{ item.status === "active" ? "Activa" : "Inactiva" }}
+                </span>
+              </td>
+              <td data-label="Expira">{{ item.expiresAt ? (item.expiresAt | date: "d MMM yyyy" : "" : "es-CO") : "Sin vencimiento" }}</td>
+              <td data-label="Notas">{{ item.notes || "—" }}</td>
+              <td data-label="Acciones">
+                <div class="security-table-actions">
+                  <button class="icon-button" type="button" title="Editar" aria-label="Editar" (click)="openEdit(item)"><i class="pi pi-pencil"></i></button>
+                  <button class="icon-button" type="button" [title]="item.status === 'active' ? 'Desactivar' : 'Activar'" [attr.aria-label]="item.status === 'active' ? 'Desactivar' : 'Activar'" (click)="toggleStatus(item)">
+                    <i class="pi" [class.pi-pause]="item.status === 'active'" [class.pi-play]="item.status !== 'active'"></i>
+                  </button>
+                  <button class="icon-button" type="button" title="Eliminar" aria-label="Eliminar" (click)="remove(item)"><i class="pi pi-trash"></i></button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pagination [page]="page()" [pageSize]="pageSize" [totalItems]="total()" (pageChange)="goToPage($event)" />
+  } @else {
+    <div class="empty-state">
+      <span class="empty-icon"><i class="pi pi-key"></i></span>
+      <strong>Sin excepciones</strong>
+      <p>Una excepción sirve para atender un caso de soporte sin desactivar la regla que lo bloquea.</p>
+    </div>
+  }
+</section>
+
+@if (dialogOpen()) {
+  <div class="security-dialog-backdrop" (click)="closeDialog()">
+    <section class="security-dialog" role="dialog" aria-modal="true" aria-labelledby="exception-dialog-title" (click)="$event.stopPropagation()">
+      <header class="security-dialog__heading">
+        <div>
+          <p class="eyebrow">{{ editing() ? "EDITAR EXCEPCIÓN" : "NUEVA EXCEPCIÓN" }}</p>
+          <h2 id="exception-dialog-title">{{ editing() ? editing()!.value : "Permitir un caso puntual" }}</h2>
+          <p>La excepción anula bloqueos y geocerca; los límites de intentos y el captcha siguen aplicando.</p>
+        </div>
+        <button class="icon-button" type="button" aria-label="Cerrar" (click)="closeDialog()"><i class="pi pi-times"></i></button>
+      </header>
+      <div class="security-dialog__body">
+        @if (dialogError()) { <p class="security-error" role="alert">{{ dialogError() }}</p> }
+        <div class="security-form">
+          <label class="security-field">
+            <span>Tipo</span>
+            <select [(ngModel)]="form.kind" name="exceptionFormKind">
+              @for (item of kinds; track item) {
+                <option [value]="item">{{ kindLabels[item] }}</option>
+              }
+            </select>
+          </label>
+          <label class="security-field">
+            <span>Estado</span>
+            <select [(ngModel)]="form.status" name="exceptionFormStatus" [disabled]="!editing()">
+              <option value="active">Activa</option>
+              <option value="inactive">Inactiva</option>
+            </select>
+          </label>
+          <label class="security-field security-field--wide">
+            <span>Valor</span>
+            <input [(ngModel)]="form.value" name="exceptionValue" [placeholder]="placeholder()" maxlength="254" autocomplete="off" />
+          </label>
+          <label class="security-field">
+            <span>Expira (opcional)</span>
+            <input type="date" [(ngModel)]="form.expiresAt" name="exceptionExpires" />
+          </label>
+          <label class="security-field security-field--wide">
+            <span>Notas</span>
+            <textarea [(ngModel)]="form.notes" name="exceptionNotes" maxlength="300" placeholder="Ticket o motivo (opcional)"></textarea>
+          </label>
+        </div>
+        <div class="security-dialog__actions">
+          <button class="button button-secondary" type="button" (click)="closeDialog()" [disabled]="saving()">Cancelar</button>
+          <button class="button button-primary" type="button" (click)="save()" [disabled]="saving()">
+            <i class="pi" [class.pi-spin]="saving()" [class.pi-spinner]="saving()" [class.pi-check]="!saving()"></i>
+            {{ saving() ? "Guardando…" : "Guardar" }}
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+}

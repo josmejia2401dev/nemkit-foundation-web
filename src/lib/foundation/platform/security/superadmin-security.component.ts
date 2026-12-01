@@ -5,6 +5,7 @@ import { SecurityCountriesComponent } from "./countries/security-countries.compo
 import { SecurityBlockedEmailsComponent } from "./blocked-emails/security-blocked-emails.component";
 import { SecurityBlockedIpsComponent } from "./blocked-ips/security-blocked-ips.component";
 import { SecuritySettingsComponent } from "./settings/security-settings.component";
+import { SecurityExceptionsComponent } from "./exceptions/security-exceptions.component";
 import { SecurityAdminLogComponent } from "./admin-log/security-admin-log.component";
 
 type SecurityTab =
@@ -14,6 +15,7 @@ type SecurityTab =
   | "emails"
   | "ips"
   | "settings"
+  | "exceptions"
   | "log";
 
 @Component({
@@ -26,6 +28,7 @@ type SecurityTab =
     SecurityBlockedEmailsComponent,
     SecurityBlockedIpsComponent,
     SecuritySettingsComponent,
+    SecurityExceptionsComponent,
     SecurityAdminLogComponent,
   ],
   templateUrl: "./superadmin-security.component.html",
@@ -40,6 +43,7 @@ export class SuperadminSecurityComponent {
     { id: "emails", label: "Correos", icon: "pi pi-envelope" },
     { id: "ips", label: "IPs", icon: "pi pi-globe" },
     { id: "settings", label: "Configuración", icon: "pi pi-sliders-h" },
+    { id: "exceptions", label: "Excepciones", icon: "pi pi-key" },
     { id: "log", label: "Bitácora", icon: "pi pi-list" },
   ];
 

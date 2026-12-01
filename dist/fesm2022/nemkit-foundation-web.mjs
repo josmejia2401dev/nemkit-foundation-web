@@ -3857,6 +3857,19 @@ class PlatformSecurityService {
     deleteCountry(id) {
         return this.api.delete(`/foundation/sys/security/countries/${id}`);
     }
+    // ── Excepciones ────────────────────────────────────────────
+    listExceptions(params) {
+        return this.api.get("/foundation/sys/security/exceptions", params);
+    }
+    createException(body) {
+        return this.api.post("/foundation/sys/security/exceptions", body);
+    }
+    updateException(id, body) {
+        return this.api.patch(`/foundation/sys/security/exceptions/${id}`, body);
+    }
+    deleteException(id) {
+        return this.api.delete(`/foundation/sys/security/exceptions/${id}`);
+    }
     // ── Intentos de registro ───────────────────────────────────
     listRegistrations(params) {
         return this.api.get("/foundation/sys/security/registrations", params);
@@ -3963,6 +3976,9 @@ const ADMIN_ACTION_LABELS = {
     "blocked_ip.create": "IP bloqueada",
     "blocked_ip.update": "Bloqueo de IP actualizado",
     "blocked_ip.delete": "Bloqueo de IP eliminado",
+    "exception.create": "Excepción creada",
+    "exception.update": "Excepción actualizada",
+    "exception.delete": "Excepción eliminada",
     "attempt.review": "Intento revisado",
     "attempt.bulk_block": "Bloqueo desde intentos",
     "attempt.purge": "Intentos purgados",
@@ -5027,6 +5043,180 @@ i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImpo
             args: [{ selector: "app-security-settings", standalone: true, imports: [CommonModule, FormsModule], template: "<div class=\"security-section-heading\">\n  <div>\n    <p class=\"eyebrow\">MOTOR</p>\n    <h2>Configuraci\u00F3n de seguridad</h2>\n    <p>La base manda y el entorno queda como valor por defecto. Si la base no responde, el registro sigue usando el entorno.</p>\n  </div>\n  <div class=\"security-table-actions\">\n    <button class=\"button button-secondary\" type=\"button\" (click)=\"load()\" [disabled]=\"loading()\">\n      <i class=\"pi pi-refresh\" aria-hidden=\"true\"></i>\n      Recargar\n    </button>\n    <button class=\"button button-secondary\" type=\"button\" (click)=\"reset()\" [disabled]=\"resetting() || !hasOverrides()\">\n      <i class=\"pi\" [class.pi-spin]=\"resetting()\" [class.pi-spinner]=\"resetting()\" [class.pi-history]=\"!resetting()\"></i>\n      Restaurar entorno\n    </button>\n  </div>\n</div>\n\n@if (loading()) {\n  <section class=\"panel\">\n    <div class=\"loading-panel\" role=\"status\"><i class=\"pi pi-spin pi-spinner\"></i><span>Cargando configuraci\u00F3n\u2026</span></div>\n  </section>\n} @else if (error()) {\n  <section class=\"panel\">\n    <div class=\"empty-state\" role=\"alert\">\n      <span class=\"empty-icon\"><i class=\"pi pi-exclamation-circle\"></i></span>\n      <strong>No se pudo abrir la configuraci\u00F3n</strong>\n      <p>{{ error() }}</p>\n      <button class=\"button button-secondary\" type=\"button\" (click)=\"load()\"><i class=\"pi pi-refresh\"></i> Reintentar</button>\n    </div>\n  </section>\n} @else {\n  <form class=\"security-settings\" (ngSubmit)=\"save()\">\n    <section class=\"panel\">\n      <div class=\"filter-bar\">\n        <div class=\"filter-title\">\n          <span class=\"panel-icon\"><i class=\"pi pi-sliders-h\" aria-hidden=\"true\"></i></span>\n          <strong>Interruptores</strong>\n          <span class=\"security-tag\" [class.security-tag--warning]=\"hasOverrides()\">\n            {{ hasOverrides() ? \"Personalizado\" : \"Valores del entorno\" }}\n          </span>\n        </div>\n      </div>\n\n      <div class=\"security-switch-list\">\n        <label class=\"security-switch\">\n          <input type=\"checkbox\" [ngModel]=\"form().registrationEnabled\" (ngModelChange)=\"patch('registrationEnabled', $event)\" name=\"registrationEnabled\" />\n          <span>\n            <strong>Registro de nuevas empresas</strong>\n            <small>Si se apaga, nadie puede crear cuentas nuevas; las existentes siguen entrando.</small>\n          </span>\n        </label>\n\n        <label class=\"security-switch\" [class.security-switch--disabled]=\"!captchaConfigured()\">\n          <input type=\"checkbox\" [ngModel]=\"form().captchaRequired\" (ngModelChange)=\"patch('captchaRequired', $event)\" name=\"captchaRequired\" [disabled]=\"!captchaConfigured()\" />\n          <span>\n            <strong>Exigir captcha (Turnstile)</strong>\n            <small>{{ captchaConfigured() ? \"El reto se resuelve al enviar el formulario de registro.\" : \"Falta TURNSTILE_SECRET_KEY en el entorno: no se puede activar.\" }}</small>\n          </span>\n        </label>\n\n        <label class=\"security-switch\">\n          <input type=\"checkbox\" [ngModel]=\"form().geoEnabled\" (ngModelChange)=\"patch('geoEnabled', $event)\" name=\"geoEnabled\" />\n          <span>\n            <strong>Geocerca por pa\u00EDs</strong>\n            <small>Aplica solo al registro. Hoy hay {{ countryRuleCount() }} regla{{ countryRuleCount() === 1 ? \"\" : \"s\" }} configurada{{ countryRuleCount() === 1 ? \"\" : \"s\" }}.</small>\n          </span>\n        </label>\n      </div>\n    </section>\n\n    <section class=\"panel\">\n      <div class=\"filter-bar\">\n        <div class=\"filter-title\">\n          <span class=\"panel-icon\"><i class=\"pi pi-map\" aria-hidden=\"true\"></i></span>\n          <strong>Geocerca</strong>\n        </div>\n      </div>\n      <div class=\"security-form security-form--padded\">\n        <label class=\"security-field\">\n          <span>Modo para pa\u00EDses sin regla</span>\n          <select [ngModel]=\"form().geoMode\" (ngModelChange)=\"patch('geoMode', $event)\" name=\"geoMode\">\n            <option value=\"allowlist\">Lista blanca: rechazar</option>\n            <option value=\"blocklist\">Lista negra: permitir</option>\n          </select>\n          <small>Una regla activa del pa\u00EDs siempre manda sobre este modo.</small>\n        </label>\n        <label class=\"security-field\">\n          <span>Pa\u00EDs desconocido</span>\n          <select [ngModel]=\"form().geoUnknownAction\" (ngModelChange)=\"patch('geoUnknownAction', $event)\" name=\"geoUnknownAction\">\n            <option value=\"reject\">Rechazar</option>\n            <option value=\"allow\">Permitir</option>\n          </select>\n          <small>Se usa cuando la IP no se puede ubicar (proxies, VPN, redes sin datos).</small>\n        </label>\n      </div>\n    </section>\n\n    <section class=\"panel\">\n      <div class=\"filter-bar\">\n        <div class=\"filter-title\">\n          <span class=\"panel-icon\"><i class=\"pi pi-gauge\" aria-hidden=\"true\"></i></span>\n          <strong>L\u00EDmites y retenci\u00F3n</strong>\n        </div>\n      </div>\n      <div class=\"security-form security-form--padded\">\n        <label class=\"security-field\">\n          <span>Intentos por IP</span>\n          <input type=\"number\" min=\"1\" max=\"10000\" [ngModel]=\"form().rateLimitIp\" (ngModelChange)=\"patch('rateLimitIp', +$event)\" name=\"rateLimitIp\" />\n          <small>Dentro de la ventana de tiempo.</small>\n        </label>\n        <label class=\"security-field\">\n          <span>Intentos por correo</span>\n          <input type=\"number\" min=\"1\" max=\"10000\" [ngModel]=\"form().rateLimitEmail\" (ngModelChange)=\"patch('rateLimitEmail', +$event)\" name=\"rateLimitEmail\" />\n        </label>\n        <label class=\"security-field\">\n          <span>Intentos por subred</span>\n          <input type=\"number\" min=\"1\" max=\"10000\" [ngModel]=\"form().rateLimitSubnet\" (ngModelChange)=\"patch('rateLimitSubnet', +$event)\" name=\"rateLimitSubnet\" />\n          <small>Protege contra granjas de bots en la misma red.</small>\n        </label>\n        <label class=\"security-field\">\n          <span>Ventana (minutos)</span>\n          <input type=\"number\" min=\"1\" max=\"1440\" [ngModel]=\"form().rateLimitWindowMinutes\" (ngModelChange)=\"patch('rateLimitWindowMinutes', +$event)\" name=\"rateLimitWindowMinutes\" />\n        </label>\n        <label class=\"security-field\">\n          <span>Retenci\u00F3n de intentos (d\u00EDas)</span>\n          <input type=\"number\" min=\"1\" max=\"3650\" [ngModel]=\"form().auditRetentionDays\" (ngModelChange)=\"patch('auditRetentionDays', +$event)\" name=\"auditRetentionDays\" />\n          <small>La purga nunca borra evidencia m\u00E1s nueva que este plazo.</small>\n        </label>\n      </div>\n    </section>\n\n    @if (riskyChanges().length) {\n      <section class=\"panel security-risk-panel\">\n        <div class=\"filter-bar\">\n          <div class=\"filter-title\">\n            <span class=\"panel-icon\"><i class=\"pi pi-exclamation-triangle\" aria-hidden=\"true\"></i></span>\n            <strong>Confirma el cambio</strong>\n          </div>\n        </div>\n        <div class=\"security-form security-form--padded\">\n          <ul class=\"security-risk-list\">\n            @for (change of riskyChanges(); track change) {\n              <li>{{ change }}</li>\n            }\n          </ul>\n          <label class=\"security-switch security-field--wide\">\n            <input type=\"checkbox\" [ngModel]=\"acknowledged()\" (ngModelChange)=\"acknowledged.set($event)\" name=\"acknowledged\" />\n            <span>\n              <strong>Entiendo que puede afectar registros leg\u00EDtimos</strong>\n              <small>El cambio queda registrado en la bit\u00E1cora con tu usuario.</small>\n            </span>\n          </label>\n        </div>\n      </section>\n    }\n\n    <div class=\"security-settings__actions\">\n      @if (updatedAt()) {\n        <small>\u00DAltima actualizaci\u00F3n: {{ updatedAt() | date: \"d MMM yyyy, HH:mm\" : \"\" : \"es-CO\" }}</small>\n      }\n      <button class=\"button button-primary\" type=\"submit\" [disabled]=\"saving() || !canSave()\">\n        <i class=\"pi\" [class.pi-spin]=\"saving()\" [class.pi-spinner]=\"saving()\" [class.pi-check]=\"!saving()\"></i>\n        {{ saving() ? \"Guardando\u2026\" : \"Guardar cambios\" }}\n      </button>\n    </div>\n  </form>\n}\n" }]
         }] });
 
+const KIND_LABELS = {
+    email: "Correo exacto",
+    domain: "Dominio",
+    ip: "IP exacta",
+    cidr: "Rango CIDR",
+};
+class SecurityExceptionsComponent {
+    pageSize = DEFAULT_PAGE_SIZE;
+    kindLabels = KIND_LABELS;
+    kinds = Object.keys(KIND_LABELS);
+    service = inject(PlatformSecurityService);
+    notifications = inject(NotificationService);
+    items = signal([]);
+    loading = signal(true);
+    error = signal("");
+    page = signal(1);
+    pageCount = signal(1);
+    total = signal(0);
+    search = "";
+    kind = "";
+    status = "";
+    dialogOpen = signal(false);
+    editing = signal(null);
+    saving = signal(false);
+    dialogError = signal("");
+    form = this.emptyForm();
+    ngOnInit() {
+        this.load();
+    }
+    load() {
+        this.loading.set(true);
+        this.error.set("");
+        this.service.listExceptions({
+            page: this.page(),
+            limit: this.pageSize,
+            search: this.search.trim() || undefined,
+            kind: this.kind || undefined,
+            status: this.status || undefined,
+        }).subscribe({
+            next: (response) => {
+                const totalPages = Math.max(1, response.pagination?.totalPages ?? 1);
+                if (this.page() > totalPages) {
+                    this.page.set(totalPages);
+                    this.load();
+                    return;
+                }
+                this.items.set(response.data ?? []);
+                this.total.set(response.pagination?.total ?? 0);
+                this.pageCount.set(totalPages);
+                this.loading.set(false);
+            },
+            error: (error) => {
+                this.loading.set(false);
+                this.error.set(error?.error?.message || "No se pudieron cargar las excepciones.");
+            },
+        });
+    }
+    applyFilters() {
+        this.page.set(1);
+        this.load();
+    }
+    goToPage(page) {
+        if (page < 1 || page > this.pageCount())
+            return;
+        this.page.set(page);
+        this.load();
+    }
+    openCreate() {
+        this.editing.set(null);
+        this.form = this.emptyForm();
+        this.dialogError.set("");
+        this.dialogOpen.set(true);
+    }
+    openEdit(item) {
+        this.editing.set(item);
+        this.form = {
+            kind: item.kind,
+            value: item.value,
+            status: item.status,
+            expiresAt: item.expiresAt ? item.expiresAt.slice(0, 10) : "",
+            notes: item.notes ?? "",
+        };
+        this.dialogError.set("");
+        this.dialogOpen.set(true);
+    }
+    closeDialog() {
+        if (this.saving())
+            return;
+        this.dialogOpen.set(false);
+    }
+    save() {
+        if (!this.form.value.trim()) {
+            this.dialogError.set("El valor es obligatorio.");
+            return;
+        }
+        const current = this.editing();
+        const expiresAt = this.form.expiresAt
+            ? new Date(`${this.form.expiresAt}T23:59:59`).toISOString()
+            : null;
+        this.saving.set(true);
+        this.dialogError.set("");
+        const request = current
+            ? this.service.updateException(current.id, {
+                kind: this.form.kind,
+                value: this.form.value.trim(),
+                status: this.form.status,
+                expiresAt,
+                clearExpiration: !expiresAt,
+                notes: this.form.notes.trim(),
+            })
+            : this.service.createException({
+                kind: this.form.kind,
+                value: this.form.value.trim(),
+                expiresAt,
+                notes: this.form.notes.trim(),
+            });
+        request.subscribe({
+            next: () => {
+                this.saving.set(false);
+                this.dialogOpen.set(false);
+                this.notifications.success(current ? "Excepción actualizada" : "Excepción creada", "El valor podrá registrarse aunque una regla lo bloquee.");
+                this.load();
+            },
+            error: (error) => {
+                this.saving.set(false);
+                this.dialogError.set(error?.error?.message || "No se pudo guardar la excepción.");
+            },
+        });
+    }
+    toggleStatus(item) {
+        const status = item.status === "active" ? "inactive" : "active";
+        this.service.updateException(item.id, { status }).subscribe({
+            next: () => {
+                this.notifications.success("Estado actualizado", status === "active" ? "La excepción vuelve a aplicar." : "La excepción quedó apagada.");
+                this.load();
+            },
+            error: (error) => this.notifications.error("No se pudo actualizar", error?.error?.message || "Intenta nuevamente."),
+        });
+    }
+    remove(item) {
+        this.service.deleteException(item.id).subscribe({
+            next: () => {
+                this.notifications.success("Excepción eliminada", item.value);
+                this.load();
+            },
+            error: (error) => this.notifications.error("No se pudo eliminar", error?.error?.message || "Intenta nuevamente."),
+        });
+    }
+    placeholder() {
+        if (this.form.kind === "email")
+            return "usuario@dominio.com";
+        if (this.form.kind === "domain")
+            return "dominio.com";
+        if (this.form.kind === "ip")
+            return "190.85.1.2";
+        return "190.85.0.0/24";
+    }
+    emptyForm() {
+        return {
+            kind: "email",
+            value: "",
+            status: "active",
+            expiresAt: "",
+            notes: "",
+        };
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: SecurityExceptionsComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "19.2.25", type: SecurityExceptionsComponent, isStandalone: true, selector: "app-security-exceptions", ngImport: i0, template: "<div class=\"security-section-heading\">\n  <div>\n    <p class=\"eyebrow\">SOPORTE</p>\n    <h2>Excepciones</h2>\n    <p>Permiten registrarse a un correo, dominio, IP o rango aunque una regla lo bloquee. No borran la regla original.</p>\n  </div>\n  <button class=\"button button-primary\" type=\"button\" (click)=\"openCreate()\">\n    <i class=\"pi pi-plus\" aria-hidden=\"true\"></i>\n    Agregar excepci\u00F3n\n  </button>\n</div>\n\n<section class=\"panel\">\n  <div class=\"filter-bar\">\n    <div class=\"filter-title\">\n      <span class=\"panel-icon\"><i class=\"pi pi-key\" aria-hidden=\"true\"></i></span>\n      <strong>Permitidos por excepci\u00F3n</strong>\n      <span class=\"filter-count\">{{ total() }}</span>\n    </div>\n    <div class=\"feedback-filters\">\n      <input [(ngModel)]=\"search\" name=\"exceptionSearch\" (keyup.enter)=\"applyFilters()\" maxlength=\"100\" placeholder=\"Buscar valor o nota\" aria-label=\"Buscar excepciones\" />\n      <select [(ngModel)]=\"kind\" name=\"exceptionKind\" (ngModelChange)=\"applyFilters()\" aria-label=\"Filtrar por tipo\">\n        <option value=\"\">Todos los tipos</option>\n        <option value=\"email\">Correo</option>\n        <option value=\"domain\">Dominio</option>\n        <option value=\"ip\">IP</option>\n        <option value=\"cidr\">Rango CIDR</option>\n      </select>\n      <select [(ngModel)]=\"status\" name=\"exceptionStatus\" (ngModelChange)=\"applyFilters()\" aria-label=\"Filtrar por estado\">\n        <option value=\"\">Todos los estados</option>\n        <option value=\"active\">Activas</option>\n        <option value=\"inactive\">Inactivas</option>\n      </select>\n      <button class=\"button button-secondary button-small\" type=\"button\" (click)=\"applyFilters()\"><i class=\"pi pi-search\"></i> Buscar</button>\n    </div>\n  </div>\n\n  @if (loading()) {\n    <div class=\"loading-panel\" role=\"status\"><i class=\"pi pi-spin pi-spinner\"></i><span>Cargando excepciones\u2026</span></div>\n  } @else if (error()) {\n    <div class=\"empty-state\" role=\"alert\">\n      <span class=\"empty-icon\"><i class=\"pi pi-exclamation-circle\"></i></span>\n      <strong>No se pudieron cargar las excepciones</strong>\n      <p>{{ error() }}</p>\n      <button class=\"button button-secondary\" type=\"button\" (click)=\"load()\"><i class=\"pi pi-refresh\"></i> Reintentar</button>\n    </div>\n  } @else if (items().length) {\n    <div class=\"table-scroll\">\n      <table class=\"inventory-table\">\n        <thead>\n          <tr>\n            <th scope=\"col\">VALOR</th>\n            <th scope=\"col\">TIPO</th>\n            <th scope=\"col\">ESTADO</th>\n            <th scope=\"col\">EXPIRA</th>\n            <th scope=\"col\">NOTAS</th>\n            <th scope=\"col\">ACCIONES</th>\n          </tr>\n        </thead>\n        <tbody>\n          @for (item of items(); track item.id) {\n            <tr>\n              <td data-label=\"Valor\"><strong>{{ item.value }}</strong></td>\n              <td data-label=\"Tipo\">{{ kindLabels[item.kind] }}</td>\n              <td data-label=\"Estado\">\n                <span class=\"security-tag\" [class.security-tag--active]=\"item.status === 'active'\" [class.security-tag--inactive]=\"item.status !== 'active'\">\n                  {{ item.status === \"active\" ? \"Activa\" : \"Inactiva\" }}\n                </span>\n              </td>\n              <td data-label=\"Expira\">{{ item.expiresAt ? (item.expiresAt | date: \"d MMM yyyy\" : \"\" : \"es-CO\") : \"Sin vencimiento\" }}</td>\n              <td data-label=\"Notas\">{{ item.notes || \"\u2014\" }}</td>\n              <td data-label=\"Acciones\">\n                <div class=\"security-table-actions\">\n                  <button class=\"icon-button\" type=\"button\" title=\"Editar\" aria-label=\"Editar\" (click)=\"openEdit(item)\"><i class=\"pi pi-pencil\"></i></button>\n                  <button class=\"icon-button\" type=\"button\" [title]=\"item.status === 'active' ? 'Desactivar' : 'Activar'\" [attr.aria-label]=\"item.status === 'active' ? 'Desactivar' : 'Activar'\" (click)=\"toggleStatus(item)\">\n                    <i class=\"pi\" [class.pi-pause]=\"item.status === 'active'\" [class.pi-play]=\"item.status !== 'active'\"></i>\n                  </button>\n                  <button class=\"icon-button\" type=\"button\" title=\"Eliminar\" aria-label=\"Eliminar\" (click)=\"remove(item)\"><i class=\"pi pi-trash\"></i></button>\n                </div>\n              </td>\n            </tr>\n          }\n        </tbody>\n      </table>\n    </div>\n    <app-pagination [page]=\"page()\" [pageSize]=\"pageSize\" [totalItems]=\"total()\" (pageChange)=\"goToPage($event)\" />\n  } @else {\n    <div class=\"empty-state\">\n      <span class=\"empty-icon\"><i class=\"pi pi-key\"></i></span>\n      <strong>Sin excepciones</strong>\n      <p>Una excepci\u00F3n sirve para atender un caso de soporte sin desactivar la regla que lo bloquea.</p>\n    </div>\n  }\n</section>\n\n@if (dialogOpen()) {\n  <div class=\"security-dialog-backdrop\" (click)=\"closeDialog()\">\n    <section class=\"security-dialog\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"exception-dialog-title\" (click)=\"$event.stopPropagation()\">\n      <header class=\"security-dialog__heading\">\n        <div>\n          <p class=\"eyebrow\">{{ editing() ? \"EDITAR EXCEPCI\u00D3N\" : \"NUEVA EXCEPCI\u00D3N\" }}</p>\n          <h2 id=\"exception-dialog-title\">{{ editing() ? editing()!.value : \"Permitir un caso puntual\" }}</h2>\n          <p>La excepci\u00F3n anula bloqueos y geocerca; los l\u00EDmites de intentos y el captcha siguen aplicando.</p>\n        </div>\n        <button class=\"icon-button\" type=\"button\" aria-label=\"Cerrar\" (click)=\"closeDialog()\"><i class=\"pi pi-times\"></i></button>\n      </header>\n      <div class=\"security-dialog__body\">\n        @if (dialogError()) { <p class=\"security-error\" role=\"alert\">{{ dialogError() }}</p> }\n        <div class=\"security-form\">\n          <label class=\"security-field\">\n            <span>Tipo</span>\n            <select [(ngModel)]=\"form.kind\" name=\"exceptionFormKind\">\n              @for (item of kinds; track item) {\n                <option [value]=\"item\">{{ kindLabels[item] }}</option>\n              }\n            </select>\n          </label>\n          <label class=\"security-field\">\n            <span>Estado</span>\n            <select [(ngModel)]=\"form.status\" name=\"exceptionFormStatus\" [disabled]=\"!editing()\">\n              <option value=\"active\">Activa</option>\n              <option value=\"inactive\">Inactiva</option>\n            </select>\n          </label>\n          <label class=\"security-field security-field--wide\">\n            <span>Valor</span>\n            <input [(ngModel)]=\"form.value\" name=\"exceptionValue\" [placeholder]=\"placeholder()\" maxlength=\"254\" autocomplete=\"off\" />\n          </label>\n          <label class=\"security-field\">\n            <span>Expira (opcional)</span>\n            <input type=\"date\" [(ngModel)]=\"form.expiresAt\" name=\"exceptionExpires\" />\n          </label>\n          <label class=\"security-field security-field--wide\">\n            <span>Notas</span>\n            <textarea [(ngModel)]=\"form.notes\" name=\"exceptionNotes\" maxlength=\"300\" placeholder=\"Ticket o motivo (opcional)\"></textarea>\n          </label>\n        </div>\n        <div class=\"security-dialog__actions\">\n          <button class=\"button button-secondary\" type=\"button\" (click)=\"closeDialog()\" [disabled]=\"saving()\">Cancelar</button>\n          <button class=\"button button-primary\" type=\"button\" (click)=\"save()\" [disabled]=\"saving()\">\n            <i class=\"pi\" [class.pi-spin]=\"saving()\" [class.pi-spinner]=\"saving()\" [class.pi-check]=\"!saving()\"></i>\n            {{ saving() ? \"Guardando\u2026\" : \"Guardar\" }}\n          </button>\n        </div>\n      </div>\n    </section>\n  </div>\n}\n", dependencies: [{ kind: "ngmodule", type: CommonModule }, { kind: "pipe", type: i1$2.DatePipe, name: "date" }, { kind: "ngmodule", type: FormsModule }, { kind: "directive", type: i1.NgSelectOption, selector: "option", inputs: ["ngValue", "value"] }, { kind: "directive", type: i1.ɵNgSelectMultipleOption, selector: "option", inputs: ["ngValue", "value"] }, { kind: "directive", type: i1.DefaultValueAccessor, selector: "input:not([type=checkbox])[formControlName],textarea[formControlName],input:not([type=checkbox])[formControl],textarea[formControl],input:not([type=checkbox])[ngModel],textarea[ngModel],[ngDefaultControl]" }, { kind: "directive", type: i1.SelectControlValueAccessor, selector: "select:not([multiple])[formControlName],select:not([multiple])[formControl],select:not([multiple])[ngModel]", inputs: ["compareWith"] }, { kind: "directive", type: i1.NgControlStatus, selector: "[formControlName],[ngModel],[formControl]" }, { kind: "directive", type: i1.MaxLengthValidator, selector: "[maxlength][formControlName],[maxlength][formControl],[maxlength][ngModel]", inputs: ["maxlength"] }, { kind: "directive", type: i1.NgModel, selector: "[ngModel]:not([formControlName]):not([formControl])", inputs: ["name", "disabled", "ngModel", "ngModelOptions"], outputs: ["ngModelChange"], exportAs: ["ngModel"] }, { kind: "component", type: PaginationComponent, selector: "app-pagination", inputs: ["page", "pageSize", "totalItems", "itemLabel"], outputs: ["pageChange"] }] });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: SecurityExceptionsComponent, decorators: [{
+            type: Component,
+            args: [{ selector: "app-security-exceptions", standalone: true, imports: [CommonModule, FormsModule, PaginationComponent], template: "<div class=\"security-section-heading\">\n  <div>\n    <p class=\"eyebrow\">SOPORTE</p>\n    <h2>Excepciones</h2>\n    <p>Permiten registrarse a un correo, dominio, IP o rango aunque una regla lo bloquee. No borran la regla original.</p>\n  </div>\n  <button class=\"button button-primary\" type=\"button\" (click)=\"openCreate()\">\n    <i class=\"pi pi-plus\" aria-hidden=\"true\"></i>\n    Agregar excepci\u00F3n\n  </button>\n</div>\n\n<section class=\"panel\">\n  <div class=\"filter-bar\">\n    <div class=\"filter-title\">\n      <span class=\"panel-icon\"><i class=\"pi pi-key\" aria-hidden=\"true\"></i></span>\n      <strong>Permitidos por excepci\u00F3n</strong>\n      <span class=\"filter-count\">{{ total() }}</span>\n    </div>\n    <div class=\"feedback-filters\">\n      <input [(ngModel)]=\"search\" name=\"exceptionSearch\" (keyup.enter)=\"applyFilters()\" maxlength=\"100\" placeholder=\"Buscar valor o nota\" aria-label=\"Buscar excepciones\" />\n      <select [(ngModel)]=\"kind\" name=\"exceptionKind\" (ngModelChange)=\"applyFilters()\" aria-label=\"Filtrar por tipo\">\n        <option value=\"\">Todos los tipos</option>\n        <option value=\"email\">Correo</option>\n        <option value=\"domain\">Dominio</option>\n        <option value=\"ip\">IP</option>\n        <option value=\"cidr\">Rango CIDR</option>\n      </select>\n      <select [(ngModel)]=\"status\" name=\"exceptionStatus\" (ngModelChange)=\"applyFilters()\" aria-label=\"Filtrar por estado\">\n        <option value=\"\">Todos los estados</option>\n        <option value=\"active\">Activas</option>\n        <option value=\"inactive\">Inactivas</option>\n      </select>\n      <button class=\"button button-secondary button-small\" type=\"button\" (click)=\"applyFilters()\"><i class=\"pi pi-search\"></i> Buscar</button>\n    </div>\n  </div>\n\n  @if (loading()) {\n    <div class=\"loading-panel\" role=\"status\"><i class=\"pi pi-spin pi-spinner\"></i><span>Cargando excepciones\u2026</span></div>\n  } @else if (error()) {\n    <div class=\"empty-state\" role=\"alert\">\n      <span class=\"empty-icon\"><i class=\"pi pi-exclamation-circle\"></i></span>\n      <strong>No se pudieron cargar las excepciones</strong>\n      <p>{{ error() }}</p>\n      <button class=\"button button-secondary\" type=\"button\" (click)=\"load()\"><i class=\"pi pi-refresh\"></i> Reintentar</button>\n    </div>\n  } @else if (items().length) {\n    <div class=\"table-scroll\">\n      <table class=\"inventory-table\">\n        <thead>\n          <tr>\n            <th scope=\"col\">VALOR</th>\n            <th scope=\"col\">TIPO</th>\n            <th scope=\"col\">ESTADO</th>\n            <th scope=\"col\">EXPIRA</th>\n            <th scope=\"col\">NOTAS</th>\n            <th scope=\"col\">ACCIONES</th>\n          </tr>\n        </thead>\n        <tbody>\n          @for (item of items(); track item.id) {\n            <tr>\n              <td data-label=\"Valor\"><strong>{{ item.value }}</strong></td>\n              <td data-label=\"Tipo\">{{ kindLabels[item.kind] }}</td>\n              <td data-label=\"Estado\">\n                <span class=\"security-tag\" [class.security-tag--active]=\"item.status === 'active'\" [class.security-tag--inactive]=\"item.status !== 'active'\">\n                  {{ item.status === \"active\" ? \"Activa\" : \"Inactiva\" }}\n                </span>\n              </td>\n              <td data-label=\"Expira\">{{ item.expiresAt ? (item.expiresAt | date: \"d MMM yyyy\" : \"\" : \"es-CO\") : \"Sin vencimiento\" }}</td>\n              <td data-label=\"Notas\">{{ item.notes || \"\u2014\" }}</td>\n              <td data-label=\"Acciones\">\n                <div class=\"security-table-actions\">\n                  <button class=\"icon-button\" type=\"button\" title=\"Editar\" aria-label=\"Editar\" (click)=\"openEdit(item)\"><i class=\"pi pi-pencil\"></i></button>\n                  <button class=\"icon-button\" type=\"button\" [title]=\"item.status === 'active' ? 'Desactivar' : 'Activar'\" [attr.aria-label]=\"item.status === 'active' ? 'Desactivar' : 'Activar'\" (click)=\"toggleStatus(item)\">\n                    <i class=\"pi\" [class.pi-pause]=\"item.status === 'active'\" [class.pi-play]=\"item.status !== 'active'\"></i>\n                  </button>\n                  <button class=\"icon-button\" type=\"button\" title=\"Eliminar\" aria-label=\"Eliminar\" (click)=\"remove(item)\"><i class=\"pi pi-trash\"></i></button>\n                </div>\n              </td>\n            </tr>\n          }\n        </tbody>\n      </table>\n    </div>\n    <app-pagination [page]=\"page()\" [pageSize]=\"pageSize\" [totalItems]=\"total()\" (pageChange)=\"goToPage($event)\" />\n  } @else {\n    <div class=\"empty-state\">\n      <span class=\"empty-icon\"><i class=\"pi pi-key\"></i></span>\n      <strong>Sin excepciones</strong>\n      <p>Una excepci\u00F3n sirve para atender un caso de soporte sin desactivar la regla que lo bloquea.</p>\n    </div>\n  }\n</section>\n\n@if (dialogOpen()) {\n  <div class=\"security-dialog-backdrop\" (click)=\"closeDialog()\">\n    <section class=\"security-dialog\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"exception-dialog-title\" (click)=\"$event.stopPropagation()\">\n      <header class=\"security-dialog__heading\">\n        <div>\n          <p class=\"eyebrow\">{{ editing() ? \"EDITAR EXCEPCI\u00D3N\" : \"NUEVA EXCEPCI\u00D3N\" }}</p>\n          <h2 id=\"exception-dialog-title\">{{ editing() ? editing()!.value : \"Permitir un caso puntual\" }}</h2>\n          <p>La excepci\u00F3n anula bloqueos y geocerca; los l\u00EDmites de intentos y el captcha siguen aplicando.</p>\n        </div>\n        <button class=\"icon-button\" type=\"button\" aria-label=\"Cerrar\" (click)=\"closeDialog()\"><i class=\"pi pi-times\"></i></button>\n      </header>\n      <div class=\"security-dialog__body\">\n        @if (dialogError()) { <p class=\"security-error\" role=\"alert\">{{ dialogError() }}</p> }\n        <div class=\"security-form\">\n          <label class=\"security-field\">\n            <span>Tipo</span>\n            <select [(ngModel)]=\"form.kind\" name=\"exceptionFormKind\">\n              @for (item of kinds; track item) {\n                <option [value]=\"item\">{{ kindLabels[item] }}</option>\n              }\n            </select>\n          </label>\n          <label class=\"security-field\">\n            <span>Estado</span>\n            <select [(ngModel)]=\"form.status\" name=\"exceptionFormStatus\" [disabled]=\"!editing()\">\n              <option value=\"active\">Activa</option>\n              <option value=\"inactive\">Inactiva</option>\n            </select>\n          </label>\n          <label class=\"security-field security-field--wide\">\n            <span>Valor</span>\n            <input [(ngModel)]=\"form.value\" name=\"exceptionValue\" [placeholder]=\"placeholder()\" maxlength=\"254\" autocomplete=\"off\" />\n          </label>\n          <label class=\"security-field\">\n            <span>Expira (opcional)</span>\n            <input type=\"date\" [(ngModel)]=\"form.expiresAt\" name=\"exceptionExpires\" />\n          </label>\n          <label class=\"security-field security-field--wide\">\n            <span>Notas</span>\n            <textarea [(ngModel)]=\"form.notes\" name=\"exceptionNotes\" maxlength=\"300\" placeholder=\"Ticket o motivo (opcional)\"></textarea>\n          </label>\n        </div>\n        <div class=\"security-dialog__actions\">\n          <button class=\"button button-secondary\" type=\"button\" (click)=\"closeDialog()\" [disabled]=\"saving()\">Cancelar</button>\n          <button class=\"button button-primary\" type=\"button\" (click)=\"save()\" [disabled]=\"saving()\">\n            <i class=\"pi\" [class.pi-spin]=\"saving()\" [class.pi-spinner]=\"saving()\" [class.pi-check]=\"!saving()\"></i>\n            {{ saving() ? \"Guardando\u2026\" : \"Guardar\" }}\n          </button>\n        </div>\n      </div>\n    </section>\n  </div>\n}\n" }]
+        }] });
+
 class SecurityAdminLogComponent {
     pageSize = DEFAULT_PAGE_SIZE;
     service = inject(PlatformSecurityService);
@@ -5114,13 +5304,14 @@ class SuperadminSecurityComponent {
         { id: "emails", label: "Correos", icon: "pi pi-envelope" },
         { id: "ips", label: "IPs", icon: "pi pi-globe" },
         { id: "settings", label: "Configuración", icon: "pi pi-sliders-h" },
+        { id: "exceptions", label: "Excepciones", icon: "pi pi-key" },
         { id: "log", label: "Bitácora", icon: "pi pi-list" },
     ];
     select(tab) {
         this.activeTab.set(tab);
     }
     static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: SuperadminSecurityComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
-    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "19.2.25", type: SuperadminSecurityComponent, isStandalone: true, selector: "app-superadmin-security", ngImport: i0, template: "<div class=\"page-heading\">\n  <div>\n    <p class=\"eyebrow\">SUPER ADMIN</p>\n    <h1>Seguridad de registro</h1>\n    <p class=\"heading-subtitle\">Captcha, listas negras, geocercado y auditor\u00EDa de nuevas cuentas.</p>\n  </div>\n</div>\n\n<nav class=\"security-tabs\" aria-label=\"Secciones de seguridad\">\n  @for (tab of tabs; track tab.id) {\n    <button\n      class=\"security-tab\"\n      type=\"button\"\n      [class.security-tab--active]=\"activeTab() === tab.id\"\n      [attr.aria-current]=\"activeTab() === tab.id ? 'page' : null\"\n      (click)=\"select(tab.id)\"\n    >\n      <i [class]=\"tab.icon\" aria-hidden=\"true\"></i>\n      {{ tab.label }}\n    </button>\n  }\n</nav>\n\n@switch (activeTab()) {\n  @case (\"summary\") { <app-security-summary /> }\n  @case (\"audit\") { <app-security-audit /> }\n  @case (\"countries\") { <app-security-countries /> }\n  @case (\"emails\") { <app-security-blocked-emails /> }\n  @case (\"ips\") { <app-security-blocked-ips /> }\n  @case (\"settings\") { <app-security-settings /> }\n  @case (\"log\") { <app-security-admin-log /> }\n}\n", dependencies: [{ kind: "component", type: SecuritySummaryComponent, selector: "app-security-summary" }, { kind: "component", type: SecurityAuditComponent, selector: "app-security-audit" }, { kind: "component", type: SecurityCountriesComponent, selector: "app-security-countries" }, { kind: "component", type: SecurityBlockedEmailsComponent, selector: "app-security-blocked-emails" }, { kind: "component", type: SecurityBlockedIpsComponent, selector: "app-security-blocked-ips" }, { kind: "component", type: SecuritySettingsComponent, selector: "app-security-settings" }, { kind: "component", type: SecurityAdminLogComponent, selector: "app-security-admin-log" }] });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "19.2.25", type: SuperadminSecurityComponent, isStandalone: true, selector: "app-superadmin-security", ngImport: i0, template: "<div class=\"page-heading\">\n  <div>\n    <p class=\"eyebrow\">SUPER ADMIN</p>\n    <h1>Seguridad de registro</h1>\n    <p class=\"heading-subtitle\">Captcha, listas negras, geocercado y auditor\u00EDa de nuevas cuentas.</p>\n  </div>\n</div>\n\n<nav class=\"security-tabs\" aria-label=\"Secciones de seguridad\">\n  @for (tab of tabs; track tab.id) {\n    <button\n      class=\"security-tab\"\n      type=\"button\"\n      [class.security-tab--active]=\"activeTab() === tab.id\"\n      [attr.aria-current]=\"activeTab() === tab.id ? 'page' : null\"\n      (click)=\"select(tab.id)\"\n    >\n      <i [class]=\"tab.icon\" aria-hidden=\"true\"></i>\n      {{ tab.label }}\n    </button>\n  }\n</nav>\n\n@switch (activeTab()) {\n  @case (\"summary\") { <app-security-summary /> }\n  @case (\"audit\") { <app-security-audit /> }\n  @case (\"countries\") { <app-security-countries /> }\n  @case (\"emails\") { <app-security-blocked-emails /> }\n  @case (\"ips\") { <app-security-blocked-ips /> }\n  @case (\"settings\") { <app-security-settings /> }\n  @case (\"exceptions\") { <app-security-exceptions /> }\n  @case (\"log\") { <app-security-admin-log /> }\n}\n", dependencies: [{ kind: "component", type: SecuritySummaryComponent, selector: "app-security-summary" }, { kind: "component", type: SecurityAuditComponent, selector: "app-security-audit" }, { kind: "component", type: SecurityCountriesComponent, selector: "app-security-countries" }, { kind: "component", type: SecurityBlockedEmailsComponent, selector: "app-security-blocked-emails" }, { kind: "component", type: SecurityBlockedIpsComponent, selector: "app-security-blocked-ips" }, { kind: "component", type: SecuritySettingsComponent, selector: "app-security-settings" }, { kind: "component", type: SecurityExceptionsComponent, selector: "app-security-exceptions" }, { kind: "component", type: SecurityAdminLogComponent, selector: "app-security-admin-log" }] });
 }
 i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: SuperadminSecurityComponent, decorators: [{
             type: Component,
@@ -5131,8 +5322,9 @@ i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImpo
                         SecurityBlockedEmailsComponent,
                         SecurityBlockedIpsComponent,
                         SecuritySettingsComponent,
+                        SecurityExceptionsComponent,
                         SecurityAdminLogComponent,
-                    ], template: "<div class=\"page-heading\">\n  <div>\n    <p class=\"eyebrow\">SUPER ADMIN</p>\n    <h1>Seguridad de registro</h1>\n    <p class=\"heading-subtitle\">Captcha, listas negras, geocercado y auditor\u00EDa de nuevas cuentas.</p>\n  </div>\n</div>\n\n<nav class=\"security-tabs\" aria-label=\"Secciones de seguridad\">\n  @for (tab of tabs; track tab.id) {\n    <button\n      class=\"security-tab\"\n      type=\"button\"\n      [class.security-tab--active]=\"activeTab() === tab.id\"\n      [attr.aria-current]=\"activeTab() === tab.id ? 'page' : null\"\n      (click)=\"select(tab.id)\"\n    >\n      <i [class]=\"tab.icon\" aria-hidden=\"true\"></i>\n      {{ tab.label }}\n    </button>\n  }\n</nav>\n\n@switch (activeTab()) {\n  @case (\"summary\") { <app-security-summary /> }\n  @case (\"audit\") { <app-security-audit /> }\n  @case (\"countries\") { <app-security-countries /> }\n  @case (\"emails\") { <app-security-blocked-emails /> }\n  @case (\"ips\") { <app-security-blocked-ips /> }\n  @case (\"settings\") { <app-security-settings /> }\n  @case (\"log\") { <app-security-admin-log /> }\n}\n" }]
+                    ], template: "<div class=\"page-heading\">\n  <div>\n    <p class=\"eyebrow\">SUPER ADMIN</p>\n    <h1>Seguridad de registro</h1>\n    <p class=\"heading-subtitle\">Captcha, listas negras, geocercado y auditor\u00EDa de nuevas cuentas.</p>\n  </div>\n</div>\n\n<nav class=\"security-tabs\" aria-label=\"Secciones de seguridad\">\n  @for (tab of tabs; track tab.id) {\n    <button\n      class=\"security-tab\"\n      type=\"button\"\n      [class.security-tab--active]=\"activeTab() === tab.id\"\n      [attr.aria-current]=\"activeTab() === tab.id ? 'page' : null\"\n      (click)=\"select(tab.id)\"\n    >\n      <i [class]=\"tab.icon\" aria-hidden=\"true\"></i>\n      {{ tab.label }}\n    </button>\n  }\n</nav>\n\n@switch (activeTab()) {\n  @case (\"summary\") { <app-security-summary /> }\n  @case (\"audit\") { <app-security-audit /> }\n  @case (\"countries\") { <app-security-countries /> }\n  @case (\"emails\") { <app-security-blocked-emails /> }\n  @case (\"ips\") { <app-security-blocked-ips /> }\n  @case (\"settings\") { <app-security-settings /> }\n  @case (\"exceptions\") { <app-security-exceptions /> }\n  @case (\"log\") { <app-security-admin-log /> }\n}\n" }]
         }] });
 
 var superadminSecurity_component = /*#__PURE__*/Object.freeze({
@@ -5591,5 +5783,5 @@ function formatDurationShort(ms) {
  * Generated bundle index. Do not edit.
  */
 
-export { ApiService, ApplicationShellComponent, AuthStore, BARCODE_CAMERA_FORMATS, BARCODE_SENSITIVITIES, BackendEndpointService, BackendStatusTagComponent, BarcodeCameraBarComponent, BarcodeCameraService, BarcodeConfigDialogComponent, BarcodeConfigService, BarcodeDiscoveryBannerComponent, BarcodeDispatcherService, BarcodeOverlaysComponent, BarcodeScanToolsComponent, BarcodeScannerService, BarcodeStatusComponent, BarcodeToolsService, BusinessProfileSectionComponent, CANCEL_REASONS, CancelOrderDialogComponent, ConfirmDialogComponent, ConfirmService, ContentLoaderComponent, DEFAULT_PAGE_SIZE, EMPTY_SCAN, EmployeeLoginComponent, EndpointBalancer, FAILOVER_ATTEMPTED, FOUNDATION_CONFIG, FOUNDATION_PRODUCT_PRESETS, FeedbackComponent, FeedbackInboxComponent, LegalConsentCardComponent, LegalDocumentComponent, LegalService, LimitsService, LoadingBarComponent, LoadingService, LoginComponent, NEMKIT_PRIMARY_PALETTES, NotificationService, PROBES_TO_RETURN, PaginationComponent, PlanLimitBannerComponent, PlatformSecurityService, PlatformService, ProfileComponent, RegisterComponent, RoleHomeService, SILENT_AUTH_CONTEXT, SKIP_AUTH, SKIP_ERROR_TOAST, SKIP_LOADING, SecurityAdminLogComponent, SecurityAuditComponent, SecurityBlockedEmailsComponent, SecurityBlockedIpsComponent, SecurityCountriesComponent, SecuritySettingsComponent, SecuritySummaryComponent, SuperadminCompaniesComponent, SuperadminCompanyDetailComponent, SuperadminDashboardComponent, SuperadminEmployeesComponent, SuperadminSecurityComponent, SuperadminShellComponent, SuperadminUserDetailComponent, SuperadminUsersComponent, ToastComponent, TurnstileWidgetComponent, VerifyEmailComponent, authGuard, authInterceptor, cancelReasonLabel, createFoundationAuthRoutes, createFoundationLegalRoutes, createNemkitPreset, errorInterceptor, failoverInterceptor, formatCurrency, formatDuration, formatDurationShort, formatLegalDate, foundationAuthRoutes, foundationFeedbackRoutes, foundationLegalRoutes, foundationProfileRoutes, homeForRoles, loadingInterceptor, nextScan, platformRoutes, primaryRole, primengSpanish, provideFoundationHttp, provideFoundationLocale, provideFoundationWeb, provideNemkitPrimeNG, roleGuard, rootRedirectGuard, shouldRetryOnOtherNode, superadminGuard };
+export { ApiService, ApplicationShellComponent, AuthStore, BARCODE_CAMERA_FORMATS, BARCODE_SENSITIVITIES, BackendEndpointService, BackendStatusTagComponent, BarcodeCameraBarComponent, BarcodeCameraService, BarcodeConfigDialogComponent, BarcodeConfigService, BarcodeDiscoveryBannerComponent, BarcodeDispatcherService, BarcodeOverlaysComponent, BarcodeScanToolsComponent, BarcodeScannerService, BarcodeStatusComponent, BarcodeToolsService, BusinessProfileSectionComponent, CANCEL_REASONS, CancelOrderDialogComponent, ConfirmDialogComponent, ConfirmService, ContentLoaderComponent, DEFAULT_PAGE_SIZE, EMPTY_SCAN, EmployeeLoginComponent, EndpointBalancer, FAILOVER_ATTEMPTED, FOUNDATION_CONFIG, FOUNDATION_PRODUCT_PRESETS, FeedbackComponent, FeedbackInboxComponent, LegalConsentCardComponent, LegalDocumentComponent, LegalService, LimitsService, LoadingBarComponent, LoadingService, LoginComponent, NEMKIT_PRIMARY_PALETTES, NotificationService, PROBES_TO_RETURN, PaginationComponent, PlanLimitBannerComponent, PlatformSecurityService, PlatformService, ProfileComponent, RegisterComponent, RoleHomeService, SILENT_AUTH_CONTEXT, SKIP_AUTH, SKIP_ERROR_TOAST, SKIP_LOADING, SecurityAdminLogComponent, SecurityAuditComponent, SecurityBlockedEmailsComponent, SecurityBlockedIpsComponent, SecurityCountriesComponent, SecurityExceptionsComponent, SecuritySettingsComponent, SecuritySummaryComponent, SuperadminCompaniesComponent, SuperadminCompanyDetailComponent, SuperadminDashboardComponent, SuperadminEmployeesComponent, SuperadminSecurityComponent, SuperadminShellComponent, SuperadminUserDetailComponent, SuperadminUsersComponent, ToastComponent, TurnstileWidgetComponent, VerifyEmailComponent, authGuard, authInterceptor, cancelReasonLabel, createFoundationAuthRoutes, createFoundationLegalRoutes, createNemkitPreset, errorInterceptor, failoverInterceptor, formatCurrency, formatDuration, formatDurationShort, formatLegalDate, foundationAuthRoutes, foundationFeedbackRoutes, foundationLegalRoutes, foundationProfileRoutes, homeForRoles, loadingInterceptor, nextScan, platformRoutes, primaryRole, primengSpanish, provideFoundationHttp, provideFoundationLocale, provideFoundationWeb, provideNemkitPrimeNG, roleGuard, rootRedirectGuard, shouldRetryOnOtherNode, superadminGuard };
 //# sourceMappingURL=nemkit-foundation-web.mjs.map
