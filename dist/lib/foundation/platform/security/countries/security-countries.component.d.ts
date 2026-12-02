@@ -1,5 +1,6 @@
 import { OnInit } from "@angular/core";
 import { CountryAction, CountryCatalogItem, CountryRule } from "../security.service";
+import { JsonImportPreview, JsonImportProgress } from "../security-json-import";
 import * as i0 from "@angular/core";
 type CountryOperation = "enable" | "disable" | "allow" | "block";
 export declare class SecurityCountriesComponent implements OnInit {
@@ -33,6 +34,13 @@ export declare class SecurityCountriesComponent implements OnInit {
         expiresAt: string;
         notes: string;
     };
+    readonly importExample = "{\n  \"defaults\": { \"action\": \"block\", \"status\": \"active\" },\n  \"items\": [\n    \"KP\",\n    { \"code\": \"RU\", \"notes\": \"Bloqueo temporal\" }\n  ]\n}";
+    importOpen: import("@angular/core").WritableSignal<boolean>;
+    importSaving: import("@angular/core").WritableSignal<boolean>;
+    importError: import("@angular/core").WritableSignal<string>;
+    importPreview: import("@angular/core").WritableSignal<JsonImportPreview | null>;
+    importProgress: import("@angular/core").WritableSignal<JsonImportProgress | null>;
+    private importItems;
     ngOnInit(): void;
     load(): void;
     loadCatalog(): void;
@@ -44,6 +52,11 @@ export declare class SecurityCountriesComponent implements OnInit {
     openCreate(): void;
     openEdit(item: CountryRule): void;
     closeDialog(): void;
+    openImport(): void;
+    closeImport(): void;
+    onImportParsed(payload: unknown): void;
+    confirmImport(): Promise<void>;
+    private prepareImport;
     save(): void;
     runBulk(operation: CountryOperation): void;
     toggleStatus(item: CountryRule): void;

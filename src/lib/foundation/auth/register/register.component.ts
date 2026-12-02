@@ -148,6 +148,13 @@ export class RegisterComponent implements OnInit {
           // 409: los documentos cambiaron; refrescar la versión evita que el
           // usuario reintente con una versión que ya no se acepta.
           if (error.status === 409) this.loadLegalVersions();
+          const code = error.error?.code;
+          if (code === "CAPTCHA_REQUIRED" || code === "CAPTCHA_FAILED") {
+            this.error.set(
+              "No pudimos verificar que eres humano. Completa el captcha e inténtalo de nuevo.",
+            );
+            return;
+          }
           this.error.set(
             error.error?.message ??
               "No pudimos crear tu cuenta. Inténtalo de nuevo.",

@@ -1,15 +1,36 @@
 import { CommonModule } from "@angular/common";
 import { Component, ChangeDetectionStrategy, OnInit, computed, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
+import { firstValueFrom } from "rxjs";
 import { NotificationService } from "../../../../core/services/notification.service";
 import { DEFAULT_PAGE_SIZE, PaginationComponent } from "../../../../shared/components/pagination/pagination.component";
 import {
+  BlockStatus,
   CountryAction,
   CountryCatalogItem,
   CountryRule,
   PlatformSecurityService,
 } from "../security.service";
 import { COUNTRY_ACTION_LABELS } from "../security.labels";
+import { SecurityJsonImportDialogComponent } from "../json-import-dialog/security-json-import-dialog.component";
+import {
+  JsonImportPreview,
+  JsonImportProgress,
+  buildImportPreview,
+  errorMessage,
+  importDate,
+  importText,
+  isRecord,
+  readImportPayload,
+} from "../security-json-import";
+
+interface CountryImport {
+  code: string;
+  action: CountryAction;
+  status: BlockStatus;
+  expiresAt?: string | null;
+  notes: string;
+}
 
 type CountryOperation = "enable" | "disable" | "allow" | "block";
 
@@ -17,7 +38,7 @@ type CountryOperation = "enable" | "disable" | "allow" | "block";
   selector: "app-security-countries",
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, PaginationComponent],
+  imports: [CommonModule, FormsModule, PaginationComponent, SecurityJsonImportDialogComponent],
   templateUrl: "./security-countries.component.html",
 })
 export class SecurityCountriesComponent implements OnInit {
@@ -58,6 +79,20 @@ export class SecurityCountriesComponent implements OnInit {
     expiresAt: string;
     notes: string;
   } = this.emptyForm();
+
+  readonly importExample = `{
+  "defaults": { "action": "block", "status": "active" },
+  "items": [
+    "KP",
+    { "code": "RU", "notes": "Bloqueo temporal" }
+  ]
+}`;
+  importOpen = signal(false);
+  importSaving = signal(false);
+  importError = signal("");
+  importPreview = signal<JsonImportPreview | null>(null);
+  importProgress = signal<JsonImportProgress | null>(null);
+  private importItems = signal<CountryImport[]>([]);
 
   ngOnInit(): void {
     this.load();
@@ -150,6 +185,120 @@ export class SecurityCountriesComponent implements OnInit {
   closeDialog(): void {
     if (this.saving()) return;
     this.dialogOpen.set(false);
+  }
+
+  openImport(): void {
+    this.importOpen.set(true);
+    this.importSaving.set(false);
+    this.importError.set("");
+    this.importPreview.set(null);
+    this.importProgress.set(null);
+    this.importItems.set([]);
+  }
+
+  closeImport(): void {
+    if (this.importSaving()) return;
+    this.importOpen.set(false);
+  }
+
+  onImportParsed(payload: unknown): void {
+    const result = this.prepareImport(payload);
+    this.importItems.set(result.items);
+    this.importPreview.set(buildImportPreview(result.values, result.errors));
+  }
+
+  async confirmImport(): Promise<void> {
+    const items = this.importItems();
+    if (!items.length) return;
+
+    this.importSaving.set(true);
+    this.importError.set("");
+    this.importProgress.set({ done: 0, total: items.length });
+
+    const groups = new Map<string, { codes: string[]; action: CountryAction; status: BlockStatus; expiresAt?: string | null; notes: string }>();
+    for (const item of items) {
+      const key = [item.action, item.status, item.expiresAt ?? "", item.notes].join("|");
+      const group = groups.get(key) ?? {
+        codes: [],
+        action: item.action,
+        status: item.status,
+        expiresAt: item.expiresAt,
+        notes: item.notes,
+      };
+      group.codes.push(item.code);
+      groups.set(key, group);
+    }
+
+    let created = 0;
+    let updated = 0;
+    const failures: string[] = [];
+    let done = 0;
+    for (const group of groups.values()) {
+      try {
+        const response = await firstValueFrom(this.service.createCountries(group));
+        created += response.data.created;
+        updated += response.data.updated;
+      } catch (error) {
+        failures.push(`${group.codes.join(", ")}: ${errorMessage(error)}`);
+      }
+      done += group.codes.length;
+      this.importProgress.set({ done, total: items.length });
+    }
+
+    this.importSaving.set(false);
+    this.load();
+    this.loadCatalog();
+
+    if (failures.length) {
+      this.importError.set(`${failures.length} grupos no se importaron. ${failures.slice(0, 3).join(" | ")}`);
+      this.notifications.error("Importación parcial", `${created} nuevos · ${updated} actualizados.`);
+      return;
+    }
+
+    this.importOpen.set(false);
+    this.notifications.success("Importación completada", `${created} nuevos · ${updated} actualizados.`);
+  }
+
+  private prepareImport(payload: unknown): {
+    items: CountryImport[];
+    values: string[];
+    errors: string[];
+  } {
+    let root: ReturnType<typeof readImportPayload>;
+    try {
+      root = readImportPayload(payload);
+    } catch (error) {
+      return { items: [], values: [], errors: [errorMessage(error)] };
+    }
+
+    const items: CountryImport[] = [];
+    const values: string[] = [];
+    const errors: string[] = [];
+
+    root.items.forEach((raw, index) => {
+      try {
+        const data: Record<string, unknown> = isRecord(raw) ? { ...root.defaults, ...raw } : { ...root.defaults, code: raw };
+        const code = importText(data["code"] ?? data["value"]).toUpperCase();
+        if (!/^[A-Z]{2}$/.test(code)) throw new Error("código ISO inválido (2 letras)");
+        const actionRaw = importText(data["action"]).toLowerCase();
+        const action: CountryAction = actionRaw === "allow" ? "allow" : actionRaw === "block" ? "block" : "block";
+        const statusRaw = importText(data["status"]).toLowerCase();
+        const status: BlockStatus = statusRaw === "inactive" ? "inactive" : "active";
+        const notes = importText(data["notes"]).slice(0, 300);
+        items.push({
+          code,
+          action,
+          status,
+          notes,
+          expiresAt: importDate(data["expiresAt"], "expiresAt"),
+        });
+        values.push(`${code} · ${action}`);
+      } catch (error) {
+        errors.push(`${index + 1}. ${errorMessage(error)}`);
+      }
+    });
+
+    return { items, values, errors };
   }
 
   save(): void {

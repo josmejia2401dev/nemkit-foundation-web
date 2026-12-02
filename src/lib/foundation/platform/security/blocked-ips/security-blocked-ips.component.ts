@@ -1,6 +1,7 @@
 import { CommonModule } from "@angular/common";
 import { Component, ChangeDetectionStrategy, OnInit, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
+import { firstValueFrom } from "rxjs";
 import { NotificationService } from "../../../../core/services/notification.service";
 import { DEFAULT_PAGE_SIZE, PaginationComponent } from "../../../../shared/components/pagination/pagination.component";
 import {
@@ -9,12 +10,33 @@ import {
   PlatformSecurityService,
 } from "../security.service";
 import { BLOCK_REASONS } from "../security.labels";
+import { SecurityJsonImportDialogComponent } from "../json-import-dialog/security-json-import-dialog.component";
+import {
+  JsonImportPreview,
+  JsonImportProgress,
+  buildImportPreview,
+  errorMessage,
+  importDate,
+  importText,
+  isRecord,
+  readImportPayload,
+  runImportBatch,
+} from "../security-json-import";
+
+interface IpBlockImport {
+  value: string;
+  kind: BlockedIpKind;
+  reason: string;
+  country?: string;
+  notes?: string;
+  expiresAt?: string | null;
+}
 
 @Component({
   selector: "app-security-blocked-ips",
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, PaginationComponent],
+  imports: [CommonModule, FormsModule, PaginationComponent, SecurityJsonImportDialogComponent],
   templateUrl: "./security-blocked-ips.component.html",
 })
 export class SecurityBlockedIpsComponent implements OnInit {
@@ -45,6 +67,20 @@ export class SecurityBlockedIpsComponent implements OnInit {
     expiresAt: string;
     notes: string;
   } = this.emptyForm();
+
+  readonly importExample = `{
+  "defaults": { "reason": "bot", "country": "CO" },
+  "items": [
+    "190.85.1.2",
+    { "value": "203.0.113.0/24", "kind": "cidr", "notes": "Rango" }
+  ]
+}`;
+  importOpen = signal(false);
+  importSaving = signal(false);
+  importError = signal("");
+  importPreview = signal<JsonImportPreview | null>(null);
+  importProgress = signal<JsonImportProgress | null>(null);
+  private importItems = signal<IpBlockImport[]>([]);
 
   ngOnInit(): void {
     this.load();
@@ -99,6 +135,96 @@ export class SecurityBlockedIpsComponent implements OnInit {
   closeDialog(): void {
     if (this.saving()) return;
     this.dialogOpen.set(false);
+  }
+
+  openImport(): void {
+    this.importOpen.set(true);
+    this.importSaving.set(false);
+    this.importError.set("");
+    this.importPreview.set(null);
+    this.importProgress.set(null);
+    this.importItems.set([]);
+  }
+
+  closeImport(): void {
+    if (this.importSaving()) return;
+    this.importOpen.set(false);
+  }
+
+  onImportParsed(payload: unknown): void {
+    const result = this.prepareImport(payload);
+    this.importItems.set(result.items);
+    this.importPreview.set(buildImportPreview(result.values, result.errors));
+  }
+
+  async confirmImport(): Promise<void> {
+    const items = this.importItems();
+    if (!items.length) return;
+
+    this.importSaving.set(true);
+    this.importError.set("");
+    this.importProgress.set({ done: 0, total: items.length });
+    const failures = await runImportBatch(
+      items,
+      4,
+      (item) => firstValueFrom(this.service.createBlockedIp(item)),
+      (done, total) => this.importProgress.set({ done, total }),
+    );
+    this.importSaving.set(false);
+    this.applyFilters();
+
+    if (failures.length) {
+      this.importError.set(`${failures.length} no se importaron. ${failures.slice(0, 3).join(" | ")}`);
+      this.notifications.error("Importación parcial", `${items.length - failures.length} bloqueos creados.`);
+      return;
+    }
+
+    this.importOpen.set(false);
+    this.notifications.success("Importación completada", `${items.length} bloqueos creados.`);
+  }
+
+  private prepareImport(payload: unknown): {
+    items: IpBlockImport[];
+    values: string[];
+    errors: string[];
+  } {
+    let root: ReturnType<typeof readImportPayload>;
+    try {
+      root = readImportPayload(payload);
+    } catch (error) {
+      return { items: [], values: [], errors: [errorMessage(error)] };
+    }
+
+    const items: IpBlockImport[] = [];
+    const values: string[] = [];
+    const errors: string[] = [];
+
+    root.items.forEach((raw, index) => {
+      try {
+        const data: Record<string, unknown> = isRecord(raw) ? { ...root.defaults, ...raw } : { ...root.defaults, value: raw };
+        const value = importText(data["value"]);
+        if (!value) throw new Error("valor vacío");
+        const kindRaw = importText(data["kind"]).toLowerCase();
+        const kind: BlockedIpKind = kindRaw === "ip" || kindRaw === "cidr"
+          ? kindRaw
+          : value.includes("/") ? "cidr" : "ip";
+        const country = importText(data["country"]).toUpperCase().slice(0, 2);
+        const notes = importText(data["notes"]).slice(0, 500);
+        items.push({
+          value,
+          kind,
+          reason: importText(data["reason"]) || "manual",
+          ...(country ? { country } : {}),
+          ...(notes ? { notes } : {}),
+          expiresAt: importDate(data["expiresAt"], "expiresAt"),
+        });
+        values.push(value);
+      } catch (error) {
+        errors.push(`${index + 1}. ${errorMessage(error)}`);
+      }
+    });
+
+    return { items, values, errors };
   }
 
   save(): void {

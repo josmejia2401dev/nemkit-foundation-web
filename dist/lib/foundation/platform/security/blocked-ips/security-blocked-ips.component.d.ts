@@ -1,5 +1,6 @@
 import { OnInit } from "@angular/core";
 import { BlockedIp, BlockedIpKind } from "../security.service";
+import { JsonImportPreview, JsonImportProgress } from "../security-json-import";
 import * as i0 from "@angular/core";
 export declare class SecurityBlockedIpsComponent implements OnInit {
     readonly pageSize = 10;
@@ -29,12 +30,24 @@ export declare class SecurityBlockedIpsComponent implements OnInit {
         expiresAt: string;
         notes: string;
     };
+    readonly importExample = "{\n  \"defaults\": { \"reason\": \"bot\", \"country\": \"CO\" },\n  \"items\": [\n    \"190.85.1.2\",\n    { \"value\": \"203.0.113.0/24\", \"kind\": \"cidr\", \"notes\": \"Rango\" }\n  ]\n}";
+    importOpen: import("@angular/core").WritableSignal<boolean>;
+    importSaving: import("@angular/core").WritableSignal<boolean>;
+    importError: import("@angular/core").WritableSignal<string>;
+    importPreview: import("@angular/core").WritableSignal<JsonImportPreview | null>;
+    importProgress: import("@angular/core").WritableSignal<JsonImportProgress | null>;
+    private importItems;
     ngOnInit(): void;
     load(): void;
     applyFilters(): void;
     goToPage(page: number): void;
     openCreate(): void;
     closeDialog(): void;
+    openImport(): void;
+    closeImport(): void;
+    onImportParsed(payload: unknown): void;
+    confirmImport(): Promise<void>;
+    private prepareImport;
     save(): void;
     toggleStatus(item: BlockedIp): void;
     remove(item: BlockedIp): void;

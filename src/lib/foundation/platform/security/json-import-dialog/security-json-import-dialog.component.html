@@ -1,0 +1,66 @@
+<div class="security-dialog-backdrop" (click)="close.emit()">
+  <section class="security-dialog" role="dialog" aria-modal="true" aria-labelledby="json-import-title" (click)="$event.stopPropagation()">
+    <header class="security-dialog__heading">
+      <div>
+        <p class="eyebrow">IMPORTACIÓN JSON</p>
+        <h2 id="json-import-title">{{ title() }}</h2>
+        <p>{{ description() }}</p>
+      </div>
+      <button class="icon-button" type="button" aria-label="Cerrar" (click)="close.emit()" [disabled]="saving()"><i class="pi pi-times"></i></button>
+    </header>
+
+    <div class="security-dialog__body">
+      @if (error()) { <p class="security-error" role="alert">{{ error() }}</p> }
+      @if (fileError()) { <p class="security-error" role="alert">{{ fileError() }}</p> }
+
+      <div class="security-import-drop">
+        <i class="pi pi-file-import" aria-hidden="true"></i>
+        <div>
+          <strong>{{ fileName() || "Selecciona un archivo .json" }}</strong>
+          <small>Se procesa en el navegador; máximo 1 MB y 500 elementos.</small>
+        </div>
+        <input type="file" accept=".json,application/json" (change)="onFile($event)" [disabled]="saving()" aria-label="Archivo JSON para importar" />
+      </div>
+
+      <details class="security-import-help">
+        <summary>Ver estructura esperada</summary>
+        <pre class="security-json">{{ example() }}</pre>
+      </details>
+
+      @if (preview(); as summary) {
+        <div class="security-import-preview">
+          <span class="security-tag security-tag--active">{{ summary.valid }} válidos</span>
+          @if (summary.invalid) {
+            <span class="security-tag security-tag--rejected">{{ summary.invalid }} con error</span>
+          }
+          @if (preview()?.sample?.length) {
+            <span class="security-import-sample">{{ summary.sample.join(" · ") }}</span>
+          }
+        </div>
+        @if (summary.errors.length) {
+          <ul class="security-import-errors" role="alert">
+            @for (item of summary.errors; track item) {
+              <li>{{ item }}</li>
+            }
+          </ul>
+        }
+      }
+
+      @if (saving() && progress(); as state) {
+        <div class="security-import-progress" role="status">
+          <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+          <span>Importando {{ state.done }} de {{ state.total }}…</span>
+          <progress [value]="state.done" [max]="state.total"></progress>
+        </div>
+      }
+
+      <div class="security-dialog__actions">
+        <button class="button button-secondary" type="button" (click)="close.emit()" [disabled]="saving()">Cancelar</button>
+        <button class="button button-primary" type="button" (click)="submit()" [disabled]="saving() || !preview()?.valid">
+          <i class="pi" [class.pi-spin]="saving()" [class.pi-spinner]="saving()" [class.pi-upload]="!saving()"></i>
+          {{ saving() ? "Importando…" : "Importar lote" }}
+        </button>
+      </div>
+    </div>
+  </section>
+</div>

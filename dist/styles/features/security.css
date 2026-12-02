@@ -633,3 +633,126 @@
     align-items: flex-start;
   }
 }
+
+/* ═══════════════════════════════════════════════════
+   Importación JSON del panel de seguridad
+   ═══════════════════════════════════════════════════ */
+.security-import-drop {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px dashed color-mix(in srgb, var(--nk-accent-text) 36%, transparent);
+  border-radius: 12px;
+  background: var(--nk-panel-2);
+}
+
+.security-import-drop > i {
+  color: var(--nk-accent-text);
+  font-size: 20px;
+}
+
+.security-import-drop strong {
+  display: block;
+  color: var(--nk-text);
+  font-size: 10px;
+}
+
+.security-import-drop small {
+  display: block;
+  margin-top: 3px;
+  color: var(--nk-muted);
+  font-size: 8px;
+  line-height: 1.45;
+}
+
+.security-import-drop input[type="file"] {
+  max-width: 210px;
+  color: var(--nk-body);
+  font-size: 9px;
+}
+
+.security-import-drop input[type="file"]::file-selector-button {
+  margin-right: 8px;
+  padding: 7px 10px;
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  color: var(--nk-text);
+  background: var(--nk-panel-2);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.security-import-help {
+  margin-top: 12px;
+  border: 1px solid rgba(30, 42, 36, 0.34);
+  border-radius: 10px;
+  background: rgba(13, 19, 16, 0.45);
+}
+
+.security-import-help summary {
+  padding: 10px 12px;
+  color: var(--nk-body);
+  font-size: 9px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.security-import-help pre {
+  margin: 0;
+  border: 0;
+  border-top: 1px solid rgba(30, 42, 36, 0.34);
+  border-radius: 0 0 10px 10px;
+  max-height: 220px;
+  overflow: auto;
+}
+
+.security-import-preview {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.security-import-sample {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--nk-muted);
+  font-size: 8px;
+}
+
+.security-import-errors {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: var(--deploy-error);
+  font-size: 8px;
+  line-height: 1.6;
+}
+
+.security-import-progress {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  color: var(--nk-body);
+  font-size: 9px;
+}
+
+.security-import-progress progress {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--nk-accent-text);
+}
+
+@media (max-width: 640px) {
+  .security-import-drop {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .security-import-drop input[type="file"] {
+    grid-column: 1 / -1;
+    max-width: none;
+    width: 100%;
+  }
+}

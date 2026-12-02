@@ -1,5 +1,6 @@
 import { OnInit } from "@angular/core";
 import { BlockedEmail, BlockedEmailKind } from "../security.service";
+import { JsonImportPreview, JsonImportProgress } from "../security-json-import";
 import * as i0 from "@angular/core";
 export declare class SecurityBlockedEmailsComponent implements OnInit {
     readonly pageSize = 10;
@@ -28,12 +29,24 @@ export declare class SecurityBlockedEmailsComponent implements OnInit {
         expiresAt: string;
         notes: string;
     };
+    readonly importExample = "{\n  \"defaults\": { \"reason\": \"abuse\", \"notes\": \"Importaci\u00F3n\" },\n  \"items\": [\n    \"bot@ejemplo.com\",\n    { \"value\": \"correo-temporal.com\", \"kind\": \"domain\" }\n  ]\n}";
+    importOpen: import("@angular/core").WritableSignal<boolean>;
+    importSaving: import("@angular/core").WritableSignal<boolean>;
+    importError: import("@angular/core").WritableSignal<string>;
+    importPreview: import("@angular/core").WritableSignal<JsonImportPreview | null>;
+    importProgress: import("@angular/core").WritableSignal<JsonImportProgress | null>;
+    private importItems;
     ngOnInit(): void;
     load(): void;
     applyFilters(): void;
     goToPage(page: number): void;
     openCreate(): void;
     closeDialog(): void;
+    openImport(): void;
+    closeImport(): void;
+    onImportParsed(payload: unknown): void;
+    confirmImport(): Promise<void>;
+    private prepareImport;
     save(): void;
     toggleStatus(item: BlockedEmail): void;
     remove(item: BlockedEmail): void;

@@ -4,10 +4,16 @@
     <h2>IPs y rangos CIDR</h2>
     <p>Bloquea direcciones exactas o rangos completos en IPv4 e IPv6.</p>
   </div>
-  <button class="button button-primary" type="button" (click)="openCreate()">
-    <i class="pi pi-plus" aria-hidden="true"></i>
-    Agregar bloqueo
-  </button>
+  <div class="security-table-actions">
+    <button class="button button-secondary" type="button" (click)="openImport()">
+      <i class="pi pi-file-import" aria-hidden="true"></i>
+      Importar JSON
+    </button>
+    <button class="button button-primary" type="button" (click)="openCreate()">
+      <i class="pi pi-plus" aria-hidden="true"></i>
+      Agregar bloqueo
+    </button>
+  </div>
 </div>
 
 <section class="panel">
@@ -149,4 +155,19 @@
       </div>
     </section>
   </div>
+}
+
+@if (importOpen()) {
+  <app-security-json-import-dialog
+    title="Importar IPs y rangos"
+    description="Carga un archivo JSON y crea los bloqueos en lote desde el navegador."
+    [example]="importExample"
+    [preview]="importPreview()"
+    [saving]="importSaving()"
+    [progress]="importProgress()"
+    [error]="importError()"
+    (parsed)="onImportParsed($event)"
+    (confirm)="confirmImport()"
+    (close)="closeImport()"
+  />
 }
