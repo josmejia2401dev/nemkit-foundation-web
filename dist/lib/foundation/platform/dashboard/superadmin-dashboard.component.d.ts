@@ -1,5 +1,5 @@
 import { OnInit } from "@angular/core";
-import { PlatformOverview } from "../platform.service";
+import { PlatformOverview } from "@foundation/foundation/platform/platform.service";
 import * as i0 from "@angular/core";
 export declare class SuperadminDashboardComponent implements OnInit {
     private platform;

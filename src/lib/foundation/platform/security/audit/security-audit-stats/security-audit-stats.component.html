@@ -1,0 +1,18 @@
+<section class="security-stats">
+  <article class="security-stat">
+    <span>Intentos filtrados</span>
+    <strong>{{ summary().total }}</strong>
+  </article>
+  @for (reason of summary().byReason.slice(0, 3); track reason.value) {
+    <article class="security-stat">
+      <span>{{ reasonLabel(reason.value || "") }}</span>
+      <strong>{{ reason.count }}</strong>
+    </article>
+  }
+  @for (signal of summary().bySignal.slice(0, 2); track signal.value) {
+    <article class="security-stat security-stat--warning">
+      <span>{{ signalLabel(signal.value || "") }}</span>
+      <strong>{{ signal.count }}</strong>
+    </article>
+  }
+</section>

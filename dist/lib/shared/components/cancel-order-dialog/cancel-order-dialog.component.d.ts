@@ -1,5 +1,4 @@
-import { EventEmitter } from "@angular/core";
-import { CancelReason } from "../../cancel-reasons";
+import { CancelReason } from "@foundation/shared/cancel-reasons";
 import * as i0 from "@angular/core";
 export interface CancelOrderResult {
     reason: CancelReason;
@@ -11,9 +10,9 @@ export interface CancelOrderResult {
  * en la pantalla de ventas.
  */
 export declare class CancelOrderDialogComponent {
-    title: string;
-    confirm: EventEmitter<CancelOrderResult>;
-    cancel: EventEmitter<void>;
+    readonly title: import("@angular/core").InputSignal<string>;
+    readonly confirm: import("@angular/core").OutputEmitterRef<CancelOrderResult>;
+    readonly cancel: import("@angular/core").OutputEmitterRef<void>;
     readonly reasons: {
         value: CancelReason;
         label: string;
@@ -23,5 +22,5 @@ export declare class CancelOrderDialogComponent {
     canConfirm(): boolean;
     submit(): void;
     static ɵfac: i0.ɵɵFactoryDeclaration<CancelOrderDialogComponent, never>;
-    static ɵcmp: i0.ɵɵComponentDeclaration<CancelOrderDialogComponent, "app-cancel-order-dialog", never, { "title": { "alias": "title"; "required": false; }; }, { "confirm": "confirm"; "cancel": "cancel"; }, never, never, true, never>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<CancelOrderDialogComponent, "app-cancel-order-dialog", never, { "title": { "alias": "title"; "required": false; "isSignal": true; }; }, { "confirm": "confirm"; "cancel": "cancel"; }, never, never, true, never>;
 }

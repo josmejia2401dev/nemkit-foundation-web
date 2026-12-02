@@ -1,7 +1,7 @@
 import { CommonModule } from "@angular/common";
-import { Component, EventEmitter, Input, Output, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, input, output, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
-import { CANCEL_REASONS, CancelReason } from "../../cancel-reasons";
+import { CANCEL_REASONS, CancelReason } from "@foundation/shared/cancel-reasons";
 
 export interface CancelOrderResult {
   reason: CancelReason;
@@ -18,11 +18,12 @@ export interface CancelOrderResult {
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: "./cancel-order-dialog.component.html",
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CancelOrderDialogComponent {
-  @Input() title = "Cancelar pedido";
-  @Output() confirm = new EventEmitter<CancelOrderResult>();
-  @Output() cancel = new EventEmitter<void>();
+  readonly title = input("Cancelar pedido");
+  readonly confirm = output<CancelOrderResult>();
+  readonly cancel = output<void>();
 
   readonly reasons = CANCEL_REASONS;
   reason = signal<CancelReason | null>(null);

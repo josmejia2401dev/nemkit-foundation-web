@@ -1,11 +1,12 @@
-import { Component, inject, OnInit, OnDestroy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, OnInit, OnDestroy } from "@angular/core";
 import { NavigationCancel, NavigationError, RouteConfigLoadEnd, RouteConfigLoadStart, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { LoadingService } from '../../../core/services/loading.service';
+import { LoadingService } from '@foundation/core/services/loading.service';
 
 @Component({
   selector: 'app-loading-bar',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: "./loading-bar.component.html",
   styleUrl: "./loading-bar.component.css",
 })

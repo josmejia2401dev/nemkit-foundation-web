@@ -33,11 +33,15 @@
     justify-content: center;
     gap: 8px;
     padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
-    border-top: 1px solid rgba(30, 42, 36, 0.30);
-    background: rgba(13, 19, 16, 0.97);
+    border-top: 1px solid var(--glass-border);
+    background: var(--glass-bg-strong);
     box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.25);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .mobile-tab-bar { background: var(--deploy-surface-0); }
   }
 
   .mobile-tab-bar a {

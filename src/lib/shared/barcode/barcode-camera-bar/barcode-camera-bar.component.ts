@@ -14,7 +14,7 @@ import {
   signal,
   viewChild,
 } from "@angular/core";
-import { BarcodeCameraService, CameraStop } from "../../../core/barcode/barcode-camera.service";
+import { BarcodeCameraService, CameraStop } from "@foundation/core/barcode/barcode-camera.service";
 
 @Component({
   selector: "app-barcode-camera-bar",

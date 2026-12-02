@@ -21,24 +21,7 @@
 </div>
 
 @if (stats(); as summary) {
-  <section class="security-stats">
-    <article class="security-stat">
-      <span>Intentos filtrados</span>
-      <strong>{{ summary.total }}</strong>
-    </article>
-    @for (reason of summary.byReason.slice(0, 3); track reason.value) {
-      <article class="security-stat">
-        <span>{{ reasonLabel(reason.value || "") }}</span>
-        <strong>{{ reason.count }}</strong>
-      </article>
-    }
-    @for (signal of summary.bySignal.slice(0, 2); track signal.value) {
-      <article class="security-stat security-stat--warning">
-        <span>{{ signalLabel(signal.value || "") }}</span>
-        <strong>{{ signal.count }}</strong>
-      </article>
-    }
-  </section>
+  <app-security-audit-stats [summary]="summary" />
 }
 
 <section class="panel">
@@ -178,185 +161,38 @@
 </section>
 
 @if (selected(); as item) {
-  <div class="security-dialog-backdrop" (click)="closeDetail()">
-    <section class="security-dialog" role="dialog" aria-modal="true" aria-labelledby="audit-detail-title" (click)="$event.stopPropagation()">
-      <header class="security-dialog__heading">
-        <div>
-          <p class="eyebrow">INTENTO #{{ item.id }}</p>
-          <h2 id="audit-detail-title">{{ decisionLabels[item.decision] }}</h2>
-          <p>{{ item.email || "Sin correo" }}</p>
-        </div>
-        <button class="icon-button" type="button" aria-label="Cerrar" (click)="closeDetail()"><i class="pi pi-times"></i></button>
-      </header>
-      <div class="security-dialog__body">
-        <dl class="security-detail-list">
-          <div><dt>Fecha</dt><dd>{{ item.createdAt | date: "d MMM yyyy, HH:mm:ss" : "" : "es-CO" }}</dd></div>
-          <div><dt>Motivo</dt><dd>{{ reasonLabel(item.reasonCode) }} ({{ item.reasonCode }})</dd></div>
-          <div><dt>IP</dt><dd>{{ item.ip || "—" }}</dd></div>
-          <div><dt>Subred</dt><dd>{{ item.subnet || "—" }}</dd></div>
-          <div><dt>País</dt><dd>{{ item.country || "—" }}{{ item.countrySource ? " · " + item.countrySource : "" }}</dd></div>
-          <div><dt>Captcha</dt><dd>{{ captchaLabel(item) }}</dd></div>
-          <div><dt>Ruta</dt><dd>{{ item.requestPath || "—" }}</dd></div>
-          <div><dt>Request ID</dt><dd>{{ item.requestId || "—" }}</dd></div>
-          <div><dt>Usuario creado</dt><dd>{{ item.userId ?? "—" }}</dd></div>
-          <div><dt>Revisión</dt><dd>{{ reviewLabels[item.reviewStatus] || "Sin revisar" }}{{ item.reviewedAt ? " · " + (item.reviewedAt | date: "d MMM yyyy" : "" : "es-CO") : "" }}</dd></div>
-          <div class="security-field--wide">
-            <dt>Señales</dt>
-            <dd>
-              @if (item.signals.length) {
-                {{ item.signals.length }} detectada{{ item.signals.length === 1 ? "" : "s" }}:
-                @for (signal of item.signals; track signal) {
-                  <span class="security-tag security-tag--warning">{{ signalLabel(signal) }}</span>
-                }
-              } @else {
-                Ninguna
-              }
-            </dd>
-          </div>
-          <div class="security-field--wide"><dt>Navegador</dt><dd>{{ item.userAgent || "—" }}</dd></div>
-          @if (item.reasonDetail) {
-            <div class="security-field--wide"><dt>Detalle</dt><dd>{{ item.reasonDetail }}</dd></div>
-          }
-          @if (item.reviewNotes) {
-            <div class="security-field--wide"><dt>Notas de revisión</dt><dd>{{ item.reviewNotes }}</dd></div>
-          }
-        </dl>
-        <div class="security-dialog__actions">
-          <button class="button button-secondary" type="button" (click)="closeDetail()">Cerrar</button>
-          <button class="button button-primary" type="button" (click)="openBlock(item)"><i class="pi pi-ban"></i> Bloquear</button>
-        </div>
-      </div>
-    </section>
-  </div>
+  <app-security-audit-detail-dialog
+    [item]="item"
+    (close)="closeDetail()"
+    (block)="openBlock($event)"
+  />
 }
 
 @if (blockTarget(); as target) {
-  <div class="security-dialog-backdrop" (click)="closeBlock()">
-    <section class="security-dialog" role="dialog" aria-modal="true" aria-labelledby="audit-block-title" (click)="$event.stopPropagation()">
-      <header class="security-dialog__heading">
-        <div>
-          <p class="eyebrow">NUEVO BLOQUEO</p>
-          <h2 id="audit-block-title">Bloquear acceso</h2>
-          <p>{{ target.email || target.ip || "Intento sin datos" }}</p>
-        </div>
-        <button class="icon-button" type="button" aria-label="Cerrar" (click)="closeBlock()"><i class="pi pi-times"></i></button>
-      </header>
-      <div class="security-dialog__body">
-        @if (blockError()) { <p class="security-error" role="alert">{{ blockError() }}</p> }
-        <div class="security-form">
-          <label class="security-field">
-            <span>Tipo de bloqueo <b>*</b></span>
-            <select [(ngModel)]="blockScope" name="blockScope">
-              <option value="email">Correo exacto</option>
-              <option value="domain">Dominio del correo</option>
-              <option value="ip">IP exacta</option>
-              <option value="subnet">Subred /24</option>
-            </select>
-          </label>
-          <label class="security-field">
-            <span>Motivo <b>*</b></span>
-            <select [(ngModel)]="blockReason" name="blockReason">
-              @for (reason of blockReasons; track reason.value) {
-                <option [value]="reason.value">{{ reason.label }}</option>
-              }
-            </select>
-          </label>
-          <label class="security-field security-field--wide">
-            <span>Valor a bloquear <b>*</b></span>
-            <input [value]="blockValue(target)" readonly aria-readonly="true" />
-            <small>El valor se toma del intento auditado para evitar errores de digitación.</small>
-          </label>
-          <label class="security-field security-field--wide">
-            <span>Notas</span>
-            <textarea [(ngModel)]="blockNotes" name="blockNotes" maxlength="500" placeholder="Contexto del bloqueo (opcional)"></textarea>
-          </label>
-        </div>
-        <div class="security-dialog__actions">
-          <button class="button button-secondary" type="button" (click)="closeBlock()" [disabled]="savingBlock()">Cancelar</button>
-          <button class="button button-primary" type="button" (click)="submitBlock()" [disabled]="savingBlock()">
-            <i class="pi" [class.pi-spin]="savingBlock()" [class.pi-spinner]="savingBlock()" [class.pi-ban]="!savingBlock()"></i>
-            {{ savingBlock() ? "Bloqueando…" : "Bloquear" }}
-          </button>
-        </div>
-      </div>
-    </section>
-  </div>
+  <app-security-audit-block-dialog
+    [target]="target"
+    [saving]="savingBlock()"
+    [error]="blockError()"
+    (submitBlock)="submitBlock($event)"
+    (close)="closeBlock()"
+  />
 }
 
 @if (bulkOpen()) {
-  <div class="security-dialog-backdrop" (click)="closeBulk()">
-    <section class="security-dialog" role="dialog" aria-modal="true" aria-labelledby="audit-bulk-title" (click)="$event.stopPropagation()">
-      <header class="security-dialog__heading">
-        <div>
-          <p class="eyebrow">BLOQUEO EN LOTE</p>
-          <h2 id="audit-bulk-title">{{ selectedCount() }} intentos</h2>
-          <p>Se bloquean los correos, dominios e IPs de los intentos seleccionados.</p>
-        </div>
-        <button class="icon-button" type="button" aria-label="Cerrar" (click)="closeBulk()"><i class="pi pi-times"></i></button>
-      </header>
-      <div class="security-dialog__body">
-        @if (bulkError()) { <p class="security-error" role="alert">{{ bulkError() }}</p> }
-        <div class="security-form">
-          <label class="security-switch security-field--wide">
-            <input type="checkbox" [(ngModel)]="bulkIncludeSubnet" name="bulkIncludeSubnet" />
-            <span>
-              <strong>Bloquear también la subred /24</strong>
-              <small>Útil contra granjas de bots; puede afectar vecinos de red legítimos.</small>
-            </span>
-          </label>
-        </div>
-        <div class="security-dialog__actions">
-          <button class="button button-secondary" type="button" (click)="closeBulk()" [disabled]="bulkSaving()">Cancelar</button>
-          <button class="button button-primary" type="button" (click)="submitBulk()" [disabled]="bulkSaving()">
-            <i class="pi" [class.pi-spin]="bulkSaving()" [class.pi-spinner]="bulkSaving()" [class.pi-ban]="!bulkSaving()"></i>
-            {{ bulkSaving() ? "Bloqueando…" : "Bloquear indicadores" }}
-          </button>
-        </div>
-      </div>
-    </section>
-  </div>
+  <app-security-audit-bulk-dialog
+    [count]="selectedCount()"
+    [saving]="bulkSaving()"
+    [error]="bulkError()"
+    (submitBulk)="submitBulk($event)"
+    (close)="closeBulk()"
+  />
 }
 
 @if (purgeOpen()) {
-  <div class="security-dialog-backdrop" (click)="closePurge()">
-    <section class="security-dialog" role="dialog" aria-modal="true" aria-labelledby="audit-purge-title" (click)="$event.stopPropagation()">
-      <header class="security-dialog__heading">
-        <div>
-          <p class="eyebrow">PURGA DEFINITIVA</p>
-          <h2 id="audit-purge-title">Eliminar intentos antiguos</h2>
-          <p>La evidencia se borra de forma permanente y no se puede recuperar.</p>
-        </div>
-        <button class="icon-button" type="button" aria-label="Cerrar" (click)="closePurge()"><i class="pi pi-times"></i></button>
-      </header>
-      <div class="security-dialog__body">
-        @if (purgeError()) { <p class="security-error" role="alert">{{ purgeError() }}</p> }
-        <div class="security-form">
-          <label class="security-field">
-            <span>Anteriores a <b>*</b></span>
-            <input type="date" [(ngModel)]="purgeBefore" name="purgeBefore" />
-            <small>No puede ser más reciente que la retención configurada.</small>
-          </label>
-          <label class="security-field">
-            <span>Decisión</span>
-            <select [(ngModel)]="purgeDecision" name="purgeDecision">
-              <option value="rejected">Solo rechazados</option>
-              <option value="allowed">Solo permitidos</option>
-              <option value="">Todas</option>
-            </select>
-          </label>
-          <label class="security-field security-field--wide">
-            <span>Escribe PURGAR para confirmar <b>*</b></span>
-            <input [(ngModel)]="purgeConfirm" name="purgeConfirm" autocomplete="off" placeholder="PURGAR" />
-          </label>
-        </div>
-        <div class="security-dialog__actions">
-          <button class="button button-secondary" type="button" (click)="closePurge()" [disabled]="purgeSaving()">Cancelar</button>
-          <button class="button button-primary" type="button" (click)="submitPurge()" [disabled]="purgeSaving()">
-            <i class="pi" [class.pi-spin]="purgeSaving()" [class.pi-spinner]="purgeSaving()" [class.pi-trash]="!purgeSaving()"></i>
-            {{ purgeSaving() ? "Purgando…" : "Purgar" }}
-          </button>
-        </div>
-      </div>
-    </section>
-  </div>
+  <app-security-audit-purge-dialog
+    [saving]="purgeSaving()"
+    [error]="purgeError()"
+    (submitPurge)="submitPurge($event)"
+    (close)="closePurge()"
+  />
 }

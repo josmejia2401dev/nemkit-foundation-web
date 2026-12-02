@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
-import { BarcodeDispatcherService } from "../../../core/barcode/barcode-dispatcher.service";
-import { BarcodeToolsService } from "../../../core/barcode/barcode-tools.service";
-import { NotificationService } from "../../../core/services/notification.service";
-import { BarcodeCameraBarComponent } from "../barcode-camera-bar/barcode-camera-bar.component";
-import { BarcodeConfigDialogComponent } from "../barcode-config-dialog/barcode-config-dialog.component";
+import { BarcodeDispatcherService } from "@foundation/core/barcode/barcode-dispatcher.service";
+import { BarcodeToolsService } from "@foundation/core/barcode/barcode-tools.service";
+import { NotificationService } from "@foundation/core/services/notification.service";
+import { BarcodeCameraBarComponent } from "@foundation/shared/barcode/barcode-camera-bar/barcode-camera-bar.component";
+import { BarcodeConfigDialogComponent } from "@foundation/shared/barcode/barcode-config-dialog/barcode-config-dialog.component";
 
 /**
  * Ventanas compartidas de escaneo. Se montan en la raíz del shell (no dentro

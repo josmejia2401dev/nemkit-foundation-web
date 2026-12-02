@@ -1,0 +1,49 @@
+<section class="panel security-card">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">PROTECCIÓN DE LA CUENTA</p>
+      <h3>Seguridad</h3>
+      <p>Mantén tu contraseña privada y actualizada.</p>
+    </div>
+    <span class="section-mark section-mark--gold">
+      <i class="pi pi-shield"></i>
+    </span>
+  </div>
+  <div class="security-details">
+    <div class="security-detail">
+      <small>Último acceso</small>
+      <strong>
+        {{ security().lastLoginAt ? (security().lastLoginAt | date: "d MMM y, HH:mm") : "Sin registros" }}
+      </strong>
+    </div>
+    <div class="security-detail">
+      <small>Último bloqueo</small>
+      <strong>
+        {{ security().lastLockedAt ? (security().lastLockedAt | date: "d MMM y, HH:mm") : "Nunca" }}
+      </strong>
+    </div>
+    <div class="security-detail">
+      <small>Intentos fallidos actuales</small>
+      <strong [class.security-warning]="security().loginAttempts > 0">
+        {{ security().loginAttempts }}
+      </strong>
+    </div>
+    <div class="security-detail">
+      <small>Estado del acceso</small>
+      <strong [class.security-warning]="security().lockedUntil">
+        {{ security().lockedUntil ? ("Bloqueada hasta " + (security().lockedUntil | date: "d MMM y, HH:mm")) : "Sin bloqueo" }}
+      </strong>
+    </div>
+  </div>
+  <div class="password-row">
+    <span class="password-icon"><i class="pi pi-lock"></i></span>
+    <div>
+      <strong>Contraseña</strong>
+      <small>Actualiza tu contraseña cuando lo necesites.</small>
+    </div>
+    <button class="button button-secondary" (click)="changePassword.emit()">
+      Cambiar contraseña
+      <i class="pi pi-arrow-right"></i>
+    </button>
+  </div>
+</section>

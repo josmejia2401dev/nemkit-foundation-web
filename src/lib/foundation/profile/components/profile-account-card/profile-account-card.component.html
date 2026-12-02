@@ -1,0 +1,49 @@
+<section class="panel account-card">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">DETALLES</p>
+      <h3>Tu cuenta</h3>
+    </div>
+    <span class="section-mark"><i class="pi pi-id-card"></i></span>
+  </div>
+
+  <div class="account-detail">
+    <span class="account-detail-icon"><i class="pi pi-hashtag"></i></span>
+    <div>
+      <small>ID de usuario</small>
+      <strong class="profile-id">{{ user().id }}</strong>
+    </div>
+  </div>
+
+  <div class="account-detail">
+    <span class="account-detail-icon account-detail-icon--ochre">
+      <i class="pi pi-users"></i>
+    </span>
+    <div>
+      <small>Roles</small>
+      <span class="role-list">
+        @for (role of user().roles; track role) {
+          <span class="role-pill">{{ role }}</span>
+        }
+      </span>
+    </div>
+  </div>
+
+  <div class="account-detail">
+    <span class="account-detail-icon account-detail-icon--lavender">
+      <i class="pi pi-calendar"></i>
+    </span>
+    <div>
+      <small>Miembro desde</small>
+      <strong>{{ user().createdAt | date: "d MMMM y" }}</strong>
+    </div>
+  </div>
+
+  <div class="account-detail">
+    <span class="account-detail-icon"><i class="pi pi-sync"></i></span>
+    <div>
+      <small>Última actualización</small>
+      <strong>{{ user().updatedAt | date: "d MMM y, HH:mm" }}</strong>
+    </div>
+  </div>
+</section>

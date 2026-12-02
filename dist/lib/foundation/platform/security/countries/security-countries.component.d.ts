@@ -1,5 +1,5 @@
 import { OnInit } from "@angular/core";
-import { CountryAction, CountryCatalogItem, CountryRule } from "../security.service";
+import { CountryAction, CountryCatalogItem, CountryRule } from "@foundation/foundation/platform/security/security.service";
 import * as i0 from "@angular/core";
 type CountryOperation = "enable" | "disable" | "allow" | "block";
 export declare class SecurityCountriesComponent implements OnInit {

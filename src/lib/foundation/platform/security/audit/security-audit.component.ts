@@ -1,32 +1,44 @@
 import { CommonModule } from "@angular/common";
-import { Component, OnInit, computed, inject, signal } from "@angular/core";
+import { Component, ChangeDetectionStrategy, OnInit, computed, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { Observable } from "rxjs";
-import { NotificationService } from "../../../../core/services/notification.service";
-import { DEFAULT_PAGE_SIZE, PaginationComponent } from "../../../../shared/components/pagination/pagination.component";
+import { NotificationService } from "@foundation/core/services/notification.service";
+import { DEFAULT_PAGE_SIZE, PaginationComponent } from "@foundation/shared/components/pagination/pagination.component";
 import {
   AttemptStats,
   PlatformSecurityService,
   SecurityAudit,
   ReviewStatus,
-} from "../security.service";
+} from "@foundation/foundation/platform/security/security.service";
 import {
-  BLOCK_REASONS,
   DECISION_LABELS,
   REASON_LABELS,
   REVIEW_LABELS,
   reasonLabel,
   signalLabel,
-} from "../security.labels";
-
-type BlockScope = "email" | "domain" | "ip" | "subnet";
+} from "@foundation/foundation/platform/security/security.labels";
+import { SecurityAuditStatsComponent } from "./security-audit-stats/security-audit-stats.component";
+import { SecurityAuditDetailDialogComponent } from "./security-audit-detail-dialog/security-audit-detail-dialog.component";
+import { SecurityBlockRequest, SecurityAuditBlockDialogComponent } from "./security-audit-block-dialog/security-audit-block-dialog.component";
+import { SecurityAuditBulkDialogComponent } from "./security-audit-bulk-dialog/security-audit-bulk-dialog.component";
+import { SecurityPurgeRequest, SecurityAuditPurgeDialogComponent } from "./security-audit-purge-dialog/security-audit-purge-dialog.component";
 
 const REASON_OPTIONS = Object.entries(REASON_LABELS).map(([value, label]) => ({ value, label }));
 
 @Component({
   selector: "app-security-audit",
   standalone: true,
-  imports: [CommonModule, FormsModule, PaginationComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    CommonModule,
+    FormsModule,
+    PaginationComponent,
+    SecurityAuditStatsComponent,
+    SecurityAuditDetailDialogComponent,
+    SecurityAuditBlockDialogComponent,
+    SecurityAuditBulkDialogComponent,
+    SecurityAuditPurgeDialogComponent,
+  ],
   templateUrl: "./security-audit.component.html",
 })
 export class SecurityAuditComponent implements OnInit {
@@ -34,7 +46,6 @@ export class SecurityAuditComponent implements OnInit {
   readonly decisionLabels = DECISION_LABELS;
   readonly reviewLabels = REVIEW_LABELS;
   readonly reasonOptions = REASON_OPTIONS;
-  readonly blockReasons = BLOCK_REASONS;
 
   private service = inject(PlatformSecurityService);
   private notifications = inject(NotificationService);
@@ -61,23 +72,16 @@ export class SecurityAuditComponent implements OnInit {
 
   selected = signal<SecurityAudit | null>(null);
   blockTarget = signal<SecurityAudit | null>(null);
-  blockScope: BlockScope = "email";
-  blockReason = "manual";
-  blockNotes = "";
   blockError = signal("");
   savingBlock = signal(false);
 
   bulkOpen = signal(false);
   bulkError = signal("");
   bulkSaving = signal(false);
-  bulkIncludeSubnet = false;
 
   purgeOpen = signal(false);
   purgeError = signal("");
   purgeSaving = signal(false);
-  purgeBefore = "";
-  purgeDecision = "rejected";
-  purgeConfirm = "";
 
   ngOnInit(): void {
     this.load();
@@ -165,11 +169,8 @@ export class SecurityAuditComponent implements OnInit {
     this.selected.set(null);
   }
 
-  openBlock(item: SecurityAudit, scope?: BlockScope): void {
+  openBlock(item: SecurityAudit): void {
     this.blockTarget.set(item);
-    this.blockScope = scope ?? (item.email ? "email" : "ip");
-    this.blockReason = "manual";
-    this.blockNotes = "";
     this.blockError.set("");
   }
 
@@ -178,34 +179,20 @@ export class SecurityAuditComponent implements OnInit {
     this.blockTarget.set(null);
   }
 
-  submitBlock(): void {
-    const target = this.blockTarget();
-    if (!target) return;
-
-    const value = this.blockValue(target);
-    if (!value) {
+  submitBlock(request: SecurityBlockRequest): void {
+    if (!request.value) {
       this.blockError.set("El intento no tiene el dato necesario para bloquear.");
       return;
     }
 
     this.savingBlock.set(true);
     this.blockError.set("");
-    const body = {
-      value: this.blockScope === "subnet" ? target.subnet ?? "" : value,
-      kind: this.blockScope === "subnet" ? "cidr" : this.blockScope,
-      reason: this.blockReason,
-      notes: this.blockNotes.trim() || undefined,
-    };
-    if (!body.value) {
-      this.savingBlock.set(false);
-      this.blockError.set("El intento no tiene subred calculada.");
-      return;
-    }
-    const request: Observable<unknown> = this.blockScope === "ip" || this.blockScope === "subnet"
-      ? this.service.createBlockedIp(body)
-      : this.service.createBlockedEmail(body);
+    const useIp = request.kind === "ip" || request.kind === "cidr";
+    const call: Observable<unknown> = useIp
+      ? this.service.createBlockedIp(request)
+      : this.service.createBlockedEmail(request);
 
-    request.subscribe({
+    call.subscribe({
       next: () => {
         this.savingBlock.set(false);
         this.notifications.success("Bloqueo creado", "El valor ya no podrá registrarse.");
@@ -217,13 +204,6 @@ export class SecurityAuditComponent implements OnInit {
         this.blockError.set(error?.error?.message || "No se pudo crear el bloqueo.");
       },
     });
-  }
-
-  blockValue(item: SecurityAudit): string {
-    if (this.blockScope === "email") return item.email;
-    if (this.blockScope === "ip") return item.ip ?? "";
-    if (this.blockScope === "subnet") return item.subnet ?? "";
-    return item.emailDomain || item.email.split("@")[1] || "";
   }
 
   /** Revisa uno o varios intentos seleccionados. */
@@ -250,7 +230,6 @@ export class SecurityAuditComponent implements OnInit {
   openBulk(): void {
     if (!this.selectedCount()) return;
     this.bulkError.set("");
-    this.bulkIncludeSubnet = false;
     this.bulkOpen.set(true);
   }
 
@@ -259,14 +238,14 @@ export class SecurityAuditComponent implements OnInit {
     this.bulkOpen.set(false);
   }
 
-  submitBulk(): void {
+  submitBulk(includeSubnet: boolean): void {
     const ids = this.selectedIds();
     if (!ids.length) return;
     this.bulkSaving.set(true);
     this.bulkError.set("");
     this.service.bulkBlockRegistrations({
       ids,
-      includeSubnet: this.bulkIncludeSubnet,
+      includeSubnet,
       blockEmail: true,
       blockIp: true,
       notes: "Bloqueo desde intentos de registro",
@@ -303,9 +282,6 @@ export class SecurityAuditComponent implements OnInit {
   }
 
   openPurge(): void {
-    this.purgeBefore = "";
-    this.purgeDecision = "rejected";
-    this.purgeConfirm = "";
     this.purgeError.set("");
     this.purgeOpen.set(true);
   }
@@ -315,21 +291,10 @@ export class SecurityAuditComponent implements OnInit {
     this.purgeOpen.set(false);
   }
 
-  submitPurge(): void {
-    if (this.purgeConfirm.trim().toUpperCase() !== "PURGAR") {
-      this.purgeError.set("Escribe PURGAR para confirmar.");
-      return;
-    }
-    if (!this.purgeBefore) {
-      this.purgeError.set("Elige la fecha de corte.");
-      return;
-    }
+  submitPurge(request: SecurityPurgeRequest): void {
     this.purgeSaving.set(true);
     this.purgeError.set("");
-    this.service.purgeRegistrations({
-      before: new Date(`${this.purgeBefore}T00:00:00.000Z`).toISOString(),
-      decision: this.purgeDecision || undefined,
-    }).subscribe({
+    this.service.purgeRegistrations(request).subscribe({
       next: (response) => {
         this.purgeSaving.set(false);
         this.purgeOpen.set(false);
@@ -346,12 +311,6 @@ export class SecurityAuditComponent implements OnInit {
 
   reasonLabel = reasonLabel;
   signalLabel = signalLabel;
-
-  captchaLabel(item: SecurityAudit): string {
-    if (item.captchaSuccess) return "Verificado";
-    if (item.captchaRequired) return item.captchaError || "Falló";
-    return "No exigido";
-  }
 
   private filters(): Record<string, unknown> {
     return {

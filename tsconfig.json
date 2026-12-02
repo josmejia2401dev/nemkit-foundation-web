@@ -13,7 +13,14 @@
     "target": "ES2022",
     "module": "ES2022",
     "lib": ["ES2022", "dom"],
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "baseUrl": ".",
+    "paths": {
+      "@foundation/config/*": ["src/lib/config/*"],
+      "@foundation/core/*": ["src/lib/core/*"],
+      "@foundation/foundation/*": ["src/lib/foundation/*"],
+      "@foundation/shared/*": ["src/lib/shared/*"]
+    }
   },
   "angularCompilerOptions": {
     "strictInjectionParameters": true,

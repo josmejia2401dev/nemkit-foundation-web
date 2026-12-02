@@ -1,0 +1,80 @@
+/* ═══════════════════════════════════════════════════
+   Tokens semánticos
+   Capa estable para componentes: los productos y estilos
+   nuevos deben consumir --color-*, --glass-*, --space-* y
+   --radius-*; los --deploy-* quedan como compatibilidad.
+   ═══════════════════════════════════════════════════ */
+
+:root {
+  /* Color semántico */
+  --color-primary: var(--deploy-primary);
+  --color-primary-hover: var(--deploy-primary-hover);
+  --color-primary-subtle: var(--deploy-primary-subtle);
+  --color-accent: var(--deploy-accent);
+  --color-accent-hover: var(--deploy-accent-hover);
+  --color-success: var(--deploy-success);
+  --color-warning: var(--deploy-warning);
+  --color-error: var(--deploy-error);
+  --color-info: var(--deploy-info);
+  --color-surface: var(--deploy-surface-0);
+  --color-surface-raised: var(--deploy-surface-1);
+  --color-surface-sunken: var(--deploy-bg);
+  --color-bg: var(--deploy-bg);
+  --color-card: var(--deploy-bg-card);
+  --color-text: var(--deploy-text);
+  --color-text-secondary: var(--deploy-text-secondary);
+  --color-text-muted: var(--deploy-text-muted);
+  --color-border: var(--deploy-border);
+  --color-border-hover: var(--deploy-border-hover);
+
+  /* Superficies Liquid Glass (solo navegación y capas flotantes) */
+  --glass-bg: rgba(13, 19, 16, 0.72);
+  --glass-bg-strong: rgba(13, 19, 16, 0.9);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-highlight: rgba(255, 255, 255, 0.12);
+  --glass-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  --glass-blur: 18px;
+
+  /* Espaciado */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  /* Radios */
+  --radius-xs: 6px;
+  --radius-sm: var(--deploy-radius-sm);
+  --radius-md: var(--deploy-radius);
+  --radius-lg: var(--deploy-radius-lg);
+  --radius-xl: var(--deploy-radius-xl);
+  --radius-pill: 999px;
+}
+
+/* Preparación de tema claro: activable con data-theme="light".
+   La base oscura sigue siendo el tema por defecto del producto. */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --deploy-surface-0: #f2f5f3;
+  --deploy-surface-1: #ffffff;
+  --deploy-surface-2: #e9eeeb;
+  --deploy-surface-3: #dfe7e3;
+  --deploy-surface-4: #d4ded9;
+  --deploy-bg: #f7faf8;
+  --deploy-bg-card: #ffffff;
+  --deploy-text: #16211b;
+  --deploy-text-secondary: #475a50;
+  --deploy-text-muted: #647a6e;
+  --deploy-border: #d5e0da;
+  --deploy-border-hover: #b9c9c1;
+
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-bg-strong: rgba(255, 255, 255, 0.9);
+  --glass-border: rgba(22, 33, 27, 0.1);
+  --glass-highlight: rgba(255, 255, 255, 0.7);
+  --glass-shadow: 0 20px 50px rgba(22, 33, 27, 0.16);
+}

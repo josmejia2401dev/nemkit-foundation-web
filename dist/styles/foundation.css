@@ -5,6 +5,7 @@
    ═══════════════════════════════════════════════════ */
 
 @import "./tokens.css";
+@import "./tokens-semantic.css";
 @import "./base/reset.css";
 @import "./base/app.css";
 

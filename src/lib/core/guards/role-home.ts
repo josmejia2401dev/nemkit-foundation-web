@@ -7,7 +7,7 @@ import { Injectable, inject } from "@angular/core";
 import {
   FOUNDATION_CONFIG,
   FoundationProductPreset,
-} from "../../config/foundation.config";
+} from "@foundation/config/foundation.config";
 
 /** Rol efectivo (el de mayor prioridad que tenga el usuario). */
 export function primaryRole(

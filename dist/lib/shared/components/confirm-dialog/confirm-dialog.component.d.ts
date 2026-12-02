@@ -1,4 +1,4 @@
-import { ConfirmService } from '../../../core/services/confirm.service';
+import { ConfirmService } from '@foundation/core/services/confirm.service';
 import * as i0 from "@angular/core";
 export declare class ConfirmDialogComponent {
     confirmService: ConfirmService;

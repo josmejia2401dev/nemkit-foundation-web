@@ -1,13 +1,14 @@
 import { CommonModule } from "@angular/common";
-import { Component, inject, OnInit, signal } from "@angular/core";
+import { Component, ChangeDetectionStrategy, inject, OnInit, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { RouterLink } from "@angular/router";
-import { PlatformService, PlatformUser } from "../platform.service";
-import { DEFAULT_PAGE_SIZE, PaginationComponent } from "../../../shared/components/pagination/pagination.component";
+import { PlatformService, PlatformUser } from "@foundation/foundation/platform/platform.service";
+import { DEFAULT_PAGE_SIZE, PaginationComponent } from "@foundation/shared/components/pagination/pagination.component";
 
 @Component({
   selector: "app-superadmin-users",
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, FormsModule, RouterLink, PaginationComponent],
   templateUrl: "./superadmin-users.component.html",
 })

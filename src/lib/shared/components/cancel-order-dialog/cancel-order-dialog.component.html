@@ -1,7 +1,7 @@
 <div class="dialog-backdrop" (click)="cancel.emit()">
   <section class="form-dialog cancel-dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
     <div class="dialog-heading">
-      <div><p class="eyebrow">CANCELAR</p><h2>{{ title }}</h2></div>
+      <div><p class="eyebrow">CANCELAR</p><h2>{{ title() }}</h2></div>
       <button class="icon-button" (click)="cancel.emit()" aria-label="Cerrar"><i class="pi pi-times"></i></button>
     </div>
     <div class="dialog-form">

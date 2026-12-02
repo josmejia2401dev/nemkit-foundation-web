@@ -1,6 +1,6 @@
 import { Injectable, inject } from "@angular/core";
 import { Observable, of, throwError } from "rxjs";
-import { ApiResponse, ApiService } from "../../core/services/api.service";
+import { ApiResponse, ApiService } from "@foundation/core/services/api.service";
 import {
   LEGAL_DOCUMENTS,
   LEGAL_VERSIONS,

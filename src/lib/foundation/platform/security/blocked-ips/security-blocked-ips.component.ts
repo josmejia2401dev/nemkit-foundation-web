@@ -1,18 +1,19 @@
 import { CommonModule } from "@angular/common";
-import { Component, OnInit, inject, signal } from "@angular/core";
+import { Component, ChangeDetectionStrategy, OnInit, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
-import { NotificationService } from "../../../../core/services/notification.service";
-import { DEFAULT_PAGE_SIZE, PaginationComponent } from "../../../../shared/components/pagination/pagination.component";
+import { NotificationService } from "@foundation/core/services/notification.service";
+import { DEFAULT_PAGE_SIZE, PaginationComponent } from "@foundation/shared/components/pagination/pagination.component";
 import {
   BlockedIp,
   BlockedIpKind,
   PlatformSecurityService,
-} from "../security.service";
-import { BLOCK_REASONS } from "../security.labels";
+} from "@foundation/foundation/platform/security/security.service";
+import { BLOCK_REASONS } from "@foundation/foundation/platform/security/security.labels";
 
 @Component({
   selector: "app-security-blocked-ips",
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, FormsModule, PaginationComponent],
   templateUrl: "./security-blocked-ips.component.html",
 })

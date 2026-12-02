@@ -1,5 +1,5 @@
 import { OnInit } from "@angular/core";
-import { PlatformUser } from "../platform.service";
+import { PlatformUser } from "@foundation/foundation/platform/platform.service";
 import * as i0 from "@angular/core";
 export declare class SuperadminUserDetailComponent implements OnInit {
     private platform;

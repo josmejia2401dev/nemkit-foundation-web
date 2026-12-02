@@ -1,4 +1,4 @@
-import { AppNavItem } from "../../layout/application-shell.component";
+import { AppNavItem } from "@foundation/foundation/layout/application-shell.component";
 import * as i0 from "@angular/core";
 /**
  * Shell del super administrador de plataforma. Menú propio de operación de la

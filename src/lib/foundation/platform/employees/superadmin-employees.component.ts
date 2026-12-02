@@ -1,18 +1,19 @@
 import { CommonModule, DatePipe } from "@angular/common";
-import { Component, inject, OnInit, signal } from "@angular/core";
+import { Component, ChangeDetectionStrategy, inject, OnInit, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import {
   PlatformEmployee,
   PlatformService,
-} from "../platform.service";
+} from "@foundation/foundation/platform/platform.service";
 import {
   DEFAULT_PAGE_SIZE,
   PaginationComponent,
-} from "../../../shared/components/pagination/pagination.component";
+} from "@foundation/shared/components/pagination/pagination.component";
 
 @Component({
   selector: "app-superadmin-employees",
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, DatePipe, FormsModule, PaginationComponent],
   templateUrl: "./superadmin-employees.component.html",
 })

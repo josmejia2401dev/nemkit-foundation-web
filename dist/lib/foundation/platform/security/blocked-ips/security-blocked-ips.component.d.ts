@@ -1,5 +1,5 @@
 import { OnInit } from "@angular/core";
-import { BlockedIp, BlockedIpKind } from "../security.service";
+import { BlockedIp, BlockedIpKind } from "@foundation/foundation/platform/security/security.service";
 import * as i0 from "@angular/core";
 export declare class SecurityBlockedIpsComponent implements OnInit {
     readonly pageSize = 10;

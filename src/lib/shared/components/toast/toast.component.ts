@@ -1,9 +1,10 @@
-import { Component, inject } from '@angular/core';
-import { NotificationService } from '../../../core/services/notification.service';
+import { Component, ChangeDetectionStrategy, inject } from "@angular/core";
+import { NotificationService } from '@foundation/core/services/notification.service';
 
 @Component({
   selector: 'app-toast',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './toast.component.html',
   styleUrl: './toast.component.css',
 })

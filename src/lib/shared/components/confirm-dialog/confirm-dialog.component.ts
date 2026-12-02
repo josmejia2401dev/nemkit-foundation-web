@@ -1,11 +1,12 @@
-import { Component, inject } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from "@angular/core";
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
-import { ConfirmService } from '../../../core/services/confirm.service';
+import { ConfirmService } from '@foundation/core/services/confirm.service';
 
 @Component({
   selector: 'app-confirm-dialog',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DialogModule, ButtonModule],
   templateUrl: "./confirm-dialog.component.html",
 })

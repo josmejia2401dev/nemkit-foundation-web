@@ -1,17 +1,14 @@
 import { OnInit } from "@angular/core";
-import { AttemptStats, SecurityAudit, ReviewStatus } from "../security.service";
-import { reasonLabel, signalLabel } from "../security.labels";
+import { AttemptStats, SecurityAudit, ReviewStatus } from "@foundation/foundation/platform/security/security.service";
+import { reasonLabel, signalLabel } from "@foundation/foundation/platform/security/security.labels";
+import { SecurityBlockRequest } from "./security-audit-block-dialog/security-audit-block-dialog.component";
+import { SecurityPurgeRequest } from "./security-audit-purge-dialog/security-audit-purge-dialog.component";
 import * as i0 from "@angular/core";
-type BlockScope = "email" | "domain" | "ip" | "subnet";
 export declare class SecurityAuditComponent implements OnInit {
     readonly pageSize = 10;
     readonly decisionLabels: Record<import("@nemkit/foundation-web").RegistrationDecision, string>;
     readonly reviewLabels: Record<ReviewStatus, string>;
     readonly reasonOptions: {
-        value: string;
-        label: string;
-    }[];
-    readonly blockReasons: {
         value: string;
         label: string;
     }[];
@@ -36,21 +33,14 @@ export declare class SecurityAuditComponent implements OnInit {
     readonly selectedCount: import("@angular/core").Signal<number>;
     selected: import("@angular/core").WritableSignal<SecurityAudit | null>;
     blockTarget: import("@angular/core").WritableSignal<SecurityAudit | null>;
-    blockScope: BlockScope;
-    blockReason: string;
-    blockNotes: string;
     blockError: import("@angular/core").WritableSignal<string>;
     savingBlock: import("@angular/core").WritableSignal<boolean>;
     bulkOpen: import("@angular/core").WritableSignal<boolean>;
     bulkError: import("@angular/core").WritableSignal<string>;
     bulkSaving: import("@angular/core").WritableSignal<boolean>;
-    bulkIncludeSubnet: boolean;
     purgeOpen: import("@angular/core").WritableSignal<boolean>;
     purgeError: import("@angular/core").WritableSignal<string>;
     purgeSaving: import("@angular/core").WritableSignal<boolean>;
-    purgeBefore: string;
-    purgeDecision: string;
-    purgeConfirm: string;
     ngOnInit(): void;
     load(): void;
     loadStats(): void;
@@ -62,25 +52,22 @@ export declare class SecurityAuditComponent implements OnInit {
     toggleAll(): void;
     openDetail(item: SecurityAudit): void;
     closeDetail(): void;
-    openBlock(item: SecurityAudit, scope?: BlockScope): void;
+    openBlock(item: SecurityAudit): void;
     closeBlock(): void;
-    submitBlock(): void;
-    blockValue(item: SecurityAudit): string;
+    submitBlock(request: SecurityBlockRequest): void;
     /** Revisa uno o varios intentos seleccionados. */
     reviewSelection(status: ReviewStatus): void;
     openBulk(): void;
     closeBulk(): void;
-    submitBulk(): void;
+    submitBulk(includeSubnet: boolean): void;
     exportCsv(): void;
     openPurge(): void;
     closePurge(): void;
-    submitPurge(): void;
+    submitPurge(request: SecurityPurgeRequest): void;
     reasonLabel: typeof reasonLabel;
     signalLabel: typeof signalLabel;
-    captchaLabel(item: SecurityAudit): string;
     private filters;
     private finishReview;
     static ɵfac: i0.ɵɵFactoryDeclaration<SecurityAuditComponent, never>;
     static ɵcmp: i0.ɵɵComponentDeclaration<SecurityAuditComponent, "app-security-audit", never, {}, {}, never, never, true, never>;
 }
-export {};

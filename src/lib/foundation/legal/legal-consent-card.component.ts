@@ -2,7 +2,7 @@ import { DatePipe } from "@angular/common";
 import { Component, OnInit, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { RouterLink } from "@angular/router";
-import { NotificationService } from "../../core/services/notification.service";
+import { NotificationService } from "@foundation/core/services/notification.service";
 import { LegalConsent, LegalService } from "./legal.service";
 
 /**

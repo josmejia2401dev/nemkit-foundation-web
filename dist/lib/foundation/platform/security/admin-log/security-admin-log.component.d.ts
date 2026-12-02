@@ -1,6 +1,6 @@
 import { OnInit } from "@angular/core";
-import { AdminLogEntry } from "../security.service";
-import { adminActionLabel } from "../security.labels";
+import { AdminLogEntry } from "@foundation/foundation/platform/security/security.service";
+import { adminActionLabel } from "@foundation/foundation/platform/security/security.labels";
 import * as i0 from "@angular/core";
 export declare class SecurityAdminLogComponent implements OnInit {
     readonly pageSize = 10;

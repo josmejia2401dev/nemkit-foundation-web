@@ -1,55 +1,40 @@
 import { CommonModule } from "@angular/common";
-import { Component, inject, OnInit, signal } from "@angular/core";
-import { FormsModule } from "@angular/forms";
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from "@angular/core";
 import { finalize, timeout } from "rxjs";
-import { ApiService } from "../../core/services/api.service";
-import { NotificationService } from "../../core/services/notification.service";
-import { LimitStatus, LimitUsage, LimitsService, PlanCatalogEntry } from "../../core/services/limits.service";
-import { AuthStore } from "../../core/store/auth.store";
+import { ApiService } from "@foundation/core/services/api.service";
+import { NotificationService } from "@foundation/core/services/notification.service";
+import { LimitsService } from "@foundation/core/services/limits.service";
+import { AuthStore } from "@foundation/core/store/auth.store";
 import { BusinessProfileChanges, BusinessProfileSectionComponent } from "./components/business-profile-section/business-profile-section.component";
-import { LegalConsentCardComponent } from "../legal/legal-consent-card.component";
-
-interface UserProfile {
-  id: number;
-  fullName: string;
-  email: string;
-  roles: string[];
-  security: {
-    loginAttempts: number;
-    lastLockedAt: string | null;
-    lockedUntil: string | null;
-    lastLoginAt: string | null;
-  };
-  createdAt: string;
-  updatedAt: string;
-  companyName?: string;
-  businessType?: "retail" | "restaurant";
-}
-
-type UserProfileResponse = Omit<UserProfile, "security"> & {
-  security?: Partial<UserProfile["security"]> | null;
-};
+import { LegalConsentCardComponent } from "@foundation/foundation/legal/legal-consent-card.component";
+import { ProfileAccountCardComponent } from "./components/profile-account-card/profile-account-card.component";
+import { ProfileIdentityCardComponent, ProfileIdentityChanges } from "./components/profile-identity-card/profile-identity-card.component";
+import { PasswordChange, ProfilePasswordDialogComponent } from "./components/profile-password-dialog/profile-password-dialog.component";
+import { ProfilePlanCardComponent } from "./components/profile-plan-card/profile-plan-card.component";
+import { ProfileSecurityCardComponent } from "./components/profile-security-card/profile-security-card.component";
+import { UserProfile, UserProfileResponse } from "./profile.models";
 
 @Component({
   selector: "app-profile",
   standalone: true,
-  imports: [CommonModule, FormsModule, BusinessProfileSectionComponent, LegalConsentCardComponent],
+  imports: [
+    CommonModule,
+    BusinessProfileSectionComponent,
+    LegalConsentCardComponent,
+    ProfileAccountCardComponent,
+    ProfileIdentityCardComponent,
+    ProfilePasswordDialogComponent,
+    ProfilePlanCardComponent,
+    ProfileSecurityCardComponent,
+  ],
   templateUrl: "./profile.component.html",
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProfileComponent implements OnInit {
   private api = inject(ApiService);
   private notifications = inject(NotificationService);
   private authStore = inject(AuthStore);
   readonly limits = inject(LimitsService);
-
-  readonly limitLabels: Record<string, string> = {
-    employees: "Empleados",
-    products: "Productos",
-    contacts: "Contactos",
-    tables: "Mesas",
-    apiKeys: "API keys",
-    notifications: "Notificaciones",
-  };
 
   profile = signal<UserProfile | null>(null);
   loading = signal(true);
@@ -63,12 +48,6 @@ export class ProfileComponent implements OnInit {
     return this.authStore.sessionType() === "employee" ? "/foundation/employees/profile" : "/foundation/users/profile";
   }
 
-  editName = "";
-  editEmail = "";
-  currentPassword = "";
-  newPassword = "";
-  confirmPassword = "";
-
   get showBusinessSettings(): boolean {
     const profile = this.profile();
     return Boolean(profile?.companyName && profile.roles.includes("ADMIN"));
@@ -78,24 +57,6 @@ export class ProfileComponent implements OnInit {
   get showPlanSection(): boolean {
     const roles: string[] = this.authStore.user()?.roles ?? [];
     return this.authStore.sessionType() !== "employee" && !roles.includes("SUPERADMIN");
-  }
-
-  limitKeys(usage: LimitUsage): string[] {
-    return Object.keys(usage.limits);
-  }
-
-  limitLabel(key: string): string {
-    return this.limitLabels[key] ?? key;
-  }
-
-  usagePercent(status: LimitStatus): number {
-    return status.max > 0 ? Math.min(100, Math.round((status.used / status.max) * 100)) : 0;
-  }
-
-  catalogSummary(plan: PlanCatalogEntry): string {
-    return Object.entries(plan.limits)
-      .map(([key, config]) => `${this.limitLabel(key)}: ${config.max}${config.period === "month" ? "/mes" : ""}`)
-      .join(" · ");
   }
 
   ngOnInit(): void {
@@ -138,8 +99,6 @@ export class ProfileComponent implements OnInit {
           };
 
           this.profile.set(profile);
-          this.editName = profile.fullName;
-          this.editEmail = profile.email;
         },
         error: (error) => {
           this.profile.set(null);
@@ -151,28 +110,22 @@ export class ProfileComponent implements OnInit {
       });
   }
 
-  saveProfile(): void {
-    const fullName = this.editName.trim();
-    const email = this.editEmail.trim().toLowerCase();
-
-    if (fullName.length < 2 || !this.isValidEmail(email)) {
-      this.notifications.warn(
-        "Revisa tus datos",
-        "Escribe tu nombre y un correo electrónico válido.",
-      );
-      return;
-    }
-
+  saveProfile({ fullName, email }: ProfileIdentityChanges): void {
     this.savingProfile.set(true);
     const body = this.authStore.sessionType() === "employee"
       ? { name: fullName, email }
       : { fullName, email };
     this.api.put<UserProfile & { name?: string }>(this.base, body).subscribe({
       next: (response) => {
+        const current = this.profile();
+        if (!current) {
+          this.savingProfile.set(false);
+          return;
+        }
         const updatedProfile = {
-          ...this.profile()!,
+          ...current,
           ...response.data,
-          fullName: response.data.fullName ?? response.data.name ?? this.profile()!.fullName,
+          fullName: response.data.fullName ?? response.data.name ?? current.fullName,
         };
 
         this.profile.set(updatedProfile);
@@ -181,8 +134,6 @@ export class ProfileComponent implements OnInit {
           fullName: updatedProfile.fullName,
           email: updatedProfile.email,
         });
-        this.editName = updatedProfile.fullName;
-        this.editEmail = updatedProfile.email;
         this.savingProfile.set(false);
         this.notifications.success("Perfil actualizado");
       },
@@ -220,43 +171,13 @@ export class ProfileComponent implements OnInit {
   }
 
   openPasswordDialog(): void {
-    this.currentPassword = "";
-    this.newPassword = "";
-    this.confirmPassword = "";
     this.passwordDialogVisible.set(true);
   }
 
-  changePassword(): void {
-    if (!this.currentPassword || !this.newPassword) {
-      this.notifications.warn(
-        "Completa los campos",
-        "Todos los campos son obligatorios.",
-      );
-      return;
-    }
-
-    if (this.newPassword.length < 6) {
-      this.notifications.warn(
-        "Contraseña muy corta",
-        "Usa al menos seis caracteres.",
-      );
-      return;
-    }
-
-    if (this.newPassword !== this.confirmPassword) {
-      this.notifications.warn(
-        "Las contraseñas no coinciden",
-        "Confirma la contraseña nueva correctamente.",
-      );
-      return;
-    }
-
+  changePassword({ currentPassword, newPassword }: PasswordChange): void {
     this.savingPassword.set(true);
     this.api
-      .put(`${this.base}/password`, {
-        currentPassword: this.currentPassword,
-        newPassword: this.newPassword,
-      })
+      .put(`${this.base}/password`, { currentPassword, newPassword })
       .subscribe({
         next: () => {
           this.savingPassword.set(false);
@@ -269,9 +190,5 @@ export class ProfileComponent implements OnInit {
 
   closePasswordDialog(): void {
     this.passwordDialogVisible.set(false);
-  }
-
-  private isValidEmail(email: string): boolean {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   }
 }

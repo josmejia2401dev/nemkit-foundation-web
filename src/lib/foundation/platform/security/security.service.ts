@@ -1,8 +1,8 @@
 import { Injectable, inject } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
 import { Observable } from "rxjs";
-import { ApiService, ApiResponse, PaginatedResponse } from "../../../core/services/api.service";
-import { BackendEndpointService } from "../../../core/services/backend-endpoint.service";
+import { ApiService, ApiResponse, PaginatedResponse } from "@foundation/core/services/api.service";
+import { BackendEndpointService } from "@foundation/core/services/backend-endpoint.service";
 
 export type BlockedEmailKind = "email" | "domain";
 export type BlockedIpKind = "ip" | "cidr";

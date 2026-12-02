@@ -14,11 +14,11 @@ import {
   take,
   throwError,
 } from "rxjs";
-import { AuthStore } from "../store/auth.store";
-import { ApiService } from "../services/api.service";
+import { AuthStore } from "@foundation/core/store/auth.store";
+import { ApiService } from "@foundation/core/services/api.service";
 import { Router } from "@angular/router";
-import { FOUNDATION_CONFIG } from "../../config/foundation.config";
-import { SKIP_AUTH } from "../http/http-context.tokens";
+import { FOUNDATION_CONFIG } from "@foundation/config/foundation.config";
+import { SKIP_AUTH } from "@foundation/core/http/http-context.tokens";
 
 const PUBLIC_PATHS = [
   "/foundation/auth/users/login",

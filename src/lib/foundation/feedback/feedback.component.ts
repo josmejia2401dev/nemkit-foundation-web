@@ -1,8 +1,8 @@
 import { CommonModule } from "@angular/common";
 import { Component, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
-import { ApiService } from "../../core/services/api.service";
-import { NotificationService } from "../../core/services/notification.service";
+import { ApiService } from "@foundation/core/services/api.service";
+import { NotificationService } from "@foundation/core/services/notification.service";
 
 type FeedbackType = "bug" | "suggestion" | "other";
 

@@ -1,0 +1,31 @@
+<div class="security-dialog-backdrop" (click)="close.emit()">
+  <section class="security-dialog" role="dialog" aria-modal="true" aria-labelledby="audit-bulk-title" (click)="$event.stopPropagation()">
+    <header class="security-dialog__heading">
+      <div>
+        <p class="eyebrow">BLOQUEO EN LOTE</p>
+        <h2 id="audit-bulk-title">{{ count() }} intentos</h2>
+        <p>Se bloquean los correos, dominios e IPs de los intentos seleccionados.</p>
+      </div>
+      <button class="icon-button" type="button" aria-label="Cerrar" (click)="close.emit()"><i class="pi pi-times"></i></button>
+    </header>
+    <div class="security-dialog__body">
+      @if (error()) { <p class="security-error" role="alert">{{ error() }}</p> }
+      <div class="security-form">
+        <label class="security-switch security-field--wide">
+          <input type="checkbox" [(ngModel)]="includeSubnet" name="bulkIncludeSubnet" />
+          <span>
+            <strong>Bloquear también la subred /24</strong>
+            <small>Útil contra granjas de bots; puede afectar vecinos de red legítimos.</small>
+          </span>
+        </label>
+      </div>
+      <div class="security-dialog__actions">
+        <button class="button button-secondary" type="button" (click)="close.emit()" [disabled]="saving()">Cancelar</button>
+        <button class="button button-primary" type="button" (click)="submit()" [disabled]="saving()">
+          <i class="pi" [class.pi-spin]="saving()" [class.pi-spinner]="saving()" [class.pi-ban]="!saving()"></i>
+          {{ saving() ? "Bloqueando…" : "Bloquear indicadores" }}
+        </button>
+      </div>
+    </div>
+  </section>
+</div>

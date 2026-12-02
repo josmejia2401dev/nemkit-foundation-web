@@ -1,19 +1,20 @@
-import { Component, inject, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { Router, RouterLink } from "@angular/router";
 import { ButtonModule } from "primeng/button";
 import { InputTextModule } from "primeng/inputtext";
 import { PasswordModule } from "primeng/password";
 import { MessageModule } from "primeng/message";
-import { ApiService } from "../../../core/services/api.service";
-import { AuthStore } from "../../../core/store/auth.store";
-import { RoleHomeService } from "../../../core/guards/role-home";
-import { FOUNDATION_CONFIG } from "../../../config/foundation.config";
-import { SILENT_AUTH_CONTEXT } from "../../../core/http/http-context.tokens";
+import { ApiService } from "@foundation/core/services/api.service";
+import { AuthStore } from "@foundation/core/store/auth.store";
+import { RoleHomeService } from "@foundation/core/guards/role-home";
+import { FOUNDATION_CONFIG } from "@foundation/config/foundation.config";
+import { SILENT_AUTH_CONTEXT } from "@foundation/core/http/http-context.tokens";
 
 @Component({
   selector: "app-login",
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormsModule,
     ButtonModule,

@@ -1,4 +1,4 @@
-import { AfterViewInit, ElementRef, EventEmitter, OnDestroy } from "@angular/core";
+import { AfterViewInit, ElementRef, OnDestroy } from "@angular/core";
 import * as i0 from "@angular/core";
 interface TurnstileApi {
     render(element: HTMLElement, options: Record<string, unknown>): string;
@@ -23,16 +23,16 @@ declare global {
  * (por ejemplo, al enviar el registro).
  */
 export declare class TurnstileWidgetComponent implements AfterViewInit, OnDestroy {
-    siteKey: string;
-    action: string;
-    theme: "dark" | "light" | "auto";
-    language: string;
+    readonly siteKey: import("@angular/core").InputSignal<string>;
+    readonly action: import("@angular/core").InputSignal<string>;
+    readonly theme: import("@angular/core").InputSignal<"dark" | "light" | "auto">;
+    readonly language: import("@angular/core").InputSignal<string>;
     /** `execute` difiere el reto hasta que el consumidor llame a `execute()`. */
-    execution: "render" | "execute";
-    tokenChange: EventEmitter<string>;
-    failed: EventEmitter<string>;
+    readonly execution: import("@angular/core").InputSignal<"render" | "execute">;
+    readonly tokenChange: import("@angular/core").OutputEmitterRef<string>;
+    readonly failed: import("@angular/core").OutputEmitterRef<string>;
     host?: ElementRef<HTMLDivElement>;
-    errorCode: string;
+    readonly errorCode: import("@angular/core").WritableSignal<string>;
     private widgetId;
     private token;
     private pendingExecute;
@@ -59,6 +59,6 @@ export declare class TurnstileWidgetComponent implements AfterViewInit, OnDestro
     private fail;
     private removeWidget;
     static ɵfac: i0.ɵɵFactoryDeclaration<TurnstileWidgetComponent, never>;
-    static ɵcmp: i0.ɵɵComponentDeclaration<TurnstileWidgetComponent, "app-turnstile", never, { "siteKey": { "alias": "siteKey"; "required": false; }; "action": { "alias": "action"; "required": false; }; "theme": { "alias": "theme"; "required": false; }; "language": { "alias": "language"; "required": false; }; "execution": { "alias": "execution"; "required": false; }; }, { "tokenChange": "tokenChange"; "failed": "failed"; }, never, never, true, never>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<TurnstileWidgetComponent, "app-turnstile", never, { "siteKey": { "alias": "siteKey"; "required": false; "isSignal": true; }; "action": { "alias": "action"; "required": false; "isSignal": true; }; "theme": { "alias": "theme"; "required": false; "isSignal": true; }; "language": { "alias": "language"; "required": false; "isSignal": true; }; "execution": { "alias": "execution"; "required": false; "isSignal": true; }; }, { "tokenChange": "tokenChange"; "failed": "failed"; }, never, never, true, never>;
 }
 export {};

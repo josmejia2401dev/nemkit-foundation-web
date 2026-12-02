@@ -1,4 +1,4 @@
-import { NotificationService } from '../../../core/services/notification.service';
+import { NotificationService } from '@foundation/core/services/notification.service';
 import * as i0 from "@angular/core";
 export declare class ToastComponent {
     readonly notificationService: NotificationService;

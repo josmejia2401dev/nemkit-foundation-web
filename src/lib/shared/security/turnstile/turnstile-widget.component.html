@@ -1,0 +1,11 @@
+@if (siteKey()) {
+  <div class="turnstile-field" [class.turnstile-field--inline]="execution() === 'execute'">
+    <div #host class="turnstile-host" [class.turnstile-host--hidden]="!!errorCode()"></div>
+    @if (errorCode()) {
+      <p class="turnstile-error" role="alert">
+        No pudimos cargar la verificación de seguridad ({{ errorCode() }}).
+        <button type="button" class="turnstile-retry" (click)="retry()">Reintentar</button>
+      </p>
+    }
+  </div>
+}

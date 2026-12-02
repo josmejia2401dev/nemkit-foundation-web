@@ -1,0 +1,40 @@
+.turnstile-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 66px;
+}
+
+.turnstile-host {
+  min-height: 65px;
+}
+
+.turnstile-field--inline {
+  min-height: 0;
+}
+
+.turnstile-field--inline .turnstile-host {
+  min-height: 0;
+}
+
+.turnstile-host--hidden {
+  display: none;
+}
+
+.turnstile-error {
+  margin: 0;
+  color: var(--deploy-error);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.turnstile-retry {
+  margin-left: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

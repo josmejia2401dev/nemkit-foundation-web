@@ -1,5 +1,5 @@
-import { Component } from "@angular/core";
-import { AppNavItem, ApplicationShellComponent } from "../../layout/application-shell.component";
+import { Component, ChangeDetectionStrategy } from "@angular/core";
+import { AppNavItem, ApplicationShellComponent } from "@foundation/foundation/layout/application-shell.component";
 
 /**
  * Shell del super administrador de plataforma. Menú propio de operación de la
@@ -8,6 +8,7 @@ import { AppNavItem, ApplicationShellComponent } from "../../layout/application-
 @Component({
   selector: "app-superadmin-shell",
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ApplicationShellComponent],
   templateUrl: "./superadmin-shell.component.html",
 })

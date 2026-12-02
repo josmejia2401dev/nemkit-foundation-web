@@ -1,0 +1,50 @@
+<div class="security-dialog-backdrop" (click)="close.emit()">
+  <section class="security-dialog" role="dialog" aria-modal="true" aria-labelledby="audit-block-title" (click)="$event.stopPropagation()">
+    <header class="security-dialog__heading">
+      <div>
+        <p class="eyebrow">NUEVO BLOQUEO</p>
+        <h2 id="audit-block-title">Bloquear acceso</h2>
+        <p>{{ target().email || target().ip || "Intento sin datos" }}</p>
+      </div>
+      <button class="icon-button" type="button" aria-label="Cerrar" (click)="close.emit()"><i class="pi pi-times"></i></button>
+    </header>
+    <div class="security-dialog__body">
+      @if (error()) { <p class="security-error" role="alert">{{ error() }}</p> }
+      <div class="security-form">
+        <label class="security-field">
+          <span>Tipo de bloqueo <b>*</b></span>
+          <select [(ngModel)]="scope" name="blockScope">
+            <option value="email">Correo exacto</option>
+            <option value="domain">Dominio del correo</option>
+            <option value="ip">IP exacta</option>
+            <option value="subnet">Subred /24</option>
+          </select>
+        </label>
+        <label class="security-field">
+          <span>Motivo <b>*</b></span>
+          <select [(ngModel)]="reason" name="blockReason">
+            @for (item of reasons; track item.value) {
+              <option [value]="item.value">{{ item.label }}</option>
+            }
+          </select>
+        </label>
+        <label class="security-field security-field--wide">
+          <span>Valor a bloquear <b>*</b></span>
+          <input [value]="value()" readonly aria-readonly="true" />
+          <small>El valor se toma del intento auditado para evitar errores de digitación.</small>
+        </label>
+        <label class="security-field security-field--wide">
+          <span>Notas</span>
+          <textarea [(ngModel)]="notes" name="blockNotes" maxlength="500" placeholder="Contexto del bloqueo (opcional)"></textarea>
+        </label>
+      </div>
+      <div class="security-dialog__actions">
+        <button class="button button-secondary" type="button" (click)="close.emit()" [disabled]="saving()">Cancelar</button>
+        <button class="button button-primary" type="button" (click)="submit()" [disabled]="saving()">
+          <i class="pi" [class.pi-spin]="saving()" [class.pi-spinner]="saving()" [class.pi-ban]="!saving()"></i>
+          {{ saving() ? "Bloqueando…" : "Bloquear" }}
+        </button>
+      </div>
+    </div>
+  </section>
+</div>

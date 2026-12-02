@@ -1,21 +1,22 @@
 import { CommonModule } from "@angular/common";
-import { Component, OnInit, computed, inject, signal } from "@angular/core";
+import { Component, ChangeDetectionStrategy, OnInit, computed, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
-import { NotificationService } from "../../../../core/services/notification.service";
-import { DEFAULT_PAGE_SIZE, PaginationComponent } from "../../../../shared/components/pagination/pagination.component";
+import { NotificationService } from "@foundation/core/services/notification.service";
+import { DEFAULT_PAGE_SIZE, PaginationComponent } from "@foundation/shared/components/pagination/pagination.component";
 import {
   CountryAction,
   CountryCatalogItem,
   CountryRule,
   PlatformSecurityService,
-} from "../security.service";
-import { COUNTRY_ACTION_LABELS } from "../security.labels";
+} from "@foundation/foundation/platform/security/security.service";
+import { COUNTRY_ACTION_LABELS } from "@foundation/foundation/platform/security/security.labels";
 
 type CountryOperation = "enable" | "disable" | "allow" | "block";
 
 @Component({
   selector: "app-security-countries",
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, FormsModule, PaginationComponent],
   templateUrl: "./security-countries.component.html",
 })

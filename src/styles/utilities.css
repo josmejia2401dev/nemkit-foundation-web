@@ -14,3 +14,45 @@
 
 /* Selection */
 ::selection { background: var(--deploy-primary-glow); }
+
+/* Foco visible para navegación por teclado */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 100;
+  top: 8px;
+  left: 8px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  color: var(--color-bg);
+  background: var(--color-accent);
+  font-size: 12px;
+  font-weight: 650;
+  transform: translateY(-160%);
+  transition: transform var(--deploy-transition);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+/* Objetivos táctiles cómodos en punteros gruesos */
+@media (pointer: coarse) {
+  .icon-button { min-width: 44px; min-height: 44px; }
+  .button { min-height: 44px; }
+  .nav-link { min-height: 46px; }
+}
+
+/* Respeta la preferencia de movimiento reducido en toda la base */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

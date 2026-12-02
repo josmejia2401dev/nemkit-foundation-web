@@ -1,12 +1,13 @@
 import {
   AfterViewInit,
+  ChangeDetectionStrategy,
   Component,
   ElementRef,
-  EventEmitter,
-  Input,
   OnDestroy,
-  Output,
   ViewChild,
+  input,
+  output,
+  signal,
 } from "@angular/core";
 
 interface TurnstileApi {
@@ -71,72 +72,24 @@ function loadTurnstile(): Promise<void> {
 @Component({
   selector: "app-turnstile",
   standalone: true,
-  template: `
-    @if (siteKey) {
-      <div class="turnstile-field" [class.turnstile-field--inline]="execution === 'execute'">
-        <div #host class="turnstile-host" [class.turnstile-host--hidden]="!!errorCode"></div>
-        @if (errorCode) {
-          <p class="turnstile-error" role="alert">
-            No pudimos cargar la verificación de seguridad ({{ errorCode }}).
-            <button type="button" class="turnstile-retry" (click)="retry()">Reintentar</button>
-          </p>
-        }
-      </div>
-    }
-  `,
-  styles: [
-    `
-      .turnstile-field {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-        min-height: 66px;
-      }
-      .turnstile-host {
-        min-height: 65px;
-      }
-      .turnstile-field--inline {
-        min-height: 0;
-      }
-      .turnstile-field--inline .turnstile-host {
-        min-height: 0;
-      }
-      .turnstile-host--hidden {
-        display: none;
-      }
-      .turnstile-error {
-        margin: 0;
-        color: #f08a7e;
-        font-size: 11px;
-        line-height: 1.5;
-      }
-      .turnstile-retry {
-        margin-left: 4px;
-        padding: 0;
-        border: 0;
-        background: none;
-        color: inherit;
-        font: inherit;
-        text-decoration: underline;
-        cursor: pointer;
-      }
-    `,
-  ],
+  templateUrl: "./turnstile-widget.component.html",
+  styleUrl: "./turnstile-widget.component.css",
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TurnstileWidgetComponent implements AfterViewInit, OnDestroy {
-  @Input() siteKey = "";
-  @Input() action = "register";
-  @Input() theme: "dark" | "light" | "auto" = "dark";
-  @Input() language = "es";
+  readonly siteKey = input("");
+  readonly action = input("register");
+  readonly theme = input<"dark" | "light" | "auto">("dark");
+  readonly language = input("es");
   /** `execute` difiere el reto hasta que el consumidor llame a `execute()`. */
-  @Input() execution: "render" | "execute" = "render";
+  readonly execution = input<"render" | "execute">("render");
 
-  @Output() tokenChange = new EventEmitter<string>();
-  @Output() failed = new EventEmitter<string>();
+  readonly tokenChange = output<string>();
+  readonly failed = output<string>();
 
   @ViewChild("host") host?: ElementRef<HTMLDivElement>;
 
-  errorCode = "";
+  readonly errorCode = signal("");
   private widgetId: string | null = null;
   private token = "";
   private pendingExecute: {
@@ -145,7 +98,7 @@ export class TurnstileWidgetComponent implements AfterViewInit, OnDestroy {
   } | null = null;
 
   ngAfterViewInit(): void {
-    if (!this.siteKey) return;
+    if (!this.siteKey()) return;
     this.mount(0);
   }
 
@@ -168,7 +121,7 @@ export class TurnstileWidgetComponent implements AfterViewInit, OnDestroy {
    * `execution="execute"`; es idempotente si ya hay un token vigente.
    */
   execute(): Promise<string> {
-    if (!this.siteKey) return Promise.resolve("");
+    if (!this.siteKey()) return Promise.resolve("");
     if (this.token) return Promise.resolve(this.token);
     if (!this.widgetId || !window.turnstile) {
       return Promise.reject(new Error("widget-unavailable"));
@@ -212,7 +165,7 @@ export class TurnstileWidgetComponent implements AfterViewInit, OnDestroy {
 
   /** Reintenta el montaje tras un fallo de red o del propio widget. */
   retry(): void {
-    this.errorCode = "";
+    this.errorCode.set("");
     this.removeWidget();
     this.mount(0);
   }
@@ -222,7 +175,7 @@ export class TurnstileWidgetComponent implements AfterViewInit, OnDestroy {
    * tardar un frame en existir: se reintenta antes de declarar el fallo.
    */
   private mount(attempt: number): void {
-    if (!this.siteKey) return;
+    if (!this.siteKey()) return;
     loadTurnstile()
       .then(() => {
         if (!this.host?.nativeElement) {
@@ -246,12 +199,12 @@ export class TurnstileWidgetComponent implements AfterViewInit, OnDestroy {
     this.removeWidget();
     try {
       this.widgetId = window.turnstile.render(this.host.nativeElement, {
-        sitekey: this.siteKey,
-        action: this.action,
-        theme: this.theme,
-        language: this.language,
-        execution: this.execution,
-        appearance: this.execution === "execute" ? "interaction-only" : "always",
+        sitekey: this.siteKey(),
+        action: this.action(),
+        theme: this.theme(),
+        language: this.language(),
+        execution: this.execution(),
+        appearance: this.execution() === "execute" ? "interaction-only" : "always",
         callback: (token: string) => {
           this.token = token;
           this.settleExecute(token);
@@ -275,7 +228,7 @@ export class TurnstileWidgetComponent implements AfterViewInit, OnDestroy {
     this.token = "";
     this.settleExecute("", new Error(code));
     this.tokenChange.emit("");
-    this.errorCode = code;
+    this.errorCode.set(code);
     this.failed.emit(code);
   }
 

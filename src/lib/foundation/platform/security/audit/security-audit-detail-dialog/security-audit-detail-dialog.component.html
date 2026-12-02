@@ -1,0 +1,50 @@
+<div class="security-dialog-backdrop" (click)="close.emit()">
+  <section class="security-dialog" role="dialog" aria-modal="true" aria-labelledby="audit-detail-title" (click)="$event.stopPropagation()">
+    <header class="security-dialog__heading">
+      <div>
+        <p class="eyebrow">INTENTO #{{ item().id }}</p>
+        <h2 id="audit-detail-title">{{ decisionLabels[item().decision] }}</h2>
+        <p>{{ item().email || "Sin correo" }}</p>
+      </div>
+      <button class="icon-button" type="button" aria-label="Cerrar" (click)="close.emit()"><i class="pi pi-times"></i></button>
+    </header>
+    <div class="security-dialog__body">
+      <dl class="security-detail-list">
+        <div><dt>Fecha</dt><dd>{{ item().createdAt | date: "d MMM yyyy, HH:mm:ss" : "" : "es-CO" }}</dd></div>
+        <div><dt>Motivo</dt><dd>{{ reasonLabel(item().reasonCode) }} ({{ item().reasonCode }})</dd></div>
+        <div><dt>IP</dt><dd>{{ item().ip || "—" }}</dd></div>
+        <div><dt>Subred</dt><dd>{{ item().subnet || "—" }}</dd></div>
+        <div><dt>País</dt><dd>{{ item().country || "—" }}{{ item().countrySource ? " · " + item().countrySource : "" }}</dd></div>
+        <div><dt>Captcha</dt><dd>{{ captchaLabel(item()) }}</dd></div>
+        <div><dt>Ruta</dt><dd>{{ item().requestPath || "—" }}</dd></div>
+        <div><dt>Request ID</dt><dd>{{ item().requestId || "—" }}</dd></div>
+        <div><dt>Usuario creado</dt><dd>{{ item().userId ?? "—" }}</dd></div>
+        <div><dt>Revisión</dt><dd>{{ reviewLabels[item().reviewStatus] || "Sin revisar" }}{{ item().reviewedAt ? " · " + (item().reviewedAt | date: "d MMM yyyy" : "" : "es-CO") : "" }}</dd></div>
+        <div class="security-field--wide">
+          <dt>Señales</dt>
+          <dd>
+            @if (item().signals.length) {
+              {{ item().signals.length }} detectada{{ item().signals.length === 1 ? "" : "s" }}:
+              @for (signal of item().signals; track signal) {
+                <span class="security-tag security-tag--warning">{{ signalLabel(signal) }}</span>
+              }
+            } @else {
+              Ninguna
+            }
+          </dd>
+        </div>
+        <div class="security-field--wide"><dt>Navegador</dt><dd>{{ item().userAgent || "—" }}</dd></div>
+        @if (item().reasonDetail) {
+          <div class="security-field--wide"><dt>Detalle</dt><dd>{{ item().reasonDetail }}</dd></div>
+        }
+        @if (item().reviewNotes) {
+          <div class="security-field--wide"><dt>Notas de revisión</dt><dd>{{ item().reviewNotes }}</dd></div>
+        }
+      </dl>
+      <div class="security-dialog__actions">
+        <button class="button button-secondary" type="button" (click)="close.emit()">Cerrar</button>
+        <button class="button button-primary" type="button" (click)="block.emit(item())"><i class="pi pi-ban"></i> Bloquear</button>
+      </div>
+    </div>
+  </section>
+</div>

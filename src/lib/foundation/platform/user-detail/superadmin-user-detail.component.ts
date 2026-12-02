@@ -1,11 +1,12 @@
 import { CommonModule } from "@angular/common";
-import { Component, inject, OnInit, signal } from "@angular/core";
+import { Component, ChangeDetectionStrategy, inject, OnInit, signal } from "@angular/core";
 import { ActivatedRoute, RouterLink } from "@angular/router";
-import { PlatformService, PlatformUser } from "../platform.service";
+import { PlatformService, PlatformUser } from "@foundation/foundation/platform/platform.service";
 
 @Component({
   selector: "app-superadmin-user-detail",
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, RouterLink],
   templateUrl: "./superadmin-user-detail.component.html",
 })

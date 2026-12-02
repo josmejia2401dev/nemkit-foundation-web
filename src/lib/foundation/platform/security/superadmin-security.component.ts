@@ -1,4 +1,4 @@
-import { Component, signal } from "@angular/core";
+import { Component, ChangeDetectionStrategy, signal } from "@angular/core";
 import { SecuritySummaryComponent } from "./summary/security-summary.component";
 import { SecurityAuditComponent } from "./audit/security-audit.component";
 import { SecurityCountriesComponent } from "./countries/security-countries.component";
@@ -21,6 +21,7 @@ type SecurityTab =
 @Component({
   selector: "app-superadmin-security",
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     SecuritySummaryComponent,
     SecurityAuditComponent,

@@ -1,5 +1,5 @@
 import { OnInit } from "@angular/core";
-import { SecuritySettings } from "../security.service";
+import { SecuritySettings } from "@foundation/foundation/platform/security/security.service";
 import * as i0 from "@angular/core";
 type SettingsForm = {
     registrationEnabled: boolean;

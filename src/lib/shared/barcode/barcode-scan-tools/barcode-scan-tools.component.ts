@@ -6,9 +6,9 @@ import {
   input,
   output,
 } from "@angular/core";
-import { BarcodeScannerService } from "../../../core/barcode/barcode-scanner.service";
-import { BarcodeToolsService } from "../../../core/barcode/barcode-tools.service";
-import { BarcodeCameraBarComponent } from "../barcode-camera-bar/barcode-camera-bar.component";
+import { BarcodeScannerService } from "@foundation/core/barcode/barcode-scanner.service";
+import { BarcodeToolsService } from "@foundation/core/barcode/barcode-tools.service";
+import { BarcodeCameraBarComponent } from "@foundation/shared/barcode/barcode-camera-bar/barcode-camera-bar.component";
 
 /**
  * Control inline de escaneo para páginas operativas: muestra el estado de la

@@ -1,0 +1,58 @@
+<section class="panel profile-card">
+  <div class="profile-hero">
+    <span class="profile-avatar">
+      {{ user().fullName.charAt(0).toUpperCase() }}
+    </span>
+    <div class="profile-identity">
+      <span class="eyebrow">CUENTA PERSONAL</span>
+      <h2>{{ user().fullName }}</h2>
+      <p>{{ user().email }}</p>
+    </div>
+    <span class="profile-verified">
+      <i class="pi pi-check-circle"></i>
+      Activa
+    </span>
+  </div>
+
+  <form (ngSubmit)="submit()" class="profile-form">
+    <div class="section-heading">
+      <div>
+        <h3>Información personal</h3>
+        <p>Estos datos se usan en tu cuenta y tus registros.</p>
+      </div>
+      <span class="section-mark"><i class="pi pi-user-edit"></i></span>
+    </div>
+
+    <label class="form-field">
+      <span>Nombre completo <b>*</b></span>
+      <input
+        [(ngModel)]="fullName"
+        name="fullName"
+        autocomplete="name"
+        required
+        minlength="2"
+        maxlength="100"
+      />
+    </label>
+
+    <label class="form-field profile-field-spaced">
+      <span>Correo electrónico <b>*</b></span>
+      <input
+        [(ngModel)]="email"
+        name="email"
+        type="email"
+        autocomplete="email"
+        required
+        maxlength="254"
+      />
+    </label>
+
+    <div class="profile-form-footer">
+      <span><i class="pi pi-info-circle"></i> Guarda para aplicar los cambios.</span>
+      <button class="button button-primary" [disabled]="saving()">
+        <i [class]="saving() ? 'pi pi-spin pi-spinner' : 'pi pi-check'"></i>
+        {{ saving() ? "Guardando…" : "Guardar cambios" }}
+      </button>
+    </div>
+  </form>
+</section>
