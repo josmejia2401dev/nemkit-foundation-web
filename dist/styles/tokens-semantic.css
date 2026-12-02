@@ -1,16 +1,34 @@
 /* ═══════════════════════════════════════════════════
    Tokens semánticos
-   Capa estable para componentes: los productos y estilos
-   nuevos deben consumir --color-*, --glass-*, --space-* y
-   --radius-*; los --deploy-* quedan como compatibilidad.
+   Base oscura única, alineada con el skill primeng-tailwind.
+   Los componentes nuevos consumen --nk-*; --color-* y --deploy-*
+   se mantienen como capas de compatibilidad.
    ═══════════════════════════════════════════════════ */
 
 :root {
-  /* Color semántico */
-  --color-primary: var(--deploy-primary);
-  --color-primary-hover: var(--deploy-primary-hover);
-  --color-primary-subtle: var(--deploy-primary-subtle);
-  --color-accent: var(--deploy-accent);
+  color-scheme: dark;
+
+  /* Identidad Nemkit (fuente de verdad del skill) */
+  --nk-bg: var(--deploy-bg);
+  --nk-bg-soft: var(--deploy-surface-1);
+  --nk-panel: var(--deploy-bg-card);
+  --nk-panel-2: var(--deploy-surface-2);
+  --nk-line: var(--deploy-border);
+  --nk-line-strong: var(--deploy-border-hover);
+  --nk-text: var(--deploy-text);
+  --nk-body: var(--deploy-text-secondary);
+  --nk-muted: var(--deploy-text-muted);
+  --nk-accent: var(--deploy-primary);
+  --nk-accent-hover: var(--deploy-primary-hover);
+  --nk-accent-text: var(--deploy-accent);
+  --nk-accent-soft: var(--deploy-primary-subtle);
+  --nk-glow: var(--deploy-primary-glow);
+
+  /* Compatibilidad semántica para componentes existentes */
+  --color-primary: var(--nk-accent);
+  --color-primary-hover: var(--nk-accent-hover);
+  --color-primary-subtle: var(--nk-accent-soft);
+  --color-accent: var(--nk-accent-text);
   --color-accent-hover: var(--deploy-accent-hover);
   --color-success: var(--deploy-success);
   --color-warning: var(--deploy-warning);
@@ -54,27 +72,14 @@
   --radius-pill: 999px;
 }
 
-/* Preparación de tema claro: activable con data-theme="light".
-   La base oscura sigue siendo el tema por defecto del producto. */
-:root[data-theme="light"] {
-  color-scheme: light;
-
-  --deploy-surface-0: #f2f5f3;
-  --deploy-surface-1: #ffffff;
-  --deploy-surface-2: #e9eeeb;
-  --deploy-surface-3: #dfe7e3;
-  --deploy-surface-4: #d4ded9;
-  --deploy-bg: #f7faf8;
-  --deploy-bg-card: #ffffff;
-  --deploy-text: #16211b;
-  --deploy-text-secondary: #475a50;
-  --deploy-text-muted: #647a6e;
-  --deploy-border: #d5e0da;
-  --deploy-border-hover: #b9c9c1;
-
-  --glass-bg: rgba(255, 255, 255, 0.72);
-  --glass-bg-strong: rgba(255, 255, 255, 0.9);
-  --glass-border: rgba(22, 33, 27, 0.1);
-  --glass-highlight: rgba(255, 255, 255, 0.7);
-  --glass-shadow: 0 20px 50px rgba(22, 33, 27, 0.16);
+/* Fallback de transparencia: mantiene legibilidad si el usuario reduce el glass */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-bg: var(--deploy-surface-0);
+    --glass-bg-strong: var(--deploy-surface-0);
+    --glass-border: var(--deploy-border);
+    --glass-highlight: transparent;
+    --glass-shadow: var(--deploy-shadow-sm);
+    --glass-blur: 0px;
+  }
 }

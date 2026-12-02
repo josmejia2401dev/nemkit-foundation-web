@@ -271,3 +271,25 @@
 .deploy-dialog--danger .p-dialog-title {
   color: #F08A7E !important;
 }
+
+/* Variante glass para diálogos flotantes */
+.glass-dialog .p-dialog {
+  border: 1px solid var(--glass-border) !important;
+  border-radius: var(--radius-xl) !important;
+  background: var(--glass-bg-strong) !important;
+  box-shadow: var(--glass-shadow) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+}
+
+.glass-dialog .p-dialog-header,
+.glass-dialog .p-dialog-footer {
+  background: transparent !important;
+  border-color: var(--glass-border) !important;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-dialog .p-dialog {
+    background: var(--nk-panel) !important;
+  }
+}

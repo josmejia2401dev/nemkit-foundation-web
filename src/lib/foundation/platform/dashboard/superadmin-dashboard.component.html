@@ -17,49 +17,52 @@
   </div>
 } @else if (data()) {
   @if (data(); as overview) {
-  <section class="platform-overview-grid" aria-label="Indicadores de plataforma">
-    <a routerLink="/superadmin/companies" class="platform-overview-card">
-      <span class="platform-overview-icon"><i class="pi pi-building" aria-hidden="true"></i></span>
+  <div class="spatial-window">
+  <div class="spatial-dashboard-layout">
+  <div class="spatial-dashboard-main">
+  <section class="platform-overview-grid spatial-grid" aria-label="Indicadores de plataforma">
+    <a routerLink="/superadmin/companies" class="platform-overview-card spatial-card">
+      <span class="platform-overview-icon spatial-card__icon"><i class="pi pi-building" aria-hidden="true"></i></span>
       <strong>{{ overview.companies }}</strong>
       <span>Empresas</span>
     </a>
-    <a routerLink="/superadmin/employees" class="platform-overview-card">
-      <span class="platform-overview-icon"><i class="pi pi-id-card" aria-hidden="true"></i></span>
+    <a routerLink="/superadmin/employees" class="platform-overview-card spatial-card">
+      <span class="platform-overview-icon spatial-card__icon"><i class="pi pi-id-card" aria-hidden="true"></i></span>
       <strong>{{ overview.employees.total }}</strong>
       <span>Empleados no eliminados</span>
     </a>
-    <a routerLink="/superadmin/employees" class="platform-overview-card platform-overview-card--success">
-      <span class="platform-overview-icon"><i class="pi pi-check-circle" aria-hidden="true"></i></span>
+    <a routerLink="/superadmin/employees" class="platform-overview-card spatial-card platform-overview-card--success">
+      <span class="platform-overview-icon spatial-card__icon"><i class="pi pi-check-circle" aria-hidden="true"></i></span>
       <strong>{{ overview.employees.active }}</strong>
       <span>Empleados activos</span>
     </a>
-    <a routerLink="/superadmin/employees" class="platform-overview-card platform-overview-card--warning">
-      <span class="platform-overview-icon"><i class="pi pi-pause-circle" aria-hidden="true"></i></span>
+    <a routerLink="/superadmin/employees" class="platform-overview-card spatial-card platform-overview-card--warning">
+      <span class="platform-overview-icon spatial-card__icon"><i class="pi pi-pause-circle" aria-hidden="true"></i></span>
       <strong>{{ overview.employees.inactive }}</strong>
       <span>Empleados inactivos</span>
     </a>
-    <a routerLink="/superadmin/employees" class="platform-overview-card platform-overview-card--muted">
-      <span class="platform-overview-icon"><i class="pi pi-folder" aria-hidden="true"></i></span>
+    <a routerLink="/superadmin/employees" class="platform-overview-card spatial-card platform-overview-card--muted">
+      <span class="platform-overview-icon spatial-card__icon"><i class="pi pi-folder" aria-hidden="true"></i></span>
       <strong>{{ overview.employees.archived }}</strong>
       <span>Empleados archivados</span>
     </a>
-    <a routerLink="/superadmin/employees" class="platform-overview-card platform-overview-card--muted">
-      <span class="platform-overview-icon"><i class="pi pi-trash" aria-hidden="true"></i></span>
+    <a routerLink="/superadmin/employees" class="platform-overview-card spatial-card platform-overview-card--muted">
+      <span class="platform-overview-icon spatial-card__icon"><i class="pi pi-trash" aria-hidden="true"></i></span>
       <strong>{{ overview.employees.deleted }}</strong>
       <span>Bajas lógicas</span>
     </a>
-    <a routerLink="/superadmin/users" class="platform-overview-card">
-      <span class="platform-overview-icon"><i class="pi pi-users" aria-hidden="true"></i></span>
+    <a routerLink="/superadmin/users" class="platform-overview-card spatial-card">
+      <span class="platform-overview-icon spatial-card__icon"><i class="pi pi-users" aria-hidden="true"></i></span>
       <strong>{{ overview.users }}</strong>
       <span>Cuentas de plataforma</span>
     </a>
-    <a routerLink="/superadmin/feedback-inbox" class="platform-overview-card platform-overview-card--warning">
-      <span class="platform-overview-icon"><i class="pi pi-inbox" aria-hidden="true"></i></span>
+    <a routerLink="/superadmin/feedback-inbox" class="platform-overview-card spatial-card platform-overview-card--warning">
+      <span class="platform-overview-icon spatial-card__icon"><i class="pi pi-inbox" aria-hidden="true"></i></span>
       <strong>{{ overview.feedback.open }}</strong>
       <span>Reportes abiertos</span>
     </a>
-    <a routerLink="/superadmin/feedback-inbox" class="platform-overview-card">
-      <span class="platform-overview-icon"><i class="pi pi-flag" aria-hidden="true"></i></span>
+    <a routerLink="/superadmin/feedback-inbox" class="platform-overview-card spatial-card">
+      <span class="platform-overview-icon spatial-card__icon"><i class="pi pi-flag" aria-hidden="true"></i></span>
       <strong>{{ overview.feedback.total }}</strong>
       <span>Reportes recibidos</span>
     </a>
@@ -111,6 +114,21 @@
       </div>
     }
   </section>
+  </div>
+  <nav class="spatial-rail" aria-label="Accesos secundarios">
+    <a class="spatial-rail__item" routerLink="/superadmin/reports" title="Reportes" aria-label="Reportes"><i class="pi pi-chart-bar" aria-hidden="true"></i></a>
+    <a class="spatial-rail__item" routerLink="/superadmin/security" title="Seguridad" aria-label="Seguridad"><i class="pi pi-shield" aria-hidden="true"></i></a>
+    <a class="spatial-rail__item" routerLink="/superadmin/feedback-inbox" title="Reportes de usuarios" aria-label="Reportes de usuarios"><i class="pi pi-inbox" aria-hidden="true"></i></a>
+    <a class="spatial-rail__item" routerLink="/superadmin/profile" title="Mi perfil" aria-label="Mi perfil"><i class="pi pi-user" aria-hidden="true"></i></a>
+  </nav>
+  </div>
+  <nav class="spatial-dock" aria-label="Vistas principales">
+    <a class="spatial-dock__item spatial-dock__item--active" routerLink="/superadmin/dashboard"><i class="pi pi-chart-pie" aria-hidden="true"></i> Resumen</a>
+    <a class="spatial-dock__item" routerLink="/superadmin/companies"><i class="pi pi-building" aria-hidden="true"></i> Empresas</a>
+    <a class="spatial-dock__item" routerLink="/superadmin/employees"><i class="pi pi-id-card" aria-hidden="true"></i> Empleados</a>
+    <a class="spatial-dock__item" routerLink="/superadmin/users"><i class="pi pi-users" aria-hidden="true"></i> Usuarios</a>
+  </nav>
+  </div>
   }
 } @else {
   <div class="empty-state" role="alert">

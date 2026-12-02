@@ -11,6 +11,7 @@
   <aside
     id="app-sidebar"
     class="sidebar"
+    aria-label="Navegación principal"
     [class.sidebar--open]="sidebarOpen()"
   >
     <a [routerLink]="dashboardPath()" class="brand" (click)="closeSidebar()">
@@ -27,7 +28,7 @@
     </a>
 
     <div class="workspace-label">ESPACIO DE TRABAJO</div>
-    <nav class="side-nav">
+    <nav class="side-nav" aria-label="Menú de la aplicación">
       @for (item of navItems(); track item.path) {
         <a
           [routerLink]="item.path"
@@ -73,6 +74,7 @@
         <button
           class="icon-button logout-button"
           title="Cerrar sesión"
+          aria-label="Cerrar sesión"
           (click)="logout()"
         >
           <i class="pi pi-sign-out"></i>
