@@ -298,7 +298,14 @@
 
 .security-table-actions {
   display: inline-flex;
+  flex-wrap: wrap;
   gap: 5px;
+}
+
+.security-tag--blocked {
+  color: var(--deploy-warning);
+  background: rgba(231, 180, 90, 0.15);
+  box-shadow: inset 0 0 0 1px rgba(231, 180, 90, 0.22);
 }
 
 .security-detail-list {
@@ -571,4 +578,58 @@
   background: var(--glass-bg-strong);
   -webkit-backdrop-filter: blur(var(--glass-blur));
   backdrop-filter: blur(var(--glass-blur));
+}
+
+/* ═══════════════════════════════════════════════════
+   Seguridad · ajustes móviles
+   Los filtros y acciones no deben desbordar la tarjeta.
+   ═══════════════════════════════════════════════════ */
+@media (max-width: 640px) {
+  .security-page .security-section-heading {
+    flex-wrap: wrap;
+  }
+
+  .security-page .security-table-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .security-page .security-table-actions .button {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .security-page .feedback-filters {
+    width: 100%;
+  }
+
+  .security-page .feedback-filters input,
+  .security-page .feedback-filters select {
+    min-width: 0;
+    max-width: none;
+    flex: 1 1 calc(50% - 8px);
+    font-size: 13px;
+  }
+
+  .security-page .feedback-filters input[type="date"] {
+    flex-basis: calc(50% - 8px);
+  }
+
+  .security-page .security-bulk-bar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .security-page .security-bulk-bar .security-table-actions .button {
+    flex: 1 1 100%;
+  }
+
+  .security-page .security-status-chip {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .inventory-table td[data-label="Acciones"] {
+    align-items: flex-start;
+  }
 }

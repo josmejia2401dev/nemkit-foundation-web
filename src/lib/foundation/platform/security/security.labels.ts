@@ -3,6 +3,7 @@ import { CountryAction, RegistrationDecision, ReviewStatus } from "./security.se
 export const DECISION_LABELS: Record<RegistrationDecision, string> = {
   allowed: "Permitido",
   rejected: "Rechazado",
+  blocked: "Bloqueado",
 };
 
 export const REVIEW_LABELS: Record<ReviewStatus, string> = {
@@ -42,6 +43,8 @@ export const ADMIN_ACTION_LABELS: Record<string, string> = {
   "exception.update": "Excepción actualizada",
   "exception.delete": "Excepción eliminada",
   "attempt.review": "Intento revisado",
+  "attempt.block": "Intento bloqueado",
+  "attempt.unblock": "Intento desbloqueado",
   "attempt.bulk_block": "Bloqueo desde intentos",
   "attempt.purge": "Intentos purgados",
 };

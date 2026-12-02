@@ -4,7 +4,7 @@ import * as i0 from "@angular/core";
 export type BlockedEmailKind = "email" | "domain";
 export type BlockedIpKind = "ip" | "cidr";
 export type BlockStatus = "active" | "inactive";
-export type RegistrationDecision = "allowed" | "rejected";
+export type RegistrationDecision = "allowed" | "rejected" | "blocked";
 export type ReviewStatus = "pending" | "reviewed" | "dismissed";
 export type CountryAction = "allow" | "block";
 export type ExceptionKind = "email" | "domain" | "ip" | "cidr";
@@ -58,6 +58,17 @@ export interface SecurityAudit {
     reviewedAt: string | null;
     reviewNotes: string;
     signals: string[];
+    blocked: boolean;
+    blockedAt: string | null;
+    blockedBy: number | null;
+    blockNotes: string;
+    blockRefs: Array<{
+        kind: "email" | "domain" | "ip" | "cidr";
+        blockId: number;
+        value: string;
+    }>;
+    previousDecision: RegistrationDecision | null;
+    previousReasonCode: string | null;
     createdAt: string;
 }
 export interface AttemptStats {
@@ -81,6 +92,12 @@ export interface BulkBlockResult {
     domains: number;
     ips: number;
     skipped: number;
+    blocked: number;
+}
+export interface AttemptBlockInput {
+    scope: "email" | "domain" | "ip" | "subnet";
+    reason?: string;
+    notes?: string;
 }
 export interface BlockedEmail {
     id: number;
@@ -203,6 +220,8 @@ export interface SettingsInput {
 export interface AdminLogEntry {
     id: number;
     actorId: number;
+    actorEmail: string | null;
+    actorName: string | null;
     action: string;
     entity: string;
     entityId: number | null;
@@ -241,6 +260,10 @@ export declare class PlatformSecurityService {
         reviewStatus: ReviewStatus;
         reviewNotes?: string;
     }): Observable<ApiResponse<SecurityAudit>>;
+    /** Bloquea el intento y vincula la decisión al bloqueo creado. */
+    blockRegistration(id: number, body: AttemptBlockInput): Observable<ApiResponse<SecurityAudit>>;
+    /** Desactiva los bloqueos originados por el intento y restaura su decisión. */
+    unblockRegistration(id: number): Observable<ApiResponse<SecurityAudit>>;
     bulkBlockRegistrations(body: {
         ids: number[];
         includeSubnet?: boolean;

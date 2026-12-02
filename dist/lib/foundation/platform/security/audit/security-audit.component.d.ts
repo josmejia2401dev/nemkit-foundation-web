@@ -35,6 +35,7 @@ export declare class SecurityAuditComponent implements OnInit {
     blockTarget: import("@angular/core").WritableSignal<SecurityAudit | null>;
     blockError: import("@angular/core").WritableSignal<string>;
     savingBlock: import("@angular/core").WritableSignal<boolean>;
+    unblockingId: import("@angular/core").WritableSignal<number | null>;
     bulkOpen: import("@angular/core").WritableSignal<boolean>;
     bulkError: import("@angular/core").WritableSignal<string>;
     bulkSaving: import("@angular/core").WritableSignal<boolean>;
@@ -55,6 +56,8 @@ export declare class SecurityAuditComponent implements OnInit {
     openBlock(item: SecurityAudit): void;
     closeBlock(): void;
     submitBlock(request: SecurityBlockRequest): void;
+    /** Desactiva el bloqueo del intento y restaura su decisión original. */
+    unblock(item: SecurityAudit): void;
     /** Revisa uno o varios intentos seleccionados. */
     reviewSelection(status: ReviewStatus): void;
     openBulk(): void;

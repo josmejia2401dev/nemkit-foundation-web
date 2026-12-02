@@ -37,6 +37,7 @@
         <option value="">Todas las decisiones</option>
         <option value="allowed">Permitidos</option>
         <option value="rejected">Rechazados</option>
+        <option value="blocked">Bloqueados</option>
       </select>
       <select [(ngModel)]="reasonCode" name="reasonCode" (ngModelChange)="applyFilters()" aria-label="Filtrar por motivo">
         <option value="">Todos los motivos</option>
@@ -118,9 +119,13 @@
               <td data-label="IP">{{ item.ip || "—" }}</td>
               <td data-label="País">{{ item.country || "—" }}@if (item.countrySource) { <small class="table-subtext">{{ item.countrySource }}</small> }</td>
               <td data-label="Decisión">
-                <span class="security-tag" [class.security-tag--allowed]="item.decision === 'allowed'" [class.security-tag--rejected]="item.decision !== 'allowed'">
+                <span class="security-tag"
+                  [class.security-tag--allowed]="item.decision === 'allowed'"
+                  [class.security-tag--rejected]="item.decision === 'rejected'"
+                  [class.security-tag--blocked]="item.decision === 'blocked'">
                   {{ decisionLabels[item.decision] }}
                 </span>
+                @if (item.blocked) { <small class="table-subtext">{{ item.blockNotes || "Bloqueo administrativo" }}</small> }
               </td>
               <td data-label="Motivo">{{ reasonLabel(item.reasonCode) }}</td>
               <td data-label="Señales">
@@ -142,7 +147,13 @@
               <td data-label="Acciones">
                 <div class="security-table-actions">
                   <button class="icon-button" type="button" title="Ver detalle" aria-label="Ver detalle" (click)="openDetail(item)"><i class="pi pi-eye"></i></button>
-                  <button class="icon-button" type="button" title="Bloquear" aria-label="Bloquear" (click)="openBlock(item)"><i class="pi pi-ban"></i></button>
+                  @if (item.blocked) {
+                    <button class="icon-button" type="button" title="Desbloquear" aria-label="Desbloquear" (click)="unblock(item)" [disabled]="unblockingId() !== null">
+                      <i class="pi" [class.pi-spin]="unblockingId() === item.id" [class.pi-spinner]="unblockingId() === item.id" [class.pi-lock-open]="unblockingId() !== item.id"></i>
+                    </button>
+                  } @else {
+                    <button class="icon-button" type="button" title="Bloquear" aria-label="Bloquear" (click)="openBlock(item)"><i class="pi pi-ban"></i></button>
+                  }
                 </div>
               </td>
             </tr>
@@ -165,6 +176,7 @@
     [item]="item"
     (close)="closeDetail()"
     (block)="openBlock($event)"
+    (unblock)="unblock($event); closeDetail()"
   />
 }
 

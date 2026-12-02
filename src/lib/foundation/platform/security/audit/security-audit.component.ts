@@ -1,7 +1,6 @@
 import { CommonModule } from "@angular/common";
 import { Component, ChangeDetectionStrategy, OnInit, computed, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
-import { Observable } from "rxjs";
 import { NotificationService } from "../../../../core/services/notification.service";
 import { DEFAULT_PAGE_SIZE, PaginationComponent } from "../../../../shared/components/pagination/pagination.component";
 import {
@@ -74,6 +73,7 @@ export class SecurityAuditComponent implements OnInit {
   blockTarget = signal<SecurityAudit | null>(null);
   blockError = signal("");
   savingBlock = signal(false);
+  unblockingId = signal<number | null>(null);
 
   bulkOpen = signal(false);
   bulkError = signal("");
@@ -180,6 +180,8 @@ export class SecurityAuditComponent implements OnInit {
   }
 
   submitBlock(request: SecurityBlockRequest): void {
+    const target = this.blockTarget();
+    if (!target) return;
     if (!request.value) {
       this.blockError.set("El intento no tiene el dato necesario para bloquear.");
       return;
@@ -187,21 +189,48 @@ export class SecurityAuditComponent implements OnInit {
 
     this.savingBlock.set(true);
     this.blockError.set("");
-    const useIp = request.kind === "ip" || request.kind === "cidr";
-    const call: Observable<unknown> = useIp
-      ? this.service.createBlockedIp(request)
-      : this.service.createBlockedEmail(request);
-
-    call.subscribe({
+    this.service.blockRegistration(target.id, {
+      scope: request.kind === "cidr" ? "subnet" : request.kind,
+      reason: request.reason,
+      notes: request.notes,
+    }).subscribe({
       next: () => {
         this.savingBlock.set(false);
-        this.notifications.success("Bloqueo creado", "El valor ya no podrá registrarse.");
+        this.notifications.success(
+          "Intento bloqueado",
+          "La decisión quedó bloqueada y las sesiones del usuario fueron revocadas.",
+        );
         this.blockTarget.set(null);
         this.load();
+        this.loadStats();
       },
       error: (error) => {
         this.savingBlock.set(false);
-        this.blockError.set(error?.error?.message || "No se pudo crear el bloqueo.");
+        this.blockError.set(error?.error?.message || "No se pudo bloquear el intento.");
+      },
+    });
+  }
+
+  /** Desactiva el bloqueo del intento y restaura su decisión original. */
+  unblock(item: SecurityAudit): void {
+    if (this.unblockingId() !== null) return;
+    this.unblockingId.set(item.id);
+    this.service.unblockRegistration(item.id).subscribe({
+      next: () => {
+        this.unblockingId.set(null);
+        this.notifications.success(
+          "Intento desbloqueado",
+          "El bloqueo se desactivó y la decisión original fue restaurada.",
+        );
+        this.load();
+        this.loadStats();
+      },
+      error: (error) => {
+        this.unblockingId.set(null);
+        this.notifications.error(
+          "No se pudo desbloquear",
+          error?.error?.message || "Intenta de nuevo en unos segundos.",
+        );
       },
     });
   }
@@ -253,12 +282,13 @@ export class SecurityAuditComponent implements OnInit {
       next: (response) => {
         this.bulkSaving.set(false);
         this.bulkOpen.set(false);
-        const { emails, domains, ips, skipped } = response.data;
+        const { emails, domains, ips, skipped, blocked } = response.data;
         this.notifications.success(
-          "Indicadores bloqueados",
-          `${emails} correos · ${domains} dominios · ${ips} IPs${skipped ? ` · ${skipped} ya existían` : ""}`,
+          "Intentos bloqueados",
+          `${blocked} intento${blocked === 1 ? "" : "s"} · ${emails} correos · ${domains} dominios · ${ips} IPs${skipped ? ` · ${skipped} ya existían` : ""}`,
         );
         this.load();
+        this.loadStats();
       },
       error: (error) => {
         this.bulkSaving.set(false);

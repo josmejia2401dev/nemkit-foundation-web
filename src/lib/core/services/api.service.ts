@@ -27,7 +27,16 @@ export class ApiService {
   }
 
   list<T>(path: string, params?: Record<string, unknown>): Observable<PaginatedResponse<T>> {
-    return this.http.get<PaginatedResponse<T>>(`${this.base}${path}`, { params: this.toParams(params) });
+    return this.http.get<PaginatedResponse<T>>(`${this.base}${path}`, { params: this.toParams(params) }).pipe(
+      // El backend entrega la paginación en `metadata.pagination`; las pantallas
+      // del foundation la consumen en la raíz. Se normaliza una sola vez aquí.
+      map((response) => ({
+        ...response,
+        pagination: response.pagination
+          ?? response.metadata?.pagination
+          ?? { page: 1, limit: response.data?.length ?? 0, total: response.data?.length ?? 0, totalPages: 1 },
+      })),
+    );
   }
 
   post<T>(path: string, body: unknown, context?: HttpContext): Observable<ApiResponse<T>> {

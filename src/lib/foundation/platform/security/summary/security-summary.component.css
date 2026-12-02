@@ -197,6 +197,11 @@
   background: rgba(95, 169, 140, 0.13);
 }
 
+.security-decision--blocked {
+  color: var(--deploy-warning);
+  background: rgba(231, 180, 90, 0.14);
+}
+
 @media (max-width: 640px) {
   .security-section-heading {
     align-items: flex-start;

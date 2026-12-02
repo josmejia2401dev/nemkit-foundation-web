@@ -7,7 +7,7 @@ import { BackendEndpointService } from "../../../core/services/backend-endpoint.
 export type BlockedEmailKind = "email" | "domain";
 export type BlockedIpKind = "ip" | "cidr";
 export type BlockStatus = "active" | "inactive";
-export type RegistrationDecision = "allowed" | "rejected";
+export type RegistrationDecision = "allowed" | "rejected" | "blocked";
 export type ReviewStatus = "pending" | "reviewed" | "dismissed";
 export type CountryAction = "allow" | "block";
 export type ExceptionKind = "email" | "domain" | "ip" | "cidr";
@@ -47,6 +47,13 @@ export interface SecurityAudit {
   reviewedAt: string | null;
   reviewNotes: string;
   signals: string[];
+  blocked: boolean;
+  blockedAt: string | null;
+  blockedBy: number | null;
+  blockNotes: string;
+  blockRefs: Array<{ kind: "email" | "domain" | "ip" | "cidr"; blockId: number; value: string }>;
+  previousDecision: RegistrationDecision | null;
+  previousReasonCode: string | null;
   createdAt: string;
 }
 
@@ -63,6 +70,13 @@ export interface BulkBlockResult {
   domains: number;
   ips: number;
   skipped: number;
+  blocked: number;
+}
+
+export interface AttemptBlockInput {
+  scope: "email" | "domain" | "ip" | "subnet";
+  reason?: string;
+  notes?: string;
 }
 
 export interface BlockedEmail {
@@ -192,6 +206,8 @@ export interface SettingsInput {
 export interface AdminLogEntry {
   id: number;
   actorId: number;
+  actorEmail: string | null;
+  actorName: string | null;
   action: string;
   entity: string;
   entityId: number | null;
@@ -287,6 +303,16 @@ export class PlatformSecurityService {
 
   reviewRegistration(id: number, body: { reviewStatus: ReviewStatus; reviewNotes?: string }): Observable<ApiResponse<SecurityAudit>> {
     return this.api.patch<SecurityAudit>(`/foundation/sys/security/registrations/${id}`, body);
+  }
+
+  /** Bloquea el intento y vincula la decisión al bloqueo creado. */
+  blockRegistration(id: number, body: AttemptBlockInput): Observable<ApiResponse<SecurityAudit>> {
+    return this.api.post<SecurityAudit>(`/foundation/sys/security/registrations/${id}/block`, body);
+  }
+
+  /** Desactiva los bloqueos originados por el intento y restaura su decisión. */
+  unblockRegistration(id: number): Observable<ApiResponse<SecurityAudit>> {
+    return this.api.post<SecurityAudit>(`/foundation/sys/security/registrations/${id}/unblock`, {});
   }
 
   bulkBlockRegistrations(body: { ids: number[]; includeSubnet?: boolean; blockEmail?: boolean; blockIp?: boolean; notes?: string }): Observable<ApiResponse<BulkBlockResult>> {

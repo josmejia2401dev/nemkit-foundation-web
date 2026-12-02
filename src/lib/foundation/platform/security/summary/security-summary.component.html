@@ -40,7 +40,7 @@
     <article class="security-stat security-stat--danger spatial-card">
       <span class="security-stat-icon"><i class="pi pi-ban" aria-hidden="true"></i></span>
       <strong>{{ data.today.rejected }}</strong>
-      <span>Registros rechazados</span>
+      <span>Rechazados o bloqueados</span>
     </article>
     <article class="security-stat security-stat--warning spatial-card">
       <span class="security-stat-icon"><i class="pi pi-envelope" aria-hidden="true"></i></span>
@@ -74,7 +74,7 @@
       <div class="security-section-heading security-section-heading--compact">
         <div>
           <p class="eyebrow">MOTIVOS</p>
-          <h2>Rechazos de hoy</h2>
+          <h2>Rechazos y bloqueos de hoy</h2>
         </div>
       </div>
       @if (data.topReasons.length) {
@@ -94,8 +94,8 @@
       } @else {
         <div class="empty-state empty-state--compact">
           <span class="empty-icon"><i class="pi pi-check" aria-hidden="true"></i></span>
-          <strong>Sin rechazos hoy</strong>
-          <p>No hay intentos bloqueados en la jornada.</p>
+          <strong>Sin rechazos ni bloqueos hoy</strong>
+          <p>No hay intentos rechazados o bloqueados en la jornada.</p>
         </div>
       }
     </section>
@@ -111,8 +111,10 @@
         <ul class="security-recent">
           @for (item of data.recent; track item.id) {
             <li>
-              <span class="security-decision" [class.security-decision--allowed]="item.decision === 'allowed'">
-                <i class="pi" [class.pi-check]="item.decision === 'allowed'" [class.pi-ban]="item.decision !== 'allowed'" aria-hidden="true"></i>
+              <span class="security-decision"
+                [class.security-decision--allowed]="item.decision === 'allowed'"
+                [class.security-decision--blocked]="item.decision === 'blocked'">
+                <i class="pi" [class.pi-check]="item.decision === 'allowed'" [class.pi-lock]="item.decision === 'blocked'" [class.pi-ban]="item.decision === 'rejected'" aria-hidden="true"></i>
                 {{ decisionLabels[item.decision] }}
               </span>
               <div class="security-recent-copy">

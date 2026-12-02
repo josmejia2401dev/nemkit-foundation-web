@@ -15,11 +15,16 @@ export class SecurityAuditDetailDialogComponent {
   readonly item = input.required<SecurityAudit>();
   readonly close = output<void>();
   readonly block = output<SecurityAudit>();
+  readonly unblock = output<SecurityAudit>();
 
   readonly decisionLabels = DECISION_LABELS;
   readonly reviewLabels = REVIEW_LABELS;
   readonly reasonLabel = reasonLabel;
   readonly signalLabel = signalLabel;
+
+  previousDecisionLabel(item: SecurityAudit): string {
+    return item.previousDecision ? this.decisionLabels[item.previousDecision] : "—";
+  }
 
   captchaLabel(item: SecurityAudit): string {
     if (item.captchaSuccess) return "Verificado";

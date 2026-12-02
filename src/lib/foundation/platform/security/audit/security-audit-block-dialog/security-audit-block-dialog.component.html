@@ -2,8 +2,8 @@
   <section class="security-dialog" role="dialog" aria-modal="true" aria-labelledby="audit-block-title" (click)="$event.stopPropagation()">
     <header class="security-dialog__heading">
       <div>
-        <p class="eyebrow">NUEVO BLOQUEO</p>
-        <h2 id="audit-block-title">Bloquear acceso</h2>
+        <p class="eyebrow">BLOQUEAR ACCESO</p>
+        <h2 id="audit-block-title">Bloquear intento</h2>
         <p>{{ target().email || target().ip || "Intento sin datos" }}</p>
       </div>
       <button class="icon-button" type="button" aria-label="Cerrar" (click)="close.emit()"><i class="pi pi-times"></i></button>
@@ -31,7 +31,7 @@
         <label class="security-field security-field--wide">
           <span>Valor a bloquear <b>*</b></span>
           <input [value]="value()" readonly aria-readonly="true" />
-          <small>El valor se toma del intento auditado para evitar errores de digitación.</small>
+          <small>El valor se toma del intento auditado. Al bloquear, la decisión cambia a bloqueado y se revocan las sesiones del usuario.</small>
         </label>
         <label class="security-field security-field--wide">
           <span>Notas</span>

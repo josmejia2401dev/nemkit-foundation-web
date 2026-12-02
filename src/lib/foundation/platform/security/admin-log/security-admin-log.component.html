@@ -1,8 +1,8 @@
 <div class="security-section-heading">
   <div>
     <p class="eyebrow">TRAZABILIDAD</p>
-    <h2>Bitácora del panel</h2>
-    <p>Quién cambió qué, desde dónde y con qué valores antes y después.</p>
+    <h2>Bitácora de seguridad</h2>
+    <p>Acciones administrativas con autor, IP y valores antes y después del cambio.</p>
   </div>
   <button class="button button-secondary" type="button" (click)="load()">
     <i class="pi pi-refresh" aria-hidden="true"></i>
@@ -55,7 +55,14 @@
               <td data-label="Fecha">{{ item.createdAt | date: "d MMM yyyy, HH:mm" : "" : "es-CO" }}</td>
               <td data-label="Acción"><strong>{{ actionLabel(item.action) }}</strong><small class="table-subtext">{{ item.action }}</small></td>
               <td data-label="Entidad">{{ item.entity }}@if (item.entityId) { <small class="table-subtext">#{{ item.entityId }}</small> }</td>
-              <td data-label="Actor">{{ item.actorId }}</td>
+              <td data-label="Actor">
+                @if (item.actorName || item.actorEmail) {
+                  <strong>{{ item.actorName || item.actorEmail }}</strong>
+                  @if (item.actorEmail) { <small class="table-subtext">{{ item.actorEmail }}</small> }
+                } @else {
+                  #{{ item.actorId }}
+                }
+              </td>
               <td data-label="IP">{{ item.ip || "—" }}</td>
               <td data-label="Detalle">
                 <button class="icon-button" type="button" title="Ver detalle" aria-label="Ver detalle" (click)="openDetail(item)"><i class="pi pi-eye"></i></button>
@@ -90,7 +97,8 @@
         <dl class="security-detail-list">
           <div><dt>Acción</dt><dd>{{ item.action }}</dd></div>
           <div><dt>Entidad</dt><dd>{{ item.entity }}{{ item.entityId ? " #" + item.entityId : "" }}</dd></div>
-          <div><dt>Actor</dt><dd>{{ item.actorId }}</dd></div>
+          <div><dt>Actor</dt><dd>{{ item.actorName || item.actorEmail || ("#" + item.actorId) }}</dd></div>
+          @if (item.actorEmail) { <div><dt>Correo</dt><dd>{{ item.actorEmail }}</dd></div> }
           <div><dt>IP</dt><dd>{{ item.ip || "—" }}</dd></div>
           <div class="security-field--wide"><dt>Navegador</dt><dd>{{ item.userAgent || "—" }}</dd></div>
           @if (item.before) {
