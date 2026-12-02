@@ -8,6 +8,10 @@
   "module": "dist/fesm2022/nemkit-foundation-web.mjs",
   "types": "dist/index.d.ts",
   "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/fesm2022/nemkit-foundation-web.mjs"
+    },
     "./styles/*": "./dist/styles/*"
   },
   "files": [
