@@ -230,7 +230,7 @@ export class PlatformSecurityService {
   // ── Países ─────────────────────────────────────────────────
 
   listCountries(params?: Record<string, unknown>): Observable<PaginatedResponse<CountryRule>> {
-    return this.api.get<CountryRule[]>("/foundation/sys/security/countries", params) as unknown as Observable<PaginatedResponse<CountryRule>>;
+    return this.api.list<CountryRule>("/foundation/sys/security/countries", params);
   }
 
   countryCatalog(): Observable<ApiResponse<CountryCatalogItem[]>> {
@@ -256,7 +256,7 @@ export class PlatformSecurityService {
   // ── Excepciones ────────────────────────────────────────────
 
   listExceptions(params?: Record<string, unknown>): Observable<PaginatedResponse<SecurityException>> {
-    return this.api.get<SecurityException[]>("/foundation/sys/security/exceptions", params) as unknown as Observable<PaginatedResponse<SecurityException>>;
+    return this.api.list<SecurityException>("/foundation/sys/security/exceptions", params);
   }
 
   createException(body: ExceptionInput): Observable<ApiResponse<SecurityException>> {
@@ -274,7 +274,7 @@ export class PlatformSecurityService {
   // ── Intentos de registro ───────────────────────────────────
 
   listRegistrations(params?: Record<string, unknown>): Observable<PaginatedResponse<SecurityAudit>> {
-    return this.api.get<SecurityAudit[]>("/foundation/sys/security/registrations", params) as unknown as Observable<PaginatedResponse<SecurityAudit>>;
+    return this.api.list<SecurityAudit>("/foundation/sys/security/registrations", params);
   }
 
   registrationStats(params?: Record<string, unknown>): Observable<ApiResponse<AttemptStats>> {
@@ -315,13 +315,13 @@ export class PlatformSecurityService {
   // ── Bitácora ───────────────────────────────────────────────
 
   listAdminLog(params?: Record<string, unknown>): Observable<PaginatedResponse<AdminLogEntry>> {
-    return this.api.get<AdminLogEntry[]>("/foundation/sys/security/admin-log", params) as unknown as Observable<PaginatedResponse<AdminLogEntry>>;
+    return this.api.list<AdminLogEntry>("/foundation/sys/security/admin-log", params);
   }
 
   // ── Correos y dominios ─────────────────────────────────────
 
   listBlockedEmails(params?: Record<string, unknown>): Observable<PaginatedResponse<BlockedEmail>> {
-    return this.api.get<BlockedEmail[]>("/foundation/sys/security/blocked-emails", params) as unknown as Observable<PaginatedResponse<BlockedEmail>>;
+    return this.api.list<BlockedEmail>("/foundation/sys/security/blocked-emails", params);
   }
 
   createBlockedEmail(body: BlockedEntryInput): Observable<ApiResponse<BlockedEmail>> {
@@ -339,7 +339,7 @@ export class PlatformSecurityService {
   // ── IPs y rangos ───────────────────────────────────────────
 
   listBlockedIps(params?: Record<string, unknown>): Observable<PaginatedResponse<BlockedIp>> {
-    return this.api.get<BlockedIp[]>("/foundation/sys/security/blocked-ips", params) as unknown as Observable<PaginatedResponse<BlockedIp>>;
+    return this.api.list<BlockedIp>("/foundation/sys/security/blocked-ips", params);
   }
 
   createBlockedIp(body: BlockedEntryInput): Observable<ApiResponse<BlockedIp>> {

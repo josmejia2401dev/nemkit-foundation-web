@@ -155,7 +155,7 @@
       </section>
     }
 
-    <div class="security-settings__actions">
+    <div class="security-settings__actions security-settings__actions--sticky">
       @if (updatedAt()) {
         <small>Última actualización: {{ updatedAt() | date: "d MMM yyyy, HH:mm" : "" : "es-CO" }}</small>
       }

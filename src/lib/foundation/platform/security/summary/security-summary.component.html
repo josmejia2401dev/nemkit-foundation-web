@@ -27,42 +27,42 @@
 } @else {
   @if (summary(); as data) {
   <section class="security-summary-grid" aria-label="Indicadores de seguridad">
-    <article class="security-stat">
+    <article class="security-stat spatial-card">
       <span class="security-stat-icon"><i class="pi pi-sign-in" aria-hidden="true"></i></span>
       <strong>{{ data.today.total }}</strong>
       <span>Intentos hoy</span>
     </article>
-    <article class="security-stat security-stat--success">
+    <article class="security-stat security-stat--success spatial-card">
       <span class="security-stat-icon"><i class="pi pi-check-circle" aria-hidden="true"></i></span>
       <strong>{{ data.today.allowed }}</strong>
       <span>Registros permitidos</span>
     </article>
-    <article class="security-stat security-stat--danger">
+    <article class="security-stat security-stat--danger spatial-card">
       <span class="security-stat-icon"><i class="pi pi-ban" aria-hidden="true"></i></span>
       <strong>{{ data.today.rejected }}</strong>
       <span>Registros rechazados</span>
     </article>
-    <article class="security-stat security-stat--warning">
+    <article class="security-stat security-stat--warning spatial-card">
       <span class="security-stat-icon"><i class="pi pi-envelope" aria-hidden="true"></i></span>
       <strong>{{ data.blockedEmails.active }}</strong>
       <span>Correos/dominios bloqueados</span>
     </article>
-    <article class="security-stat security-stat--warning">
+    <article class="security-stat security-stat--warning spatial-card">
       <span class="security-stat-icon"><i class="pi pi-globe" aria-hidden="true"></i></span>
       <strong>{{ data.blockedIps.active }}</strong>
       <span>IPs/CIDR bloqueadas</span>
     </article>
-    <article class="security-stat security-stat--warning">
+    <article class="security-stat security-stat--warning spatial-card">
       <span class="security-stat-icon"><i class="pi pi-exclamation-triangle" aria-hidden="true"></i></span>
       <strong>{{ data.today.suspicious }}</strong>
       <span>Con señales de bot hoy</span>
     </article>
-    <article class="security-stat">
+    <article class="security-stat spatial-card">
       <span class="security-stat-icon"><i class="pi pi-eye" aria-hidden="true"></i></span>
       <strong>{{ data.pendingReview }}</strong>
       <span>Rechazos sin revisar</span>
     </article>
-    <article class="security-stat">
+    <article class="security-stat spatial-card">
       <span class="security-stat-icon"><i class="pi pi-flag" aria-hidden="true"></i></span>
       <strong>{{ data.countries.total }}</strong>
       <span>Reglas de país</span>

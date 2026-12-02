@@ -4,7 +4,13 @@ import { Observable, map } from 'rxjs';
 import { BackendEndpointService } from './backend-endpoint.service';
 
 export interface ApiResponse<T> { success: boolean; message: string; data: T; metadata?: any; }
-export interface PaginatedResponse<T> { success: boolean; data: T[]; pagination: any; }
+export interface PaginationMeta { page: number; limit: number; total?: number; totalPages?: number; }
+export interface PaginatedResponse<T> {
+  success: boolean;
+  data: T[];
+  pagination: PaginationMeta;
+  metadata?: { pagination?: PaginationMeta };
+}
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
@@ -18,6 +24,10 @@ export class ApiService {
 
   get<T>(path: string, params?: Record<string, unknown>): Observable<ApiResponse<T>> {
     return this.http.get<ApiResponse<T>>(`${this.base}${path}`, { params: this.toParams(params) });
+  }
+
+  list<T>(path: string, params?: Record<string, unknown>): Observable<PaginatedResponse<T>> {
+    return this.http.get<PaginatedResponse<T>>(`${this.base}${path}`, { params: this.toParams(params) });
   }
 
   post<T>(path: string, body: unknown, context?: HttpContext): Observable<ApiResponse<T>> {
