@@ -139,7 +139,7 @@
             </label>
             @if (form.mode === "single") {
               <label class="security-field security-field--wide">
-                <span>Código ISO (2 letras)</span>
+                <span>Código ISO (2 letras) <b>*</b></span>
                 <input [(ngModel)]="form.code" name="countryCode" list="country-catalog" maxlength="2" placeholder="CO" autocomplete="off" />
                 <datalist id="country-catalog">
                   @for (item of catalog(); track item.code) {
@@ -150,21 +150,21 @@
               </label>
             } @else {
               <label class="security-field security-field--wide">
-                <span>Códigos separados por coma o espacio</span>
+                <span>Códigos separados por coma o espacio <b>*</b></span>
                 <textarea [(ngModel)]="form.codes" name="countryCodes" maxlength="2000" placeholder="CO, US, MX"></textarea>
                 <small>Se ignoran los códigos repetidos o inexistentes. Las reglas ya existentes se actualizan.</small>
               </label>
             }
           }
           <label class="security-field">
-            <span>Acción</span>
+            <span>Acción <b>*</b></span>
             <select [(ngModel)]="form.action" name="countryFormAction">
               <option value="allow">Permitir</option>
               <option value="block">Bloquear</option>
             </select>
           </label>
           <label class="security-field">
-            <span>Estado</span>
+            <span>Estado <b>*</b></span>
             <select [(ngModel)]="form.status" name="countryFormStatus">
               <option value="active">Activa</option>
               <option value="inactive">Inactiva</option>

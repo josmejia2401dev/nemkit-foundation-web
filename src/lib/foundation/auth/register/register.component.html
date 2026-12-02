@@ -54,7 +54,7 @@
         <p-message severity="error" [text]="error()!" class="auth-message" />
       }
       <form #registerForm="ngForm" (ngSubmit)="onSubmit(registerForm)" class="auth-form">
-        <label class="field-label" for="fullName">Nombre completo</label>
+        <label class="field-label" for="fullName">Nombre completo <b>*</b></label>
         <span class="input-wrap"
           ><i class="pi pi-user"></i
           ><input
@@ -80,7 +80,7 @@
             autocomplete="organization"
             maxlength="100"
         /></span>
-        <label class="field-label" for="email">Correo electrónico</label>
+        <label class="field-label" for="email">Correo electrónico <b>*</b></label>
         <span class="input-wrap"
           ><i class="pi pi-envelope"></i
           ><input
@@ -94,7 +94,7 @@
             required
             maxlength="254"
         /></span>
-        <label class="field-label" for="password">Contraseña</label>
+        <label class="field-label" for="password">Contraseña <b>*</b></label>
         <p-password
           inputId="password"
           [(ngModel)]="password"
@@ -136,7 +136,7 @@
               <a routerLink="/legal/privacidad" target="_blank" rel="noopener"
                 >Política de Tratamiento de Datos Personales</a
               >
-              de NemKit.
+              de NemKit. <b>*</b>
             </span>
           </label>
           <label class="auth-consent-row">

@@ -107,14 +107,14 @@
         @if (dialogError()) { <p class="security-error" role="alert">{{ dialogError() }}</p> }
         <div class="security-form">
           <label class="security-field">
-            <span>Tipo</span>
+            <span>Tipo <b>*</b></span>
             <select [(ngModel)]="form.kind" name="blockedIpKind">
               <option value="ip">IP exacta</option>
               <option value="cidr">Rango CIDR</option>
             </select>
           </label>
           <label class="security-field">
-            <span>Motivo</span>
+            <span>Motivo <b>*</b></span>
             <select [(ngModel)]="form.reason" name="blockedIpReason">
               @for (reason of blockReasons; track reason.value) {
                 <option [value]="reason.value">{{ reason.label }}</option>
@@ -122,7 +122,7 @@
             </select>
           </label>
           <label class="security-field security-field--wide">
-            <span>{{ form.kind === "cidr" ? "Rango CIDR" : "IP" }}</span>
+            <span>{{ form.kind === "cidr" ? "Rango CIDR" : "IP" }} <b>*</b></span>
             <input [(ngModel)]="form.value" name="blockedIpValue" [placeholder]="form.kind === 'cidr' ? '190.85.0.0/24 o 2001:db8::/32' : '190.85.1.2 o 2001:db8::1'" maxlength="64" autocomplete="off" />
             <small>Se admiten IPv4 e IPv6. El rango debe incluir el prefijo.</small>
           </label>

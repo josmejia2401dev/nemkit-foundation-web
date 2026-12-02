@@ -17,11 +17,16 @@
 }
 
 /* ═══════════════════════════════════════════════════
-   Form validation
+   Required fields
    ═══════════════════════════════════════════════════ */
 
-.ng-invalid-border,
-input.p-inputtext.ng-touched.ng-invalid {
-  border-color: var(--deploy-error) !important;
-  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.30) !important;
+/* El asterisco marca los campos obligatorios antes de enviar, en lugar de
+   pintar el campo en rojo cuando ya falló la validación. */
+.form-field > span:first-child b,
+.field-label b,
+.security-field > span:first-child b,
+.auth-consent-text b {
+  margin-left: 2px;
+  color: var(--deploy-error);
+  font-weight: 650;
 }

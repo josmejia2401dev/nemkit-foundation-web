@@ -59,7 +59,7 @@
         <p-message severity="error" [text]="error()!" class="auth-message" />
       }
       <form (ngSubmit)="onSubmit()" class="auth-form">
-        <label class="field-label" for="email">Correo electrónico</label>
+        <label class="field-label" for="email">Correo electrónico <b>*</b></label>
         <span class="input-wrap"
           ><i class="pi pi-envelope"></i
           ><input
@@ -73,7 +73,7 @@
             required
             maxlength="254"
         /></span>
-        <label class="field-label" for="password">Contraseña</label>
+        <label class="field-label" for="password">Contraseña <b>*</b></label>
         <p-password
           inputId="password"
           [(ngModel)]="password"

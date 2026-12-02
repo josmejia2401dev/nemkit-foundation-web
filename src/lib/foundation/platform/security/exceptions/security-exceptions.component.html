@@ -108,7 +108,7 @@
         @if (dialogError()) { <p class="security-error" role="alert">{{ dialogError() }}</p> }
         <div class="security-form">
           <label class="security-field">
-            <span>Tipo</span>
+            <span>Tipo <b>*</b></span>
             <select [(ngModel)]="form.kind" name="exceptionFormKind">
               @for (item of kinds; track item) {
                 <option [value]="item">{{ kindLabels[item] }}</option>
@@ -116,14 +116,14 @@
             </select>
           </label>
           <label class="security-field">
-            <span>Estado</span>
+            <span>Estado <b>*</b></span>
             <select [(ngModel)]="form.status" name="exceptionFormStatus" [disabled]="!editing()">
               <option value="active">Activa</option>
               <option value="inactive">Inactiva</option>
             </select>
           </label>
           <label class="security-field security-field--wide">
-            <span>Valor</span>
+            <span>Valor <b>*</b></span>
             <input [(ngModel)]="form.value" name="exceptionValue" [placeholder]="placeholder()" maxlength="254" autocomplete="off" />
           </label>
           <label class="security-field">

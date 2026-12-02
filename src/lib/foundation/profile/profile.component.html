@@ -43,7 +43,7 @@
             </div>
 
             <label class="form-field">
-              <span>Nombre completo</span>
+              <span>Nombre completo <b>*</b></span>
               <input
                 [(ngModel)]="editName"
                 name="fullName"
@@ -55,7 +55,7 @@
             </label>
 
             <label class="form-field profile-field-spaced">
-              <span>Correo electrónico</span>
+              <span>Correo electrónico <b>*</b></span>
               <input
                 [(ngModel)]="editEmail"
                 name="email"
@@ -324,7 +324,7 @@
 
       <form (ngSubmit)="changePassword()" class="dialog-form">
         <label class="form-field">
-          <span>Contraseña actual</span>
+          <span>Contraseña actual <b>*</b></span>
           <input
             [(ngModel)]="currentPassword"
             name="currentPassword"
@@ -335,7 +335,7 @@
           />
         </label>
         <label class="form-field profile-field-spaced">
-          <span>Nueva contraseña</span>
+          <span>Nueva contraseña <b>*</b></span>
           <input
             [(ngModel)]="newPassword"
             name="newPassword"
@@ -347,7 +347,7 @@
           />
         </label>
         <label class="form-field profile-field-spaced">
-          <span>Confirmar nueva contraseña</span>
+          <span>Confirmar nueva contraseña <b>*</b></span>
           <input
             [(ngModel)]="confirmPassword"
             name="confirmPassword"

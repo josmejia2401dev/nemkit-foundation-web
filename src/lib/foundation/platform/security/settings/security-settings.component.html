@@ -105,25 +105,25 @@
       </div>
       <div class="security-form security-form--padded">
         <label class="security-field">
-          <span>Intentos por IP</span>
+          <span>Intentos por IP <b>*</b></span>
           <input type="number" min="1" max="10000" [ngModel]="form().rateLimitIp" (ngModelChange)="patch('rateLimitIp', +$event)" name="rateLimitIp" />
           <small>Dentro de la ventana de tiempo.</small>
         </label>
         <label class="security-field">
-          <span>Intentos por correo</span>
+          <span>Intentos por correo <b>*</b></span>
           <input type="number" min="1" max="10000" [ngModel]="form().rateLimitEmail" (ngModelChange)="patch('rateLimitEmail', +$event)" name="rateLimitEmail" />
         </label>
         <label class="security-field">
-          <span>Intentos por subred</span>
+          <span>Intentos por subred <b>*</b></span>
           <input type="number" min="1" max="10000" [ngModel]="form().rateLimitSubnet" (ngModelChange)="patch('rateLimitSubnet', +$event)" name="rateLimitSubnet" />
           <small>Protege contra granjas de bots en la misma red.</small>
         </label>
         <label class="security-field">
-          <span>Ventana (minutos)</span>
+          <span>Ventana (minutos) <b>*</b></span>
           <input type="number" min="1" max="1440" [ngModel]="form().rateLimitWindowMinutes" (ngModelChange)="patch('rateLimitWindowMinutes', +$event)" name="rateLimitWindowMinutes" />
         </label>
         <label class="security-field">
-          <span>Retención de intentos (días)</span>
+          <span>Retención de intentos (días) <b>*</b></span>
           <input type="number" min="1" max="3650" [ngModel]="form().auditRetentionDays" (ngModelChange)="patch('auditRetentionDays', +$event)" name="auditRetentionDays" />
           <small>La purga nunca borra evidencia más nueva que este plazo.</small>
         </label>

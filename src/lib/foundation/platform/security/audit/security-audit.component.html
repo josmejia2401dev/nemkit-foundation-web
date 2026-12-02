@@ -245,7 +245,7 @@
         @if (blockError()) { <p class="security-error" role="alert">{{ blockError() }}</p> }
         <div class="security-form">
           <label class="security-field">
-            <span>Tipo de bloqueo</span>
+            <span>Tipo de bloqueo <b>*</b></span>
             <select [(ngModel)]="blockScope" name="blockScope">
               <option value="email">Correo exacto</option>
               <option value="domain">Dominio del correo</option>
@@ -254,7 +254,7 @@
             </select>
           </label>
           <label class="security-field">
-            <span>Motivo</span>
+            <span>Motivo <b>*</b></span>
             <select [(ngModel)]="blockReason" name="blockReason">
               @for (reason of blockReasons; track reason.value) {
                 <option [value]="reason.value">{{ reason.label }}</option>
@@ -262,7 +262,7 @@
             </select>
           </label>
           <label class="security-field security-field--wide">
-            <span>Valor a bloquear</span>
+            <span>Valor a bloquear <b>*</b></span>
             <input [value]="blockValue(target)" readonly aria-readonly="true" />
             <small>El valor se toma del intento auditado para evitar errores de digitación.</small>
           </label>
@@ -332,7 +332,7 @@
         @if (purgeError()) { <p class="security-error" role="alert">{{ purgeError() }}</p> }
         <div class="security-form">
           <label class="security-field">
-            <span>Anteriores a</span>
+            <span>Anteriores a <b>*</b></span>
             <input type="date" [(ngModel)]="purgeBefore" name="purgeBefore" />
             <small>No puede ser más reciente que la retención configurada.</small>
           </label>
@@ -345,7 +345,7 @@
             </select>
           </label>
           <label class="security-field security-field--wide">
-            <span>Escribe PURGAR para confirmar</span>
+            <span>Escribe PURGAR para confirmar <b>*</b></span>
             <input [(ngModel)]="purgeConfirm" name="purgeConfirm" autocomplete="off" placeholder="PURGAR" />
           </label>
         </div>

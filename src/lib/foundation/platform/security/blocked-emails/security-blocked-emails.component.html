@@ -107,14 +107,14 @@
         @if (dialogError()) { <p class="security-error" role="alert">{{ dialogError() }}</p> }
         <div class="security-form">
           <label class="security-field">
-            <span>Tipo</span>
+            <span>Tipo <b>*</b></span>
             <select [(ngModel)]="form.kind" name="blockedEmailKind">
               <option value="domain">Dominio completo</option>
               <option value="email">Correo exacto</option>
             </select>
           </label>
           <label class="security-field">
-            <span>Motivo</span>
+            <span>Motivo <b>*</b></span>
             <select [(ngModel)]="form.reason" name="blockedEmailReason">
               @for (reason of blockReasons; track reason.value) {
                 <option [value]="reason.value">{{ reason.label }}</option>
@@ -122,7 +122,7 @@
             </select>
           </label>
           <label class="security-field security-field--wide">
-            <span>{{ form.kind === "email" ? "Correo" : "Dominio" }}</span>
+            <span>{{ form.kind === "email" ? "Correo" : "Dominio" }} <b>*</b></span>
             <input [(ngModel)]="form.value" name="blockedEmailValue" [placeholder]="form.kind === 'email' ? 'usuario@dominio.com' : 'dominio.com'" maxlength="254" autocomplete="off" />
             <small>Se normaliza a minúsculas. Un dominio bloquea todos sus correos.</small>
           </label>
