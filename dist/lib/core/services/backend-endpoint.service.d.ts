@@ -1,4 +1,4 @@
-import { EndpointStatus } from '@foundation/core/http/backend-endpoint.policy';
+import { EndpointStatus } from '../http/backend-endpoint.policy';
 import * as i0 from "@angular/core";
 /**
  * Adaptador Angular del balanceador: expone el nodo activo como signals y

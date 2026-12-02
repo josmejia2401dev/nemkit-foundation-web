@@ -1,9 +1,9 @@
 import { CommonModule } from "@angular/common";
 import { Component, ChangeDetectionStrategy, OnInit, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
-import { DEFAULT_PAGE_SIZE, PaginationComponent } from "@foundation/shared/components/pagination/pagination.component";
-import { AdminLogEntry, PlatformSecurityService } from "@foundation/foundation/platform/security/security.service";
-import { adminActionLabel } from "@foundation/foundation/platform/security/security.labels";
+import { DEFAULT_PAGE_SIZE, PaginationComponent } from "../../../../shared/components/pagination/pagination.component";
+import { AdminLogEntry, PlatformSecurityService } from "../security.service";
+import { adminActionLabel } from "../security.labels";
 
 @Component({
   selector: "app-security-admin-log",

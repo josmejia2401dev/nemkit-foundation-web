@@ -1,5 +1,5 @@
 import { Component, ChangeDetectionStrategy } from "@angular/core";
-import { AppNavItem, ApplicationShellComponent } from "@foundation/foundation/layout/application-shell.component";
+import { AppNavItem, ApplicationShellComponent } from "../../layout/application-shell.component";
 
 /**
  * Shell del super administrador de plataforma. Menú propio de operación de la

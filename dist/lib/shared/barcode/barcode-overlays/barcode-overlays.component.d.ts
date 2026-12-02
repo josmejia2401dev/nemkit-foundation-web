@@ -1,4 +1,4 @@
-import { BarcodeToolsService } from "@foundation/core/barcode/barcode-tools.service";
+import { BarcodeToolsService } from "../../../core/barcode/barcode-tools.service";
 import * as i0 from "@angular/core";
 /**
  * Ventanas compartidas de escaneo. Se montan en la raíz del shell (no dentro

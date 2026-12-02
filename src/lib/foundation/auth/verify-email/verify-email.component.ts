@@ -4,11 +4,11 @@ import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 import { ButtonModule } from "primeng/button";
 import { InputTextModule } from "primeng/inputtext";
 import { MessageModule } from "primeng/message";
-import { ApiService } from "@foundation/core/services/api.service";
-import { AuthStore } from "@foundation/core/store/auth.store";
-import { RoleHomeService } from "@foundation/core/guards/role-home";
-import { FOUNDATION_CONFIG } from "@foundation/config/foundation.config";
-import { SILENT_AUTH_CONTEXT } from "@foundation/core/http/http-context.tokens";
+import { ApiService } from "../../../core/services/api.service";
+import { AuthStore } from "../../../core/store/auth.store";
+import { RoleHomeService } from "../../../core/guards/role-home";
+import { FOUNDATION_CONFIG } from "../../../config/foundation.config";
+import { SILENT_AUTH_CONTEXT } from "../../../core/http/http-context.tokens";
 
 @Component({
   selector: "app-verify-email",

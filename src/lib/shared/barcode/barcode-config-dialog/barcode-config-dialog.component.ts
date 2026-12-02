@@ -19,8 +19,8 @@ import {
   BarcodeConfig,
   BarcodeConfigService,
   BarcodeTerminator,
-} from "@foundation/core/barcode/barcode-config.service";
-import { BarcodeScannerService } from "@foundation/core/barcode/barcode-scanner.service";
+} from "../../../core/barcode/barcode-config.service";
+import { BarcodeScannerService } from "../../../core/barcode/barcode-scanner.service";
 
 @Component({
   selector: "app-barcode-config-dialog",

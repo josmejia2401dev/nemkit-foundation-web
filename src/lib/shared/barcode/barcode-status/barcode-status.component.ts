@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from "@angular/core";
-import { BarcodeCameraService } from "@foundation/core/barcode/barcode-camera.service";
-import { BarcodeScannerService } from "@foundation/core/barcode/barcode-scanner.service";
-import { BarcodeToolsService } from "@foundation/core/barcode/barcode-tools.service";
+import { BarcodeCameraService } from "../../../core/barcode/barcode-camera.service";
+import { BarcodeScannerService } from "../../../core/barcode/barcode-scanner.service";
+import { BarcodeToolsService } from "../../../core/barcode/barcode-tools.service";
 
 /**
  * Iconos del topbar. Solo abren las ventanas compartidas; las ventanas viven en

@@ -1,4 +1,4 @@
-import { SecurityAudit } from "@foundation/foundation/platform/security/security.service";
+import { SecurityAudit } from "../../security.service";
 import * as i0 from "@angular/core";
 export type SecurityBlockScope = "email" | "domain" | "ip" | "subnet";
 export interface SecurityBlockRequest {

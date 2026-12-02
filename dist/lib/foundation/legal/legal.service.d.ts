@@ -1,5 +1,5 @@
 import { Observable } from "rxjs";
-import { ApiResponse } from "@foundation/core/services/api.service";
+import { ApiResponse } from "../../core/services/api.service";
 import type { LegalConsent, LegalDocument, LegalDocumentsResponse } from "./legal.types";
 import * as i0 from "@angular/core";
 export * from "./legal.types";

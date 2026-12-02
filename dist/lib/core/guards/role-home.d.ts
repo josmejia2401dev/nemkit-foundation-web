@@ -1,4 +1,4 @@
-import { FoundationProductPreset } from "@foundation/config/foundation.config";
+import { FoundationProductPreset } from "../../config/foundation.config";
 import * as i0 from "@angular/core";
 /** Rol efectivo (el de mayor prioridad que tenga el usuario). */
 export declare function primaryRole(roles: string[] | undefined | null, rolePriority: string[]): string | null;

@@ -1,12 +1,12 @@
 import { CommonModule } from "@angular/common";
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from "@angular/core";
 import { finalize, timeout } from "rxjs";
-import { ApiService } from "@foundation/core/services/api.service";
-import { NotificationService } from "@foundation/core/services/notification.service";
-import { LimitsService } from "@foundation/core/services/limits.service";
-import { AuthStore } from "@foundation/core/store/auth.store";
+import { ApiService } from "../../core/services/api.service";
+import { NotificationService } from "../../core/services/notification.service";
+import { LimitsService } from "../../core/services/limits.service";
+import { AuthStore } from "../../core/store/auth.store";
 import { BusinessProfileChanges, BusinessProfileSectionComponent } from "./components/business-profile-section/business-profile-section.component";
-import { LegalConsentCardComponent } from "@foundation/foundation/legal/legal-consent-card.component";
+import { LegalConsentCardComponent } from "../legal/legal-consent-card.component";
 import { ProfileAccountCardComponent } from "./components/profile-account-card/profile-account-card.component";
 import { ProfileIdentityCardComponent, ProfileIdentityChanges } from "./components/profile-identity-card/profile-identity-card.component";
 import { PasswordChange, ProfilePasswordDialogComponent } from "./components/profile-password-dialog/profile-password-dialog.component";

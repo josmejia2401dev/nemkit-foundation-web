@@ -1,7 +1,7 @@
 import { OnInit } from "@angular/core";
 import { NgForm } from "@angular/forms";
-import { TurnstileWidgetComponent } from "@foundation/shared/security/turnstile/turnstile-widget.component";
-import { LegalVersions } from "@foundation/foundation/legal/legal.service";
+import { TurnstileWidgetComponent } from "../../../shared/security/turnstile/turnstile-widget.component";
+import { LegalVersions } from "../../legal/legal.service";
 import * as i0 from "@angular/core";
 export declare class RegisterComponent implements OnInit {
     private api;

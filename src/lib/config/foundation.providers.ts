@@ -12,12 +12,12 @@ import {
 import { definePreset } from "@primeng/themes";
 import { providePrimeNG } from "primeng/config";
 import Aura from "@primeng/themes/aura";
-import { authInterceptor } from "@foundation/core/interceptors/auth.interceptor";
-import { errorInterceptor } from "@foundation/core/interceptors/error.interceptor";
-import { failoverInterceptor } from "@foundation/core/interceptors/failover.interceptor";
-import { loadingInterceptor } from "@foundation/core/interceptors/loading.interceptor";
-import { BackendEndpointService } from "@foundation/core/services/backend-endpoint.service";
-import { primengSpanish } from "@foundation/core/ui/primeng-es";
+import { authInterceptor } from "../core/interceptors/auth.interceptor";
+import { errorInterceptor } from "../core/interceptors/error.interceptor";
+import { failoverInterceptor } from "../core/interceptors/failover.interceptor";
+import { loadingInterceptor } from "../core/interceptors/loading.interceptor";
+import { BackendEndpointService } from "../core/services/backend-endpoint.service";
+import { primengSpanish } from "../core/ui/primeng-es";
 
 /** Paletas PrimeNG por acento de producto. */
 export const NEMKIT_PRIMARY_PALETTES = {

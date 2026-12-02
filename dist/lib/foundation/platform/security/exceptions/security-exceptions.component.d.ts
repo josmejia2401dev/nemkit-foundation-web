@@ -1,5 +1,5 @@
 import { OnInit } from "@angular/core";
-import { ExceptionKind, SecurityException } from "@foundation/foundation/platform/security/security.service";
+import { ExceptionKind, SecurityException } from "../security.service";
 import * as i0 from "@angular/core";
 export declare class SecurityExceptionsComponent implements OnInit {
     readonly pageSize = 10;

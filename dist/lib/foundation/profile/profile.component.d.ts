@@ -1,5 +1,5 @@
 import { OnInit } from "@angular/core";
-import { LimitsService } from "@foundation/core/services/limits.service";
+import { LimitsService } from "../../core/services/limits.service";
 import { BusinessProfileChanges } from "./components/business-profile-section/business-profile-section.component";
 import { ProfileIdentityChanges } from "./components/profile-identity-card/profile-identity-card.component";
 import { PasswordChange } from "./components/profile-password-dialog/profile-password-dialog.component";

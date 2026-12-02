@@ -1,5 +1,5 @@
 import { Observable } from "rxjs";
-import { ApiResponse, PaginatedResponse } from "@foundation/core/services/api.service";
+import { ApiResponse, PaginatedResponse } from "../../../core/services/api.service";
 import * as i0 from "@angular/core";
 export type BlockedEmailKind = "email" | "domain";
 export type BlockedIpKind = "ip" | "cidr";

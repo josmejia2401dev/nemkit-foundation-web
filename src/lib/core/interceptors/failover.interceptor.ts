@@ -1,9 +1,9 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { catchError, from, switchMap, throwError } from 'rxjs';
-import { shouldRetryOnOtherNode } from '@foundation/core/http/backend-endpoint.policy';
-import { FAILOVER_ATTEMPTED } from '@foundation/core/http/http-context.tokens';
-import { BackendEndpointService } from '@foundation/core/services/backend-endpoint.service';
+import { shouldRetryOnOtherNode } from '../http/backend-endpoint.policy';
+import { FAILOVER_ATTEMPTED } from '../http/http-context.tokens';
+import { BackendEndpointService } from '../services/backend-endpoint.service';
 
 /**
  * Reintenta una sola vez las lecturas contra el otro nodo cuando el activo

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from "@angular/core";
-import { AttemptStats } from "@foundation/foundation/platform/security/security.service";
-import { reasonLabel, signalLabel } from "@foundation/foundation/platform/security/security.labels";
+import { AttemptStats } from "../../security.service";
+import { reasonLabel, signalLabel } from "../../security.labels";
 
 /** Resumen de intentos filtrados de la auditoría. */
 @Component({

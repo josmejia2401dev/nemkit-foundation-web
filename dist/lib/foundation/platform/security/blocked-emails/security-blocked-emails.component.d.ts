@@ -1,5 +1,5 @@
 import { OnInit } from "@angular/core";
-import { BlockedEmail, BlockedEmailKind } from "@foundation/foundation/platform/security/security.service";
+import { BlockedEmail, BlockedEmailKind } from "../security.service";
 import * as i0 from "@angular/core";
 export declare class SecurityBlockedEmailsComponent implements OnInit {
     readonly pageSize = 10;

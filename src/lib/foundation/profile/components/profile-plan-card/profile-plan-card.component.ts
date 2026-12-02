@@ -1,6 +1,6 @@
 import { CommonModule } from "@angular/common";
 import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
-import { LimitStatus, LimitUsage, LimitsService, PlanCatalogEntry } from "@foundation/core/services/limits.service";
+import { LimitStatus, LimitUsage, LimitsService, PlanCatalogEntry } from "../../../../core/services/limits.service";
 
 /** Plan actual, uso de límites y catálogo disponible para el titular. */
 @Component({

@@ -4,11 +4,11 @@ import { FormsModule } from "@angular/forms";
 import {
   PlatformEmployee,
   PlatformService,
-} from "@foundation/foundation/platform/platform.service";
+} from "../platform.service";
 import {
   DEFAULT_PAGE_SIZE,
   PaginationComponent,
-} from "@foundation/shared/components/pagination/pagination.component";
+} from "../../../shared/components/pagination/pagination.component";
 
 @Component({
   selector: "app-superadmin-employees",

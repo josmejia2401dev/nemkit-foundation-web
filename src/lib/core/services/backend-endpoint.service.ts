@@ -1,13 +1,13 @@
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { exhaustMap, filter, from, timer } from 'rxjs';
-import { FOUNDATION_CONFIG } from '@foundation/config/foundation.config';
+import { FOUNDATION_CONFIG } from '../../config/foundation.config';
 import {
   EndpointBalancer,
   EndpointSnapshot,
   EndpointStatus,
-} from '@foundation/core/http/backend-endpoint.policy';
-import { probeEndpoint } from '@foundation/core/http/backend-probe';
+} from '../http/backend-endpoint.policy';
+import { probeEndpoint } from '../http/backend-probe';
 
 /**
  * Adaptador Angular del balanceador: expone el nodo activo como signals y

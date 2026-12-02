@@ -1,5 +1,5 @@
 import { OnInit, OnDestroy } from "@angular/core";
-import { LoadingService } from '@foundation/core/services/loading.service';
+import { LoadingService } from '../../../core/services/loading.service';
 import * as i0 from "@angular/core";
 export declare class LoadingBarComponent implements OnInit, OnDestroy {
     loading: LoadingService;

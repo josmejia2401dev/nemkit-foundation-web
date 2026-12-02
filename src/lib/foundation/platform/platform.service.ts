@@ -1,6 +1,6 @@
 import { Injectable, inject } from "@angular/core";
 import { Observable } from "rxjs";
-import { ApiService, ApiResponse, PaginatedResponse } from "@foundation/core/services/api.service";
+import { ApiService, ApiResponse, PaginatedResponse } from "../../core/services/api.service";
 
 export interface PlatformOverview {
   companies: number;

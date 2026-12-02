@@ -1,5 +1,5 @@
-import { AttemptStats } from "@foundation/foundation/platform/security/security.service";
-import { reasonLabel, signalLabel } from "@foundation/foundation/platform/security/security.labels";
+import { AttemptStats } from "../../security.service";
+import { reasonLabel, signalLabel } from "../../security.labels";
 import * as i0 from "@angular/core";
 /** Resumen de intentos filtrados de la auditoría. */
 export declare class SecurityAuditStatsComponent {

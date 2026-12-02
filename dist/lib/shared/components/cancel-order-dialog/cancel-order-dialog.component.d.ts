@@ -1,4 +1,4 @@
-import { CancelReason } from "@foundation/shared/cancel-reasons";
+import { CancelReason } from "../../cancel-reasons";
 import * as i0 from "@angular/core";
 export interface CancelOrderResult {
     reason: CancelReason;

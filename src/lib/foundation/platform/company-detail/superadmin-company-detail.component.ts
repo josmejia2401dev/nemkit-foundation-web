@@ -4,7 +4,7 @@ import { ActivatedRoute, RouterLink } from "@angular/router";
 import {
   PlatformService,
   PlatformCompanyDetail,
-} from "@foundation/foundation/platform/platform.service";
+} from "../platform.service";
 
 @Component({
   selector: "app-superadmin-company-detail",

@@ -1,7 +1,7 @@
 import { CommonModule } from "@angular/common";
 import { ChangeDetectionStrategy, Component, input, output, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
-import { CANCEL_REASONS, CancelReason } from "@foundation/shared/cancel-reasons";
+import { CANCEL_REASONS, CancelReason } from "../../cancel-reasons";
 
 export interface CancelOrderResult {
   reason: CancelReason;

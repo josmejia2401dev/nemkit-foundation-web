@@ -1,9 +1,9 @@
 import { CommonModule } from "@angular/common";
 import { Component, ChangeDetectionStrategy, inject, OnInit, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
-import { ApiService } from "@foundation/core/services/api.service";
-import { NotificationService } from "@foundation/core/services/notification.service";
-import { DEFAULT_PAGE_SIZE, PaginationComponent } from "@foundation/shared/components/pagination/pagination.component";
+import { ApiService } from "../../../core/services/api.service";
+import { NotificationService } from "../../../core/services/notification.service";
+import { DEFAULT_PAGE_SIZE, PaginationComponent } from "../../../shared/components/pagination/pagination.component";
 
 type FeedbackType = "bug" | "suggestion" | "other";
 type FeedbackStatus = "open" | "reviewed" | "resolved";

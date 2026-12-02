@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, input, output } from "@angular/core";
 import { FormsModule } from "@angular/forms";
-import { NotificationService } from "@foundation/core/services/notification.service";
+import { NotificationService } from "../../../../core/services/notification.service";
 import { UserProfile } from "../../profile.models";
 
 export interface ProfileIdentityChanges {

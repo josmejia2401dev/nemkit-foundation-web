@@ -3,7 +3,7 @@ import {
   InjectionToken,
   makeEnvironmentProviders,
 } from "@angular/core";
-import { ApiEndpointConfig } from "@foundation/core/http/backend-endpoint.policy";
+import { ApiEndpointConfig } from "../core/http/backend-endpoint.policy";
 
 export type FoundationProductId = "inventory" | "restaurant" | "notify";
 

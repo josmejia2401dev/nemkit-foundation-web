@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from "@angular/core";
-import { BarcodeScannerService } from "@foundation/core/barcode/barcode-scanner.service";
-import { BarcodeToolsService } from "@foundation/core/barcode/barcode-tools.service";
+import { BarcodeScannerService } from "../../../core/barcode/barcode-scanner.service";
+import { BarcodeToolsService } from "../../../core/barcode/barcode-tools.service";
 
 const STORAGE_KEY = "nemkit.barcode.banner.v1";
 

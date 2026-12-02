@@ -17,13 +17,13 @@ import {
   RouterOutlet,
 } from "@angular/router";
 import { filter, map } from "rxjs";
-import { AuthStore } from "@foundation/core/store/auth.store";
-import { FOUNDATION_CONFIG } from "@foundation/config/foundation.config";
-import { LimitsService } from "@foundation/core/services/limits.service";
-import { BackendStatusTagComponent } from "@foundation/shared/components/backend-status-tag/backend-status-tag.component";
-import { BarcodeStatusComponent } from "@foundation/shared/barcode/barcode-status/barcode-status.component";
-import { BarcodeOverlaysComponent } from "@foundation/shared/barcode/barcode-overlays/barcode-overlays.component";
-import { BarcodeDiscoveryBannerComponent } from "@foundation/shared/barcode/barcode-discovery-banner/barcode-discovery-banner.component";
+import { AuthStore } from "../../core/store/auth.store";
+import { FOUNDATION_CONFIG } from "../../config/foundation.config";
+import { LimitsService } from "../../core/services/limits.service";
+import { BackendStatusTagComponent } from "../../shared/components/backend-status-tag/backend-status-tag.component";
+import { BarcodeStatusComponent } from "../../shared/barcode/barcode-status/barcode-status.component";
+import { BarcodeOverlaysComponent } from "../../shared/barcode/barcode-overlays/barcode-overlays.component";
+import { BarcodeDiscoveryBannerComponent } from "../../shared/barcode/barcode-discovery-banner/barcode-discovery-banner.component";
 
 export interface AppNavItem {
   path: string;

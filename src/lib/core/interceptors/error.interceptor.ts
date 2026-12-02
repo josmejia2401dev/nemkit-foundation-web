@@ -1,8 +1,8 @@
 import { HttpErrorResponse, HttpInterceptorFn } from "@angular/common/http";
 import { inject } from "@angular/core";
 import { catchError, throwError } from "rxjs";
-import { NotificationService } from "@foundation/core/services/notification.service";
-import { SKIP_ERROR_TOAST } from "@foundation/core/http/http-context.tokens";
+import { NotificationService } from "../services/notification.service";
+import { SKIP_ERROR_TOAST } from "../http/http-context.tokens";
 
 /**
  * Interceptor que muestra toast automáticamente en errores HTTP.

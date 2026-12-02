@@ -1,4 +1,4 @@
-import { LimitStatus, LimitUsage, LimitsService, PlanCatalogEntry } from "@foundation/core/services/limits.service";
+import { LimitStatus, LimitUsage, LimitsService, PlanCatalogEntry } from "../../../../core/services/limits.service";
 import * as i0 from "@angular/core";
 /** Plan actual, uso de límites y catálogo disponible para el titular. */
 export declare class ProfilePlanCardComponent {

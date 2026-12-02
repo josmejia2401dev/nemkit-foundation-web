@@ -1,7 +1,7 @@
 import { CommonModule } from "@angular/common";
 import { ChangeDetectionStrategy, Component, input, output } from "@angular/core";
-import { SecurityAudit } from "@foundation/foundation/platform/security/security.service";
-import { DECISION_LABELS, REVIEW_LABELS, reasonLabel, signalLabel } from "@foundation/foundation/platform/security/security.labels";
+import { SecurityAudit } from "../../security.service";
+import { DECISION_LABELS, REVIEW_LABELS, reasonLabel, signalLabel } from "../../security.labels";
 
 /** Detalle de un intento de registro auditado. */
 @Component({

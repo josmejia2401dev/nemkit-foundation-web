@@ -1,9 +1,9 @@
 import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { finalize, timeout } from 'rxjs';
-import { FOUNDATION_CONFIG } from '@foundation/config/foundation.config';
-import { LoadingService } from '@foundation/core/services/loading.service';
-import { SKIP_LOADING } from '@foundation/core/http/http-context.tokens';
+import { FOUNDATION_CONFIG } from '../../config/foundation.config';
+import { LoadingService } from '../services/loading.service';
+import { SKIP_LOADING } from '../http/http-context.tokens';
 
 export const loadingInterceptor: HttpInterceptorFn = (req, next) => {
   if (req.context.get(SKIP_LOADING)) return next(req);

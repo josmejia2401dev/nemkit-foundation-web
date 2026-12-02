@@ -1,8 +1,8 @@
 import { Routes } from "@angular/router";
 import { SuperadminShellComponent } from "./shell/superadmin-shell.component";
 import { superadminGuard } from "./platform.guard";
-import { foundationProfileRoutes } from "@foundation/foundation/profile/profile.routes";
-import { foundationFeedbackRoutes } from "@foundation/foundation/feedback/feedback.routes";
+import { foundationProfileRoutes } from "../profile/profile.routes";
+import { foundationFeedbackRoutes } from "../feedback/feedback.routes";
 
 export const platformRoutes: Routes = [
   {

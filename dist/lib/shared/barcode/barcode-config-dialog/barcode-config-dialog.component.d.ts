@@ -1,5 +1,5 @@
 import { EventEmitter, OnChanges, OnDestroy, SimpleChanges } from "@angular/core";
-import { BarcodeConfig, BarcodeTerminator } from "@foundation/core/barcode/barcode-config.service";
+import { BarcodeConfig, BarcodeTerminator } from "../../../core/barcode/barcode-config.service";
 import * as i0 from "@angular/core";
 export declare class BarcodeConfigDialogComponent implements OnChanges, OnDestroy {
     private readonly configService;

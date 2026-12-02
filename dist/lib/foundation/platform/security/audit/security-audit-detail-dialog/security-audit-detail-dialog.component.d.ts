@@ -1,5 +1,5 @@
-import { SecurityAudit } from "@foundation/foundation/platform/security/security.service";
-import { reasonLabel, signalLabel } from "@foundation/foundation/platform/security/security.labels";
+import { SecurityAudit } from "../../security.service";
+import { reasonLabel, signalLabel } from "../../security.labels";
 import * as i0 from "@angular/core";
 /** Detalle de un intento de registro auditado. */
 export declare class SecurityAuditDetailDialogComponent {

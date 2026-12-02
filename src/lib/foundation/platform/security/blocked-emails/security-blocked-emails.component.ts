@@ -1,14 +1,14 @@
 import { CommonModule } from "@angular/common";
 import { Component, ChangeDetectionStrategy, OnInit, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
-import { NotificationService } from "@foundation/core/services/notification.service";
-import { DEFAULT_PAGE_SIZE, PaginationComponent } from "@foundation/shared/components/pagination/pagination.component";
+import { NotificationService } from "../../../../core/services/notification.service";
+import { DEFAULT_PAGE_SIZE, PaginationComponent } from "../../../../shared/components/pagination/pagination.component";
 import {
   BlockedEmail,
   BlockedEmailKind,
   PlatformSecurityService,
-} from "@foundation/foundation/platform/security/security.service";
-import { BLOCK_REASONS } from "@foundation/foundation/platform/security/security.labels";
+} from "../security.service";
+import { BLOCK_REASONS } from "../security.labels";
 
 @Component({
   selector: "app-security-blocked-emails",

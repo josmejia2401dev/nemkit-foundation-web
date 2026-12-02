@@ -1,7 +1,7 @@
 import { inject } from "@angular/core";
 import { CanActivateFn, Router } from "@angular/router";
-import { AuthStore } from "@foundation/core/store/auth.store";
-import { RoleHomeService } from "@foundation/core/guards/role-home";
+import { AuthStore } from "../../core/store/auth.store";
+import { RoleHomeService } from "../../core/guards/role-home";
 
 /**
  * Guard EXCLUSIVO del super administrador. A diferencia de `roleGuard`, NO deja

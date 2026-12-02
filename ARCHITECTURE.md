@@ -14,14 +14,14 @@ Librería Angular 19 standalone que concentra la base transversal de los product
 
 ## Aliases
 
-El `tsconfig.json` expone rutas estables para evitar imports relativos largos:
+El `tsconfig.json` define rutas estables para código que compile dentro del mismo proyecto:
 
 - `@foundation/config/*`
 - `@foundation/core/*`
 - `@foundation/foundation/*`
 - `@foundation/shared/*`
 
-Los imports internos de `src/lib` deben usar estos aliases; los consumidores siguen importando desde `@nemkit/foundation-web`.
+`ng-packagr` no inlinea path mappings en el FESM publicado, por lo que `src/lib` conserva imports relativos internos para que el bundle resuelva en los frontends. Los aliases quedan disponibles para código auxiliar o pruebas que no formen parte del bundle de la librería. Los consumidores siguen importando desde `@nemkit/foundation-web`.
 
 ## Componentes
 

@@ -1,4 +1,4 @@
-import { LimitStatus } from "@foundation/core/services/limits.service";
+import { LimitStatus } from "../../../core/services/limits.service";
 import * as i0 from "@angular/core";
 export declare class PlanLimitBannerComponent {
     label: import("@angular/core").InputSignal<string>;

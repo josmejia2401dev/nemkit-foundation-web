@@ -1,8 +1,8 @@
 import { CommonModule } from "@angular/common";
 import { Component, ChangeDetectionStrategy, OnInit, computed, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
-import { NotificationService } from "@foundation/core/services/notification.service";
-import { PlatformSecurityService, SecuritySettings, SettingsInput } from "@foundation/foundation/platform/security/security.service";
+import { NotificationService } from "../../../../core/services/notification.service";
+import { PlatformSecurityService, SecuritySettings, SettingsInput } from "../security.service";
 
 type SettingsForm = {
   registrationEnabled: boolean;

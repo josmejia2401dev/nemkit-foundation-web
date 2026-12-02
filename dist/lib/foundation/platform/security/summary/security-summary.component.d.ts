@@ -1,6 +1,6 @@
 import { OnInit } from "@angular/core";
-import { SecuritySummary } from "@foundation/foundation/platform/security/security.service";
-import { reasonLabel } from "@foundation/foundation/platform/security/security.labels";
+import { SecuritySummary } from "../security.service";
+import { reasonLabel } from "../security.labels";
 import * as i0 from "@angular/core";
 export declare class SecuritySummaryComponent implements OnInit {
     private service;

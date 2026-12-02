@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { TagModule } from 'primeng/tag';
 import { TooltipModule } from 'primeng/tooltip';
-import { BackendEndpointService } from '@foundation/core/services/backend-endpoint.service';
+import { BackendEndpointService } from '../../../core/services/backend-endpoint.service';
 
 @Component({
   selector: 'app-backend-status-tag',

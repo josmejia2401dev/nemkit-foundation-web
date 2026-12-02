@@ -1,7 +1,7 @@
 import { CommonModule } from "@angular/common";
 import { Component, ChangeDetectionStrategy, OnInit, inject, signal } from "@angular/core";
-import { PlatformSecurityService, SecuritySummary } from "@foundation/foundation/platform/security/security.service";
-import { DECISION_LABELS, reasonLabel } from "@foundation/foundation/platform/security/security.labels";
+import { PlatformSecurityService, SecuritySummary } from "../security.service";
+import { DECISION_LABELS, reasonLabel } from "../security.labels";
 
 @Component({
   selector: "app-security-summary",

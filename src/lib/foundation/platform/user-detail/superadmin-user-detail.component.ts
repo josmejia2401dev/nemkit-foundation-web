@@ -1,7 +1,7 @@
 import { CommonModule } from "@angular/common";
 import { Component, ChangeDetectionStrategy, inject, OnInit, signal } from "@angular/core";
 import { ActivatedRoute, RouterLink } from "@angular/router";
-import { PlatformService, PlatformUser } from "@foundation/foundation/platform/platform.service";
+import { PlatformService, PlatformUser } from "../platform.service";
 
 @Component({
   selector: "app-superadmin-user-detail",

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, output } from "@angular/core";
 import { FormsModule } from "@angular/forms";
-import { SecurityAudit } from "@foundation/foundation/platform/security/security.service";
-import { BLOCK_REASONS } from "@foundation/foundation/platform/security/security.labels";
+import { SecurityAudit } from "../../security.service";
+import { BLOCK_REASONS } from "../../security.labels";
 
 export type SecurityBlockScope = "email" | "domain" | "ip" | "subnet";
 

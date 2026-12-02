@@ -2,8 +2,8 @@ import { CommonModule } from "@angular/common";
 import { Component, ChangeDetectionStrategy, inject, OnInit, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { RouterLink } from "@angular/router";
-import { PlatformService, PlatformCompany } from "@foundation/foundation/platform/platform.service";
-import { DEFAULT_PAGE_SIZE, PaginationComponent } from "@foundation/shared/components/pagination/pagination.component";
+import { PlatformService, PlatformCompany } from "../platform.service";
+import { DEFAULT_PAGE_SIZE, PaginationComponent } from "../../../shared/components/pagination/pagination.component";
 
 @Component({
   selector: "app-superadmin-companies",

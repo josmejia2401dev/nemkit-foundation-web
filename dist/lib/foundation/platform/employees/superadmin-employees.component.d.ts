@@ -1,5 +1,5 @@
 import { OnInit } from "@angular/core";
-import { PlatformEmployee } from "@foundation/foundation/platform/platform.service";
+import { PlatformEmployee } from "../platform.service";
 import * as i0 from "@angular/core";
 export declare class SuperadminEmployeesComponent implements OnInit {
     readonly pageSize = 10;

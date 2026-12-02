@@ -2,21 +2,21 @@ import { CommonModule } from "@angular/common";
 import { Component, ChangeDetectionStrategy, OnInit, computed, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { Observable } from "rxjs";
-import { NotificationService } from "@foundation/core/services/notification.service";
-import { DEFAULT_PAGE_SIZE, PaginationComponent } from "@foundation/shared/components/pagination/pagination.component";
+import { NotificationService } from "../../../../core/services/notification.service";
+import { DEFAULT_PAGE_SIZE, PaginationComponent } from "../../../../shared/components/pagination/pagination.component";
 import {
   AttemptStats,
   PlatformSecurityService,
   SecurityAudit,
   ReviewStatus,
-} from "@foundation/foundation/platform/security/security.service";
+} from "../security.service";
 import {
   DECISION_LABELS,
   REASON_LABELS,
   REVIEW_LABELS,
   reasonLabel,
   signalLabel,
-} from "@foundation/foundation/platform/security/security.labels";
+} from "../security.labels";
 import { SecurityAuditStatsComponent } from "./security-audit-stats/security-audit-stats.component";
 import { SecurityAuditDetailDialogComponent } from "./security-audit-detail-dialog/security-audit-detail-dialog.component";
 import { SecurityBlockRequest, SecurityAuditBlockDialogComponent } from "./security-audit-block-dialog/security-audit-block-dialog.component";

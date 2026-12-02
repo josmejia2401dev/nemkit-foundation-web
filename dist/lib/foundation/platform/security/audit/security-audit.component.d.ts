@@ -1,6 +1,6 @@
 import { OnInit } from "@angular/core";
-import { AttemptStats, SecurityAudit, ReviewStatus } from "@foundation/foundation/platform/security/security.service";
-import { reasonLabel, signalLabel } from "@foundation/foundation/platform/security/security.labels";
+import { AttemptStats, SecurityAudit, ReviewStatus } from "../security.service";
+import { reasonLabel, signalLabel } from "../security.labels";
 import { SecurityBlockRequest } from "./security-audit-block-dialog/security-audit-block-dialog.component";
 import { SecurityPurgeRequest } from "./security-audit-purge-dialog/security-audit-purge-dialog.component";
 import * as i0 from "@angular/core";

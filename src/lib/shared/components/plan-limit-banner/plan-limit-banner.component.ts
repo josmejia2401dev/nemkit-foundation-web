@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from "@angular/core";
-import { LimitStatus } from "@foundation/core/services/limits.service";
+import { LimitStatus } from "../../../core/services/limits.service";
 
 @Component({
   selector: "app-plan-limit-banner",
