@@ -8,6 +8,35 @@
   gap: 18px;
 }
 
+/* Encabezado de cada sección: mismo formato en Resumen y en el resto de tabs. */
+.security-section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.security-section-heading h2 {
+  margin: 0;
+  color: var(--nk-text);
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.4px;
+}
+
+.security-section-heading p {
+  margin: 6px 0 0;
+  color: var(--nk-body);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.security-section-heading--compact {
+  align-items: flex-start;
+  padding: 17px 18px 0;
+}
+
 .security-hero {
   display: flex;
   align-items: center;
@@ -586,6 +615,7 @@
    ═══════════════════════════════════════════════════ */
 @media (max-width: 640px) {
   .security-page .security-section-heading {
+    align-items: flex-start;
     flex-wrap: wrap;
   }
 
