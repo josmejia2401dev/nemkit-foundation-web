@@ -39,11 +39,17 @@ export interface LegalDocumentsResponse {
   current: LegalVersions;
 }
 
+export interface LegalConsentEntry {
+  accepted: boolean;
+  acceptedAt: string | null;
+}
+
 export interface LegalConsent {
   userId: number;
-  acceptedTerms: boolean;
-  acceptedPrivacy: boolean;
-  acceptedAt: string | null;
+  consents: {
+    termsAndConditions: LegalConsentEntry;
+    personalDataProcessing: LegalConsentEntry;
+  };
   termsVersion: string | null;
   privacyVersion: string | null;
   marketingConsent: boolean;

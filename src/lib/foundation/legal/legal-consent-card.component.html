@@ -36,7 +36,9 @@
       <span>
         Aceptados el
         <strong>{{
-          current.acceptedAt ? (current.acceptedAt | date: "d MMM y, HH:mm") : "—"
+          current.consents.termsAndConditions.acceptedAt
+            ? (current.consents.termsAndConditions.acceptedAt | date: "d MMM y, HH:mm")
+            : "—"
         }}</strong>
       </span>
     </div>
