@@ -21,6 +21,7 @@ export class SecurityJsonImportDialogComponent {
   readonly error = input("");
 
   readonly parsed = output<unknown>();
+  readonly reset = output<void>();
   readonly confirm = output<void>();
   readonly close = output<void>();
 
@@ -31,6 +32,7 @@ export class SecurityJsonImportDialogComponent {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
     this.fileError.set("");
+    this.reset.emit();
     if (!file) return;
     this.fileName.set(file.name);
 

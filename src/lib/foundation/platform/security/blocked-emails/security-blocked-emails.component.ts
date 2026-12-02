@@ -149,6 +149,13 @@ export class SecurityBlockedEmailsComponent implements OnInit {
     this.importOpen.set(false);
   }
 
+  clearImportPreview(): void {
+    this.importItems.set([]);
+    this.importPreview.set(null);
+    this.importError.set("");
+    this.importProgress.set(null);
+  }
+
   onImportParsed(payload: unknown): void {
     const result = this.prepareImport(payload);
     this.importItems.set(result.items);

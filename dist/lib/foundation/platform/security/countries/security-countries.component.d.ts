@@ -54,6 +54,7 @@ export declare class SecurityCountriesComponent implements OnInit {
     closeDialog(): void;
     openImport(): void;
     closeImport(): void;
+    clearImportPreview(): void;
     onImportParsed(payload: unknown): void;
     confirmImport(): Promise<void>;
     private prepareImport;

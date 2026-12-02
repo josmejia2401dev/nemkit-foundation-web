@@ -162,6 +162,7 @@
     [saving]="importSaving()"
     [progress]="importProgress()"
     [error]="importError()"
+    (reset)="clearImportPreview()"
     (parsed)="onImportParsed($event)"
     (confirm)="confirmImport()"
     (close)="closeImport()"
