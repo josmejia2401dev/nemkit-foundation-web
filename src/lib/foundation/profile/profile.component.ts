@@ -148,7 +148,7 @@ export class ProfileComponent implements OnInit {
     }
 
     this.savingBusinessProfile.set(true);
-    this.api.put<Pick<UserProfile, "companyName">>("/foundation/users/profile", changes).subscribe({
+    this.api.put<Pick<UserProfile, "companyName" | "logoUrl" | "whatsapp">>("/foundation/users/profile", changes).subscribe({
       next: (response) => {
         const currentProfile = this.profile();
         if (currentProfile) this.profile.set({ ...currentProfile, ...response.data });
@@ -158,6 +158,8 @@ export class ProfileComponent implements OnInit {
           id: currentCompany?.id ?? currentProfile?.id ?? 0,
           name: changes.companyName,
           businessType: currentCompany?.businessType ?? "retail",
+          logoUrl: changes.logoUrl,
+          whatsapp: changes.whatsapp,
         });
 
         this.savingBusinessProfile.set(false);

@@ -10,6 +10,8 @@ export interface CompanyInfo {
   id: number;
   name: string;
   businessType?: "retail" | "restaurant";
+  logoUrl?: string;
+  whatsapp?: string;
 }
 
 /** Tipo de sesión: empresa (dueño) o empleado. Define el endpoint de refresh. */

@@ -39,6 +39,13 @@ El `tsconfig.json` define rutas estables para código que compile dentro del mis
 - Liquid Glass: solo en navegación y capas flotantes (`sidebar`, `topbar`, `mobile-tab-bar`, diálogos), con `backdrop-filter`, borde/reflejo sutil, fallback `@supports`, `prefers-reduced-transparency` y respeto a `prefers-reduced-motion`.
 - Las tablas densas y bloques de lectura usan superficies opacas para preservar contraste.
 
+## Marca de empresa
+
+- `AuthStore.company()` expone `name`, `businessType`, `logoUrl` y `whatsapp`.
+- El perfil del negocio permite subir un logo PNG/JPG/WebP de máximo 200 KB; se guarda como data URL en el contrato de perfil y se refresca en el store al guardar.
+- Los tickets y reportes de los productos deben leer `company().logoUrl` y `company().name`; si no hay logo, usar el fallback de Nemkit. El `whatsapp` se usa en el catálogo público.
+- El backend `nemkit` persiste `companyLogoUrl` y `companyWhatsapp` y los devuelve en la sesión (`company`) y en el perfil.
+
 ## Skills de UX/UI
 
 - **`primeng-tailwind`**: base oscura única, acento por producto (`--nk-accent`, `--nk-accent-text`), componentes standalone con `OnPush`/signals, clases semánticas propias, tablas `.inventory-table` (no `p-table` para tablas ya existentes), Tailwind solo puntual, sin `::ng-deep` ni `!important` nuevos. Aplica a toda la librería y a las apps.

@@ -14,6 +14,8 @@ export interface UserProfile {
     updatedAt: string;
     companyName?: string;
     businessType?: "retail" | "restaurant";
+    logoUrl?: string;
+    whatsapp?: string;
 }
 export type UserProfileResponse = Omit<UserProfile, "security"> & {
     security?: Partial<UserProfileSecurity> | null;

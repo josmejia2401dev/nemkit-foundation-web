@@ -26,6 +26,8 @@
         @if (showBusinessSettings && user.companyName && user.businessType) {
           <app-business-profile-section
             [companyName]="user.companyName"
+            [logoUrl]="user.logoUrl ?? ''"
+            [whatsapp]="user.whatsapp ?? ''"
             [saving]="savingBusinessProfile()"
             (saveChanges)="saveBusinessProfile($event)"
           />

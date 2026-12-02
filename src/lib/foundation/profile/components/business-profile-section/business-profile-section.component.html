@@ -3,16 +3,45 @@
     <div>
       <p class="eyebrow">DETALLES DE LA EMPRESA</p>
       <h3>Negocio</h3>
-      <p>Configura el nombre y el tipo de operación de tu empresa.</p>
+      <p>Configura el nombre, el logo y el WhatsApp de tu empresa.</p>
     </div>
     <span class="section-mark"><i class="pi pi-shop" aria-hidden="true"></i></span>
   </div>
 
   <form class="profile-form" (ngSubmit)="submit()">
-    <label class="form-field">
+    <div class="profile-logo-row">
+      <span class="profile-logo-preview">
+        @if (logo()) {
+          <img [src]="logo()" [alt]="'Logo de ' + (name() || 'la empresa')" />
+        } @else {
+          <i class="pi pi-image" aria-hidden="true"></i>
+        }
+      </span>
+      <div class="profile-logo-copy">
+        <strong>Logo de la empresa</strong>
+        <p>PNG, JPG o WebP · máximo 200 KB. Se usará en tickets y reportes.</p>
+        @if (logoError()) {
+          <p class="form-error" role="alert">{{ logoError() }}</p>
+        }
+        <div class="profile-logo-actions">
+          <input #logoInput type="file" accept="image/png,image/jpeg,image/webp" hidden (change)="onLogoSelected($event)" />
+          <button type="button" class="button button-secondary button-small" (click)="logoInput.click()">
+            <i class="pi pi-upload" aria-hidden="true"></i> Subir logo
+          </button>
+          @if (logo()) {
+            <button type="button" class="button-link-danger" (click)="removeLogo()" aria-label="Quitar logo">
+              <i class="pi pi-trash" aria-hidden="true"></i> Quitar
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+
+    <label class="form-field profile-field-spaced">
       <span>Nombre del negocio <b>*</b></span>
       <input
-        [(ngModel)]="name"
+        [ngModel]="name()"
+        (ngModelChange)="name.set($event)"
         name="companyName"
         autocomplete="organization"
         maxlength="100"
@@ -21,15 +50,29 @@
       />
     </label>
 
+    <label class="form-field profile-field-spaced">
+      <span>WhatsApp de la empresa</span>
+      <input
+        type="tel"
+        [ngModel]="whatsappValue()"
+        (ngModelChange)="whatsappValue.set($event)"
+        name="whatsapp"
+        autocomplete="tel"
+        maxlength="20"
+        placeholder="+57 300 123 4567"
+      />
+      <small class="field-hint-inline">Se usará en el catálogo público para que los clientes pidan información.</small>
+    </label>
+
     <p class="form-hint">
       <i class="pi pi-info-circle" aria-hidden="true"></i>
       Si cambias el tipo de negocio, cierra sesión y vuelve a entrar para actualizar la navegación.
     </p>
 
     <div class="profile-form-footer">
-      <button class="button button-primary" [disabled]="saving">
-        <i [class]="saving ? 'pi pi-spin pi-spinner' : 'pi pi-check'" aria-hidden="true"></i>
-        {{ saving ? "Guardando…" : "Guardar negocio" }}
+      <button class="button button-primary" [disabled]="saving()">
+        <i [class]="saving() ? 'pi pi-spin pi-spinner' : 'pi pi-check'" aria-hidden="true"></i>
+        {{ saving() ? "Guardando…" : "Guardar negocio" }}
       </button>
     </div>
   </form>
