@@ -94,6 +94,52 @@
             required
             maxlength="254"
         /></span>
+        <label class="field-label" for="phone">Número de celular <b>*</b></label>
+        <span class="input-wrap"
+          ><i class="pi pi-mobile"></i
+          ><input
+            id="phone"
+            pInputText
+            [(ngModel)]="phone"
+            name="phone"
+            type="tel"
+            inputmode="tel"
+            placeholder="+57 300 123 4567"
+            autocomplete="tel"
+            required
+            minlength="7"
+            maxlength="20"
+            pattern="[+0-9 ()-]{7,20}"
+        /></span>
+        <label class="field-label" for="documentType">Tipo de identificación <b>*</b></label>
+        <span class="input-wrap"
+          ><i class="pi pi-id-card"></i
+          ><select
+            id="documentType"
+            [(ngModel)]="documentType"
+            name="documentType"
+            required
+          >
+            @for (type of documentTypes; track type.value) {
+              <option [value]="type.value">{{ type.label }}</option>
+            }
+          </select></span
+        >
+        <label class="field-label" for="documentNumber">Número de identificación <b>*</b></label>
+        <span class="input-wrap"
+          ><i class="pi pi-id-card"></i
+          ><input
+            id="documentNumber"
+            pInputText
+            [(ngModel)]="documentNumber"
+            name="documentNumber"
+            placeholder="Ej. 1098765432"
+            autocomplete="off"
+            required
+            minlength="4"
+            maxlength="40"
+            pattern="[0-9A-Za-z.\-]{4,40}"
+        /></span>
         <label class="field-label" for="password">Contraseña <b>*</b></label>
         <p-password
           inputId="password"

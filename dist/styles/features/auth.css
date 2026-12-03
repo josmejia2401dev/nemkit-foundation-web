@@ -28,6 +28,8 @@
 .input-wrap:focus-within { border-color: rgba(95, 169, 140, .35); box-shadow: 0 0 0 3px rgba(39, 102, 80, 0.22); }
 .input-wrap > i { font-size: 12px; }
 .input-wrap input { width: 100%; height: 100%; border: 0; outline: 0; color: #DCE5DF; background: transparent; font-size: 10px; }
+.input-wrap select { width: 100%; height: 100%; border: 0; outline: 0; color: #DCE5DF; background: transparent; font-size: 10px; appearance: none; }
+.input-wrap select option { color: #DCE5DF; background: #0D1310; }
 .input-wrap input::placeholder { color: #7D8A82; }
 .auth-password { width: 100%; }.auth-password .p-password-input, .auth-password-input { width: 100%; height: 43px; border-color: rgba(30, 42, 36, 0.34); border-radius: 9px; font-size: 10px; }
 .auth-password .p-password-input:focus { border-color: rgba(95, 169, 140, .35); box-shadow: 0 0 0 3px rgba(39, 102, 80, 0.22); }

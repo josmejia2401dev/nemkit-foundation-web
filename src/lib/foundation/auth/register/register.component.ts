@@ -13,6 +13,16 @@ import { SILENT_AUTH_CONTEXT } from "../../../core/http/http-context.tokens";
 import { TurnstileWidgetComponent } from "../../../shared/security/turnstile/turnstile-widget.component";
 import { LegalService, LegalVersions } from "../../legal/legal.service";
 
+type DocumentType = "CC" | "CE" | "NIT" | "PAS" | "TI";
+
+const DOCUMENT_TYPES: ReadonlyArray<{ value: DocumentType; label: string }> = [
+  { value: "CC", label: "Cédula de ciudadanía" },
+  { value: "CE", label: "Cédula de extranjería" },
+  { value: "NIT", label: "NIT" },
+  { value: "PAS", label: "Pasaporte" },
+  { value: "TI", label: "Tarjeta de identidad" },
+];
+
 @Component({
   selector: "app-register",
   standalone: true,
@@ -38,12 +48,16 @@ export class RegisterComponent implements OnInit {
   private readonly legal = inject(LegalService);
   readonly product = this.config.product;
   readonly security = this.config.security;
+  readonly documentTypes = DOCUMENT_TYPES;
 
   @ViewChild(TurnstileWidgetComponent) turnstile?: TurnstileWidgetComponent;
 
   fullName = "";
   companyName = "";
   email = "";
+  phone = "";
+  documentType: DocumentType = "CC";
+  documentNumber = "";
   password = "";
   turnstileToken = signal("");
   error = signal<string | null>(null);
@@ -109,6 +123,9 @@ export class RegisterComponent implements OnInit {
         fullName: this.fullName,
         companyName: this.companyName,
         email: this.email,
+        phone: this.phone,
+        documentType: this.documentType,
+        documentNumber: this.documentNumber,
         password: this.password,
         acceptedTerms: true,
         marketingConsent: this.marketingConsent,

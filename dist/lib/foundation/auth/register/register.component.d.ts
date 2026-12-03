@@ -3,6 +3,7 @@ import { NgForm } from "@angular/forms";
 import { TurnstileWidgetComponent } from "../../../shared/security/turnstile/turnstile-widget.component";
 import { LegalVersions } from "../../legal/legal.service";
 import * as i0 from "@angular/core";
+type DocumentType = "CC" | "CE" | "NIT" | "PAS" | "TI";
 export declare class RegisterComponent implements OnInit {
     private api;
     private readonly silent;
@@ -13,10 +14,17 @@ export declare class RegisterComponent implements OnInit {
     private readonly legal;
     readonly product: import("@nemkit/foundation-web").FoundationProductPreset;
     readonly security: import("@nemkit/foundation-web").FoundationSecurityConfig;
+    readonly documentTypes: readonly {
+        value: DocumentType;
+        label: string;
+    }[];
     turnstile?: TurnstileWidgetComponent;
     fullName: string;
     companyName: string;
     email: string;
+    phone: string;
+    documentType: DocumentType;
+    documentNumber: string;
     password: string;
     turnstileToken: import("@angular/core").WritableSignal<string>;
     error: import("@angular/core").WritableSignal<string | null>;
@@ -43,3 +51,4 @@ export declare class RegisterComponent implements OnInit {
     static ɵfac: i0.ɵɵFactoryDeclaration<RegisterComponent, never>;
     static ɵcmp: i0.ɵɵComponentDeclaration<RegisterComponent, "app-register", never, {}, {}, never, never, true, never>;
 }
+export {};

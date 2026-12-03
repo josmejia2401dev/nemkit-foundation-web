@@ -210,7 +210,7 @@
   .auth-form-wrap h2 { font-size: 29px; }
   .auth-form { gap: 12px; }
   .field-label { font-size: 13px; }
-  .input-wrap input, .auth-password-input { min-height: 48px; font-size: 16px !important; }
+  .input-wrap input, .input-wrap select, .auth-password-input { min-height: 48px; font-size: 16px !important; }
   .auth-legal { bottom: calc(18px + env(safe-area-inset-bottom)); font-size: 11px; }
 }
 
