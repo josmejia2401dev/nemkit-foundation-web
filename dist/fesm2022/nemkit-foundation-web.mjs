@@ -2178,15 +2178,15 @@ i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImpo
  * actualiza `LEGAL_VERSION` en el backend y se regenera este archivo; la
  * versión enviada en el registro debe coincidir con la que exige el backend.
  */
-const LEGAL_UPDATED_AT = "2026-11-27";
+const LEGAL_UPDATED_AT = "2026-12-03";
 const LEGAL_CONTACT_EMAIL = "nemkit.local@gmail.com";
 const LEGAL_DOCUMENTS = [
     {
         "slug": "terminos",
         "type": "terms",
         "title": "Términos y Condiciones de Uso de NemKit",
-        "version": "2026-11-27",
-        "updatedAt": "2026-11-27",
+        "version": "2026-12-03",
+        "updatedAt": "2026-12-03",
         "summary": "Reglas de uso de la plataforma NemKit y de sus módulos (Inventario, Restaurante y Notificaciones): aceptación, disponibilidad, responsabilidades, propiedad intelectual y modificaciones.",
         "notice": "NemKit puede actualizar, modificar o reemplazar estos Términos y Condiciones en cualquier momento y sin previo aviso. La versión vigente es la publicada en la plataforma, con su fecha de actualización. El uso continuado del servicio después de una modificación implica su aceptación. Si no estás de acuerdo con la versión vigente, debes dejar de usar la plataforma.",
         "sections": [
@@ -2307,8 +2307,17 @@ const LEGAL_DOCUMENTS = [
                 ]
             },
             {
+                "id": "facturacion-electronica",
+                "title": "10. Facturación y comprobantes",
+                "paragraphs": [
+                    "NemKit no emite facturas electrónicas ni actúa como proveedor tecnológico de facturación electrónica. Los comprobantes de venta, recibos y reportes que genera la plataforma son documentos internos de control y soporte de la operación, y no sustituyen la factura electrónica de venta ni ningún otro documento exigido por la autoridad tributaria.",
+                    "El usuario es el único responsable de emitir, validar y conservar las facturas electrónicas y los demás documentos tributarios que correspondan a sus operaciones, así como de cumplir sus obligaciones de facturación, contabilidad y reporte ante la DIAN y cualquier otra autoridad competente. Si el usuario requiere factura electrónica, debe gestionarla por su cuenta con un proveedor autorizado o con los medios que la ley exija, de forma independiente a NemKit.",
+                    "NemKit no asume responsabilidad por sanciones, requerimientos, rechazos o perjuicios derivados de la falta de facturación electrónica o del incumplimiento de las obligaciones tributarias del usuario."
+                ]
+            },
+            {
                 "id": "seguridad",
-                "title": "10. Seguridad",
+                "title": "11. Seguridad",
                 "paragraphs": [
                     "NemKit implementa medidas razonables de seguridad, técnicas y organizacionales, para proteger la información almacenada. Sin embargo, ningún sistema informático es completamente seguro. Por lo tanto, NemKit no garantiza la ausencia absoluta de:"
                 ],
@@ -2323,7 +2332,7 @@ const LEGAL_DOCUMENTS = [
             },
             {
                 "id": "propiedad-intelectual",
-                "title": "11. Propiedad intelectual",
+                "title": "12. Propiedad intelectual",
                 "paragraphs": [
                     "Todos los elementos que conforman NemKit, incluyendo código fuente, logotipos, marca, diseño, interfaces, documentación y contenido propio, son propiedad de sus respectivos titulares y se encuentran protegidos por las normas de propiedad intelectual aplicables.",
                     "Se otorga al usuario una licencia limitada, revocable, no exclusiva e intransferible para usar la plataforma conforme a estos Términos. La licencia no transfiere la titularidad de los derechos."
@@ -2336,7 +2345,7 @@ const LEGAL_DOCUMENTS = [
             },
             {
                 "id": "datos-personales",
-                "title": "12. Datos personales",
+                "title": "13. Datos personales",
                 "paragraphs": [
                     "El tratamiento de datos personales se rige por la Política de Tratamiento de Datos Personales de NemKit, que forma parte integral de estos Términos y Condiciones.",
                     "La aceptación de los Términos y de la Política es obligatoria para crear una cuenta. Las comunicaciones comerciales son opcionales y se autorizan de forma separada e independiente."
@@ -2344,7 +2353,7 @@ const LEGAL_DOCUMENTS = [
             },
             {
                 "id": "modificaciones",
-                "title": "13. Modificaciones de los Términos",
+                "title": "14. Modificaciones de los Términos",
                 "paragraphs": [
                     "NemKit podrá actualizar, modificar o reemplazar estos Términos y Condiciones en cualquier momento, total o parcialmente, sin previo aviso.",
                     "La versión publicada en la plataforma, con su fecha de actualización y número de versión, será considerada la versión vigente y reemplaza cualquier versión anterior.",
@@ -2353,7 +2362,7 @@ const LEGAL_DOCUMENTS = [
             },
             {
                 "id": "terminacion",
-                "title": "14. Terminación y suspensión de cuentas",
+                "title": "15. Terminación y suspensión de cuentas",
                 "paragraphs": [
                     "NemKit podrá suspender o cancelar cuentas, total o parcialmente, cuando detecte actividades sospechosas, incumplimiento de estos Términos, comportamientos fraudulentos o riesgos para la seguridad de la plataforma.",
                     "Lo anterior podrá realizarse sin previo aviso cuando sea necesario para proteger la integridad del sistema, de otros usuarios o de terceros.",
@@ -2362,7 +2371,7 @@ const LEGAL_DOCUMENTS = [
             },
             {
                 "id": "legislacion-aplicable",
-                "title": "15. Legislación aplicable",
+                "title": "16. Legislación aplicable",
                 "paragraphs": [
                     "Los presentes Términos y Condiciones se regirán e interpretarán de conformidad con las leyes de la República de Colombia.",
                     "Cualquier controversia relacionada con el acceso o uso de NemKit estará sometida a la jurisdicción de las autoridades competentes de Colombia, sin perjuicio de los mecanismos de solución directa y de los derechos que la ley reconozca al consumidor."
@@ -2370,7 +2379,7 @@ const LEGAL_DOCUMENTS = [
             },
             {
                 "id": "contacto",
-                "title": "16. Contacto",
+                "title": "17. Contacto",
                 "paragraphs": [
                     "Para consultas relacionadas con estos Términos y Condiciones puedes escribir a nemkit.local@gmail.com o usar el canal de contacto oficial que NemKit disponga en cada momento."
                 ]
@@ -2381,8 +2390,8 @@ const LEGAL_DOCUMENTS = [
         "slug": "privacidad",
         "type": "privacy",
         "title": "Política de Tratamiento de Datos Personales de NemKit",
-        "version": "2026-11-27",
-        "updatedAt": "2026-11-27",
+        "version": "2026-12-03",
+        "updatedAt": "2026-12-03",
         "summary": "Cómo NemKit recopila, usa, almacena y protege los datos personales de sus usuarios, las finalidades del tratamiento, los derechos del titular y los canales para ejercerlos.",
         "notice": "NemKit puede actualizar esta Política de Tratamiento de Datos Personales en cualquier momento. La versión publicada en la plataforma, con su fecha de actualización, es la versión vigente. Los cambios sustanciales se informarán por medios razonables.",
         "sections": [
@@ -2570,11 +2579,11 @@ const LEGAL_DOCUMENTS = [
     }
 ];
 const LEGAL_VERSIONS = {
-    "termsVersion": "2026-11-27",
-    "privacyVersion": "2026-11-27",
+    "termsVersion": "2026-12-03",
+    "privacyVersion": "2026-12-03",
     "termsSlug": "terminos",
     "privacySlug": "privacidad",
-    "updatedAt": "2026-11-27"
+    "updatedAt": "2026-12-03"
 };
 /** Documento por slug para las páginas públicas. */
 function findLegalDocument(slug) {
