@@ -1,0 +1,30 @@
+:host {
+  display: block;
+}
+
+.filter-bar {
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+
+.filter-bar .form-field {
+  min-width: 150px;
+  flex: 0 1 170px;
+}
+
+.row-actions {
+  width: 1%;
+  white-space: nowrap;
+  justify-content: flex-end;
+}
+
+.dialog-form .table-footer-note {
+  padding: 10px 0 0;
+}
+
+.dialog-backdrop { position: fixed; z-index: 80; inset: 0; display: flex; align-items: center; justify-content: center; padding: 22px; background: rgba(39, 102, 80, 0.45); backdrop-filter: blur(4px); }
+.form-dialog { width: min(100%, 690px); max-height: min(90vh, 850px); overflow-y: auto; border: 1px solid var(--glass-border); border-radius: 17px; background: var(--glass-bg-strong); box-shadow: var(--glass-shadow); backdrop-filter: blur(var(--glass-blur)); }
+.form-dialog--narrow { width: min(100%, 480px); }
+.dialog-heading { position: sticky; z-index: 2; top: 0; display: flex; align-items: center; justify-content: space-between; padding: 20px 23px 15px; border-bottom: 1px solid var(--glass-border); background: var(--glass-bg-strong); }
+.dialog-form { padding: 20px 23px 23px; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 14px; }

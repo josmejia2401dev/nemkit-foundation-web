@@ -1,0 +1,107 @@
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">DIRECTORIO</p>
+    <h1>{{ title }}</h1>
+    <p class="heading-subtitle">Datos maestros compartidos por todos los productos Nemkit.</p>
+  </div>
+  @if (editable) {
+    <button class="button button-primary" type="button" (click)="openCreate()">
+      <i class="pi pi-plus"></i> Nuevo {{ singular }}
+    </button>
+  }
+</div>
+
+<section class="panel">
+  <div class="filter-bar">
+    <label class="form-field">
+      <span>Buscar</span>
+      <input type="search" [(ngModel)]="search" name="search" placeholder="Nombre, documento, teléfono o código" (keyup.enter)="applySearch()" />
+    </label>
+    <label class="form-field">
+      <span>Estado</span>
+      <select [(ngModel)]="status" name="status" (change)="applySearch()">
+        <option value="all">Todos</option>
+        <option value="active">Activos</option>
+        <option value="inactive">Inactivos</option>
+      </select>
+    </label>
+    <button class="button button-primary" type="button" (click)="applySearch()">
+      <i class="pi pi-search"></i> Buscar
+    </button>
+    <button class="icon-button" type="button" title="Actualizar" aria-label="Actualizar" (click)="load()">
+      <i class="pi pi-refresh"></i>
+    </button>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-panel" role="status"><i class="pi pi-spin pi-spinner"></i><span>Cargando {{ title.toLowerCase() }}…</span></div>
+  } @else if (contacts().length) {
+    <div class="table-scroll">
+      <table class="inventory-table">
+        <thead>
+          <tr>
+            <th>NOMBRE</th>
+            <th>DOCUMENTO</th>
+            <th>TELÉFONO</th>
+            <th>CORREO</th>
+            <th>ESTADO</th>
+            @if (editable) { <th>ACCIONES</th> }
+          </tr>
+        </thead>
+        <tbody>
+          @for (contact of contacts(); track contact.id) {
+            <tr>
+              <td data-label="Nombre"><strong>{{ contact.name }}</strong><small class="table-subtext">{{ contact.code }}</small></td>
+              <td data-label="Documento">{{ contact.documentNumber || "—" }}</td>
+              <td data-label="Teléfono">{{ contact.phone || "—" }}</td>
+              <td data-label="Correo">{{ contact.email || "—" }}</td>
+              <td data-label="Estado">
+                <span class="document-status" [class.document-status--void]="contact.status !== 'active'">
+                  <i [class]="contact.status === 'active' ? 'pi pi-check-circle' : 'pi pi-ban'"></i>
+                  {{ contact.status === 'active' ? 'Activo' : 'Inactivo' }}
+                </span>
+              </td>
+              @if (editable) {
+                <td data-label="Acciones">
+                  <div class="contact-actions">
+                    <button class="icon-button" type="button" title="Editar" aria-label="Editar" (click)="openEdit(contact)"><i class="pi pi-pencil"></i></button>
+                    <button class="icon-button" type="button" [title]="contact.status === 'active' ? 'Desactivar' : 'Activar'" [attr.aria-label]="contact.status === 'active' ? 'Desactivar' : 'Activar'" (click)="toggleStatus(contact)">
+                      <i [class]="contact.status === 'active' ? 'pi pi-ban' : 'pi pi-check'"></i>
+                    </button>
+                  </div>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pagination [page]="page()" [pageSize]="pageSize" [totalItems]="total()" (pageChange)="goToPage($event)" />
+  } @else {
+    <div class="empty-state">
+      <span class="empty-icon"><i class="pi pi-users"></i></span>
+      <strong>Aún no hay {{ title.toLowerCase() }}</strong>
+      <p>Registra el primero para empezar a operar.</p>
+      @if (editable) {
+        <button class="button button-primary button-small" type="button" (click)="openCreate()"><i class="pi pi-plus"></i> Registrar {{ singular }}</button>
+      }
+    </div>
+  }
+</section>
+
+<p-dialog [visible]="dialogOpen()" (visibleChange)="dialogOpen.set($event)" [modal]="true" [style]="{ width: 'min(96vw, 620px)' }" [header]="editingId() ? 'Editar ' + singular : 'Nuevo ' + singular">
+  <div class="contact-form">
+    <label class="form-field form-field--wide"><span>Nombre completo *</span><input [(ngModel)]="form.name" name="name" maxlength="120" /></label>
+    <label class="form-field"><span>Documento *</span><input [(ngModel)]="form.documentNumber" name="documentNumber" maxlength="40" /></label>
+    <label class="form-field"><span>Teléfono{{ kind() === 'customers' ? ' *' : '' }}</span><input [(ngModel)]="form.phone" name="phone" maxlength="20" /></label>
+    <label class="form-field"><span>Correo</span><input [(ngModel)]="form.email" name="email" type="email" maxlength="254" /></label>
+    <label class="form-field form-field--wide"><span>Dirección</span><input [(ngModel)]="form.address" name="address" maxlength="300" /></label>
+  </div>
+  <div class="dialog-actions">
+    <button class="button button-secondary" type="button" (click)="dialogOpen.set(false)">Cancelar</button>
+    <button class="button button-primary" type="button" [disabled]="saving()" (click)="save()">
+      <i class="pi" [class.pi-spin]="saving()" [class.pi-spinner]="saving()" [class.pi-check]="!saving()"></i>
+      {{ saving() ? 'Guardando…' : 'Guardar' }}
+    </button>
+  </div>
+</p-dialog>

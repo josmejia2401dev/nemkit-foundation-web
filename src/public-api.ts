@@ -88,3 +88,16 @@ export * from "./lib/shared/utils/currency.util";
 export * from "./lib/shared/utils/time.util";
 export * from "./lib/shared/cancel-reasons";
 export * from "./lib/shared/security/turnstile/turnstile-widget.component";
+
+// Directorio transversal: customers, suppliers y contacts.
+export * from "./lib/foundation/contacts/contacts.service";
+export * from "./lib/foundation/contacts/contacts-page.component";
+export * from "./lib/foundation/contacts/contacts-overview-page.component";
+export * from "./lib/foundation/contacts/contacts.routes";
+export * from "./lib/foundation/customers/customers-page.component";
+export * from "./lib/foundation/suppliers/suppliers-page.component";
+
+// Retiros de caja transversales.
+export * from "./lib/foundation/cash-withdrawals/cash-withdrawals.service";
+export * from "./lib/foundation/cash-withdrawals/cash-withdrawals-page.component";
+export * from "./lib/foundation/cash-withdrawals/cash-withdrawals.routes";

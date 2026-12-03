@@ -1,0 +1,35 @@
+import { OnInit } from '@angular/core';
+import { Contact, ContactInput, ContactKind } from './contacts.service';
+import * as i0 from "@angular/core";
+export declare class ContactsPageComponent implements OnInit {
+    readonly kind: import("@angular/core").InputSignal<ContactKind>;
+    readonly pageSize = 10;
+    private readonly service;
+    private readonly notifications;
+    private readonly confirm;
+    readonly contacts: import("@angular/core").WritableSignal<Contact[]>;
+    readonly loading: import("@angular/core").WritableSignal<boolean>;
+    readonly saving: import("@angular/core").WritableSignal<boolean>;
+    readonly page: import("@angular/core").WritableSignal<number>;
+    readonly pageCount: import("@angular/core").WritableSignal<number>;
+    readonly total: import("@angular/core").WritableSignal<number>;
+    readonly dialogOpen: import("@angular/core").WritableSignal<boolean>;
+    readonly editingId: import("@angular/core").WritableSignal<number | null>;
+    search: string;
+    status: 'all' | 'active' | 'inactive';
+    form: ContactInput;
+    get title(): string;
+    get singular(): string;
+    get editable(): boolean;
+    ngOnInit(): void;
+    load(): void;
+    applySearch(): void;
+    goToPage(page: number): void;
+    openCreate(): void;
+    openEdit(contact: Contact): void;
+    save(): void;
+    toggleStatus(contact: Contact): Promise<void>;
+    private emptyForm;
+    static ɵfac: i0.ɵɵFactoryDeclaration<ContactsPageComponent, never>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<ContactsPageComponent, "app-foundation-contacts-page", never, { "kind": { "alias": "kind"; "required": false; "isSignal": true; }; }, {}, never, never, true, never>;
+}

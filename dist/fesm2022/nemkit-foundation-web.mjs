@@ -10,7 +10,7 @@ import { Router, RouterLink, ActivatedRoute, NavigationEnd, RouterOutlet, Router
 import * as i1$2 from '@angular/common';
 import { DOCUMENT, CommonModule, Location, DatePipe } from '@angular/common';
 import * as i1 from '@angular/forms';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NonNullableFormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import * as i2 from 'primeng/button';
 import { ButtonModule } from 'primeng/button';
 import * as i3 from 'primeng/inputtext';
@@ -6911,11 +6911,458 @@ function formatDurationShort(ms) {
     return `${Math.floor(ms / 1000)}s`;
 }
 
+function normalize(row, kind) {
+    return {
+        id: row.id ?? 0,
+        kind: row.kind ?? kind,
+        code: row.code ?? '',
+        name: row.name ?? row.fullName ?? '',
+        documentNumber: row.documentNumber ?? '',
+        phone: row.phone ?? '',
+        email: row.email ?? '',
+        address: row.address ?? '',
+        status: row.status ?? 'active',
+    };
+}
+class ContactsService {
+    api = inject(ApiService);
+    list(kind, query = {}) {
+        if (kind === 'contacts') {
+            return this.api.list('/foundation/contacts', query).pipe(map((response) => ({
+                ...response,
+                data: (response.data ?? []).map((row) => normalize(row, (row.kind ?? 'customer'))),
+            })));
+        }
+        const normalizedKind = kind === 'customers' ? 'customer' : 'supplier';
+        return this.api.list(`/foundation/${kind}`, query).pipe(map((response) => ({
+            ...response,
+            data: (response.data ?? []).map((row) => normalize(row, normalizedKind)),
+        })));
+    }
+    create(kind, input) {
+        return this.api.post(`/foundation/${kind}`, this.payload(kind, input));
+    }
+    update(kind, id, input) {
+        return this.api.put(`/foundation/${kind}/${id}`, this.payload(kind, input));
+    }
+    setStatus(kind, id, status) {
+        return this.api.patch(`/foundation/${kind}/${id}/status`, { status });
+    }
+    payload(kind, input) {
+        const body = {
+            documentNumber: input.documentNumber?.trim() ?? '',
+            phone: input.phone?.trim() ?? '',
+            email: input.email?.trim() ?? '',
+            address: input.address?.trim() ?? '',
+        };
+        if (kind === 'suppliers')
+            body['name'] = input.name.trim();
+        else
+            body['fullName'] = input.name.trim();
+        return body;
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: ContactsService, deps: [], target: i0.ɵɵFactoryTarget.Injectable });
+    static ɵprov = i0.ɵɵngDeclareInjectable({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: ContactsService, providedIn: 'root' });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: ContactsService, decorators: [{
+            type: Injectable,
+            args: [{ providedIn: 'root' }]
+        }] });
+
+class ContactsPageComponent {
+    kind = input('customers');
+    pageSize = DEFAULT_PAGE_SIZE;
+    service = inject(ContactsService);
+    notifications = inject(NotificationService);
+    confirm = inject(ConfirmService);
+    contacts = signal([]);
+    loading = signal(true);
+    saving = signal(false);
+    page = signal(1);
+    pageCount = signal(1);
+    total = signal(0);
+    dialogOpen = signal(false);
+    editingId = signal(null);
+    search = '';
+    status = 'all';
+    form = this.emptyForm();
+    get title() {
+        if (this.kind() === 'suppliers')
+            return 'Proveedores';
+        if (this.kind() === 'contacts')
+            return 'Contactos';
+        return 'Clientes';
+    }
+    get singular() {
+        return this.kind() === 'suppliers' ? 'proveedor' : 'cliente';
+    }
+    get editable() {
+        return this.kind() !== 'contacts';
+    }
+    ngOnInit() {
+        this.load();
+    }
+    load() {
+        this.loading.set(true);
+        this.service.list(this.kind(), {
+            page: this.page(),
+            limit: this.pageSize,
+            search: this.search.trim(),
+            ...(this.status !== 'all' ? { status: this.status } : {}),
+        }).subscribe({
+            next: (response) => {
+                const totalPages = Math.max(1, response.pagination?.totalPages ?? 1);
+                if (this.page() > totalPages) {
+                    this.page.set(totalPages);
+                    this.load();
+                    return;
+                }
+                this.contacts.set(response.data ?? []);
+                this.pageCount.set(totalPages);
+                this.total.set(response.pagination?.total ?? response.data?.length ?? 0);
+                this.loading.set(false);
+            },
+            error: () => {
+                this.loading.set(false);
+                this.notifications.error('No pudimos cargar los contactos');
+            },
+        });
+    }
+    applySearch() {
+        this.page.set(1);
+        this.load();
+    }
+    goToPage(page) {
+        if (page < 1 || page > this.pageCount())
+            return;
+        this.page.set(page);
+        this.load();
+    }
+    openCreate() {
+        this.editingId.set(null);
+        this.form = this.emptyForm();
+        this.dialogOpen.set(true);
+    }
+    openEdit(contact) {
+        this.editingId.set(contact.id);
+        this.form = {
+            name: contact.name,
+            documentNumber: contact.documentNumber ?? '',
+            phone: contact.phone ?? '',
+            email: contact.email ?? '',
+            address: contact.address ?? '',
+        };
+        this.dialogOpen.set(true);
+    }
+    save() {
+        if (this.form.name.trim().length < 2) {
+            this.notifications.warn('Revisa el nombre', 'Escribe al menos dos caracteres.');
+            return;
+        }
+        if (this.kind() === 'customers' && (this.form.phone?.trim().length ?? 0) < 7) {
+            this.notifications.warn('Revisa el celular', 'El teléfono es obligatorio para clientes.');
+            return;
+        }
+        this.saving.set(true);
+        const id = this.editingId();
+        const request = id
+            ? this.service.update(this.kind(), id, this.form)
+            : this.service.create(this.kind(), this.form);
+        request.subscribe({
+            next: () => {
+                this.saving.set(false);
+                this.dialogOpen.set(false);
+                this.notifications.success(id ? 'Contacto actualizado' : 'Contacto creado');
+                this.load();
+            },
+            error: () => {
+                this.saving.set(false);
+                this.notifications.error('No pudimos guardar el contacto');
+            },
+        });
+    }
+    async toggleStatus(contact) {
+        const next = contact.status === 'active' ? 'inactive' : 'active';
+        const ok = await this.confirm.ask({
+            title: next === 'inactive' ? `Desactivar ${this.singular}` : `Activar ${this.singular}`,
+            message: `${contact.name} quedará ${next === 'inactive' ? 'inactivo' : 'activo'}.`,
+            confirmLabel: next === 'inactive' ? 'Desactivar' : 'Activar',
+            cancelLabel: 'Cancelar',
+            severity: next === 'inactive' ? 'danger' : 'info',
+        });
+        if (!ok)
+            return;
+        this.service.setStatus(this.kind(), contact.id, next).subscribe({
+            next: () => {
+                this.notifications.success(next === 'inactive' ? 'Contacto desactivado' : 'Contacto activado');
+                this.load();
+            },
+        });
+    }
+    emptyForm() {
+        return { name: '', documentNumber: '', phone: '', email: '', address: '' };
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: ContactsPageComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "19.2.25", type: ContactsPageComponent, isStandalone: true, selector: "app-foundation-contacts-page", inputs: { kind: { classPropertyName: "kind", publicName: "kind", isSignal: true, isRequired: false, transformFunction: null } }, ngImport: i0, template: "<div class=\"page-heading\">\n  <div>\n    <p class=\"eyebrow\">DIRECTORIO</p>\n    <h1>{{ title }}</h1>\n    <p class=\"heading-subtitle\">Datos maestros compartidos por todos los productos Nemkit.</p>\n  </div>\n  @if (editable) {\n    <button class=\"button button-primary\" type=\"button\" (click)=\"openCreate()\">\n      <i class=\"pi pi-plus\"></i> Nuevo {{ singular }}\n    </button>\n  }\n</div>\n\n<section class=\"panel\">\n  <div class=\"filter-bar\">\n    <label class=\"form-field\">\n      <span>Buscar</span>\n      <input type=\"search\" [(ngModel)]=\"search\" name=\"search\" placeholder=\"Nombre, documento, tel\u00E9fono o c\u00F3digo\" (keyup.enter)=\"applySearch()\" />\n    </label>\n    <label class=\"form-field\">\n      <span>Estado</span>\n      <select [(ngModel)]=\"status\" name=\"status\" (change)=\"applySearch()\">\n        <option value=\"all\">Todos</option>\n        <option value=\"active\">Activos</option>\n        <option value=\"inactive\">Inactivos</option>\n      </select>\n    </label>\n    <button class=\"button button-primary\" type=\"button\" (click)=\"applySearch()\">\n      <i class=\"pi pi-search\"></i> Buscar\n    </button>\n    <button class=\"icon-button\" type=\"button\" title=\"Actualizar\" aria-label=\"Actualizar\" (click)=\"load()\">\n      <i class=\"pi pi-refresh\"></i>\n    </button>\n  </div>\n\n  @if (loading()) {\n    <div class=\"loading-panel\" role=\"status\"><i class=\"pi pi-spin pi-spinner\"></i><span>Cargando {{ title.toLowerCase() }}\u2026</span></div>\n  } @else if (contacts().length) {\n    <div class=\"table-scroll\">\n      <table class=\"inventory-table\">\n        <thead>\n          <tr>\n            <th>NOMBRE</th>\n            <th>DOCUMENTO</th>\n            <th>TEL\u00C9FONO</th>\n            <th>CORREO</th>\n            <th>ESTADO</th>\n            @if (editable) { <th>ACCIONES</th> }\n          </tr>\n        </thead>\n        <tbody>\n          @for (contact of contacts(); track contact.id) {\n            <tr>\n              <td data-label=\"Nombre\"><strong>{{ contact.name }}</strong><small class=\"table-subtext\">{{ contact.code }}</small></td>\n              <td data-label=\"Documento\">{{ contact.documentNumber || \"\u2014\" }}</td>\n              <td data-label=\"Tel\u00E9fono\">{{ contact.phone || \"\u2014\" }}</td>\n              <td data-label=\"Correo\">{{ contact.email || \"\u2014\" }}</td>\n              <td data-label=\"Estado\">\n                <span class=\"document-status\" [class.document-status--void]=\"contact.status !== 'active'\">\n                  <i [class]=\"contact.status === 'active' ? 'pi pi-check-circle' : 'pi pi-ban'\"></i>\n                  {{ contact.status === 'active' ? 'Activo' : 'Inactivo' }}\n                </span>\n              </td>\n              @if (editable) {\n                <td data-label=\"Acciones\">\n                  <div class=\"contact-actions\">\n                    <button class=\"icon-button\" type=\"button\" title=\"Editar\" aria-label=\"Editar\" (click)=\"openEdit(contact)\"><i class=\"pi pi-pencil\"></i></button>\n                    <button class=\"icon-button\" type=\"button\" [title]=\"contact.status === 'active' ? 'Desactivar' : 'Activar'\" [attr.aria-label]=\"contact.status === 'active' ? 'Desactivar' : 'Activar'\" (click)=\"toggleStatus(contact)\">\n                      <i [class]=\"contact.status === 'active' ? 'pi pi-ban' : 'pi pi-check'\"></i>\n                    </button>\n                  </div>\n                </td>\n              }\n            </tr>\n          }\n        </tbody>\n      </table>\n    </div>\n    <app-pagination [page]=\"page()\" [pageSize]=\"pageSize\" [totalItems]=\"total()\" (pageChange)=\"goToPage($event)\" />\n  } @else {\n    <div class=\"empty-state\">\n      <span class=\"empty-icon\"><i class=\"pi pi-users\"></i></span>\n      <strong>A\u00FAn no hay {{ title.toLowerCase() }}</strong>\n      <p>Registra el primero para empezar a operar.</p>\n      @if (editable) {\n        <button class=\"button button-primary button-small\" type=\"button\" (click)=\"openCreate()\"><i class=\"pi pi-plus\"></i> Registrar {{ singular }}</button>\n      }\n    </div>\n  }\n</section>\n\n<p-dialog [visible]=\"dialogOpen()\" (visibleChange)=\"dialogOpen.set($event)\" [modal]=\"true\" [style]=\"{ width: 'min(96vw, 620px)' }\" [header]=\"editingId() ? 'Editar ' + singular : 'Nuevo ' + singular\">\n  <div class=\"contact-form\">\n    <label class=\"form-field form-field--wide\"><span>Nombre completo *</span><input [(ngModel)]=\"form.name\" name=\"name\" maxlength=\"120\" /></label>\n    <label class=\"form-field\"><span>Documento *</span><input [(ngModel)]=\"form.documentNumber\" name=\"documentNumber\" maxlength=\"40\" /></label>\n    <label class=\"form-field\"><span>Tel\u00E9fono{{ kind() === 'customers' ? ' *' : '' }}</span><input [(ngModel)]=\"form.phone\" name=\"phone\" maxlength=\"20\" /></label>\n    <label class=\"form-field\"><span>Correo</span><input [(ngModel)]=\"form.email\" name=\"email\" type=\"email\" maxlength=\"254\" /></label>\n    <label class=\"form-field form-field--wide\"><span>Direcci\u00F3n</span><input [(ngModel)]=\"form.address\" name=\"address\" maxlength=\"300\" /></label>\n  </div>\n  <div class=\"dialog-actions\">\n    <button class=\"button button-secondary\" type=\"button\" (click)=\"dialogOpen.set(false)\">Cancelar</button>\n    <button class=\"button button-primary\" type=\"button\" [disabled]=\"saving()\" (click)=\"save()\">\n      <i class=\"pi\" [class.pi-spin]=\"saving()\" [class.pi-spinner]=\"saving()\" [class.pi-check]=\"!saving()\"></i>\n      {{ saving() ? 'Guardando\u2026' : 'Guardar' }}\n    </button>\n  </div>\n</p-dialog>\n", styles: [".contact-actions{display:flex;gap:4px}.contact-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:4px 0 8px}.contact-form .form-field{display:flex;flex-direction:column;gap:5px}.contact-form .form-field--wide{grid-column:1 / -1}.contact-form input{width:100%}@media(max-width:640px){.contact-form{grid-template-columns:1fr}}\n"], dependencies: [{ kind: "ngmodule", type: CommonModule }, { kind: "ngmodule", type: FormsModule }, { kind: "directive", type: i1.NgSelectOption, selector: "option", inputs: ["ngValue", "value"] }, { kind: "directive", type: i1.ɵNgSelectMultipleOption, selector: "option", inputs: ["ngValue", "value"] }, { kind: "directive", type: i1.DefaultValueAccessor, selector: "input:not([type=checkbox])[formControlName],textarea[formControlName],input:not([type=checkbox])[formControl],textarea[formControl],input:not([type=checkbox])[ngModel],textarea[ngModel],[ngDefaultControl]" }, { kind: "directive", type: i1.SelectControlValueAccessor, selector: "select:not([multiple])[formControlName],select:not([multiple])[formControl],select:not([multiple])[ngModel]", inputs: ["compareWith"] }, { kind: "directive", type: i1.NgControlStatus, selector: "[formControlName],[ngModel],[formControl]" }, { kind: "directive", type: i1.MaxLengthValidator, selector: "[maxlength][formControlName],[maxlength][formControl],[maxlength][ngModel]", inputs: ["maxlength"] }, { kind: "directive", type: i1.NgModel, selector: "[ngModel]:not([formControlName]):not([formControl])", inputs: ["name", "disabled", "ngModel", "ngModelOptions"], outputs: ["ngModelChange"], exportAs: ["ngModel"] }, { kind: "ngmodule", type: DialogModule }, { kind: "component", type: i1$3.Dialog, selector: "p-dialog", inputs: ["header", "draggable", "resizable", "positionLeft", "positionTop", "contentStyle", "contentStyleClass", "modal", "closeOnEscape", "dismissableMask", "rtl", "closable", "responsive", "appendTo", "breakpoints", "styleClass", "maskStyleClass", "maskStyle", "showHeader", "breakpoint", "blockScroll", "autoZIndex", "baseZIndex", "minX", "minY", "focusOnShow", "maximizable", "keepInViewport", "focusTrap", "transitionOptions", "closeIcon", "closeAriaLabel", "closeTabindex", "minimizeIcon", "maximizeIcon", "closeButtonProps", "maximizeButtonProps", "visible", "style", "position", "role", "content", "contentTemplate", "footerTemplate", "closeIconTemplate", "maximizeIconTemplate", "minimizeIconTemplate", "headlessTemplate"], outputs: ["onShow", "onHide", "visibleChange", "onResizeInit", "onResizeEnd", "onDragEnd", "onMaximize"] }, { kind: "component", type: PaginationComponent, selector: "app-pagination", inputs: ["page", "pageSize", "totalItems", "itemLabel"], outputs: ["pageChange"] }], changeDetection: i0.ChangeDetectionStrategy.OnPush });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: ContactsPageComponent, decorators: [{
+            type: Component,
+            args: [{ selector: 'app-foundation-contacts-page', standalone: true, imports: [CommonModule, FormsModule, DialogModule, PaginationComponent], changeDetection: ChangeDetectionStrategy.OnPush, template: "<div class=\"page-heading\">\n  <div>\n    <p class=\"eyebrow\">DIRECTORIO</p>\n    <h1>{{ title }}</h1>\n    <p class=\"heading-subtitle\">Datos maestros compartidos por todos los productos Nemkit.</p>\n  </div>\n  @if (editable) {\n    <button class=\"button button-primary\" type=\"button\" (click)=\"openCreate()\">\n      <i class=\"pi pi-plus\"></i> Nuevo {{ singular }}\n    </button>\n  }\n</div>\n\n<section class=\"panel\">\n  <div class=\"filter-bar\">\n    <label class=\"form-field\">\n      <span>Buscar</span>\n      <input type=\"search\" [(ngModel)]=\"search\" name=\"search\" placeholder=\"Nombre, documento, tel\u00E9fono o c\u00F3digo\" (keyup.enter)=\"applySearch()\" />\n    </label>\n    <label class=\"form-field\">\n      <span>Estado</span>\n      <select [(ngModel)]=\"status\" name=\"status\" (change)=\"applySearch()\">\n        <option value=\"all\">Todos</option>\n        <option value=\"active\">Activos</option>\n        <option value=\"inactive\">Inactivos</option>\n      </select>\n    </label>\n    <button class=\"button button-primary\" type=\"button\" (click)=\"applySearch()\">\n      <i class=\"pi pi-search\"></i> Buscar\n    </button>\n    <button class=\"icon-button\" type=\"button\" title=\"Actualizar\" aria-label=\"Actualizar\" (click)=\"load()\">\n      <i class=\"pi pi-refresh\"></i>\n    </button>\n  </div>\n\n  @if (loading()) {\n    <div class=\"loading-panel\" role=\"status\"><i class=\"pi pi-spin pi-spinner\"></i><span>Cargando {{ title.toLowerCase() }}\u2026</span></div>\n  } @else if (contacts().length) {\n    <div class=\"table-scroll\">\n      <table class=\"inventory-table\">\n        <thead>\n          <tr>\n            <th>NOMBRE</th>\n            <th>DOCUMENTO</th>\n            <th>TEL\u00C9FONO</th>\n            <th>CORREO</th>\n            <th>ESTADO</th>\n            @if (editable) { <th>ACCIONES</th> }\n          </tr>\n        </thead>\n        <tbody>\n          @for (contact of contacts(); track contact.id) {\n            <tr>\n              <td data-label=\"Nombre\"><strong>{{ contact.name }}</strong><small class=\"table-subtext\">{{ contact.code }}</small></td>\n              <td data-label=\"Documento\">{{ contact.documentNumber || \"\u2014\" }}</td>\n              <td data-label=\"Tel\u00E9fono\">{{ contact.phone || \"\u2014\" }}</td>\n              <td data-label=\"Correo\">{{ contact.email || \"\u2014\" }}</td>\n              <td data-label=\"Estado\">\n                <span class=\"document-status\" [class.document-status--void]=\"contact.status !== 'active'\">\n                  <i [class]=\"contact.status === 'active' ? 'pi pi-check-circle' : 'pi pi-ban'\"></i>\n                  {{ contact.status === 'active' ? 'Activo' : 'Inactivo' }}\n                </span>\n              </td>\n              @if (editable) {\n                <td data-label=\"Acciones\">\n                  <div class=\"contact-actions\">\n                    <button class=\"icon-button\" type=\"button\" title=\"Editar\" aria-label=\"Editar\" (click)=\"openEdit(contact)\"><i class=\"pi pi-pencil\"></i></button>\n                    <button class=\"icon-button\" type=\"button\" [title]=\"contact.status === 'active' ? 'Desactivar' : 'Activar'\" [attr.aria-label]=\"contact.status === 'active' ? 'Desactivar' : 'Activar'\" (click)=\"toggleStatus(contact)\">\n                      <i [class]=\"contact.status === 'active' ? 'pi pi-ban' : 'pi pi-check'\"></i>\n                    </button>\n                  </div>\n                </td>\n              }\n            </tr>\n          }\n        </tbody>\n      </table>\n    </div>\n    <app-pagination [page]=\"page()\" [pageSize]=\"pageSize\" [totalItems]=\"total()\" (pageChange)=\"goToPage($event)\" />\n  } @else {\n    <div class=\"empty-state\">\n      <span class=\"empty-icon\"><i class=\"pi pi-users\"></i></span>\n      <strong>A\u00FAn no hay {{ title.toLowerCase() }}</strong>\n      <p>Registra el primero para empezar a operar.</p>\n      @if (editable) {\n        <button class=\"button button-primary button-small\" type=\"button\" (click)=\"openCreate()\"><i class=\"pi pi-plus\"></i> Registrar {{ singular }}</button>\n      }\n    </div>\n  }\n</section>\n\n<p-dialog [visible]=\"dialogOpen()\" (visibleChange)=\"dialogOpen.set($event)\" [modal]=\"true\" [style]=\"{ width: 'min(96vw, 620px)' }\" [header]=\"editingId() ? 'Editar ' + singular : 'Nuevo ' + singular\">\n  <div class=\"contact-form\">\n    <label class=\"form-field form-field--wide\"><span>Nombre completo *</span><input [(ngModel)]=\"form.name\" name=\"name\" maxlength=\"120\" /></label>\n    <label class=\"form-field\"><span>Documento *</span><input [(ngModel)]=\"form.documentNumber\" name=\"documentNumber\" maxlength=\"40\" /></label>\n    <label class=\"form-field\"><span>Tel\u00E9fono{{ kind() === 'customers' ? ' *' : '' }}</span><input [(ngModel)]=\"form.phone\" name=\"phone\" maxlength=\"20\" /></label>\n    <label class=\"form-field\"><span>Correo</span><input [(ngModel)]=\"form.email\" name=\"email\" type=\"email\" maxlength=\"254\" /></label>\n    <label class=\"form-field form-field--wide\"><span>Direcci\u00F3n</span><input [(ngModel)]=\"form.address\" name=\"address\" maxlength=\"300\" /></label>\n  </div>\n  <div class=\"dialog-actions\">\n    <button class=\"button button-secondary\" type=\"button\" (click)=\"dialogOpen.set(false)\">Cancelar</button>\n    <button class=\"button button-primary\" type=\"button\" [disabled]=\"saving()\" (click)=\"save()\">\n      <i class=\"pi\" [class.pi-spin]=\"saving()\" [class.pi-spinner]=\"saving()\" [class.pi-check]=\"!saving()\"></i>\n      {{ saving() ? 'Guardando\u2026' : 'Guardar' }}\n    </button>\n  </div>\n</p-dialog>\n", styles: [".contact-actions{display:flex;gap:4px}.contact-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:4px 0 8px}.contact-form .form-field{display:flex;flex-direction:column;gap:5px}.contact-form .form-field--wide{grid-column:1 / -1}.contact-form input{width:100%}@media(max-width:640px){.contact-form{grid-template-columns:1fr}}\n"] }]
+        }] });
+
+class ContactsOverviewPageComponent {
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: ContactsOverviewPageComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "14.0.0", version: "19.2.25", type: ContactsOverviewPageComponent, isStandalone: true, selector: "app-foundation-contacts-overview-page", ngImport: i0, template: "<app-foundation-contacts-page kind=\"contacts\" />\n", dependencies: [{ kind: "component", type: ContactsPageComponent, selector: "app-foundation-contacts-page", inputs: ["kind"] }], changeDetection: i0.ChangeDetectionStrategy.OnPush });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: ContactsOverviewPageComponent, decorators: [{
+            type: Component,
+            args: [{ selector: 'app-foundation-contacts-overview-page', standalone: true, imports: [ContactsPageComponent], changeDetection: ChangeDetectionStrategy.OnPush, template: "<app-foundation-contacts-page kind=\"contacts\" />\n" }]
+        }] });
+
+class CustomersPageComponent {
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: CustomersPageComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "14.0.0", version: "19.2.25", type: CustomersPageComponent, isStandalone: true, selector: "app-foundation-customers-page", ngImport: i0, template: "<app-foundation-contacts-page kind=\"customers\" />\n", dependencies: [{ kind: "component", type: ContactsPageComponent, selector: "app-foundation-contacts-page", inputs: ["kind"] }], changeDetection: i0.ChangeDetectionStrategy.OnPush });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: CustomersPageComponent, decorators: [{
+            type: Component,
+            args: [{ selector: 'app-foundation-customers-page', standalone: true, imports: [ContactsPageComponent], changeDetection: ChangeDetectionStrategy.OnPush, template: "<app-foundation-contacts-page kind=\"customers\" />\n" }]
+        }] });
+
+class SuppliersPageComponent {
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: SuppliersPageComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "14.0.0", version: "19.2.25", type: SuppliersPageComponent, isStandalone: true, selector: "app-foundation-suppliers-page", ngImport: i0, template: "<app-foundation-contacts-page kind=\"suppliers\" />\n", dependencies: [{ kind: "component", type: ContactsPageComponent, selector: "app-foundation-contacts-page", inputs: ["kind"] }], changeDetection: i0.ChangeDetectionStrategy.OnPush });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: SuppliersPageComponent, decorators: [{
+            type: Component,
+            args: [{ selector: 'app-foundation-suppliers-page', standalone: true, imports: [ContactsPageComponent], changeDetection: ChangeDetectionStrategy.OnPush, template: "<app-foundation-contacts-page kind=\"suppliers\" />\n" }]
+        }] });
+
+/**
+ * Rutas relativas para montar el directorio transversal dentro del espacio de
+ * cualquier producto. El producto solo las agrega a sus rutas de rol.
+ */
+const foundationContactsRoutes = [
+    { path: 'customers', component: CustomersPageComponent },
+    { path: 'suppliers', component: SuppliersPageComponent },
+    { path: 'contacts', component: ContactsOverviewPageComponent },
+];
+
+const CASH_WITHDRAWAL_REASONS = [
+    { value: 'owner_withdrawal', label: 'Retiro del propietario' },
+    { value: 'petty_cash', label: 'Caja menor' },
+    { value: 'operating_expense', label: 'Gasto operativo' },
+    { value: 'supplier_payment', label: 'Pago a proveedor' },
+    { value: 'salary_advance', label: 'Adelanto de nómina' },
+    { value: 'other', label: 'Otro' },
+];
+const CASH_WITHDRAWAL_METHODS = [
+    { value: 'cash', label: 'Efectivo' },
+    { value: 'transfer', label: 'Transferencia' },
+    { value: 'nequi', label: 'Nequi' },
+    { value: 'daviplata', label: 'Daviplata' },
+    { value: 'card', label: 'Tarjeta' },
+];
+class CashWithdrawalsService {
+    api = inject(ApiService);
+    list(filters) {
+        return this.api.list('/foundation/cash-withdrawals', {
+            from: filters.from,
+            to: filters.to,
+            reason: filters.reason || undefined,
+            page: filters.page,
+            limit: filters.limit,
+        });
+    }
+    summary(from, to) {
+        return this.api.get('/foundation/cash-withdrawals/summary', { from, to });
+    }
+    create(payload) {
+        return this.api.post('/foundation/cash-withdrawals', payload);
+    }
+    remove(id) {
+        return this.api.delete(`/foundation/cash-withdrawals/${id}`);
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: CashWithdrawalsService, deps: [], target: i0.ɵɵFactoryTarget.Injectable });
+    static ɵprov = i0.ɵɵngDeclareInjectable({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: CashWithdrawalsService, providedIn: 'root' });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: CashWithdrawalsService, decorators: [{
+            type: Injectable,
+            args: [{ providedIn: 'root' }]
+        }] });
+
+class CashWithdrawalsPageComponent {
+    pageSize = DEFAULT_PAGE_SIZE;
+    reasons = CASH_WITHDRAWAL_REASONS;
+    methods = CASH_WITHDRAWAL_METHODS;
+    service = inject(CashWithdrawalsService);
+    confirm = inject(ConfirmService);
+    notifications = inject(NotificationService);
+    formBuilder = inject(NonNullableFormBuilder);
+    destroyRef = inject(DestroyRef);
+    records = signal([]);
+    summary = signal(null);
+    loading = signal(true);
+    saving = signal(false);
+    page = signal(1);
+    total = signal(0);
+    dialogOpen = signal(false);
+    from = this.monthStart();
+    to = this.today();
+    reason = "";
+    dateError = signal(false);
+    form = this.formBuilder.group({
+        amount: [0, [Validators.required, Validators.min(0.01)]],
+        date: [this.today(), Validators.required],
+        reason: ["owner_withdrawal", Validators.required],
+        beneficiary: [""],
+        method: ["cash"],
+        reference: [""],
+        notes: [""],
+    });
+    ngOnInit() {
+        this.load();
+    }
+    load() {
+        if (!this.validRange()) {
+            this.dateError.set(true);
+            return;
+        }
+        this.dateError.set(false);
+        this.loading.set(true);
+        this.service
+            .list({ from: this.from, to: this.to, reason: this.reason, page: this.page(), limit: this.pageSize })
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe({
+            next: (response) => {
+                const totalPages = Math.max(1, response.pagination?.totalPages ?? 1);
+                if (this.page() > totalPages) {
+                    this.page.set(totalPages);
+                    this.load();
+                    return;
+                }
+                this.records.set(response.data ?? []);
+                this.total.set(response.pagination?.total ?? response.data.length);
+                this.loading.set(false);
+            },
+            error: () => this.loading.set(false),
+        });
+        this.service
+            .summary(this.from, this.to)
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe({
+            next: (response) => this.summary.set(response.data),
+            error: () => this.summary.set(null),
+        });
+    }
+    applyFilters() {
+        this.page.set(1);
+        this.load();
+    }
+    goToPage(page) {
+        this.page.set(page);
+        this.load();
+    }
+    openForm() {
+        this.form.reset({
+            amount: 0,
+            date: this.today(),
+            reason: "owner_withdrawal",
+            beneficiary: "",
+            method: "cash",
+            reference: "",
+            notes: "",
+        });
+        this.dialogOpen.set(true);
+    }
+    save() {
+        if (this.form.invalid) {
+            this.form.markAllAsTouched();
+            return;
+        }
+        const value = this.form.getRawValue();
+        this.saving.set(true);
+        this.service
+            .create({
+            date: value.date,
+            amount: Number(value.amount),
+            reason: value.reason,
+            beneficiary: value.beneficiary.trim(),
+            method: value.method,
+            reference: value.reference.trim(),
+            notes: value.notes.trim(),
+        })
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe({
+            next: () => {
+                this.saving.set(false);
+                this.dialogOpen.set(false);
+                this.notifications.success("Retiro registrado", "No afecta ventas ni utilidad bruta.");
+                this.load();
+            },
+            error: () => this.saving.set(false),
+        });
+    }
+    async cancel(withdrawal) {
+        const confirmed = await this.confirm.ask({
+            title: "Anular retiro",
+            message: `Se anulará el retiro de ${formatCurrency(withdrawal.amount)}. No afecta ventas ni utilidad bruta; el registro se conserva para auditoría.`,
+            confirmLabel: "Anular retiro",
+            severity: "danger",
+        });
+        if (!confirmed)
+            return;
+        this.service
+            .remove(withdrawal.id)
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe({
+            next: () => {
+                this.notifications.success("Retiro anulado");
+                this.load();
+            },
+        });
+    }
+    formatMoney(value) {
+        return formatCurrency(value);
+    }
+    reasonLabel(reason) {
+        return CASH_WITHDRAWAL_REASONS.find((item) => item.value === reason)?.label ?? reason;
+    }
+    methodLabel(method) {
+        return CASH_WITHDRAWAL_METHODS.find((item) => item.value === method)?.label ?? method;
+    }
+    validRange() {
+        return Boolean(this.from && this.to && this.from <= this.to);
+    }
+    today() {
+        return this.dateString(new Date());
+    }
+    monthStart() {
+        const now = new Date();
+        return this.dateString(new Date(now.getFullYear(), now.getMonth(), 1));
+    }
+    dateString(date) {
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${date.getFullYear()}-${month}-${day}`;
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: CashWithdrawalsPageComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "19.2.25", type: CashWithdrawalsPageComponent, isStandalone: true, selector: "app-foundation-cash-withdrawals", ngImport: i0, template: "<div class=\"page-heading\">\n  <div>\n    <p class=\"eyebrow\">CONTROL DE CAJA</p>\n    <h1>Retiros</h1>\n    <p class=\"heading-subtitle\">\n      Registra el dinero que sale de la caja. No afecta ventas ni utilidad bruta.\n    </p>\n  </div>\n  <button class=\"button button-primary\" (click)=\"openForm()\">\n    <i class=\"pi pi-plus\"></i> Registrar retiro\n  </button>\n</div>\n\n<section class=\"panel\">\n  <div class=\"filter-bar\">\n    <label class=\"form-field\"><span>Desde</span><input type=\"date\" [(ngModel)]=\"from\" name=\"from\" /></label>\n    <label class=\"form-field\"><span>Hasta</span><input type=\"date\" [(ngModel)]=\"to\" name=\"to\" /></label>\n    <label class=\"form-field\">\n      <span>Motivo</span>\n      <select [(ngModel)]=\"reason\" name=\"reason\">\n        <option value=\"\">Todos</option>\n        @for (item of reasons; track item.value) {\n          <option [value]=\"item.value\">{{ item.label }}</option>\n        }\n      </select>\n    </label>\n    <button class=\"button button-primary\" (click)=\"applyFilters()\"><i class=\"pi pi-filter\"></i> Aplicar</button>\n    <button class=\"icon-button\" title=\"Actualizar\" aria-label=\"Actualizar\" (click)=\"load()\"><i class=\"pi pi-refresh\"></i></button>\n  </div>\n\n  @if (dateError()) {\n    <p class=\"report-date-error\">Selecciona un rango v\u00E1lido. La fecha inicial debe ser anterior o igual a la final.</p>\n  }\n\n  @if (summary(); as totals) {\n    <div class=\"report-summary\">\n      <article><small>Total retirado</small><strong>{{ formatMoney(totals.totals.total) }}</strong></article>\n      <article><small>Retiros</small><strong>{{ totals.totals.count | number }}</strong></article>\n      <article><small>Promedio</small><strong>{{ formatMoney(totals.totals.average) }}</strong></article>\n      @for (reasonRow of totals.byReason; track reasonRow.reason) {\n        <article>\n          <small>{{ reasonRow.label }}</small>\n          <strong>{{ formatMoney(reasonRow.total) }}</strong>\n        </article>\n      }\n    </div>\n  }\n\n  @if (loading()) {\n    <div class=\"loading-panel\" role=\"status\" aria-live=\"polite\">\n      <i class=\"pi pi-spin pi-spinner\"></i><span>Cargando retiros\u2026</span>\n    </div>\n  } @else if (records().length) {\n    <div class=\"table-scroll\">\n      <table class=\"inventory-table\">\n        <thead>\n          <tr>\n            <th>FECHA</th>\n            <th>MONTO</th>\n            <th>MOTIVO</th>\n            <th>BENEFICIARIO</th>\n            <th>M\u00C9TODO</th>\n            <th>REGISTRADO POR</th>\n            <th></th>\n          </tr>\n        </thead>\n        <tbody>\n          @for (withdrawal of records(); track withdrawal.id) {\n            <tr>\n              <td data-label=\"Fecha\">\n                <strong>{{ withdrawal.date | date: \"d MMM yyyy\" : \"\" : \"es-CO\" }}</strong>\n              </td>\n              <td data-label=\"Monto\"><strong>{{ formatMoney(withdrawal.amount) }}</strong></td>\n              <td data-label=\"Motivo\">{{ reasonLabel(withdrawal.reason) }}</td>\n              <td data-label=\"Beneficiario\">{{ withdrawal.beneficiary || \"\u2014\" }}</td>\n              <td data-label=\"M\u00E9todo\">{{ methodLabel(withdrawal.method) }}</td>\n              <td data-label=\"Registrado por\">\n                {{ withdrawal.recordedBySnapshot?.name || \"\u2014\" }}\n                @if (withdrawal.reference) {\n                  <small class=\"table-subtext\">{{ withdrawal.reference }}</small>\n                }\n              </td>\n              <td class=\"row-actions\" data-label=\"Acciones\">\n                <button class=\"icon-button\" title=\"Anular retiro\" aria-label=\"Anular retiro\" (click)=\"cancel(withdrawal)\">\n                  <i class=\"pi pi-ban\"></i>\n                </button>\n              </td>\n            </tr>\n          }\n        </tbody>\n      </table>\n    </div>\n    <app-pagination [page]=\"page()\" [pageSize]=\"pageSize\" [totalItems]=\"total()\" itemLabel=\"retiros\" (pageChange)=\"goToPage($event)\" />\n    <p class=\"table-footer-note\">Los retiros no modifican ventas, compras ni utilidad bruta.</p>\n  } @else {\n    <div class=\"empty-state\">\n      <span class=\"empty-icon\"><i class=\"pi pi-wallet\"></i></span>\n      <strong>A\u00FAn no hay retiros en este per\u00EDodo</strong>\n      <p>Registra el dinero que sacas de la caja para llevarlo con trazabilidad.</p>\n      <button class=\"button button-primary button-small\" (click)=\"openForm()\">\n        <i class=\"pi pi-plus\"></i> Registrar retiro\n      </button>\n    </div>\n  }\n</section>\n\n@if (dialogOpen()) {\n  <div class=\"dialog-backdrop\" (click)=\"dialogOpen.set(false)\">\n    <section\n      class=\"form-dialog form-dialog--narrow\"\n      role=\"dialog\"\n      aria-modal=\"true\"\n      aria-labelledby=\"withdrawal-dialog-title\"\n      (click)=\"$event.stopPropagation()\"\n    >\n      <div class=\"dialog-heading\">\n        <div>\n          <p class=\"eyebrow\">SALIDA DE CAJA</p>\n          <h2 id=\"withdrawal-dialog-title\">Registrar retiro</h2>\n        </div>\n        <button class=\"icon-button\" aria-label=\"Cerrar\" (click)=\"dialogOpen.set(false)\">\n          <i class=\"pi pi-times\"></i>\n        </button>\n      </div>\n\n      <form class=\"dialog-form\" [formGroup]=\"form\" (ngSubmit)=\"save()\">\n        <div class=\"form-grid\">\n          <label class=\"form-field\">\n            <span>Monto <b>*</b></span>\n            <input type=\"number\" min=\"0.01\" step=\"0.01\" formControlName=\"amount\" />\n          </label>\n          <label class=\"form-field\">\n            <span>Fecha <b>*</b></span>\n            <input type=\"date\" formControlName=\"date\" />\n          </label>\n          <label class=\"form-field\">\n            <span>Motivo <b>*</b></span>\n            <select formControlName=\"reason\">\n              @for (item of reasons; track item.value) {\n                <option [value]=\"item.value\">{{ item.label }}</option>\n              }\n            </select>\n          </label>\n          <label class=\"form-field\">\n            <span>Beneficiario</span>\n            <input formControlName=\"beneficiary\" maxlength=\"120\" placeholder=\"Qui\u00E9n retira\" />\n          </label>\n          <label class=\"form-field\">\n            <span>M\u00E9todo</span>\n            <select formControlName=\"method\">\n              @for (item of methods; track item.value) {\n                <option [value]=\"item.value\">{{ item.label }}</option>\n              }\n            </select>\n          </label>\n          <label class=\"form-field\">\n            <span>Referencia</span>\n            <input formControlName=\"reference\" maxlength=\"120\" placeholder=\"Opcional\" />\n          </label>\n          <label class=\"form-field form-field--wide\">\n            <span>Notas</span>\n            <textarea formControlName=\"notes\" rows=\"3\" maxlength=\"1000\" placeholder=\"Detalle opcional\"></textarea>\n          </label>\n        </div>\n        <p class=\"table-footer-note\">Este registro no afecta ventas, compras ni utilidad bruta.</p>\n        <div class=\"dialog-actions\">\n          <button type=\"button\" class=\"button button-secondary\" (click)=\"dialogOpen.set(false)\">Cancelar</button>\n          <button type=\"submit\" class=\"button button-primary\" [disabled]=\"saving()\">\n            @if (saving()) { <i class=\"pi pi-spin pi-spinner\"></i> } @else { <i class=\"pi pi-check\"></i> }\n            Guardar retiro\n          </button>\n        </div>\n      </form>\n    </section>\n  </div>\n}\n", styles: [":host{display:block}.filter-bar{flex-wrap:wrap;align-items:flex-end}.filter-bar .form-field{min-width:150px;flex:0 1 170px}.row-actions{width:1%;white-space:nowrap;justify-content:flex-end}.dialog-form .table-footer-note{padding:10px 0 0}.dialog-backdrop{position:fixed;z-index:80;inset:0;display:flex;align-items:center;justify-content:center;padding:22px;background:#27665073;backdrop-filter:blur(4px)}.form-dialog{width:min(100%,690px);max-height:min(90vh,850px);overflow-y:auto;border:1px solid var(--glass-border);border-radius:17px;background:var(--glass-bg-strong);box-shadow:var(--glass-shadow);backdrop-filter:blur(var(--glass-blur))}.form-dialog--narrow{width:min(100%,480px)}.dialog-heading{position:sticky;z-index:2;top:0;display:flex;align-items:center;justify-content:space-between;padding:20px 23px 15px;border-bottom:1px solid var(--glass-border);background:var(--glass-bg-strong)}.dialog-form{padding:20px 23px 23px}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;padding-top:14px}\n"], dependencies: [{ kind: "ngmodule", type: CommonModule }, { kind: "pipe", type: i1$2.DecimalPipe, name: "number" }, { kind: "pipe", type: i1$2.DatePipe, name: "date" }, { kind: "ngmodule", type: FormsModule }, { kind: "directive", type: i1.ɵNgNoValidate, selector: "form:not([ngNoForm]):not([ngNativeValidate])" }, { kind: "directive", type: i1.NgSelectOption, selector: "option", inputs: ["ngValue", "value"] }, { kind: "directive", type: i1.ɵNgSelectMultipleOption, selector: "option", inputs: ["ngValue", "value"] }, { kind: "directive", type: i1.DefaultValueAccessor, selector: "input:not([type=checkbox])[formControlName],textarea[formControlName],input:not([type=checkbox])[formControl],textarea[formControl],input:not([type=checkbox])[ngModel],textarea[ngModel],[ngDefaultControl]" }, { kind: "directive", type: i1.NumberValueAccessor, selector: "input[type=number][formControlName],input[type=number][formControl],input[type=number][ngModel]" }, { kind: "directive", type: i1.SelectControlValueAccessor, selector: "select:not([multiple])[formControlName],select:not([multiple])[formControl],select:not([multiple])[ngModel]", inputs: ["compareWith"] }, { kind: "directive", type: i1.NgControlStatus, selector: "[formControlName],[ngModel],[formControl]" }, { kind: "directive", type: i1.NgControlStatusGroup, selector: "[formGroupName],[formArrayName],[ngModelGroup],[formGroup],form:not([ngNoForm]),[ngForm]" }, { kind: "directive", type: i1.MaxLengthValidator, selector: "[maxlength][formControlName],[maxlength][formControl],[maxlength][ngModel]", inputs: ["maxlength"] }, { kind: "directive", type: i1.MinValidator, selector: "input[type=number][min][formControlName],input[type=number][min][formControl],input[type=number][min][ngModel]", inputs: ["min"] }, { kind: "directive", type: i1.NgModel, selector: "[ngModel]:not([formControlName]):not([formControl])", inputs: ["name", "disabled", "ngModel", "ngModelOptions"], outputs: ["ngModelChange"], exportAs: ["ngModel"] }, { kind: "ngmodule", type: ReactiveFormsModule }, { kind: "directive", type: i1.FormGroupDirective, selector: "[formGroup]", inputs: ["formGroup"], outputs: ["ngSubmit"], exportAs: ["ngForm"] }, { kind: "directive", type: i1.FormControlName, selector: "[formControlName]", inputs: ["formControlName", "disabled", "ngModel"], outputs: ["ngModelChange"] }, { kind: "component", type: PaginationComponent, selector: "app-pagination", inputs: ["page", "pageSize", "totalItems", "itemLabel"], outputs: ["pageChange"] }], changeDetection: i0.ChangeDetectionStrategy.OnPush });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: CashWithdrawalsPageComponent, decorators: [{
+            type: Component,
+            args: [{ selector: "app-foundation-cash-withdrawals", standalone: true, imports: [CommonModule, FormsModule, ReactiveFormsModule, PaginationComponent], changeDetection: ChangeDetectionStrategy.OnPush, template: "<div class=\"page-heading\">\n  <div>\n    <p class=\"eyebrow\">CONTROL DE CAJA</p>\n    <h1>Retiros</h1>\n    <p class=\"heading-subtitle\">\n      Registra el dinero que sale de la caja. No afecta ventas ni utilidad bruta.\n    </p>\n  </div>\n  <button class=\"button button-primary\" (click)=\"openForm()\">\n    <i class=\"pi pi-plus\"></i> Registrar retiro\n  </button>\n</div>\n\n<section class=\"panel\">\n  <div class=\"filter-bar\">\n    <label class=\"form-field\"><span>Desde</span><input type=\"date\" [(ngModel)]=\"from\" name=\"from\" /></label>\n    <label class=\"form-field\"><span>Hasta</span><input type=\"date\" [(ngModel)]=\"to\" name=\"to\" /></label>\n    <label class=\"form-field\">\n      <span>Motivo</span>\n      <select [(ngModel)]=\"reason\" name=\"reason\">\n        <option value=\"\">Todos</option>\n        @for (item of reasons; track item.value) {\n          <option [value]=\"item.value\">{{ item.label }}</option>\n        }\n      </select>\n    </label>\n    <button class=\"button button-primary\" (click)=\"applyFilters()\"><i class=\"pi pi-filter\"></i> Aplicar</button>\n    <button class=\"icon-button\" title=\"Actualizar\" aria-label=\"Actualizar\" (click)=\"load()\"><i class=\"pi pi-refresh\"></i></button>\n  </div>\n\n  @if (dateError()) {\n    <p class=\"report-date-error\">Selecciona un rango v\u00E1lido. La fecha inicial debe ser anterior o igual a la final.</p>\n  }\n\n  @if (summary(); as totals) {\n    <div class=\"report-summary\">\n      <article><small>Total retirado</small><strong>{{ formatMoney(totals.totals.total) }}</strong></article>\n      <article><small>Retiros</small><strong>{{ totals.totals.count | number }}</strong></article>\n      <article><small>Promedio</small><strong>{{ formatMoney(totals.totals.average) }}</strong></article>\n      @for (reasonRow of totals.byReason; track reasonRow.reason) {\n        <article>\n          <small>{{ reasonRow.label }}</small>\n          <strong>{{ formatMoney(reasonRow.total) }}</strong>\n        </article>\n      }\n    </div>\n  }\n\n  @if (loading()) {\n    <div class=\"loading-panel\" role=\"status\" aria-live=\"polite\">\n      <i class=\"pi pi-spin pi-spinner\"></i><span>Cargando retiros\u2026</span>\n    </div>\n  } @else if (records().length) {\n    <div class=\"table-scroll\">\n      <table class=\"inventory-table\">\n        <thead>\n          <tr>\n            <th>FECHA</th>\n            <th>MONTO</th>\n            <th>MOTIVO</th>\n            <th>BENEFICIARIO</th>\n            <th>M\u00C9TODO</th>\n            <th>REGISTRADO POR</th>\n            <th></th>\n          </tr>\n        </thead>\n        <tbody>\n          @for (withdrawal of records(); track withdrawal.id) {\n            <tr>\n              <td data-label=\"Fecha\">\n                <strong>{{ withdrawal.date | date: \"d MMM yyyy\" : \"\" : \"es-CO\" }}</strong>\n              </td>\n              <td data-label=\"Monto\"><strong>{{ formatMoney(withdrawal.amount) }}</strong></td>\n              <td data-label=\"Motivo\">{{ reasonLabel(withdrawal.reason) }}</td>\n              <td data-label=\"Beneficiario\">{{ withdrawal.beneficiary || \"\u2014\" }}</td>\n              <td data-label=\"M\u00E9todo\">{{ methodLabel(withdrawal.method) }}</td>\n              <td data-label=\"Registrado por\">\n                {{ withdrawal.recordedBySnapshot?.name || \"\u2014\" }}\n                @if (withdrawal.reference) {\n                  <small class=\"table-subtext\">{{ withdrawal.reference }}</small>\n                }\n              </td>\n              <td class=\"row-actions\" data-label=\"Acciones\">\n                <button class=\"icon-button\" title=\"Anular retiro\" aria-label=\"Anular retiro\" (click)=\"cancel(withdrawal)\">\n                  <i class=\"pi pi-ban\"></i>\n                </button>\n              </td>\n            </tr>\n          }\n        </tbody>\n      </table>\n    </div>\n    <app-pagination [page]=\"page()\" [pageSize]=\"pageSize\" [totalItems]=\"total()\" itemLabel=\"retiros\" (pageChange)=\"goToPage($event)\" />\n    <p class=\"table-footer-note\">Los retiros no modifican ventas, compras ni utilidad bruta.</p>\n  } @else {\n    <div class=\"empty-state\">\n      <span class=\"empty-icon\"><i class=\"pi pi-wallet\"></i></span>\n      <strong>A\u00FAn no hay retiros en este per\u00EDodo</strong>\n      <p>Registra el dinero que sacas de la caja para llevarlo con trazabilidad.</p>\n      <button class=\"button button-primary button-small\" (click)=\"openForm()\">\n        <i class=\"pi pi-plus\"></i> Registrar retiro\n      </button>\n    </div>\n  }\n</section>\n\n@if (dialogOpen()) {\n  <div class=\"dialog-backdrop\" (click)=\"dialogOpen.set(false)\">\n    <section\n      class=\"form-dialog form-dialog--narrow\"\n      role=\"dialog\"\n      aria-modal=\"true\"\n      aria-labelledby=\"withdrawal-dialog-title\"\n      (click)=\"$event.stopPropagation()\"\n    >\n      <div class=\"dialog-heading\">\n        <div>\n          <p class=\"eyebrow\">SALIDA DE CAJA</p>\n          <h2 id=\"withdrawal-dialog-title\">Registrar retiro</h2>\n        </div>\n        <button class=\"icon-button\" aria-label=\"Cerrar\" (click)=\"dialogOpen.set(false)\">\n          <i class=\"pi pi-times\"></i>\n        </button>\n      </div>\n\n      <form class=\"dialog-form\" [formGroup]=\"form\" (ngSubmit)=\"save()\">\n        <div class=\"form-grid\">\n          <label class=\"form-field\">\n            <span>Monto <b>*</b></span>\n            <input type=\"number\" min=\"0.01\" step=\"0.01\" formControlName=\"amount\" />\n          </label>\n          <label class=\"form-field\">\n            <span>Fecha <b>*</b></span>\n            <input type=\"date\" formControlName=\"date\" />\n          </label>\n          <label class=\"form-field\">\n            <span>Motivo <b>*</b></span>\n            <select formControlName=\"reason\">\n              @for (item of reasons; track item.value) {\n                <option [value]=\"item.value\">{{ item.label }}</option>\n              }\n            </select>\n          </label>\n          <label class=\"form-field\">\n            <span>Beneficiario</span>\n            <input formControlName=\"beneficiary\" maxlength=\"120\" placeholder=\"Qui\u00E9n retira\" />\n          </label>\n          <label class=\"form-field\">\n            <span>M\u00E9todo</span>\n            <select formControlName=\"method\">\n              @for (item of methods; track item.value) {\n                <option [value]=\"item.value\">{{ item.label }}</option>\n              }\n            </select>\n          </label>\n          <label class=\"form-field\">\n            <span>Referencia</span>\n            <input formControlName=\"reference\" maxlength=\"120\" placeholder=\"Opcional\" />\n          </label>\n          <label class=\"form-field form-field--wide\">\n            <span>Notas</span>\n            <textarea formControlName=\"notes\" rows=\"3\" maxlength=\"1000\" placeholder=\"Detalle opcional\"></textarea>\n          </label>\n        </div>\n        <p class=\"table-footer-note\">Este registro no afecta ventas, compras ni utilidad bruta.</p>\n        <div class=\"dialog-actions\">\n          <button type=\"button\" class=\"button button-secondary\" (click)=\"dialogOpen.set(false)\">Cancelar</button>\n          <button type=\"submit\" class=\"button button-primary\" [disabled]=\"saving()\">\n            @if (saving()) { <i class=\"pi pi-spin pi-spinner\"></i> } @else { <i class=\"pi pi-check\"></i> }\n            Guardar retiro\n          </button>\n        </div>\n      </form>\n    </section>\n  </div>\n}\n", styles: [":host{display:block}.filter-bar{flex-wrap:wrap;align-items:flex-end}.filter-bar .form-field{min-width:150px;flex:0 1 170px}.row-actions{width:1%;white-space:nowrap;justify-content:flex-end}.dialog-form .table-footer-note{padding:10px 0 0}.dialog-backdrop{position:fixed;z-index:80;inset:0;display:flex;align-items:center;justify-content:center;padding:22px;background:#27665073;backdrop-filter:blur(4px)}.form-dialog{width:min(100%,690px);max-height:min(90vh,850px);overflow-y:auto;border:1px solid var(--glass-border);border-radius:17px;background:var(--glass-bg-strong);box-shadow:var(--glass-shadow);backdrop-filter:blur(var(--glass-blur))}.form-dialog--narrow{width:min(100%,480px)}.dialog-heading{position:sticky;z-index:2;top:0;display:flex;align-items:center;justify-content:space-between;padding:20px 23px 15px;border-bottom:1px solid var(--glass-border);background:var(--glass-bg-strong)}.dialog-form{padding:20px 23px 23px}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;padding-top:14px}\n"] }]
+        }] });
+
+/** Ruta relativa para montar los retiros de caja en cualquier producto. */
+const foundationCashWithdrawalsRoutes = [
+    { path: 'cash-withdrawals', component: CashWithdrawalsPageComponent },
+];
+
 // Configuración del producto y providers del foundation.
 
 /**
  * Generated bundle index. Do not edit.
  */
 
-export { ApiService, ApplicationShellComponent, AuthStore, BARCODE_CAMERA_FORMATS, BARCODE_SENSITIVITIES, BackendEndpointService, BackendStatusTagComponent, BarcodeCameraBarComponent, BarcodeCameraService, BarcodeConfigDialogComponent, BarcodeConfigService, BarcodeDiscoveryBannerComponent, BarcodeDispatcherService, BarcodeOverlaysComponent, BarcodeScanToolsComponent, BarcodeScannerService, BarcodeStatusComponent, BarcodeToolsService, BusinessProfileSectionComponent, CANCEL_REASONS, CancelOrderDialogComponent, ConfirmDialogComponent, ConfirmService, ContentLoaderComponent, DEFAULT_PAGE_SIZE, EMPTY_SCAN, EmployeeLoginComponent, EndpointBalancer, FAILOVER_ATTEMPTED, FOUNDATION_CONFIG, FOUNDATION_PRODUCT_PRESETS, FeedbackComponent, FeedbackInboxComponent, LegalConsentCardComponent, LegalDocumentComponent, LegalService, LimitsService, LoadingBarComponent, LoadingService, LoginComponent, NEMKIT_PRIMARY_PALETTES, NotificationService, PROBES_TO_RETURN, PaginationComponent, PlanLimitBannerComponent, PlatformSecurityService, PlatformService, ProfileComponent, RegisterComponent, RoleHomeService, SILENT_AUTH_CONTEXT, SKIP_AUTH, SKIP_ERROR_TOAST, SKIP_LOADING, SecurityAdminLogComponent, SecurityAuditComponent, SecurityBlockedEmailsComponent, SecurityBlockedIpsComponent, SecurityCountriesComponent, SecurityExceptionsComponent, SecuritySettingsComponent, SecuritySummaryComponent, SuperadminCompaniesComponent, SuperadminCompanyDetailComponent, SuperadminDashboardComponent, SuperadminEmployeesComponent, SuperadminSecurityComponent, SuperadminShellComponent, SuperadminUserDetailComponent, SuperadminUsersComponent, ToastComponent, TurnstileWidgetComponent, VerifyEmailComponent, authGuard, authInterceptor, cancelReasonLabel, createFoundationAuthRoutes, createFoundationLegalRoutes, createNemkitPreset, errorInterceptor, failoverInterceptor, formatCurrency, formatDuration, formatDurationShort, formatLegalDate, foundationAuthRoutes, foundationFeedbackRoutes, foundationLegalRoutes, foundationProfileRoutes, homeForRoles, loadingInterceptor, nextScan, platformRoutes, primaryRole, primengSpanish, provideFoundationHttp, provideFoundationLocale, provideFoundationWeb, provideNemkitPrimeNG, roleGuard, rootRedirectGuard, shouldRetryOnOtherNode, superadminGuard };
+export { ApiService, ApplicationShellComponent, AuthStore, BARCODE_CAMERA_FORMATS, BARCODE_SENSITIVITIES, BackendEndpointService, BackendStatusTagComponent, BarcodeCameraBarComponent, BarcodeCameraService, BarcodeConfigDialogComponent, BarcodeConfigService, BarcodeDiscoveryBannerComponent, BarcodeDispatcherService, BarcodeOverlaysComponent, BarcodeScanToolsComponent, BarcodeScannerService, BarcodeStatusComponent, BarcodeToolsService, BusinessProfileSectionComponent, CANCEL_REASONS, CASH_WITHDRAWAL_METHODS, CASH_WITHDRAWAL_REASONS, CancelOrderDialogComponent, CashWithdrawalsPageComponent, CashWithdrawalsService, ConfirmDialogComponent, ConfirmService, ContactsOverviewPageComponent, ContactsPageComponent, ContactsService, ContentLoaderComponent, CustomersPageComponent, DEFAULT_PAGE_SIZE, EMPTY_SCAN, EmployeeLoginComponent, EndpointBalancer, FAILOVER_ATTEMPTED, FOUNDATION_CONFIG, FOUNDATION_PRODUCT_PRESETS, FeedbackComponent, FeedbackInboxComponent, LegalConsentCardComponent, LegalDocumentComponent, LegalService, LimitsService, LoadingBarComponent, LoadingService, LoginComponent, NEMKIT_PRIMARY_PALETTES, NotificationService, PROBES_TO_RETURN, PaginationComponent, PlanLimitBannerComponent, PlatformSecurityService, PlatformService, ProfileComponent, RegisterComponent, RoleHomeService, SILENT_AUTH_CONTEXT, SKIP_AUTH, SKIP_ERROR_TOAST, SKIP_LOADING, SecurityAdminLogComponent, SecurityAuditComponent, SecurityBlockedEmailsComponent, SecurityBlockedIpsComponent, SecurityCountriesComponent, SecurityExceptionsComponent, SecuritySettingsComponent, SecuritySummaryComponent, SuperadminCompaniesComponent, SuperadminCompanyDetailComponent, SuperadminDashboardComponent, SuperadminEmployeesComponent, SuperadminSecurityComponent, SuperadminShellComponent, SuperadminUserDetailComponent, SuperadminUsersComponent, SuppliersPageComponent, ToastComponent, TurnstileWidgetComponent, VerifyEmailComponent, authGuard, authInterceptor, cancelReasonLabel, createFoundationAuthRoutes, createFoundationLegalRoutes, createNemkitPreset, errorInterceptor, failoverInterceptor, formatCurrency, formatDuration, formatDurationShort, formatLegalDate, foundationAuthRoutes, foundationCashWithdrawalsRoutes, foundationContactsRoutes, foundationFeedbackRoutes, foundationLegalRoutes, foundationProfileRoutes, homeForRoles, loadingInterceptor, nextScan, platformRoutes, primaryRole, primengSpanish, provideFoundationHttp, provideFoundationLocale, provideFoundationWeb, provideNemkitPrimeNG, roleGuard, rootRedirectGuard, shouldRetryOnOtherNode, superadminGuard };
 //# sourceMappingURL=nemkit-foundation-web.mjs.map
