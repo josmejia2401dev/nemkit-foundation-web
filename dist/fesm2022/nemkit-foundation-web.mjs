@@ -2665,10 +2665,7 @@ i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImpo
 
 const DOCUMENT_TYPES = [
     { value: "CC", label: "Cédula de ciudadanía" },
-    { value: "CE", label: "Cédula de extranjería" },
     { value: "NIT", label: "NIT" },
-    { value: "PAS", label: "Pasaporte" },
-    { value: "TI", label: "Tarjeta de identidad" },
 ];
 class RegisterComponent {
     api = inject(ApiService);

@@ -13,14 +13,12 @@ import { SILENT_AUTH_CONTEXT } from "../../../core/http/http-context.tokens";
 import { TurnstileWidgetComponent } from "../../../shared/security/turnstile/turnstile-widget.component";
 import { LegalService, LegalVersions } from "../../legal/legal.service";
 
-type DocumentType = "CC" | "CE" | "NIT" | "PAS" | "TI";
+// El titular de una cuenta es una empresa (NIT) o una persona adulta (CC).
+type DocumentType = "CC" | "NIT";
 
 const DOCUMENT_TYPES: ReadonlyArray<{ value: DocumentType; label: string }> = [
   { value: "CC", label: "Cédula de ciudadanía" },
-  { value: "CE", label: "Cédula de extranjería" },
   { value: "NIT", label: "NIT" },
-  { value: "PAS", label: "Pasaporte" },
-  { value: "TI", label: "Tarjeta de identidad" },
 ];
 
 @Component({

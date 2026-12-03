@@ -3,7 +3,7 @@ import { NgForm } from "@angular/forms";
 import { TurnstileWidgetComponent } from "../../../shared/security/turnstile/turnstile-widget.component";
 import { LegalVersions } from "../../legal/legal.service";
 import * as i0 from "@angular/core";
-type DocumentType = "CC" | "CE" | "NIT" | "PAS" | "TI";
+type DocumentType = "CC" | "NIT";
 export declare class RegisterComponent implements OnInit {
     private api;
     private readonly silent;
