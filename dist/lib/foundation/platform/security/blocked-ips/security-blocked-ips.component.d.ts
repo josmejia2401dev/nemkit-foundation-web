@@ -29,7 +29,7 @@ export declare class SecurityBlockedIpsComponent implements OnInit {
         country: string;
         notes: string;
     };
-    readonly importExample = "{\n  \"defaults\": { \"reason\": \"import\", \"country\": \"CO\" },\n  \"items\": [\n    \"190.85.1.2\",\n    { \"value\": \"203.0.113.0/24\", \"kind\": \"cidr\", \"notes\": \"Rango de ejemplo\" }\n  ]\n}";
+    readonly importExample = "{\n  \"defaults\": { \"reason\": \"import\", \"country\": \"CO\" },\n  \"items\": [\"190.85.1.2\", \"203.0.113.0/24\"]\n}";
     readonly importFields: JsonImportField[];
     importOpen: import("@angular/core").WritableSignal<boolean>;
     importSaving: import("@angular/core").WritableSignal<boolean>;

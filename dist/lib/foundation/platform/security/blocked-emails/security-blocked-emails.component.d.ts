@@ -28,7 +28,7 @@ export declare class SecurityBlockedEmailsComponent implements OnInit {
         reason: string;
         notes: string;
     };
-    readonly importExample = "{\n  \"defaults\": { \"reason\": \"import\", \"notes\": \"Importaci\u00F3n\" },\n  \"items\": [\n    \"bot@ejemplo.com\",\n    { \"value\": \"correo-temporal.com\", \"kind\": \"domain\" }\n  ]\n}";
+    readonly importExample = "{\n  \"defaults\": { \"reason\": \"import\" },\n  \"items\": [\"bot@ejemplo.com\", \"correo-temporal.com\"]\n}";
     readonly importFields: JsonImportField[];
     importOpen: import("@angular/core").WritableSignal<boolean>;
     importSaving: import("@angular/core").WritableSignal<boolean>;

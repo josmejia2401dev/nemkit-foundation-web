@@ -74,14 +74,11 @@ export class SecurityCountriesComponent implements OnInit {
 
   readonly importExample = `{
   "defaults": { "status": "active" },
-  "items": [
-    "CO",
-    { "code": "MX", "notes": "Convenio regional" }
-  ]
+  "items": ["CO", "MX"]
 }`;
   readonly importFields: JsonImportField[] = [
-    { name: "items", required: true, detail: "Lista de países. Cada elemento puede ser el código ISO (\"CO\") o un objeto con code/status/notes." },
-    { name: "code", required: true, detail: "Código ISO 3166-1 de 2 letras (CO, MX, US…). Obligatorio cuando el elemento es un objeto." },
+    { name: "items", required: true, detail: "Lista de países. Escribe solo el código (\"CO\") o un objeto con code/status/notes si necesitas sobrescribir defaults." },
+    { name: "code", required: true, detail: "Código ISO 3166-1 de 2 letras (CO, MX, US…). Solo se usa en la forma de objeto; en texto, el propio código es el valor." },
     { name: "status", detail: "active (permitido) o inactive. Si se omite, se usa active." },
     { name: "notes", detail: "Texto libre hasta 300 caracteres (opcional)." },
   ];

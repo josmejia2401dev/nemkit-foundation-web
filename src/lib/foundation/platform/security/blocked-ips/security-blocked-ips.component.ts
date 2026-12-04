@@ -68,14 +68,11 @@ export class SecurityBlockedIpsComponent implements OnInit {
 
   readonly importExample = `{
   "defaults": { "reason": "import", "country": "CO" },
-  "items": [
-    "190.85.1.2",
-    { "value": "203.0.113.0/24", "kind": "cidr", "notes": "Rango de ejemplo" }
-  ]
+  "items": ["190.85.1.2", "203.0.113.0/24"]
 }`;
   readonly importFields: JsonImportField[] = [
-    { name: "items", required: true, detail: "Lista de IPs o rangos. Cada elemento puede ser el valor (\"190.85.1.2\") o un objeto." },
-    { name: "value", required: true, detail: "IP o CIDR a bloquear (190.85.1.2 o 203.0.113.0/24). Obligatorio en el objeto." },
+    { name: "items", required: true, detail: "Lista de IPs o rangos. Escribe solo el valor (\"190.85.1.2\") o un objeto con value/kind/reason/country/notes." },
+    { name: "value", required: true, detail: "IP o CIDR a bloquear. Solo se usa en la forma de objeto; en texto, el propio valor es el que se bloquea." },
     { name: "kind", detail: "ip o cidr. Si se omite, se deduce por la presencia de /." },
     { name: "reason", detail: "manual (por defecto), abuse, bot, fraud, disposable o import." },
     { name: "country", detail: "Código ISO de 2 letras; solo informativo (opcional)." },

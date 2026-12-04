@@ -30,7 +30,7 @@ export declare class SecurityCountriesComponent implements OnInit {
         status: "active" | "inactive";
         notes: string;
     };
-    readonly importExample = "{\n  \"defaults\": { \"status\": \"active\" },\n  \"items\": [\n    \"CO\",\n    { \"code\": \"MX\", \"notes\": \"Convenio regional\" }\n  ]\n}";
+    readonly importExample = "{\n  \"defaults\": { \"status\": \"active\" },\n  \"items\": [\"CO\", \"MX\"]\n}";
     readonly importFields: JsonImportField[];
     importOpen: import("@angular/core").WritableSignal<boolean>;
     importSaving: import("@angular/core").WritableSignal<boolean>;

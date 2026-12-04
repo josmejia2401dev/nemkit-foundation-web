@@ -65,16 +65,13 @@ export class SecurityBlockedEmailsComponent implements OnInit {
   } = this.emptyForm();
 
   readonly importExample = `{
-  "defaults": { "reason": "import", "notes": "Importación" },
-  "items": [
-    "bot@ejemplo.com",
-    { "value": "correo-temporal.com", "kind": "domain" }
-  ]
+  "defaults": { "reason": "import" },
+  "items": ["bot@ejemplo.com", "correo-temporal.com"]
 }`;
   readonly importFields: JsonImportField[] = [
-    { name: "items", required: true, detail: "Lista de correos o dominios. Cada elemento puede ser el valor o un objeto." },
-    { name: "value", required: true, detail: "Correo (bot@ejemplo.com) o dominio (correo-temporal.com). Obligatorio en el objeto." },
-    { name: "kind", detail: "email o domain. Si se omite, se deduce por la presencia de @." },
+    { name: "items", required: true, detail: "Lista de correos o dominios. Escribe solo el valor (\"bot@ejemplo.com\") o un objeto con value/kind/reason/notes." },
+    { name: "value", required: true, detail: "Correo o dominio a bloquear. Solo se usa en la forma de objeto; en texto, el propio valor es el que se bloquea." },
+    { name: "kind", detail: "email o domain. Opcional: con @ se deduce email y sin @ se deduce domain." },
     { name: "reason", detail: "manual (por defecto), abuse, bot, fraud, disposable o import." },
     { name: "notes", detail: "Texto libre hasta 500 caracteres (opcional)." },
   ];

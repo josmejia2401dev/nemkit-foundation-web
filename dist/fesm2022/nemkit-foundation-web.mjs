@@ -5086,14 +5086,11 @@ class SecurityCountriesComponent {
     form = this.emptyForm();
     importExample = `{
   "defaults": { "status": "active" },
-  "items": [
-    "CO",
-    { "code": "MX", "notes": "Convenio regional" }
-  ]
+  "items": ["CO", "MX"]
 }`;
     importFields = [
-        { name: "items", required: true, detail: "Lista de países. Cada elemento puede ser el código ISO (\"CO\") o un objeto con code/status/notes." },
-        { name: "code", required: true, detail: "Código ISO 3166-1 de 2 letras (CO, MX, US…). Obligatorio cuando el elemento es un objeto." },
+        { name: "items", required: true, detail: "Lista de países. Escribe solo el código (\"CO\") o un objeto con code/status/notes si necesitas sobrescribir defaults." },
+        { name: "code", required: true, detail: "Código ISO 3166-1 de 2 letras (CO, MX, US…). Solo se usa en la forma de objeto; en texto, el propio código es el valor." },
         { name: "status", detail: "active (permitido) o inactive. Si se omite, se usa active." },
         { name: "notes", detail: "Texto libre hasta 300 caracteres (opcional)." },
     ];
@@ -5401,16 +5398,13 @@ class SecurityBlockedEmailsComponent {
     dialogError = signal("");
     form = this.emptyForm();
     importExample = `{
-  "defaults": { "reason": "import", "notes": "Importación" },
-  "items": [
-    "bot@ejemplo.com",
-    { "value": "correo-temporal.com", "kind": "domain" }
-  ]
+  "defaults": { "reason": "import" },
+  "items": ["bot@ejemplo.com", "correo-temporal.com"]
 }`;
     importFields = [
-        { name: "items", required: true, detail: "Lista de correos o dominios. Cada elemento puede ser el valor o un objeto." },
-        { name: "value", required: true, detail: "Correo (bot@ejemplo.com) o dominio (correo-temporal.com). Obligatorio en el objeto." },
-        { name: "kind", detail: "email o domain. Si se omite, se deduce por la presencia de @." },
+        { name: "items", required: true, detail: "Lista de correos o dominios. Escribe solo el valor (\"bot@ejemplo.com\") o un objeto con value/kind/reason/notes." },
+        { name: "value", required: true, detail: "Correo o dominio a bloquear. Solo se usa en la forma de objeto; en texto, el propio valor es el que se bloquea." },
+        { name: "kind", detail: "email o domain. Opcional: con @ se deduce email y sin @ se deduce domain." },
         { name: "reason", detail: "manual (por defecto), abuse, bot, fraud, disposable o import." },
         { name: "notes", detail: "Texto libre hasta 500 caracteres (opcional)." },
     ];
@@ -5629,14 +5623,11 @@ class SecurityBlockedIpsComponent {
     form = this.emptyForm();
     importExample = `{
   "defaults": { "reason": "import", "country": "CO" },
-  "items": [
-    "190.85.1.2",
-    { "value": "203.0.113.0/24", "kind": "cidr", "notes": "Rango de ejemplo" }
-  ]
+  "items": ["190.85.1.2", "203.0.113.0/24"]
 }`;
     importFields = [
-        { name: "items", required: true, detail: "Lista de IPs o rangos. Cada elemento puede ser el valor (\"190.85.1.2\") o un objeto." },
-        { name: "value", required: true, detail: "IP o CIDR a bloquear (190.85.1.2 o 203.0.113.0/24). Obligatorio en el objeto." },
+        { name: "items", required: true, detail: "Lista de IPs o rangos. Escribe solo el valor (\"190.85.1.2\") o un objeto con value/kind/reason/country/notes." },
+        { name: "value", required: true, detail: "IP o CIDR a bloquear. Solo se usa en la forma de objeto; en texto, el propio valor es el que se bloquea." },
         { name: "kind", detail: "ip o cidr. Si se omite, se deduce por la presencia de /." },
         { name: "reason", detail: "manual (por defecto), abuse, bot, fraud, disposable o import." },
         { name: "country", detail: "Código ISO de 2 letras; solo informativo (opcional)." },
