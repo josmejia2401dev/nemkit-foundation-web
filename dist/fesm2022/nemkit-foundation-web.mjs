@@ -4989,25 +4989,28 @@ function isRecord(value) {
     return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 /**
- * Acepta un arreglo raíz o `{ defaults, items }`. También admite `values` y
- * `codes` como alias de `items` para archivos simples.
+ * Formato único: `{ defaults?, items: [...] }`.
+ *
+ * Cada elemento de `items` es un objeto (`{ "value": "..." }` o
+ * `{ "code": "..." }` según la lista); `defaults` aporta valores comunes y cada
+ * elemento puede sobrescribirlos. No se aceptan arreglos raíz ni texto suelto.
  */
 function readImportPayload(payload) {
-    if (Array.isArray(payload))
-        return { defaults: {}, items: payload };
     if (!isRecord(payload)) {
-        throw new Error("El JSON debe ser un arreglo o un objeto con la clave items.");
+        throw new Error('El JSON debe ser un objeto con la clave "items".');
     }
-    const items = [payload["items"], payload["values"], payload["codes"]]
-        .find((value) => Array.isArray(value));
-    if (!items) {
-        throw new Error("El JSON debe incluir un arreglo en items (o values/codes).");
+    const items = payload["items"];
+    if (!Array.isArray(items)) {
+        throw new Error('El JSON debe incluir un arreglo en "items".');
     }
     if (items.length > JSON_IMPORT_MAX_ITEMS) {
         throw new Error(`El archivo supera el máximo de ${JSON_IMPORT_MAX_ITEMS} elementos.`);
     }
+    if (items.some((item) => !isRecord(item))) {
+        throw new Error('Cada elemento de "items" debe ser un objeto; no se aceptan textos sueltos.');
+    }
     const defaults = isRecord(payload["defaults"]) ? payload["defaults"] : {};
-    return { defaults, items };
+    return { defaults, items: items };
 }
 /** Texto recortado; evita enviar undefined o "null" al backend. */
 function importText(value) {
@@ -5086,11 +5089,14 @@ class SecurityCountriesComponent {
     form = this.emptyForm();
     importExample = `{
   "defaults": { "status": "active" },
-  "items": ["CO", "MX"]
+  "items": [
+    { "code": "CO" },
+    { "code": "MX", "notes": "Convenio regional" }
+  ]
 }`;
     importFields = [
-        { name: "items", required: true, detail: "Lista de países. Escribe solo el código (\"CO\") o un objeto con code/status/notes si necesitas sobrescribir defaults." },
-        { name: "code", required: true, detail: "Código ISO 3166-1 de 2 letras (CO, MX, US…). Solo se usa en la forma de objeto; en texto, el propio código es el valor." },
+        { name: "items", required: true, detail: "Lista de objetos. Cada elemento debe incluir code." },
+        { name: "code", required: true, detail: "Código ISO 3166-1 de 2 letras (CO, MX, US…). Obligatorio en cada elemento." },
         { name: "status", detail: "active (permitido) o inactive. Si se omite, se usa active." },
         { name: "notes", detail: "Texto libre hasta 300 caracteres (opcional)." },
     ];
@@ -5261,10 +5267,10 @@ class SecurityCountriesComponent {
         const items = [];
         const values = [];
         const errors = [];
-        root.items.forEach((raw, index) => {
+        root.items.forEach((item, index) => {
             try {
-                const data = isRecord(raw) ? { ...root.defaults, ...raw } : { ...root.defaults, code: raw };
-                const code = importText(data["code"] ?? data["value"]).toUpperCase();
+                const data = { ...root.defaults, ...item };
+                const code = importText(data["code"]).toUpperCase();
                 if (!/^[A-Z]{2}$/.test(code))
                     throw new Error("código ISO inválido (2 letras)");
                 const statusRaw = importText(data["status"]).toLowerCase();
@@ -5399,11 +5405,14 @@ class SecurityBlockedEmailsComponent {
     form = this.emptyForm();
     importExample = `{
   "defaults": { "reason": "import" },
-  "items": ["bot@ejemplo.com", "correo-temporal.com"]
+  "items": [
+    { "value": "bot@ejemplo.com" },
+    { "value": "correo-temporal.com", "kind": "domain" }
+  ]
 }`;
     importFields = [
-        { name: "items", required: true, detail: "Lista de correos o dominios. Escribe solo el valor (\"bot@ejemplo.com\") o un objeto con value/kind/reason/notes." },
-        { name: "value", required: true, detail: "Correo o dominio a bloquear. Solo se usa en la forma de objeto; en texto, el propio valor es el que se bloquea." },
+        { name: "items", required: true, detail: "Lista de objetos. Cada elemento debe incluir value." },
+        { name: "value", required: true, detail: "Correo o dominio a bloquear. Obligatorio en cada elemento." },
         { name: "kind", detail: "email o domain. Opcional: con @ se deduce email y sin @ se deduce domain." },
         { name: "reason", detail: "manual (por defecto), abuse, bot, fraud, disposable o import." },
         { name: "notes", detail: "Texto libre hasta 500 caracteres (opcional)." },
@@ -5518,9 +5527,9 @@ class SecurityBlockedEmailsComponent {
         const items = [];
         const values = [];
         const errors = [];
-        root.items.forEach((raw, index) => {
+        root.items.forEach((item, index) => {
             try {
-                const data = isRecord(raw) ? { ...root.defaults, ...raw } : { ...root.defaults, value: raw };
+                const data = { ...root.defaults, ...item };
                 const value = importText(data["value"]);
                 if (!value)
                     throw new Error("valor vacío");
@@ -5622,12 +5631,15 @@ class SecurityBlockedIpsComponent {
     dialogError = signal("");
     form = this.emptyForm();
     importExample = `{
-  "defaults": { "reason": "import", "country": "CO" },
-  "items": ["190.85.1.2", "203.0.113.0/24"]
+  "defaults": { "reason": "import" },
+  "items": [
+    { "value": "190.85.1.2" },
+    { "value": "203.0.113.0/24", "kind": "cidr", "country": "CO" }
+  ]
 }`;
     importFields = [
-        { name: "items", required: true, detail: "Lista de IPs o rangos. Escribe solo el valor (\"190.85.1.2\") o un objeto con value/kind/reason/country/notes." },
-        { name: "value", required: true, detail: "IP o CIDR a bloquear. Solo se usa en la forma de objeto; en texto, el propio valor es el que se bloquea." },
+        { name: "items", required: true, detail: "Lista de objetos. Cada elemento debe incluir value." },
+        { name: "value", required: true, detail: "IP o CIDR a bloquear (190.85.1.2 o 203.0.113.0/24). Obligatorio en cada elemento." },
         { name: "kind", detail: "ip o cidr. Si se omite, se deduce por la presencia de /." },
         { name: "reason", detail: "manual (por defecto), abuse, bot, fraud, disposable o import." },
         { name: "country", detail: "Código ISO de 2 letras; solo informativo (opcional)." },
@@ -5743,9 +5755,9 @@ class SecurityBlockedIpsComponent {
         const items = [];
         const values = [];
         const errors = [];
-        root.items.forEach((raw, index) => {
+        root.items.forEach((item, index) => {
             try {
-                const data = isRecord(raw) ? { ...root.defaults, ...raw } : { ...root.defaults, value: raw };
+                const data = { ...root.defaults, ...item };
                 const value = importText(data["value"]);
                 if (!value)
                     throw new Error("valor vacío");

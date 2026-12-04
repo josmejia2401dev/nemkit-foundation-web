@@ -18,7 +18,6 @@ import {
   buildImportPreview,
   errorMessage,
   importText,
-  isRecord,
   readImportPayload,
 } from "../security-json-import";
 
@@ -74,11 +73,14 @@ export class SecurityCountriesComponent implements OnInit {
 
   readonly importExample = `{
   "defaults": { "status": "active" },
-  "items": ["CO", "MX"]
+  "items": [
+    { "code": "CO" },
+    { "code": "MX", "notes": "Convenio regional" }
+  ]
 }`;
   readonly importFields: JsonImportField[] = [
-    { name: "items", required: true, detail: "Lista de países. Escribe solo el código (\"CO\") o un objeto con code/status/notes si necesitas sobrescribir defaults." },
-    { name: "code", required: true, detail: "Código ISO 3166-1 de 2 letras (CO, MX, US…). Solo se usa en la forma de objeto; en texto, el propio código es el valor." },
+    { name: "items", required: true, detail: "Lista de objetos. Cada elemento debe incluir code." },
+    { name: "code", required: true, detail: "Código ISO 3166-1 de 2 letras (CO, MX, US…). Obligatorio en cada elemento." },
     { name: "status", detail: "active (permitido) o inactive. Si se omite, se usa active." },
     { name: "notes", detail: "Texto libre hasta 300 caracteres (opcional)." },
   ];
@@ -272,10 +274,10 @@ export class SecurityCountriesComponent implements OnInit {
     const values: string[] = [];
     const errors: string[] = [];
 
-    root.items.forEach((raw, index) => {
+    root.items.forEach((item, index) => {
       try {
-        const data: Record<string, unknown> = isRecord(raw) ? { ...root.defaults, ...raw } : { ...root.defaults, code: raw };
-        const code = importText(data["code"] ?? data["value"]).toUpperCase();
+        const data = { ...root.defaults, ...item };
+        const code = importText(data["code"]).toUpperCase();
         if (!/^[A-Z]{2}$/.test(code)) throw new Error("código ISO inválido (2 letras)");
         const statusRaw = importText(data["status"]).toLowerCase();
         const status: BlockStatus = statusRaw === "inactive" ? "inactive" : "active";

@@ -26,29 +26,32 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /**
- * Acepta un arreglo raíz o `{ defaults, items }`. También admite `values` y
- * `codes` como alias de `items` para archivos simples.
+ * Formato único: `{ defaults?, items: [...] }`.
+ *
+ * Cada elemento de `items` es un objeto (`{ "value": "..." }` o
+ * `{ "code": "..." }` según la lista); `defaults` aporta valores comunes y cada
+ * elemento puede sobrescribirlos. No se aceptan arreglos raíz ni texto suelto.
  */
 export function readImportPayload(payload: unknown): {
   defaults: Record<string, unknown>;
-  items: unknown[];
+  items: Record<string, unknown>[];
 } {
-  if (Array.isArray(payload)) return { defaults: {}, items: payload };
   if (!isRecord(payload)) {
-    throw new Error("El JSON debe ser un arreglo o un objeto con la clave items.");
+    throw new Error('El JSON debe ser un objeto con la clave "items".');
   }
-
-  const items = [payload["items"], payload["values"], payload["codes"]]
-    .find((value) => Array.isArray(value)) as unknown[] | undefined;
-  if (!items) {
-    throw new Error("El JSON debe incluir un arreglo en items (o values/codes).");
+  const items = payload["items"];
+  if (!Array.isArray(items)) {
+    throw new Error('El JSON debe incluir un arreglo en "items".');
   }
   if (items.length > JSON_IMPORT_MAX_ITEMS) {
     throw new Error(`El archivo supera el máximo de ${JSON_IMPORT_MAX_ITEMS} elementos.`);
   }
+  if (items.some((item) => !isRecord(item))) {
+    throw new Error('Cada elemento de "items" debe ser un objeto; no se aceptan textos sueltos.');
+  }
 
   const defaults = isRecord(payload["defaults"]) ? payload["defaults"] : {};
-  return { defaults, items };
+  return { defaults, items: items as Record<string, unknown>[] };
 }
 
 /** Texto recortado; evita enviar undefined o "null" al backend. */

@@ -18,7 +18,6 @@ import {
   buildImportPreview,
   errorMessage,
   importText,
-  isRecord,
   readImportPayload,
   runImportBatch,
 } from "../security-json-import";
@@ -66,11 +65,14 @@ export class SecurityBlockedEmailsComponent implements OnInit {
 
   readonly importExample = `{
   "defaults": { "reason": "import" },
-  "items": ["bot@ejemplo.com", "correo-temporal.com"]
+  "items": [
+    { "value": "bot@ejemplo.com" },
+    { "value": "correo-temporal.com", "kind": "domain" }
+  ]
 }`;
   readonly importFields: JsonImportField[] = [
-    { name: "items", required: true, detail: "Lista de correos o dominios. Escribe solo el valor (\"bot@ejemplo.com\") o un objeto con value/kind/reason/notes." },
-    { name: "value", required: true, detail: "Correo o dominio a bloquear. Solo se usa en la forma de objeto; en texto, el propio valor es el que se bloquea." },
+    { name: "items", required: true, detail: "Lista de objetos. Cada elemento debe incluir value." },
+    { name: "value", required: true, detail: "Correo o dominio a bloquear. Obligatorio en cada elemento." },
     { name: "kind", detail: "email o domain. Opcional: con @ se deduce email y sin @ se deduce domain." },
     { name: "reason", detail: "manual (por defecto), abuse, bot, fraud, disposable o import." },
     { name: "notes", detail: "Texto libre hasta 500 caracteres (opcional)." },
@@ -206,9 +208,9 @@ export class SecurityBlockedEmailsComponent implements OnInit {
     const values: string[] = [];
     const errors: string[] = [];
 
-    root.items.forEach((raw, index) => {
+    root.items.forEach((item, index) => {
       try {
-        const data: Record<string, unknown> = isRecord(raw) ? { ...root.defaults, ...raw } : { ...root.defaults, value: raw };
+        const data = { ...root.defaults, ...item };
         const value = importText(data["value"]);
         if (!value) throw new Error("valor vacío");
         const kindRaw = importText(data["kind"]).toLowerCase();

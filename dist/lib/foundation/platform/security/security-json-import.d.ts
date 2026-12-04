@@ -18,12 +18,15 @@ export interface JsonImportField {
 }
 export declare function isRecord(value: unknown): value is Record<string, unknown>;
 /**
- * Acepta un arreglo raíz o `{ defaults, items }`. También admite `values` y
- * `codes` como alias de `items` para archivos simples.
+ * Formato único: `{ defaults?, items: [...] }`.
+ *
+ * Cada elemento de `items` es un objeto (`{ "value": "..." }` o
+ * `{ "code": "..." }` según la lista); `defaults` aporta valores comunes y cada
+ * elemento puede sobrescribirlos. No se aceptan arreglos raíz ni texto suelto.
  */
 export declare function readImportPayload(payload: unknown): {
     defaults: Record<string, unknown>;
-    items: unknown[];
+    items: Record<string, unknown>[];
 };
 /** Texto recortado; evita enviar undefined o "null" al backend. */
 export declare function importText(value: unknown): string;
