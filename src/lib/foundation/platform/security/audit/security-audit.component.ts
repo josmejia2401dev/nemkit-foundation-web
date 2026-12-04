@@ -20,7 +20,6 @@ import { SecurityAuditStatsComponent } from "./security-audit-stats/security-aud
 import { SecurityAuditDetailDialogComponent } from "./security-audit-detail-dialog/security-audit-detail-dialog.component";
 import { SecurityBlockRequest, SecurityAuditBlockDialogComponent } from "./security-audit-block-dialog/security-audit-block-dialog.component";
 import { SecurityAuditBulkDialogComponent } from "./security-audit-bulk-dialog/security-audit-bulk-dialog.component";
-import { SecurityPurgeRequest, SecurityAuditPurgeDialogComponent } from "./security-audit-purge-dialog/security-audit-purge-dialog.component";
 
 const REASON_OPTIONS = Object.entries(REASON_LABELS).map(([value, label]) => ({ value, label }));
 
@@ -36,7 +35,6 @@ const REASON_OPTIONS = Object.entries(REASON_LABELS).map(([value, label]) => ({ 
     SecurityAuditDetailDialogComponent,
     SecurityAuditBlockDialogComponent,
     SecurityAuditBulkDialogComponent,
-    SecurityAuditPurgeDialogComponent,
   ],
   templateUrl: "./security-audit.component.html",
 })
@@ -79,9 +77,6 @@ export class SecurityAuditComponent implements OnInit {
   bulkError = signal("");
   bulkSaving = signal(false);
 
-  purgeOpen = signal(false);
-  purgeError = signal("");
-  purgeSaving = signal(false);
 
   ngOnInit(): void {
     this.load();
@@ -308,34 +303,6 @@ export class SecurityAuditComponent implements OnInit {
         URL.revokeObjectURL(url);
       },
       error: () => this.notifications.error("No se pudo exportar", "Intenta de nuevo en unos segundos."),
-    });
-  }
-
-  openPurge(): void {
-    this.purgeError.set("");
-    this.purgeOpen.set(true);
-  }
-
-  closePurge(): void {
-    if (this.purgeSaving()) return;
-    this.purgeOpen.set(false);
-  }
-
-  submitPurge(request: SecurityPurgeRequest): void {
-    this.purgeSaving.set(true);
-    this.purgeError.set("");
-    this.service.purgeRegistrations(request).subscribe({
-      next: (response) => {
-        this.purgeSaving.set(false);
-        this.purgeOpen.set(false);
-        this.notifications.success("Intentos purgados", `${response.data.deleted} registros eliminados.`);
-        this.load();
-        this.loadStats();
-      },
-      error: (error) => {
-        this.purgeSaving.set(false);
-        this.purgeError.set(error?.error?.message || "No se pudo purgar. Revisa la fecha de corte.");
-      },
     });
   }
 

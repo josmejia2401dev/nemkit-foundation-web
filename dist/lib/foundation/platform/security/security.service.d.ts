@@ -165,59 +165,12 @@ export interface CountryInput {
     status?: BlockStatus;
     notes?: string;
 }
-/** Vista de la configuración: valores efectivos + defaults del código. */
-export interface SecuritySettings {
-    effective: {
-        enabled: boolean;
-        allowedCountries: string[];
-        allowedCountryCount: number;
-        captchaRequired: boolean;
-        captchaConfigured: boolean;
-        rateLimit: {
-            ip: number;
-            email: number;
-            subnet: number;
-            windowMs: number;
-        };
-        auditRetentionDays: number;
-    };
-    defaults: Record<string, unknown>;
-    overrides: Record<string, unknown>;
-    updatedAt: string | null;
-    updatedBy: number | null;
-}
-export interface SettingsInput {
-    registrationEnabled?: boolean;
-    captchaRequired?: boolean;
-    rateLimitIp?: number;
-    rateLimitEmail?: number;
-    rateLimitSubnet?: number;
-    rateLimitWindowMs?: number;
-    auditRetentionDays?: number;
-}
-export interface AdminLogEntry {
-    id: number;
-    actorId: number;
-    actorEmail: string | null;
-    actorName: string | null;
-    action: string;
-    entity: string;
-    entityId: number | null;
-    before: string | null;
-    after: string | null;
-    ip: string | null;
-    userAgent: string | null;
-    createdAt: string;
-}
 /** Cliente del panel de seguridad de registro (solo super admin). */
 export declare class PlatformSecurityService {
     private api;
     private http;
     private endpoint;
     summary(): Observable<ApiResponse<SecuritySummary>>;
-    getSettings(): Observable<ApiResponse<SecuritySettings>>;
-    updateSettings(body: SettingsInput): Observable<ApiResponse<SecuritySettings>>;
-    resetSettings(): Observable<ApiResponse<SecuritySettings>>;
     listCountries(params?: Record<string, unknown>): Observable<PaginatedResponse<CountryRule>>;
     countryCatalog(): Observable<ApiResponse<CountryCatalogItem[]>>;
     createCountries(body: CountryInput): Observable<ApiResponse<CountryBulkResult>>;
@@ -249,18 +202,8 @@ export declare class PlatformSecurityService {
         blockIp?: boolean;
         notes?: string;
     }): Observable<ApiResponse<BulkBlockResult>>;
-    purgeRegistrations(body: {
-        before: string;
-        decision?: string;
-        reviewStatus?: string;
-    }): Observable<ApiResponse<{
-        deleted: number;
-        before: string;
-        retentionDays: number;
-    }>>;
     /** Descarga el CSV con los filtros activos. */
     exportRegistrations(params?: Record<string, unknown>): Observable<Blob>;
-    listAdminLog(params?: Record<string, unknown>): Observable<PaginatedResponse<AdminLogEntry>>;
     listBlockedEmails(params?: Record<string, unknown>): Observable<PaginatedResponse<BlockedEmail>>;
     createBlockedEmail(body: BlockedEntryInput): Observable<ApiResponse<BlockedEmail>>;
     updateBlockedEmail(id: number, body: Partial<BlockedEntryInput>): Observable<ApiResponse<BlockedEmail>>;

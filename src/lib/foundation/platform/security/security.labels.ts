@@ -15,34 +15,9 @@ export const REVIEW_LABELS: Record<ReviewStatus, string> = {
 
 export const SIGNAL_LABELS: Record<string, string> = {
   captcha_failed: "Captcha fallido",
-  rate_limit: "Límite de intentos",
   blocked: "Indicador bloqueado",
-  country_blocked: "País bloqueado",
   empty_user_agent: "Sin navegador",
   disposable_email: "Correo temporal",
-};
-
-export const ADMIN_ACTION_LABELS: Record<string, string> = {
-  "settings.update": "Configuración actualizada",
-  "settings.reset": "Configuración restaurada",
-  "country.create": "País agregado",
-  "country.update": "País actualizado",
-  "country.bulk": "Países modificados en lote",
-  "country.delete": "País eliminado",
-  "blocked_email.create": "Correo bloqueado",
-  "blocked_email.update": "Bloqueo de correo actualizado",
-  "blocked_email.delete": "Bloqueo de correo eliminado",
-  "blocked_ip.create": "IP bloqueada",
-  "blocked_ip.update": "Bloqueo de IP actualizado",
-  "blocked_ip.delete": "Bloqueo de IP eliminado",
-  "exception.create": "Excepción creada",
-  "exception.update": "Excepción actualizada",
-  "exception.delete": "Excepción eliminada",
-  "attempt.review": "Intento revisado",
-  "attempt.block": "Intento bloqueado",
-  "attempt.unblock": "Intento desbloqueado",
-  "attempt.bulk_block": "Bloqueo desde intentos",
-  "attempt.purge": "Intentos purgados",
 };
 
 export const REASON_LABELS: Record<string, string> = {
@@ -54,9 +29,6 @@ export const REASON_LABELS: Record<string, string> = {
   COUNTRY_UNKNOWN: "País desconocido",
   CAPTCHA_REQUIRED: "Captcha requerido",
   CAPTCHA_FAILED: "Captcha inválido",
-  RATE_LIMIT_IP: "Límite por IP",
-  RATE_LIMIT_EMAIL: "Límite por correo",
-  RATE_LIMIT_SUBNET: "Límite por subred",
   REGISTRATION_FAILED: "Fallo al registrar",
 };
 
@@ -77,6 +49,4 @@ export function signalLabel(code: string): string {
   return SIGNAL_LABELS[code] ?? code;
 }
 
-export function adminActionLabel(action: string): string {
-  return ADMIN_ACTION_LABELS[action] ?? action;
-}
+

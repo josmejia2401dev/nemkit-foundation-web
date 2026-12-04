@@ -54,9 +54,7 @@ export * from "./lib/foundation/platform/security/audit/security-audit.component
 export * from "./lib/foundation/platform/security/countries/security-countries.component";
 export * from "./lib/foundation/platform/security/blocked-emails/security-blocked-emails.component";
 export * from "./lib/foundation/platform/security/blocked-ips/security-blocked-ips.component";
-export * from "./lib/foundation/platform/security/settings/security-settings.component";
 export * from "./lib/foundation/platform/security/exceptions/security-exceptions.component";
-export * from "./lib/foundation/platform/security/admin-log/security-admin-log.component";
 export * from "./lib/foundation/profile/profile.component";
 export * from "./lib/foundation/profile/profile.routes";
 export * from "./lib/foundation/profile/components/business-profile-section/business-profile-section.component";

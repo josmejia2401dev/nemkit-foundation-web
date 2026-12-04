@@ -6,29 +6,18 @@
       <p class="heading-subtitle">Captcha, listas negras, países permitidos y auditoría de nuevas cuentas.</p>
 
       <div class="security-status-chips" aria-label="Estado del motor de seguridad">
-        @if (settings(); as s) {
-          <span class="security-status-chip" [class.security-status-chip--on]="s.effective.enabled">
-            <i [class]="s.effective.enabled ? 'pi pi-check-circle' : 'pi pi-pause-circle'" aria-hidden="true"></i>
-            Registro {{ s.effective.enabled ? "activo" : "pausado" }}
-          </span>
-          <span class="security-status-chip security-status-chip--on">
-            <i class="pi pi-globe" aria-hidden="true"></i>
-            {{ s.effective.allowedCountryCount }} país{{ s.effective.allowedCountryCount === 1 ? "" : "es" }} permitido{{ s.effective.allowedCountryCount === 1 ? "" : "s" }}
-          </span>
-          <span class="security-status-chip" [class.security-status-chip--on]="s.effective.captchaRequired">
-            <i class="pi pi-shield" aria-hidden="true"></i>
-            Captcha {{ s.effective.captchaRequired ? "exigido" : "opcional" }}
-          </span>
-          <span class="security-status-chip">
-            <i class="pi pi-flag" aria-hidden="true"></i>
-            {{ s.effective.allowedCountries.length ? s.effective.allowedCountries.join(", ") : "Sin lista base" }}
-          </span>
-        } @else if (settingsError()) {
-          <span class="security-status-chip security-status-chip--warn">
-            <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
-            Estado no disponible
-          </span>
-        }
+        <span class="security-status-chip security-status-chip--on">
+          <i class="pi pi-shield" aria-hidden="true"></i>
+          Filtro de seguridad activo
+        </span>
+        <span class="security-status-chip">
+          <i class="pi pi-check-circle" aria-hidden="true"></i>
+          Turnstile obligatorio
+        </span>
+        <span class="security-status-chip">
+          <i class="pi pi-flag" aria-hidden="true"></i>
+          Lista blanca de países
+        </span>
       </div>
     </div>
     <span class="security-hero-mark" aria-hidden="true"><i class="pi pi-shield"></i></span>
@@ -66,9 +55,7 @@
       @case ("countries") { <app-security-countries /> }
       @case ("emails") { <app-security-blocked-emails /> }
       @case ("ips") { <app-security-blocked-ips /> }
-      @case ("settings") { <app-security-settings /> }
       @case ("exceptions") { <app-security-exceptions /> }
-      @case ("log") { <app-security-admin-log /> }
     }
   </div>
 </div>

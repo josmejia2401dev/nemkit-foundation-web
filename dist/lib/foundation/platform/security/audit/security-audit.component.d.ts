@@ -2,7 +2,6 @@ import { OnInit } from "@angular/core";
 import { AttemptStats, SecurityAudit, ReviewStatus } from "../security.service";
 import { reasonLabel, signalLabel } from "../security.labels";
 import { SecurityBlockRequest } from "./security-audit-block-dialog/security-audit-block-dialog.component";
-import { SecurityPurgeRequest } from "./security-audit-purge-dialog/security-audit-purge-dialog.component";
 import * as i0 from "@angular/core";
 export declare class SecurityAuditComponent implements OnInit {
     readonly pageSize = 10;
@@ -39,9 +38,6 @@ export declare class SecurityAuditComponent implements OnInit {
     bulkOpen: import("@angular/core").WritableSignal<boolean>;
     bulkError: import("@angular/core").WritableSignal<string>;
     bulkSaving: import("@angular/core").WritableSignal<boolean>;
-    purgeOpen: import("@angular/core").WritableSignal<boolean>;
-    purgeError: import("@angular/core").WritableSignal<string>;
-    purgeSaving: import("@angular/core").WritableSignal<boolean>;
     ngOnInit(): void;
     load(): void;
     loadStats(): void;
@@ -64,9 +60,6 @@ export declare class SecurityAuditComponent implements OnInit {
     closeBulk(): void;
     submitBulk(includeSubnet: boolean): void;
     exportCsv(): void;
-    openPurge(): void;
-    closePurge(): void;
-    submitPurge(request: SecurityPurgeRequest): void;
     reasonLabel: typeof reasonLabel;
     signalLabel: typeof signalLabel;
     private filters;

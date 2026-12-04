@@ -489,32 +489,6 @@
   padding: 16px;
 }
 
-.security-risk-panel {
-  border-color: rgba(231, 180, 90, 0.32) !important;
-}
-
-.security-risk-list {
-  grid-column: 1 / -1;
-  margin: 0;
-  padding-left: 18px;
-  color: var(--deploy-warning);
-  font-size: 9px;
-  line-height: 1.7;
-}
-
-.security-settings__actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 12px;
-  margin-top: 16px;
-}
-
-.security-settings__actions small {
-  color: var(--nk-muted);
-  font-size: 8px;
-}
-
 .security-stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
@@ -585,28 +559,6 @@
   line-height: 1.5;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-}
-
-@media (max-width: 640px) {
-  .security-settings__actions {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .security-settings__actions small {
-    text-align: center;
-  }
-}
-
-.security-settings__actions--sticky {
-  position: sticky;
-  z-index: 5;
-  bottom: 0;
-  padding: 12px 14px;
-  border: 1px solid var(--glass-border);
-  border-radius: 12px;
-  background: var(--glass-bg-strong);
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  backdrop-filter: blur(var(--glass-blur));
 }
 
 /* ═══════════════════════════════════════════════════

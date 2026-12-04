@@ -9,10 +9,6 @@
       <i class="pi pi-download" aria-hidden="true"></i>
       Exportar
     </button>
-    <button class="button button-secondary" type="button" (click)="openPurge()">
-      <i class="pi pi-trash" aria-hidden="true"></i>
-      Purgar
-    </button>
     <button class="button button-secondary" type="button" (click)="load()">
       <i class="pi pi-refresh" aria-hidden="true"></i>
       Actualizar
@@ -200,11 +196,4 @@
   />
 }
 
-@if (purgeOpen()) {
-  <app-security-audit-purge-dialog
-    [saving]="purgeSaving()"
-    [error]="purgeError()"
-    (submitPurge)="submitPurge($event)"
-    (close)="closePurge()"
-  />
-}
+

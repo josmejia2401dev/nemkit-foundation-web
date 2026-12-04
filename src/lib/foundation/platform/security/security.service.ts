@@ -154,48 +154,6 @@ export interface CountryInput {
   notes?: string;
 }
 
-/** Vista de la configuración: valores efectivos + defaults del código. */
-export interface SecuritySettings {
-  effective: {
-    enabled: boolean;
-    allowedCountries: string[];
-    allowedCountryCount: number;
-    captchaRequired: boolean;
-    captchaConfigured: boolean;
-    rateLimit: { ip: number; email: number; subnet: number; windowMs: number };
-    auditRetentionDays: number;
-  };
-  defaults: Record<string, unknown>;
-  overrides: Record<string, unknown>;
-  updatedAt: string | null;
-  updatedBy: number | null;
-}
-
-export interface SettingsInput {
-  registrationEnabled?: boolean;
-  captchaRequired?: boolean;
-  rateLimitIp?: number;
-  rateLimitEmail?: number;
-  rateLimitSubnet?: number;
-  rateLimitWindowMs?: number;
-  auditRetentionDays?: number;
-}
-
-export interface AdminLogEntry {
-  id: number;
-  actorId: number;
-  actorEmail: string | null;
-  actorName: string | null;
-  action: string;
-  entity: string;
-  entityId: number | null;
-  before: string | null;
-  after: string | null;
-  ip: string | null;
-  userAgent: string | null;
-  createdAt: string;
-}
-
 /** Cliente del panel de seguridad de registro (solo super admin). */
 @Injectable({ providedIn: "root" })
 export class PlatformSecurityService {
@@ -205,20 +163,6 @@ export class PlatformSecurityService {
 
   summary(): Observable<ApiResponse<SecuritySummary>> {
     return this.api.get<SecuritySummary>("/foundation/sys/security/summary");
-  }
-
-  // ── Configuración ──────────────────────────────────────────
-
-  getSettings(): Observable<ApiResponse<SecuritySettings>> {
-    return this.api.get<SecuritySettings>("/foundation/sys/security/settings");
-  }
-
-  updateSettings(body: SettingsInput): Observable<ApiResponse<SecuritySettings>> {
-    return this.api.put<SecuritySettings>("/foundation/sys/security/settings", body);
-  }
-
-  resetSettings(): Observable<ApiResponse<SecuritySettings>> {
-    return this.api.post<SecuritySettings>("/foundation/sys/security/settings/reset", {});
   }
 
   // ── Países ─────────────────────────────────────────────────
@@ -297,10 +241,6 @@ export class PlatformSecurityService {
     return this.api.post<BulkBlockResult>("/foundation/sys/security/registrations/bulk-block", body);
   }
 
-  purgeRegistrations(body: { before: string; decision?: string; reviewStatus?: string }): Observable<ApiResponse<{ deleted: number; before: string; retentionDays: number }>> {
-    return this.api.post<{ deleted: number; before: string; retentionDays: number }>("/foundation/sys/security/registrations/purge", body);
-  }
-
   /** Descarga el CSV con los filtros activos. */
   exportRegistrations(params?: Record<string, unknown>): Observable<Blob> {
     let query = "";
@@ -314,12 +254,6 @@ export class PlatformSecurityService {
     return this.http.get(`${this.endpoint.apiUrl}/foundation/sys/security/registrations/export${query}`, {
       responseType: "blob",
     });
-  }
-
-  // ── Bitácora ───────────────────────────────────────────────
-
-  listAdminLog(params?: Record<string, unknown>): Observable<PaginatedResponse<AdminLogEntry>> {
-    return this.api.list<AdminLogEntry>("/foundation/sys/security/admin-log", params);
   }
 
   // ── Correos y dominios ─────────────────────────────────────
