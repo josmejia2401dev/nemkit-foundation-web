@@ -38,6 +38,10 @@ export declare class SecurityAuditComponent implements OnInit {
     bulkOpen: import("@angular/core").WritableSignal<boolean>;
     bulkError: import("@angular/core").WritableSignal<string>;
     bulkSaving: import("@angular/core").WritableSignal<boolean>;
+    purgeOpen: import("@angular/core").WritableSignal<boolean>;
+    purgeMode: import("@angular/core").WritableSignal<"selected" | "all">;
+    purgeError: import("@angular/core").WritableSignal<string>;
+    purgeSaving: import("@angular/core").WritableSignal<boolean>;
     ngOnInit(): void;
     load(): void;
     loadStats(): void;
@@ -56,6 +60,9 @@ export declare class SecurityAuditComponent implements OnInit {
     unblock(item: SecurityAudit): void;
     /** Revisa uno o varios intentos seleccionados. */
     reviewSelection(status: ReviewStatus): void;
+    openPurge(mode: "selected" | "all"): void;
+    closePurge(): void;
+    submitPurge(): void;
     openBulk(): void;
     closeBulk(): void;
     submitBulk(includeSubnet: boolean): void;

@@ -20,6 +20,7 @@ import { SecurityAuditStatsComponent } from "./security-audit-stats/security-aud
 import { SecurityAuditDetailDialogComponent } from "./security-audit-detail-dialog/security-audit-detail-dialog.component";
 import { SecurityBlockRequest, SecurityAuditBlockDialogComponent } from "./security-audit-block-dialog/security-audit-block-dialog.component";
 import { SecurityAuditBulkDialogComponent } from "./security-audit-bulk-dialog/security-audit-bulk-dialog.component";
+import { SecurityAuditPurgeDialogComponent } from "./security-audit-purge-dialog/security-audit-purge-dialog.component";
 
 const REASON_OPTIONS = Object.entries(REASON_LABELS).map(([value, label]) => ({ value, label }));
 
@@ -35,6 +36,7 @@ const REASON_OPTIONS = Object.entries(REASON_LABELS).map(([value, label]) => ({ 
     SecurityAuditDetailDialogComponent,
     SecurityAuditBlockDialogComponent,
     SecurityAuditBulkDialogComponent,
+    SecurityAuditPurgeDialogComponent,
   ],
   templateUrl: "./security-audit.component.html",
 })
@@ -76,6 +78,11 @@ export class SecurityAuditComponent implements OnInit {
   bulkOpen = signal(false);
   bulkError = signal("");
   bulkSaving = signal(false);
+
+  purgeOpen = signal(false);
+  purgeMode = signal<"selected" | "all">("selected");
+  purgeError = signal("");
+  purgeSaving = signal(false);
 
 
   ngOnInit(): void {
@@ -249,6 +256,38 @@ export class SecurityAuditComponent implements OnInit {
         },
       });
     }
+  }
+
+  openPurge(mode: "selected" | "all"): void {
+    if (mode === "selected" && !this.selectedIds().length) return;
+    this.purgeMode.set(mode);
+    this.purgeError.set("");
+    this.purgeOpen.set(true);
+  }
+
+  closePurge(): void {
+    if (this.purgeSaving()) return;
+    this.purgeOpen.set(false);
+  }
+
+  submitPurge(): void {
+    this.purgeSaving.set(true);
+    this.purgeError.set("");
+    const body = this.purgeMode() === "all" ? { all: true } : { ids: this.selectedIds() };
+    this.service.purgeRegistrations(body).subscribe({
+      next: (response) => {
+        this.purgeSaving.set(false);
+        this.purgeOpen.set(false);
+        this.selectedIds.set([]);
+        this.notifications.success("Intentos eliminados", `${response.data.deleted} registros borrados.`);
+        this.load();
+        this.loadStats();
+      },
+      error: (error) => {
+        this.purgeSaving.set(false);
+        this.purgeError.set(error?.error?.message || "No se pudieron eliminar los intentos.");
+      },
+    });
   }
 
   openBulk(): void {

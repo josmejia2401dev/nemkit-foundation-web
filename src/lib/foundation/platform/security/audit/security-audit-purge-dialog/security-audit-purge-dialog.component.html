@@ -1,0 +1,37 @@
+<div class="security-dialog-backdrop" (click)="close.emit()">
+  <section class="security-dialog" role="dialog" aria-modal="true" aria-labelledby="audit-purge-title" (click)="$event.stopPropagation()">
+    <header class="security-dialog__heading">
+      <div>
+        <p class="eyebrow">LIMPIEZA MANUAL</p>
+        <h2 id="audit-purge-title">Eliminar intentos</h2>
+        <p>
+          @if (mode() === "all") {
+            Se eliminarán todos los intentos de registro, sin importar los filtros.
+          } @else {
+            Se eliminarán {{ count() }} intento{{ count() === 1 ? "" : "s" }} seleccionado{{ count() === 1 ? "" : "s" }}.
+          }
+          Esta acción no se puede deshacer.
+        </p>
+      </div>
+      <button class="icon-button" type="button" aria-label="Cerrar" (click)="close.emit()" [disabled]="saving()"><i class="pi pi-times"></i></button>
+    </header>
+    <div class="security-dialog__body">
+      @if (error()) { <p class="security-error" role="alert">{{ error() }}</p> }
+      <p class="security-purge-note">
+        <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+        La evidencia de estos intentos se borrará de forma definitiva.
+      </p>
+      <label class="security-field security-field--wide">
+        <span>Escribe <b>PURGAR</b> para confirmar</span>
+        <input [(ngModel)]="confirmation" name="purgeConfirmation" autocomplete="off" placeholder="PURGAR" />
+      </label>
+      <div class="security-dialog__actions">
+        <button class="button button-secondary" type="button" (click)="close.emit()" [disabled]="saving()">Cancelar</button>
+        <button class="button button-primary" type="button" (click)="confirm.emit()" [disabled]="saving() || !canConfirm()">
+          <i class="pi" [class.pi-spin]="saving()" [class.pi-spinner]="saving()" [class.pi-trash]="!saving()"></i>
+          {{ saving() ? "Eliminando…" : "Eliminar" }}
+        </button>
+      </div>
+    </div>
+  </section>
+</div>

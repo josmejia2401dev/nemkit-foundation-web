@@ -202,6 +202,13 @@ export declare class PlatformSecurityService {
         blockIp?: boolean;
         notes?: string;
     }): Observable<ApiResponse<BulkBlockResult>>;
+    /** Limpieza manual: elimina los intentos seleccionados o todos. */
+    purgeRegistrations(body: {
+        ids?: number[];
+        all?: boolean;
+    }): Observable<ApiResponse<{
+        deleted: number;
+    }>>;
     /** Descarga el CSV con los filtros activos. */
     exportRegistrations(params?: Record<string, unknown>): Observable<Blob>;
     listBlockedEmails(params?: Record<string, unknown>): Observable<PaginatedResponse<BlockedEmail>>;

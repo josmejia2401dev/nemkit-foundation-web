@@ -796,3 +796,22 @@
     gap: 2px;
   }
 }
+
+.security-purge-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid rgba(231, 180, 90, 0.32);
+  border-radius: 10px;
+  color: var(--deploy-warning);
+  background: rgba(231, 180, 90, 0.08);
+  font-size: 9px;
+  line-height: 1.55;
+}
+
+.security-purge-note i {
+  margin-top: 1px;
+  font-size: 11px;
+}

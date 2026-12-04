@@ -9,6 +9,10 @@
       <i class="pi pi-download" aria-hidden="true"></i>
       Exportar
     </button>
+    <button class="button button-secondary" type="button" (click)="openPurge('all')" [disabled]="total() === 0">
+      <i class="pi pi-trash" aria-hidden="true"></i>
+      Purgar todos
+    </button>
     <button class="button button-secondary" type="button" (click)="load()">
       <i class="pi pi-refresh" aria-hidden="true"></i>
       Actualizar
@@ -66,6 +70,7 @@
         <button class="button button-secondary button-small" type="button" (click)="reviewSelection('reviewed')"><i class="pi pi-check"></i> Marcar revisado</button>
         <button class="button button-secondary button-small" type="button" (click)="reviewSelection('dismissed')"><i class="pi pi-eye-slash"></i> Descartar</button>
         <button class="button button-secondary button-small" type="button" (click)="openBulk()"><i class="pi pi-ban"></i> Bloquear indicadores</button>
+        <button class="button button-secondary button-small" type="button" (click)="openPurge('selected')"><i class="pi pi-trash"></i> Eliminar</button>
       </div>
     </div>
   }
@@ -193,6 +198,17 @@
     [error]="bulkError()"
     (submitBulk)="submitBulk($event)"
     (close)="closeBulk()"
+  />
+}
+
+@if (purgeOpen()) {
+  <app-security-audit-purge-dialog
+    [mode]="purgeMode()"
+    [count]="selectedCount()"
+    [saving]="purgeSaving()"
+    [error]="purgeError()"
+    (confirm)="submitPurge()"
+    (close)="closePurge()"
   />
 }
 

@@ -241,6 +241,11 @@ export class PlatformSecurityService {
     return this.api.post<BulkBlockResult>("/foundation/sys/security/registrations/bulk-block", body);
   }
 
+  /** Limpieza manual: elimina los intentos seleccionados o todos. */
+  purgeRegistrations(body: { ids?: number[]; all?: boolean }): Observable<ApiResponse<{ deleted: number }>> {
+    return this.api.post<{ deleted: number }>("/foundation/sys/security/registrations/purge", body);
+  }
+
   /** Descarga el CSV con los filtros activos. */
   exportRegistrations(params?: Record<string, unknown>): Observable<Blob> {
     let query = "";
