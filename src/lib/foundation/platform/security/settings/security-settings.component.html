@@ -2,7 +2,7 @@
   <div>
     <p class="eyebrow">MOTOR</p>
     <h2>Configuración de seguridad</h2>
-    <p>La base manda y el entorno queda como valor por defecto. Si la base no responde, el registro sigue usando el entorno.</p>
+    <p>La base manda y el código queda como valor por defecto. Si la base no responde, el registro sigue usando los valores del código.</p>
   </div>
   <div class="security-table-actions">
     <button class="button button-secondary" type="button" (click)="load()" [disabled]="loading()">
@@ -11,7 +11,7 @@
     </button>
     <button class="button button-secondary" type="button" (click)="reset()" [disabled]="resetting() || !hasOverrides()">
       <i class="pi" [class.pi-spin]="resetting()" [class.pi-spinner]="resetting()" [class.pi-history]="!resetting()"></i>
-      Restaurar entorno
+      Restaurar valores
     </button>
   </div>
 </div>
@@ -37,7 +37,7 @@
           <span class="panel-icon"><i class="pi pi-sliders-h" aria-hidden="true"></i></span>
           <strong>Interruptores</strong>
           <span class="security-tag" [class.security-tag--warning]="hasOverrides()">
-            {{ hasOverrides() ? "Personalizado" : "Valores del entorno" }}
+            {{ hasOverrides() ? "Personalizado" : "Valores por defecto" }}
           </span>
         </div>
       </div>
@@ -57,41 +57,6 @@
             <strong>Exigir captcha (Turnstile)</strong>
             <small>{{ captchaConfigured() ? "El reto se resuelve al enviar el formulario de registro." : "Falta TURNSTILE_SECRET_KEY en el entorno: no se puede activar." }}</small>
           </span>
-        </label>
-
-        <label class="security-switch">
-          <input type="checkbox" [ngModel]="form().geoEnabled" (ngModelChange)="patch('geoEnabled', $event)" name="geoEnabled" />
-          <span>
-            <strong>Geocerca por país</strong>
-            <small>Aplica solo al registro. Hoy hay {{ countryRuleCount() }} regla{{ countryRuleCount() === 1 ? "" : "s" }} configurada{{ countryRuleCount() === 1 ? "" : "s" }}.</small>
-          </span>
-        </label>
-      </div>
-    </section>
-
-    <section class="panel">
-      <div class="filter-bar">
-        <div class="filter-title">
-          <span class="panel-icon"><i class="pi pi-map" aria-hidden="true"></i></span>
-          <strong>Geocerca</strong>
-        </div>
-      </div>
-      <div class="security-form security-form--padded">
-        <label class="security-field">
-          <span>Modo para países sin regla</span>
-          <select [ngModel]="form().geoMode" (ngModelChange)="patch('geoMode', $event)" name="geoMode">
-            <option value="allowlist">Lista blanca: rechazar</option>
-            <option value="blocklist">Lista negra: permitir</option>
-          </select>
-          <small>Una regla activa del país siempre manda sobre este modo.</small>
-        </label>
-        <label class="security-field">
-          <span>País desconocido</span>
-          <select [ngModel]="form().geoUnknownAction" (ngModelChange)="patch('geoUnknownAction', $event)" name="geoUnknownAction">
-            <option value="reject">Rechazar</option>
-            <option value="allow">Permitir</option>
-          </select>
-          <small>Se usa cuando la IP no se puede ubicar (proxies, VPN, redes sin datos).</small>
         </label>
       </div>
     </section>

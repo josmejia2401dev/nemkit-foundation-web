@@ -1,8 +1,8 @@
 <div class="security-section-heading">
   <div>
-    <p class="eyebrow">GEOCERCA</p>
-    <h2>Países permitidos y bloqueados</h2>
-    <p>Cada regla manda sobre el modo global. Sin reglas, decide la lista del entorno.</p>
+    <p class="eyebrow">LISTA BLANCA</p>
+    <h2>Países permitidos</h2>
+    <p>Solo los países de esta lista pueden registrarse. Lo que no está aquí se rechaza.</p>
   </div>
   <div class="security-table-actions">
     <button class="button button-secondary" type="button" (click)="openImport()">
@@ -11,7 +11,7 @@
     </button>
     <button class="button button-primary" type="button" (click)="openCreate()">
       <i class="pi pi-plus" aria-hidden="true"></i>
-      Agregar país
+      Permitir país
     </button>
   </div>
 </div>
@@ -20,20 +20,15 @@
   <div class="filter-bar">
     <div class="filter-title">
       <span class="panel-icon"><i class="pi pi-globe" aria-hidden="true"></i></span>
-      <strong>Reglas por país</strong>
+      <strong>Países permitidos</strong>
       <span class="filter-count">{{ total() }}</span>
     </div>
     <div class="feedback-filters">
       <input [(ngModel)]="search" name="countrySearch" (keyup.enter)="applyFilters()" maxlength="40" placeholder="Buscar código o nombre" aria-label="Buscar países" />
-      <select [(ngModel)]="action" name="countryAction" (ngModelChange)="applyFilters()" aria-label="Filtrar por acción">
-        <option value="">Todas las acciones</option>
-        <option value="allow">Permitidos</option>
-        <option value="block">Bloqueados</option>
-      </select>
       <select [(ngModel)]="status" name="countryStatus" (ngModelChange)="applyFilters()" aria-label="Filtrar por estado">
         <option value="">Todos los estados</option>
-        <option value="active">Activas</option>
-        <option value="inactive">Inactivas</option>
+        <option value="active">Activos</option>
+        <option value="inactive">Inactivos</option>
       </select>
       <button class="button button-secondary button-small" type="button" (click)="applyFilters()"><i class="pi pi-search"></i> Buscar</button>
     </div>
@@ -45,8 +40,6 @@
       <div class="security-table-actions">
         <button class="button button-secondary button-small" type="button" (click)="runBulk('enable')"><i class="pi pi-play"></i> Activar</button>
         <button class="button button-secondary button-small" type="button" (click)="runBulk('disable')"><i class="pi pi-pause"></i> Desactivar</button>
-        <button class="button button-secondary button-small" type="button" (click)="runBulk('allow')"><i class="pi pi-check"></i> Permitir</button>
-        <button class="button button-secondary button-small" type="button" (click)="runBulk('block')"><i class="pi pi-ban"></i> Bloquear</button>
       </div>
     </div>
   }
@@ -70,9 +63,7 @@
             </th>
             <th scope="col">CÓDIGO</th>
             <th scope="col">PAÍS</th>
-            <th scope="col">ACCIÓN</th>
             <th scope="col">ESTADO</th>
-            <th scope="col">EXPIRA</th>
             <th scope="col">NOTAS</th>
             <th scope="col">ACCIONES</th>
           </tr>
@@ -85,25 +76,19 @@
               </td>
               <td data-label="Código"><strong>{{ item.code }}</strong></td>
               <td data-label="País">{{ item.name || "—" }}</td>
-              <td data-label="Acción">
-                <span class="security-tag" [class.security-tag--allowed]="item.action === 'allow'" [class.security-tag--rejected]="item.action === 'block'">
-                  {{ actionLabels[item.action] }}
-                </span>
-              </td>
               <td data-label="Estado">
                 <span class="security-tag" [class.security-tag--active]="item.status === 'active'" [class.security-tag--inactive]="item.status !== 'active'">
-                  {{ item.status === "active" ? "Activa" : "Inactiva" }}
+                  {{ item.status === "active" ? "Permitido" : "Inactivo" }}
                 </span>
               </td>
-              <td data-label="Expira">{{ item.expiresAt ? (item.expiresAt | date: "d MMM yyyy" : "" : "es-CO") : "Sin vencimiento" }}</td>
               <td data-label="Notas">{{ item.notes || "—" }}</td>
               <td data-label="Acciones">
                 <div class="security-table-actions">
                   <button class="icon-button" type="button" title="Editar" aria-label="Editar" (click)="openEdit(item)"><i class="pi pi-pencil"></i></button>
-                  <button class="icon-button" type="button" [title]="item.status === 'active' ? 'Desactivar' : 'Activar'" [attr.aria-label]="item.status === 'active' ? 'Desactivar' : 'Activar'" (click)="toggleStatus(item)">
+                  <button class="icon-button" type="button" [title]="item.status === 'active' ? 'Inactivar' : 'Activar'" [attr.aria-label]="item.status === 'active' ? 'Inactivar' : 'Activar'" (click)="toggleStatus(item)">
                     <i class="pi" [class.pi-pause]="item.status === 'active'" [class.pi-play]="item.status !== 'active'"></i>
                   </button>
-                  <button class="icon-button" type="button" title="Eliminar" aria-label="Eliminar" (click)="remove(item)"><i class="pi pi-trash"></i></button>
+                  <button class="icon-button" type="button" title="Quitar de la lista" aria-label="Quitar de la lista" (click)="remove(item)"><i class="pi pi-trash"></i></button>
                 </div>
               </td>
             </tr>
@@ -115,8 +100,8 @@
   } @else {
     <div class="empty-state">
       <span class="empty-icon"><i class="pi pi-globe"></i></span>
-      <strong>Sin reglas por país</strong>
-      <p>Hoy se usa la lista del entorno. Agrega una regla para administrarla desde el panel.</p>
+      <strong>Sin países permitidos</strong>
+      <p>Agrega al menos un país. Al primer arranque la lista se siembra con Colombia (CO).</p>
     </div>
   }
 </section>
@@ -126,7 +111,7 @@
     <section class="security-dialog" role="dialog" aria-modal="true" aria-labelledby="country-dialog-title" (click)="$event.stopPropagation()">
       <header class="security-dialog__heading">
         <div>
-          <p class="eyebrow">{{ editing() ? "EDITAR REGLA" : "NUEVA REGLA" }}</p>
+          <p class="eyebrow">{{ editing() ? "EDITAR PAÍS" : "NUEVO PAÍS" }}</p>
           <h2 id="country-dialog-title">{{ dialogTitle() }}</h2>
           <p>Los cambios aplican al siguiente intento de registro; no afectan cuentas existentes.</p>
         </div>
@@ -158,28 +143,16 @@
               <label class="security-field security-field--wide">
                 <span>Códigos separados por coma o espacio <b>*</b></span>
                 <textarea [(ngModel)]="form.codes" name="countryCodes" maxlength="2000" placeholder="CO, US, MX"></textarea>
-                <small>Se ignoran los códigos repetidos o inexistentes. Las reglas ya existentes se actualizan.</small>
+                <small>Se ignoran los códigos repetidos o inexistentes. Los países ya permitidos se actualizan.</small>
               </label>
             }
           }
           <label class="security-field">
-            <span>Acción <b>*</b></span>
-            <select [(ngModel)]="form.action" name="countryFormAction">
-              <option value="allow">Permitir</option>
-              <option value="block">Bloquear</option>
-            </select>
-          </label>
-          <label class="security-field">
             <span>Estado <b>*</b></span>
             <select [(ngModel)]="form.status" name="countryFormStatus">
-              <option value="active">Activa</option>
-              <option value="inactive">Inactiva</option>
+              <option value="active">Permitido</option>
+              <option value="inactive">Inactivo</option>
             </select>
-          </label>
-          <label class="security-field">
-            <span>Expira (opcional)</span>
-            <input type="date" [(ngModel)]="form.expiresAt" name="countryExpires" />
-            <small>Útil para bloqueos temporales.</small>
           </label>
           <label class="security-field security-field--wide">
             <span>Notas</span>
@@ -201,7 +174,7 @@
 @if (importOpen()) {
   <app-security-json-import-dialog
     title="Importar países"
-    description="Carga un archivo JSON y crea o actualiza reglas por país en lote."
+    description="Carga un archivo JSON y permite países en lote."
     [example]="importExample"
     [preview]="importPreview()"
     [saving]="importSaving()"

@@ -26,7 +26,6 @@ export declare class SecurityBlockedEmailsComponent implements OnInit {
         kind: BlockedEmailKind;
         value: string;
         reason: string;
-        expiresAt: string;
         notes: string;
     };
     readonly importExample = "{\n  \"defaults\": { \"reason\": \"abuse\", \"notes\": \"Importaci\u00F3n\" },\n  \"items\": [\n    \"bot@ejemplo.com\",\n    { \"value\": \"correo-temporal.com\", \"kind\": \"domain\" }\n  ]\n}";

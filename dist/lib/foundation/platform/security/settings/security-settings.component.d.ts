@@ -4,9 +4,6 @@ import * as i0 from "@angular/core";
 type SettingsForm = {
     registrationEnabled: boolean;
     captchaRequired: boolean;
-    geoEnabled: boolean;
-    geoMode: "allowlist" | "blocklist";
-    geoUnknownAction: "allow" | "reject";
     rateLimitIp: number;
     rateLimitEmail: number;
     rateLimitSubnet: number;
@@ -25,7 +22,6 @@ export declare class SecuritySettingsComponent implements OnInit {
     form: import("@angular/core").WritableSignal<SettingsForm>;
     readonly captchaConfigured: import("@angular/core").Signal<boolean>;
     readonly hasOverrides: import("@angular/core").Signal<boolean>;
-    readonly countryRuleCount: import("@angular/core").Signal<number>;
     readonly updatedAt: import("@angular/core").Signal<string | null>;
     /** Cambios que pueden cortar registros legítimos y exigen confirmación. */
     readonly riskyChanges: import("@angular/core").Signal<string[]>;

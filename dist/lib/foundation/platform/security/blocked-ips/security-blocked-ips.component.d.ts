@@ -27,7 +27,6 @@ export declare class SecurityBlockedIpsComponent implements OnInit {
         value: string;
         reason: string;
         country: string;
-        expiresAt: string;
         notes: string;
     };
     readonly importExample = "{\n  \"defaults\": { \"reason\": \"bot\", \"country\": \"CO\" },\n  \"items\": [\n    \"190.85.1.2\",\n    { \"value\": \"203.0.113.0/24\", \"kind\": \"cidr\", \"notes\": \"Rango\" }\n  ]\n}";

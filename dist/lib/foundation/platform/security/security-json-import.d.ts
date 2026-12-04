@@ -21,8 +21,6 @@ export declare function readImportPayload(payload: unknown): {
 };
 /** Texto recortado; evita enviar undefined o "null" al backend. */
 export declare function importText(value: unknown): string;
-/** Fecha ISO o null; undefined significa "no enviar el campo". */
-export declare function importDate(value: unknown, label: string): string | null | undefined;
 export declare function buildImportPreview(values: string[], errors: string[]): JsonImportPreview;
 /**
  * Ejecuta las creaciones con concurrencia acotada. No aborta el lote cuando un

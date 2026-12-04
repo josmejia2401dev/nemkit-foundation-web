@@ -57,7 +57,6 @@
             <th scope="col">TIPO</th>
             <th scope="col">PAÍS</th>
             <th scope="col">MOTIVO</th>
-            <th scope="col">EXPIRA</th>
             <th scope="col">ESTADO</th>
             <th scope="col">ACCIONES</th>
           </tr>
@@ -69,7 +68,6 @@
               <td data-label="Tipo">{{ item.kind === "cidr" ? "Rango CIDR" : "IP exacta" }}</td>
               <td data-label="País">{{ item.country || "—" }}</td>
               <td data-label="Motivo">{{ item.reason }}</td>
-              <td data-label="Expira">{{ item.expiresAt ? (item.expiresAt | date: "d MMM yyyy" : "" : "es-CO") : "Sin vencimiento" }}</td>
               <td data-label="Estado">
                 <span class="security-tag" [class.security-tag--active]="item.status === 'active'" [class.security-tag--inactive]="item.status !== 'active'">
                   {{ item.status === "active" ? "Activo" : "Inactivo" }}
@@ -135,10 +133,6 @@
           <label class="security-field">
             <span>País (opcional)</span>
             <input [(ngModel)]="form.country" name="blockedIpCountry" maxlength="2" placeholder="CO" autocomplete="off" />
-          </label>
-          <label class="security-field">
-            <span>Expira (opcional)</span>
-            <input type="date" [(ngModel)]="form.expiresAt" name="blockedIpExpires" />
           </label>
           <label class="security-field security-field--wide">
             <span>Notas</span>

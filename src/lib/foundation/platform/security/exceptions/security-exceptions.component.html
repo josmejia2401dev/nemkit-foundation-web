@@ -52,7 +52,6 @@
             <th scope="col">VALOR</th>
             <th scope="col">TIPO</th>
             <th scope="col">ESTADO</th>
-            <th scope="col">EXPIRA</th>
             <th scope="col">NOTAS</th>
             <th scope="col">ACCIONES</th>
           </tr>
@@ -67,7 +66,6 @@
                   {{ item.status === "active" ? "Activa" : "Inactiva" }}
                 </span>
               </td>
-              <td data-label="Expira">{{ item.expiresAt ? (item.expiresAt | date: "d MMM yyyy" : "" : "es-CO") : "Sin vencimiento" }}</td>
               <td data-label="Notas">{{ item.notes || "—" }}</td>
               <td data-label="Acciones">
                 <div class="security-table-actions">
@@ -125,10 +123,6 @@
           <label class="security-field security-field--wide">
             <span>Valor <b>*</b></span>
             <input [(ngModel)]="form.value" name="exceptionValue" [placeholder]="placeholder()" maxlength="254" autocomplete="off" />
-          </label>
-          <label class="security-field">
-            <span>Expira (opcional)</span>
-            <input type="date" [(ngModel)]="form.expiresAt" name="exceptionExpires" />
           </label>
           <label class="security-field security-field--wide">
             <span>Notas</span>

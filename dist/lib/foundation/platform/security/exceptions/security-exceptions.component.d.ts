@@ -24,7 +24,6 @@ export declare class SecurityExceptionsComponent implements OnInit {
         kind: ExceptionKind;
         value: string;
         status: "active" | "inactive";
-        expiresAt: string;
         notes: string;
     };
     ngOnInit(): void;

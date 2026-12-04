@@ -50,7 +50,6 @@ export class SecurityExceptionsComponent implements OnInit {
     kind: ExceptionKind;
     value: string;
     status: "active" | "inactive";
-    expiresAt: string;
     notes: string;
   } = this.emptyForm();
 
@@ -111,7 +110,6 @@ export class SecurityExceptionsComponent implements OnInit {
       kind: item.kind,
       value: item.value,
       status: item.status,
-      expiresAt: item.expiresAt ? item.expiresAt.slice(0, 10) : "",
       notes: item.notes ?? "",
     };
     this.dialogError.set("");
@@ -129,9 +127,6 @@ export class SecurityExceptionsComponent implements OnInit {
       return;
     }
     const current = this.editing();
-    const expiresAt = this.form.expiresAt
-      ? new Date(`${this.form.expiresAt}T23:59:59`).toISOString()
-      : null;
 
     this.saving.set(true);
     this.dialogError.set("");
@@ -141,14 +136,11 @@ export class SecurityExceptionsComponent implements OnInit {
         kind: this.form.kind,
         value: this.form.value.trim(),
         status: this.form.status,
-        expiresAt,
-        clearExpiration: !expiresAt,
         notes: this.form.notes.trim(),
       })
       : this.service.createException({
         kind: this.form.kind,
         value: this.form.value.trim(),
-        expiresAt,
         notes: this.form.notes.trim(),
       });
 
@@ -202,7 +194,6 @@ export class SecurityExceptionsComponent implements OnInit {
       kind: "email" as ExceptionKind,
       value: "",
       status: "active" as "active" | "inactive",
-      expiresAt: "",
       notes: "",
     };
   }

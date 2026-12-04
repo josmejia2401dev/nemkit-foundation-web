@@ -3,7 +3,7 @@
     <div class="security-hero-copy">
       <p class="eyebrow">SUPER ADMIN · SEGURIDAD</p>
       <h1>Seguridad de registro</h1>
-      <p class="heading-subtitle">Captcha, listas negras, geocercado y auditoría de nuevas cuentas.</p>
+      <p class="heading-subtitle">Captcha, listas negras, países permitidos y auditoría de nuevas cuentas.</p>
 
       <div class="security-status-chips" aria-label="Estado del motor de seguridad">
         @if (settings(); as s) {
@@ -11,9 +11,9 @@
             <i [class]="s.effective.enabled ? 'pi pi-check-circle' : 'pi pi-pause-circle'" aria-hidden="true"></i>
             Registro {{ s.effective.enabled ? "activo" : "pausado" }}
           </span>
-          <span class="security-status-chip" [class.security-status-chip--on]="s.effective.geoEnabled">
+          <span class="security-status-chip security-status-chip--on">
             <i class="pi pi-globe" aria-hidden="true"></i>
-            Geocerca {{ s.effective.geoEnabled ? "activa" : "inactiva" }}
+            {{ s.effective.allowedCountryCount }} país{{ s.effective.allowedCountryCount === 1 ? "" : "es" }} permitido{{ s.effective.allowedCountryCount === 1 ? "" : "s" }}
           </span>
           <span class="security-status-chip" [class.security-status-chip--on]="s.effective.captchaRequired">
             <i class="pi pi-shield" aria-hidden="true"></i>

@@ -7,9 +7,6 @@ import { PlatformSecurityService, SecuritySettings, SettingsInput } from "../sec
 type SettingsForm = {
   registrationEnabled: boolean;
   captchaRequired: boolean;
-  geoEnabled: boolean;
-  geoMode: "allowlist" | "blocklist";
-  geoUnknownAction: "allow" | "reject";
   rateLimitIp: number;
   rateLimitEmail: number;
   rateLimitSubnet: number;
@@ -38,7 +35,6 @@ export class SecuritySettingsComponent implements OnInit {
 
   readonly captchaConfigured = computed(() => this.settings()?.effective.captchaConfigured === true);
   readonly hasOverrides = computed(() => Object.keys(this.settings()?.overrides ?? {}).length > 0);
-  readonly countryRuleCount = computed(() => this.settings()?.effective.countryRuleCount ?? 0);
   readonly updatedAt = computed(() => this.settings()?.updatedAt ?? null);
 
   /** Cambios que pueden cortar registros legítimos y exigen confirmación. */
@@ -50,15 +46,6 @@ export class SecuritySettingsComponent implements OnInit {
     const changes: string[] = [];
     if (effective.enabled && !form.registrationEnabled) {
       changes.push("desactivar el registro de nuevas empresas");
-    }
-    if (!effective.geoEnabled && form.geoEnabled) {
-      changes.push("activar la geocerca");
-    }
-    if (effective.geoMode !== form.geoMode && form.geoMode === "blocklist") {
-      changes.push("pasar a lista negra: se permitirán todos los países sin regla");
-    }
-    if (effective.geoMode !== form.geoMode && form.geoMode === "allowlist") {
-      changes.push("pasar a lista blanca: se rechazarán los países sin regla");
     }
     return changes;
   });
@@ -121,7 +108,7 @@ export class SecuritySettingsComponent implements OnInit {
         this.form.set(this.toForm(response.data));
         this.acknowledged.set(false);
         this.resetting.set(false);
-        this.notifications.success("Valores restaurados", "El panel vuelve a usar la configuración del entorno.");
+        this.notifications.success("Valores restaurados", "El panel vuelve a usar los valores por defecto.");
       },
       error: (error) => {
         this.resetting.set(false);
@@ -143,15 +130,6 @@ export class SecuritySettingsComponent implements OnInit {
     }
     if (form.captchaRequired !== effective.captchaRequired) {
       body.captchaRequired = form.captchaRequired;
-    }
-    if (form.geoEnabled !== effective.geoEnabled) {
-      body.geoEnabled = form.geoEnabled;
-    }
-    if (form.geoMode !== effective.geoMode) {
-      body.geoMode = form.geoMode;
-    }
-    if (form.geoUnknownAction !== effective.geoUnknownAction) {
-      body.geoUnknownAction = form.geoUnknownAction;
     }
     if (form.rateLimitIp !== effective.rateLimit.ip) {
       body.rateLimitIp = form.rateLimitIp;
@@ -177,9 +155,6 @@ export class SecuritySettingsComponent implements OnInit {
     return {
       registrationEnabled: effective.enabled,
       captchaRequired: effective.captchaRequired,
-      geoEnabled: effective.geoEnabled,
-      geoMode: effective.geoMode,
-      geoUnknownAction: effective.geoUnknownAction,
       rateLimitIp: effective.rateLimit.ip,
       rateLimitEmail: effective.rateLimit.email,
       rateLimitSubnet: effective.rateLimit.subnet,
@@ -192,9 +167,6 @@ export class SecuritySettingsComponent implements OnInit {
     return {
       registrationEnabled: true,
       captchaRequired: false,
-      geoEnabled: false,
-      geoMode: "allowlist",
-      geoUnknownAction: "reject",
       rateLimitIp: 5,
       rateLimitEmail: 3,
       rateLimitSubnet: 20,

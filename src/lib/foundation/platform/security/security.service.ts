@@ -9,10 +9,7 @@ export type BlockedIpKind = "ip" | "cidr";
 export type BlockStatus = "active" | "inactive";
 export type RegistrationDecision = "allowed" | "rejected" | "blocked";
 export type ReviewStatus = "pending" | "reviewed" | "dismissed";
-export type CountryAction = "allow" | "block";
 export type ExceptionKind = "email" | "domain" | "ip" | "cidr";
-export type GeoMode = "allowlist" | "blocklist";
-export type GeoUnknownAction = "allow" | "reject";
 
 export interface SecuritySummary {
   today: { total: number; allowed: number; rejected: number; suspicious: number };
@@ -86,7 +83,6 @@ export interface BlockedEmail {
   reason: string;
   source: string;
   status: BlockStatus;
-  expiresAt: string | null;
   notes: string;
   createdAt?: string;
 }
@@ -99,7 +95,6 @@ export interface BlockedIp {
   source: string;
   country: string | null;
   status: BlockStatus;
-  expiresAt: string | null;
   notes: string;
   createdAt?: string;
 }
@@ -109,7 +104,6 @@ export interface BlockedEntryInput {
   kind: string;
   reason?: string;
   status?: BlockStatus;
-  expiresAt?: string | null;
   notes?: string;
   country?: string | null;
 }
@@ -118,9 +112,7 @@ export interface CountryRule {
   id: number;
   code: string;
   name: string;
-  action: CountryAction;
   status: BlockStatus;
-  expiresAt: string | null;
   notes: string;
   source: string;
   createdAt?: string;
@@ -130,7 +122,6 @@ export interface CountryCatalogItem {
   code: string;
   name: string;
   configured: boolean;
-  action: CountryAction | null;
   status: BlockStatus | null;
 }
 
@@ -139,7 +130,6 @@ export interface SecurityException {
   kind: ExceptionKind;
   value: string;
   status: BlockStatus;
-  expiresAt: string | null;
   notes: string;
   createdAt?: string;
 }
@@ -148,8 +138,6 @@ export interface ExceptionInput {
   kind: ExceptionKind;
   value: string;
   status?: BlockStatus;
-  expiresAt?: string | null;
-  clearExpiration?: boolean;
   notes?: string;
 }
 
@@ -162,27 +150,20 @@ export interface CountryBulkResult {
 export interface CountryInput {
   code?: string;
   codes?: string[];
-  action?: CountryAction;
   status?: BlockStatus;
-  expiresAt?: string | null;
-  clearExpiration?: boolean;
   notes?: string;
 }
 
-/** Vista de la configuración: valores efectivos + defaults del entorno. */
+/** Vista de la configuración: valores efectivos + defaults del código. */
 export interface SecuritySettings {
   effective: {
     enabled: boolean;
-    geoEnabled: boolean;
-    geoMode: GeoMode;
-    geoUnknownAction: GeoUnknownAction;
     allowedCountries: string[];
+    allowedCountryCount: number;
     captchaRequired: boolean;
     captchaConfigured: boolean;
     rateLimit: { ip: number; email: number; subnet: number; windowMs: number };
     auditRetentionDays: number;
-    countryRules: Record<string, CountryAction>;
-    countryRuleCount: number;
   };
   defaults: Record<string, unknown>;
   overrides: Record<string, unknown>;
@@ -193,9 +174,6 @@ export interface SecuritySettings {
 export interface SettingsInput {
   registrationEnabled?: boolean;
   captchaRequired?: boolean;
-  geoEnabled?: boolean;
-  geoMode?: GeoMode;
-  geoUnknownAction?: GeoUnknownAction;
   rateLimitIp?: number;
   rateLimitEmail?: number;
   rateLimitSubnet?: number;
@@ -261,7 +239,7 @@ export class PlatformSecurityService {
     return this.api.patch<CountryRule>(`/foundation/sys/security/countries/${id}`, body);
   }
 
-  bulkCountries(ids: number[], operation: "enable" | "disable" | "allow" | "block"): Observable<ApiResponse<{ matchedCount: number; modifiedCount: number }>> {
+  bulkCountries(ids: number[], operation: "enable" | "disable"): Observable<ApiResponse<{ matchedCount: number; modifiedCount: number }>> {
     return this.api.post<{ matchedCount: number; modifiedCount: number }>("/foundation/sys/security/countries/bulk", { ids, operation });
   }
 

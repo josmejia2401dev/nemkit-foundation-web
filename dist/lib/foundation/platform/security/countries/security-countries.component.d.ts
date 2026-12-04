@@ -1,11 +1,10 @@
 import { OnInit } from "@angular/core";
-import { CountryAction, CountryCatalogItem, CountryRule } from "../security.service";
+import { CountryCatalogItem, CountryRule } from "../security.service";
 import { JsonImportPreview, JsonImportProgress } from "../security-json-import";
 import * as i0 from "@angular/core";
-type CountryOperation = "enable" | "disable" | "allow" | "block";
+type CountryOperation = "enable" | "disable";
 export declare class SecurityCountriesComponent implements OnInit {
     readonly pageSize = 10;
-    readonly actionLabels: Record<CountryAction, string>;
     private service;
     private notifications;
     items: import("@angular/core").WritableSignal<CountryRule[]>;
@@ -15,7 +14,6 @@ export declare class SecurityCountriesComponent implements OnInit {
     pageCount: import("@angular/core").WritableSignal<number>;
     total: import("@angular/core").WritableSignal<number>;
     search: string;
-    action: string;
     status: string;
     catalog: import("@angular/core").WritableSignal<CountryCatalogItem[]>;
     selectedIds: import("@angular/core").WritableSignal<number[]>;
@@ -29,12 +27,10 @@ export declare class SecurityCountriesComponent implements OnInit {
         mode: "single" | "bulk";
         code: string;
         codes: string;
-        action: CountryAction;
         status: "active" | "inactive";
-        expiresAt: string;
         notes: string;
     };
-    readonly importExample = "{\n  \"defaults\": { \"action\": \"block\", \"status\": \"active\" },\n  \"items\": [\n    \"KP\",\n    { \"code\": \"RU\", \"notes\": \"Bloqueo temporal\" }\n  ]\n}";
+    readonly importExample = "{\n  \"defaults\": { \"status\": \"active\" },\n  \"items\": [\n    \"CO\",\n    { \"code\": \"MX\", \"notes\": \"Convenio regional\" }\n  ]\n}";
     importOpen: import("@angular/core").WritableSignal<boolean>;
     importSaving: import("@angular/core").WritableSignal<boolean>;
     importError: import("@angular/core").WritableSignal<string>;

@@ -16,7 +16,6 @@ import {
   JsonImportProgress,
   buildImportPreview,
   errorMessage,
-  importDate,
   importText,
   isRecord,
   readImportPayload,
@@ -29,7 +28,6 @@ interface IpBlockImport {
   reason: string;
   country?: string;
   notes?: string;
-  expiresAt?: string | null;
 }
 
 @Component({
@@ -64,7 +62,6 @@ export class SecurityBlockedIpsComponent implements OnInit {
     value: string;
     reason: string;
     country: string;
-    expiresAt: string;
     notes: string;
   } = this.emptyForm();
 
@@ -223,7 +220,6 @@ export class SecurityBlockedIpsComponent implements OnInit {
           reason: importText(data["reason"]) || "manual",
           ...(country ? { country } : {}),
           ...(notes ? { notes } : {}),
-          expiresAt: importDate(data["expiresAt"], "expiresAt"),
         });
         values.push(value);
       } catch (error) {
@@ -247,7 +243,6 @@ export class SecurityBlockedIpsComponent implements OnInit {
       reason: this.form.reason,
       country: this.form.country.trim().toUpperCase() || undefined,
       notes: this.form.notes.trim() || undefined,
-      expiresAt: this.form.expiresAt ? new Date(`${this.form.expiresAt}T23:59:59`).toISOString() : null,
     }).subscribe({
       next: () => {
         this.saving.set(false);
@@ -289,7 +284,6 @@ export class SecurityBlockedIpsComponent implements OnInit {
       value: "",
       reason: "manual",
       country: "",
-      expiresAt: "",
       notes: "",
     };
   }

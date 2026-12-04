@@ -16,7 +16,6 @@ import {
   JsonImportProgress,
   buildImportPreview,
   errorMessage,
-  importDate,
   importText,
   isRecord,
   readImportPayload,
@@ -28,7 +27,6 @@ interface EmailBlockImport {
   kind: BlockedEmailKind;
   reason: string;
   notes?: string;
-  expiresAt?: string | null;
 }
 
 @Component({
@@ -62,7 +60,6 @@ export class SecurityBlockedEmailsComponent implements OnInit {
     kind: BlockedEmailKind;
     value: string;
     reason: string;
-    expiresAt: string;
     notes: string;
   } = this.emptyForm();
 
@@ -219,7 +216,6 @@ export class SecurityBlockedEmailsComponent implements OnInit {
           kind,
           reason: importText(data["reason"]) || "manual",
           ...(notes ? { notes } : {}),
-          expiresAt: importDate(data["expiresAt"], "expiresAt"),
         });
         values.push(value);
       } catch (error) {
@@ -242,7 +238,6 @@ export class SecurityBlockedEmailsComponent implements OnInit {
       kind: this.form.kind,
       reason: this.form.reason,
       notes: this.form.notes.trim() || undefined,
-      expiresAt: this.form.expiresAt ? new Date(`${this.form.expiresAt}T23:59:59`).toISOString() : null,
     }).subscribe({
       next: () => {
         this.saving.set(false);
@@ -283,7 +278,6 @@ export class SecurityBlockedEmailsComponent implements OnInit {
       kind: "domain" as BlockedEmailKind,
       value: "",
       reason: "manual",
-      expiresAt: "",
       notes: "",
     };
   }

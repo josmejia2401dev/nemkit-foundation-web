@@ -6,19 +6,16 @@ import { NotificationService } from "../../../../core/services/notification.serv
 import { DEFAULT_PAGE_SIZE, PaginationComponent } from "../../../../shared/components/pagination/pagination.component";
 import {
   BlockStatus,
-  CountryAction,
   CountryCatalogItem,
   CountryRule,
   PlatformSecurityService,
 } from "../security.service";
-import { COUNTRY_ACTION_LABELS } from "../security.labels";
 import { SecurityJsonImportDialogComponent } from "../json-import-dialog/security-json-import-dialog.component";
 import {
   JsonImportPreview,
   JsonImportProgress,
   buildImportPreview,
   errorMessage,
-  importDate,
   importText,
   isRecord,
   readImportPayload,
@@ -26,13 +23,11 @@ import {
 
 interface CountryImport {
   code: string;
-  action: CountryAction;
   status: BlockStatus;
-  expiresAt?: string | null;
   notes: string;
 }
 
-type CountryOperation = "enable" | "disable" | "allow" | "block";
+type CountryOperation = "enable" | "disable";
 
 @Component({
   selector: "app-security-countries",
@@ -43,7 +38,6 @@ type CountryOperation = "enable" | "disable" | "allow" | "block";
 })
 export class SecurityCountriesComponent implements OnInit {
   readonly pageSize = DEFAULT_PAGE_SIZE;
-  readonly actionLabels = COUNTRY_ACTION_LABELS;
 
   private service = inject(PlatformSecurityService);
   private notifications = inject(NotificationService);
@@ -55,7 +49,6 @@ export class SecurityCountriesComponent implements OnInit {
   pageCount = signal(1);
   total = signal(0);
   search = "";
-  action = "";
   status = "";
 
   catalog = signal<CountryCatalogItem[]>([]);
@@ -74,17 +67,15 @@ export class SecurityCountriesComponent implements OnInit {
     mode: "single" | "bulk";
     code: string;
     codes: string;
-    action: CountryAction;
     status: "active" | "inactive";
-    expiresAt: string;
     notes: string;
   } = this.emptyForm();
 
   readonly importExample = `{
-  "defaults": { "action": "block", "status": "active" },
+  "defaults": { "status": "active" },
   "items": [
-    "KP",
-    { "code": "RU", "notes": "Bloqueo temporal" }
+    "CO",
+    { "code": "MX", "notes": "Convenio regional" }
   ]
 }`;
   importOpen = signal(false);
@@ -106,7 +97,6 @@ export class SecurityCountriesComponent implements OnInit {
       page: this.page(),
       limit: this.pageSize,
       search: this.search.trim() || undefined,
-      action: this.action || undefined,
       status: this.status || undefined,
     }).subscribe({
       next: (response) => {
@@ -173,9 +163,7 @@ export class SecurityCountriesComponent implements OnInit {
       mode: "single",
       code: item.code,
       codes: "",
-      action: item.action,
       status: item.status,
-      expiresAt: item.expiresAt ? item.expiresAt.slice(0, 10) : "",
       notes: item.notes ?? "",
     };
     this.dialogError.set("");
@@ -222,14 +210,12 @@ export class SecurityCountriesComponent implements OnInit {
     this.importError.set("");
     this.importProgress.set({ done: 0, total: items.length });
 
-    const groups = new Map<string, { codes: string[]; action: CountryAction; status: BlockStatus; expiresAt?: string | null; notes: string }>();
+    const groups = new Map<string, { codes: string[]; status: BlockStatus; notes: string }>();
     for (const item of items) {
-      const key = [item.action, item.status, item.expiresAt ?? "", item.notes].join("|");
+      const key = [item.status, item.notes].join("|");
       const group = groups.get(key) ?? {
         codes: [],
-        action: item.action,
         status: item.status,
-        expiresAt: item.expiresAt,
         notes: item.notes,
       };
       group.codes.push(item.code);
@@ -287,19 +273,11 @@ export class SecurityCountriesComponent implements OnInit {
         const data: Record<string, unknown> = isRecord(raw) ? { ...root.defaults, ...raw } : { ...root.defaults, code: raw };
         const code = importText(data["code"] ?? data["value"]).toUpperCase();
         if (!/^[A-Z]{2}$/.test(code)) throw new Error("código ISO inválido (2 letras)");
-        const actionRaw = importText(data["action"]).toLowerCase();
-        const action: CountryAction = actionRaw === "allow" ? "allow" : actionRaw === "block" ? "block" : "block";
         const statusRaw = importText(data["status"]).toLowerCase();
         const status: BlockStatus = statusRaw === "inactive" ? "inactive" : "active";
         const notes = importText(data["notes"]).slice(0, 300);
-        items.push({
-          code,
-          action,
-          status,
-          notes,
-          expiresAt: importDate(data["expiresAt"], "expiresAt"),
-        });
-        values.push(`${code} · ${action}`);
+        items.push({ code, status, notes });
+        values.push(`${code} · ${status === "active" ? "permitido" : "inactivo"}`);
       } catch (error) {
         errors.push(`${index + 1}. ${errorMessage(error)}`);
       }
@@ -309,28 +287,19 @@ export class SecurityCountriesComponent implements OnInit {
   }
 
   save(): void {
-    const current = this.editing();
-    const expiresAt = this.form.expiresAt
-      ? new Date(`${this.form.expiresAt}T23:59:59`).toISOString()
-      : current
-        ? null
-        : undefined;
-
     this.saving.set(true);
     this.dialogError.set("");
 
+    const current = this.editing();
     if (current) {
       this.service.updateCountry(current.id, {
-        action: this.form.action,
         status: this.form.status,
-        expiresAt,
-        clearExpiration: !expiresAt,
         notes: this.form.notes.trim(),
       }).subscribe({
         next: () => {
           this.saving.set(false);
           this.dialogOpen.set(false);
-          this.notifications.success("País actualizado", `${current.code} · ${this.actionLabels[this.form.action]}`);
+          this.notifications.success("País actualizado", current.code);
           this.load();
           this.loadCatalog();
         },
@@ -353,17 +322,15 @@ export class SecurityCountriesComponent implements OnInit {
 
     this.service.createCountries({
       codes,
-      action: this.form.action,
       status: this.form.status,
-      expiresAt,
-      notes: this.form.notes.trim(),
+      notes: this.form.notes.trim() || undefined,
     }).subscribe({
       next: (response) => {
         this.saving.set(false);
         this.dialogOpen.set(false);
         const result = response.data;
         this.notifications.success(
-          "Reglas guardadas",
+          "Países permitidos guardados",
           `${result.created} nuevos · ${result.updated} actualizados`,
         );
         this.load();
@@ -381,7 +348,7 @@ export class SecurityCountriesComponent implements OnInit {
     if (!ids.length) return;
     this.service.bulkCountries(ids, operation).subscribe({
       next: (response) => {
-        this.notifications.success("Países actualizados", `${response.data.modifiedCount} reglas modificadas.`);
+        this.notifications.success("Países actualizados", `${response.data.modifiedCount} modificados.`);
         this.load();
       },
       error: (error) => this.notifications.error("No se pudo aplicar el cambio", error?.error?.message || "Intenta nuevamente."),
@@ -392,7 +359,7 @@ export class SecurityCountriesComponent implements OnInit {
     const status = item.status === "active" ? "inactive" : "active";
     this.service.updateCountry(item.id, { status }).subscribe({
       next: () => {
-        this.notifications.success("Estado actualizado", status === "active" ? "La regla vuelve a aplicar." : "La regla quedó apagada.");
+        this.notifications.success("Estado actualizado", status === "active" ? "El país vuelve a estar permitido." : "El país quedó fuera de la lista.");
         this.load();
         this.loadCatalog();
       },
@@ -403,11 +370,11 @@ export class SecurityCountriesComponent implements OnInit {
   remove(item: CountryRule): void {
     this.service.deleteCountry(item.id).subscribe({
       next: () => {
-        this.notifications.success("Regla eliminada", item.code);
+        this.notifications.success("País quitado de la lista", item.code);
         this.load();
         this.loadCatalog();
       },
-      error: (error) => this.notifications.error("No se pudo eliminar", error?.error?.message || "Intenta nuevamente."),
+      error: (error) => this.notifications.error("No se pudo quitar", error?.error?.message || "Intenta nuevamente."),
     });
   }
 
@@ -416,9 +383,7 @@ export class SecurityCountriesComponent implements OnInit {
       mode: "single" as "single" | "bulk",
       code: "",
       codes: "",
-      action: "allow" as CountryAction,
       status: "active" as "active" | "inactive",
-      expiresAt: "",
       notes: "",
     };
   }

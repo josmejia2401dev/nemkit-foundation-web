@@ -57,7 +57,6 @@
             <th scope="col">TIPO</th>
             <th scope="col">MOTIVO</th>
             <th scope="col">ORIGEN</th>
-            <th scope="col">EXPIRA</th>
             <th scope="col">ESTADO</th>
             <th scope="col">ACCIONES</th>
           </tr>
@@ -69,7 +68,6 @@
               <td data-label="Tipo">{{ item.kind === "email" ? "Correo" : "Dominio" }}</td>
               <td data-label="Motivo">{{ item.reason }}</td>
               <td data-label="Origen"><span class="security-tag">{{ item.source }}</span></td>
-              <td data-label="Expira">{{ item.expiresAt ? (item.expiresAt | date: "d MMM yyyy" : "" : "es-CO") : "Sin vencimiento" }}</td>
               <td data-label="Estado">
                 <span class="security-tag" [class.security-tag--active]="item.status === 'active'" [class.security-tag--inactive]="item.status !== 'active'">
                   {{ item.status === "active" ? "Activo" : "Inactivo" }}
@@ -131,10 +129,6 @@
             <span>{{ form.kind === "email" ? "Correo" : "Dominio" }} <b>*</b></span>
             <input [(ngModel)]="form.value" name="blockedEmailValue" [placeholder]="form.kind === 'email' ? 'usuario@dominio.com' : 'dominio.com'" maxlength="254" autocomplete="off" />
             <small>Se normaliza a minúsculas. Un dominio bloquea todos sus correos.</small>
-          </label>
-          <label class="security-field">
-            <span>Expira (opcional)</span>
-            <input type="date" [(ngModel)]="form.expiresAt" name="blockedEmailExpires" />
           </label>
           <label class="security-field security-field--wide">
             <span>Notas</span>

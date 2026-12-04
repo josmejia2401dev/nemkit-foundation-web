@@ -50,15 +50,6 @@ export function importText(value: unknown): string {
   return String(value).trim();
 }
 
-/** Fecha ISO o null; undefined significa "no enviar el campo". */
-export function importDate(value: unknown, label: string): string | null | undefined {
-  if (value === undefined) return undefined;
-  if (value === null || value === "") return null;
-  const date = new Date(String(value));
-  if (Number.isNaN(date.getTime())) throw new Error(`${label}: fecha inválida`);
-  return date.toISOString();
-}
-
 export function buildImportPreview(values: string[], errors: string[]): JsonImportPreview {
   return {
     valid: values.length,

@@ -1,4 +1,4 @@
-import { CountryAction, RegistrationDecision, ReviewStatus } from "./security.service";
+import { RegistrationDecision, ReviewStatus } from "./security.service";
 
 export const DECISION_LABELS: Record<RegistrationDecision, string> = {
   allowed: "Permitido",
@@ -12,10 +12,6 @@ export const REVIEW_LABELS: Record<ReviewStatus, string> = {
   dismissed: "Descartado",
 };
 
-export const COUNTRY_ACTION_LABELS: Record<CountryAction, string> = {
-  allow: "Permitido",
-  block: "Bloqueado",
-};
 
 export const SIGNAL_LABELS: Record<string, string> = {
   captcha_failed: "Captcha fallido",
