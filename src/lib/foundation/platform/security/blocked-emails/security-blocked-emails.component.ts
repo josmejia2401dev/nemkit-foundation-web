@@ -12,6 +12,7 @@ import {
 import { BLOCK_REASONS } from "../security.labels";
 import { SecurityJsonImportDialogComponent } from "../json-import-dialog/security-json-import-dialog.component";
 import {
+  JsonImportField,
   JsonImportPreview,
   JsonImportProgress,
   buildImportPreview,
@@ -64,12 +65,19 @@ export class SecurityBlockedEmailsComponent implements OnInit {
   } = this.emptyForm();
 
   readonly importExample = `{
-  "defaults": { "reason": "abuse", "notes": "Importación" },
+  "defaults": { "reason": "import", "notes": "Importación" },
   "items": [
     "bot@ejemplo.com",
     { "value": "correo-temporal.com", "kind": "domain" }
   ]
 }`;
+  readonly importFields: JsonImportField[] = [
+    { name: "items", required: true, detail: "Lista de correos o dominios. Cada elemento puede ser el valor o un objeto." },
+    { name: "value", required: true, detail: "Correo (bot@ejemplo.com) o dominio (correo-temporal.com). Obligatorio en el objeto." },
+    { name: "kind", detail: "email o domain. Si se omite, se deduce por la presencia de @." },
+    { name: "reason", detail: "manual (por defecto), abuse, bot, fraud, disposable o import." },
+    { name: "notes", detail: "Texto libre hasta 500 caracteres (opcional)." },
+  ];
   importOpen = signal(false);
   importSaving = signal(false);
   importError = signal("");

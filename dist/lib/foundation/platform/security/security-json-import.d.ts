@@ -10,6 +10,12 @@ export interface JsonImportProgress {
     done: number;
     total: number;
 }
+/** Campo del JSON que se muestra como leyenda en el diálogo de importación. */
+export interface JsonImportField {
+    name: string;
+    required?: boolean;
+    detail: string;
+}
 export declare function isRecord(value: unknown): value is Record<string, unknown>;
 /**
  * Acepta un arreglo raíz o `{ defaults, items }`. También admite `values` y

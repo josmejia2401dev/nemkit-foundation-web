@@ -14,6 +14,13 @@ export interface JsonImportProgress {
   total: number;
 }
 
+/** Campo del JSON que se muestra como leyenda en el diálogo de importación. */
+export interface JsonImportField {
+  name: string;
+  required?: boolean;
+  detail: string;
+}
+
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }

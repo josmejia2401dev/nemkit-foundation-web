@@ -22,10 +22,34 @@
         <input type="file" accept=".json,application/json" (change)="onFile($event)" [disabled]="saving()" aria-label="Archivo JSON para importar" />
       </div>
 
-      <details class="security-import-help">
-        <summary>Ver estructura esperada</summary>
+      <section class="security-import-format" aria-labelledby="json-format-title">
+        <div class="security-import-format__head">
+          <div>
+            <strong id="json-format-title">Formato del archivo</strong>
+            <small>Objeto con <code>defaults</code> + <code>items</code>, o un arreglo simple. Cada elemento puede sobrescribir los valores de <code>defaults</code>.</small>
+          </div>
+          <button class="button button-secondary button-small" type="button" (click)="copyExample()">
+            <i class="pi" [class.pi-copy]="!copied()" [class.pi-check]="copied()"></i>
+            {{ copied() ? "Copiado" : "Copiar ejemplo" }}
+          </button>
+        </div>
         <pre class="security-json">{{ example() }}</pre>
-      </details>
+        @if (fields().length) {
+          <dl class="security-import-fields">
+            @for (field of fields(); track field.name) {
+              <div>
+                <dt>
+                  <code>{{ field.name }}</code>
+                  @if (field.required) {
+                    <span class="security-tag security-tag--active">obligatorio</span>
+                  }
+                </dt>
+                <dd>{{ field.detail }}</dd>
+              </div>
+            }
+          </dl>
+        }
+      </section>
 
       @if (preview(); as summary) {
         <div class="security-import-preview">

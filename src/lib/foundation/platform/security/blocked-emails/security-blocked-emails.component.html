@@ -150,8 +150,9 @@
 @if (importOpen()) {
   <app-security-json-import-dialog
     title="Importar correos y dominios"
-    description="Carga un archivo JSON y crea los bloqueos en lote desde el navegador."
+    description="Carga un JSON con los correos o dominios que quieres bloquear."
     [example]="importExample"
+    [fields]="importFields"
     [preview]="importPreview()"
     [saving]="importSaving()"
     [progress]="importProgress()"

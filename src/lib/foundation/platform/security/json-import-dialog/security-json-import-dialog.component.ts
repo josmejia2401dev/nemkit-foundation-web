@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output, signal } from "@angular/core";
-import { JsonImportPreview, JsonImportProgress } from "../security-json-import";
+import { JsonImportField, JsonImportPreview, JsonImportProgress } from "../security-json-import";
 
 /**
  * Diálogo reutilizable para cargar un JSON y confirmar la importación.
@@ -15,6 +15,7 @@ export class SecurityJsonImportDialogComponent {
   readonly title = input.required<string>();
   readonly description = input("");
   readonly example = input("");
+  readonly fields = input<JsonImportField[]>([]);
   readonly preview = input<JsonImportPreview | null>(null);
   readonly saving = input(false);
   readonly progress = input<JsonImportProgress | null>(null);
@@ -27,6 +28,7 @@ export class SecurityJsonImportDialogComponent {
 
   readonly fileName = signal("");
   readonly fileError = signal("");
+  readonly copied = signal(false);
 
   onFile(event: Event): void {
     const input = event.target as HTMLInputElement;
@@ -50,6 +52,15 @@ export class SecurityJsonImportDialogComponent {
         }
       })
       .catch(() => this.fileError.set("No se pudo leer el archivo."));
+  }
+
+  async copyExample(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(this.example());
+      this.copied.set(true);
+    } catch {
+      this.fileError.set("No se pudo copiar. Selecciona el texto del ejemplo manualmente.");
+    }
   }
 
   submit(): void {

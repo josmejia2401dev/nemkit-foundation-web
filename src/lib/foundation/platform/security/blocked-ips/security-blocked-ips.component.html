@@ -154,8 +154,9 @@
 @if (importOpen()) {
   <app-security-json-import-dialog
     title="Importar IPs y rangos"
-    description="Carga un archivo JSON y crea los bloqueos en lote desde el navegador."
+    description="Carga un JSON con las IPs o rangos que quieres bloquear."
     [example]="importExample"
+    [fields]="importFields"
     [preview]="importPreview()"
     [saving]="importSaving()"
     [progress]="importProgress()"

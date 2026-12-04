@@ -1,6 +1,6 @@
 import { OnInit } from "@angular/core";
 import { CountryCatalogItem, CountryRule } from "../security.service";
-import { JsonImportPreview, JsonImportProgress } from "../security-json-import";
+import { JsonImportField, JsonImportPreview, JsonImportProgress } from "../security-json-import";
 import * as i0 from "@angular/core";
 type CountryOperation = "enable" | "disable";
 export declare class SecurityCountriesComponent implements OnInit {
@@ -31,6 +31,7 @@ export declare class SecurityCountriesComponent implements OnInit {
         notes: string;
     };
     readonly importExample = "{\n  \"defaults\": { \"status\": \"active\" },\n  \"items\": [\n    \"CO\",\n    { \"code\": \"MX\", \"notes\": \"Convenio regional\" }\n  ]\n}";
+    readonly importFields: JsonImportField[];
     importOpen: import("@angular/core").WritableSignal<boolean>;
     importSaving: import("@angular/core").WritableSignal<boolean>;
     importError: import("@angular/core").WritableSignal<string>;

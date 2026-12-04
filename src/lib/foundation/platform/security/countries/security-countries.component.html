@@ -174,8 +174,9 @@
 @if (importOpen()) {
   <app-security-json-import-dialog
     title="Importar países"
-    description="Carga un archivo JSON y permite países en lote."
+    description="Carga un JSON con los países que quieres permitir."
     [example]="importExample"
+    [fields]="importFields"
     [preview]="importPreview()"
     [saving]="importSaving()"
     [progress]="importProgress()"

@@ -12,6 +12,7 @@ import {
 } from "../security.service";
 import { SecurityJsonImportDialogComponent } from "../json-import-dialog/security-json-import-dialog.component";
 import {
+  JsonImportField,
   JsonImportPreview,
   JsonImportProgress,
   buildImportPreview,
@@ -78,6 +79,12 @@ export class SecurityCountriesComponent implements OnInit {
     { "code": "MX", "notes": "Convenio regional" }
   ]
 }`;
+  readonly importFields: JsonImportField[] = [
+    { name: "items", required: true, detail: "Lista de países. Cada elemento puede ser el código ISO (\"CO\") o un objeto con code/status/notes." },
+    { name: "code", required: true, detail: "Código ISO 3166-1 de 2 letras (CO, MX, US…). Obligatorio cuando el elemento es un objeto." },
+    { name: "status", detail: "active (permitido) o inactive. Si se omite, se usa active." },
+    { name: "notes", detail: "Texto libre hasta 300 caracteres (opcional)." },
+  ];
   importOpen = signal(false);
   importSaving = signal(false);
   importError = signal("");

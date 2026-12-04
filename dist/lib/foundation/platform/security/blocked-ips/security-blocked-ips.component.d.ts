@@ -1,6 +1,6 @@
 import { OnInit } from "@angular/core";
 import { BlockedIp, BlockedIpKind } from "../security.service";
-import { JsonImportPreview, JsonImportProgress } from "../security-json-import";
+import { JsonImportField, JsonImportPreview, JsonImportProgress } from "../security-json-import";
 import * as i0 from "@angular/core";
 export declare class SecurityBlockedIpsComponent implements OnInit {
     readonly pageSize = 10;
@@ -29,7 +29,8 @@ export declare class SecurityBlockedIpsComponent implements OnInit {
         country: string;
         notes: string;
     };
-    readonly importExample = "{\n  \"defaults\": { \"reason\": \"bot\", \"country\": \"CO\" },\n  \"items\": [\n    \"190.85.1.2\",\n    { \"value\": \"203.0.113.0/24\", \"kind\": \"cidr\", \"notes\": \"Rango\" }\n  ]\n}";
+    readonly importExample = "{\n  \"defaults\": { \"reason\": \"import\", \"country\": \"CO\" },\n  \"items\": [\n    \"190.85.1.2\",\n    { \"value\": \"203.0.113.0/24\", \"kind\": \"cidr\", \"notes\": \"Rango de ejemplo\" }\n  ]\n}";
+    readonly importFields: JsonImportField[];
     importOpen: import("@angular/core").WritableSignal<boolean>;
     importSaving: import("@angular/core").WritableSignal<boolean>;
     importError: import("@angular/core").WritableSignal<string>;
