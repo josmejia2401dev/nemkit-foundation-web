@@ -227,3 +227,19 @@
     >
   </section>
 </main>
+
+@if (loading()) {
+  <div class="auth-security-overlay" role="status" aria-live="polite" aria-busy="true">
+    <div class="auth-security-card">
+      <span class="auth-security-shield" aria-hidden="true"><i class="pi pi-shield"></i></span>
+      <span class="auth-security-kicker">REGISTRO SEGURO</span>
+      <h2>Estamos validando tu registro</h2>
+      <p>
+        Verificamos la seguridad de tu cuenta y preparamos tu espacio.
+        Esto puede tardar unos segundos.
+      </p>
+      <div class="auth-security-progress" aria-hidden="true"><span></span></div>
+      <small><i class="pi pi-lock"></i> No cierres esta ventana</small>
+    </div>
+  </div>
+}

@@ -30,7 +30,7 @@ export declare class CashWithdrawalsPageComponent implements OnInit {
     readonly form: import("@angular/forms").FormGroup<{
         amount: import("@angular/forms").FormControl<number>;
         date: import("@angular/forms").FormControl<string>;
-        reason: import("@angular/forms").FormControl<"operating_expense" | "supplier_payment" | "salary_advance" | "owner_withdrawal" | "petty_cash" | "other">;
+        reason: import("@angular/forms").FormControl<"other" | "operating_expense" | "supplier_payment" | "salary_advance" | "owner_withdrawal" | "petty_cash">;
         beneficiary: import("@angular/forms").FormControl<string>;
         method: import("@angular/forms").FormControl<"cash" | "transfer" | "nequi" | "daviplata" | "card">;
         reference: import("@angular/forms").FormControl<string>;
