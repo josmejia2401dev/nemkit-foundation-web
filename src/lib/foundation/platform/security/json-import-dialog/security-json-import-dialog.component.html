@@ -26,7 +26,7 @@
         <div class="security-import-format__head">
           <div>
             <strong id="json-format-title">Formato del archivo</strong>
-            <small>Objeto con <code>defaults</code> + <code>items</code>, o un arreglo simple. Cada elemento puede sobrescribir los valores de <code>defaults</code>.</small>
+            <small>Objeto con <code>items</code> obligatorio y <code>defaults</code> opcional. Cada elemento de <code>items</code> es un objeto; <code>defaults</code> aporta valores comunes y el elemento puede sobrescribirlos.</small>
           </div>
           <button class="button button-secondary button-small" type="button" (click)="copyExample()">
             <i class="pi" [class.pi-copy]="!copied()" [class.pi-check]="copied()"></i>
