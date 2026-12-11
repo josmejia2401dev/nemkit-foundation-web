@@ -1,4 +1,4 @@
-.auth-page { display: grid; min-height: 100vh; grid-template-columns: minmax(340px, .9fr) minmax(430px, 1.1fr); background: var(--deploy-bg); }
+.auth-page { display: grid; min-height: 100vh; grid-template-columns: minmax(340px, .9fr) minmax(0, 1.1fr); background: var(--deploy-bg); }
 .auth-art { position: relative; display: flex; min-height: 100vh; flex-direction: column; padding: 39px 8%; overflow: hidden; color: #F3F6F4; background: #0A0F0C; }
 .auth-art .brand { position: relative; z-index: 2; }
 .auth-art-copy { position: relative; z-index: 2; max-width: 520px; margin: auto 0; padding-bottom: 80px; }
