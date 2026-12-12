@@ -25,11 +25,13 @@ const PUBLIC_PATHS = [
   "/foundation/auth/users/register",
   "/foundation/auth/users/refresh",
   "/foundation/auth/users/forgot-password",
+  "/foundation/auth/users/reset-password",
   "/foundation/auth/users/verify-email",
   "/foundation/auth/users/resend-verification",
   "/foundation/auth/employees/login",
   "/foundation/auth/employees/refresh",
   "/foundation/auth/employees/forgot-password",
+  "/foundation/auth/employees/reset-password",
   // El contenido legal viaja en el frontend; el endpoint sigue público para
   // clientes API y no debe expulsar a /login si alguien lo consulta.
   "/foundation/legal/documents",

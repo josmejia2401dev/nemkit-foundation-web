@@ -24,6 +24,20 @@ export function createFoundationAuthRoutes(
           (module) => module.RegisterComponent,
         ),
     },
+    {
+      path: "forgot-password",
+      loadComponent: () =>
+        import("./forgot-password/forgot-password.component").then(
+          (module) => module.ForgotPasswordComponent,
+        ),
+    },
+    {
+      path: "reset-password",
+      loadComponent: () =>
+        import("./reset-password/reset-password.component").then(
+          (module) => module.ResetPasswordComponent,
+        ),
+    },
   ];
 
   if (options.supportsEmailVerification !== false) {
@@ -37,13 +51,29 @@ export function createFoundationAuthRoutes(
   }
 
   if (options.supportsEmployeeLogin !== false) {
-    routes.push({
-      path: "employee/login",
-      loadComponent: () =>
-        import("./employee-login/employee-login.component").then(
-          (module) => module.EmployeeLoginComponent,
-        ),
-    });
+    routes.push(
+      {
+        path: "employee/login",
+        loadComponent: () =>
+          import("./employee-login/employee-login.component").then(
+            (module) => module.EmployeeLoginComponent,
+          ),
+      },
+      {
+        path: "employee/forgot-password",
+        loadComponent: () =>
+          import("./forgot-password/forgot-password.component").then(
+            (module) => module.ForgotPasswordComponent,
+          ),
+      },
+      {
+        path: "employee/reset-password",
+        loadComponent: () =>
+          import("./reset-password/reset-password.component").then(
+            (module) => module.ResetPasswordComponent,
+          ),
+      },
+    );
   }
 
   return routes;

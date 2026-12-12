@@ -47,6 +47,11 @@
 .employee-login-copy strong { color: #F2C46B; font-size: 10px; font-weight: 750; }
 .employee-login-copy small { color: #F2C46B; font-size: 8px; line-height: 1.45; }
 .employee-login-arrow { color: #F2C46B; font-size: 11px; }
+.auth-field-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.auth-field-head .field-label { margin-top: 0; }
+.auth-inline-link { color: #5FA98C; font-size: 8.5px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.auth-inline-link:hover { text-decoration: underline; }
+
 .auth-legal { display: block; max-width: 340px; margin: 26px auto 0; color: #A6B3AB; font-size: 8px; line-height: 1.6; text-align: center; }
 .auth-mobile-brand { display: none; }
 .auth-message { display: block; width: 100%; margin-bottom: 13px; }

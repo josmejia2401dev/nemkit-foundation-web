@@ -73,7 +73,10 @@
             required
             maxlength="254"
         /></span>
-        <label class="field-label" for="password">Contraseña <b>*</b></label>
+        <div class="auth-field-head">
+          <label class="field-label" for="password">Contraseña <b>*</b></label>
+          <a routerLink="/forgot-password" class="auth-inline-link">¿Olvidaste tu contraseña?</a>
+        </div>
         <p-password
           inputId="password"
           [(ngModel)]="password"
