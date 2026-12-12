@@ -16,7 +16,9 @@ import {
   RouterLinkActive,
   RouterOutlet,
 } from "@angular/router";
-import { filter, map } from "rxjs";
+import { filter, finalize, map } from "rxjs";
+import { ApiService } from "../../core/services/api.service";
+import { SILENT_AUTH_CONTEXT } from "../../core/http/http-context.tokens";
 import { AuthStore } from "../../core/store/auth.store";
 import { FOUNDATION_CONFIG } from "../../config/foundation.config";
 import { LimitsService } from "../../core/services/limits.service";
@@ -51,6 +53,8 @@ export class ApplicationShellComponent {
   private readonly store = inject(AuthStore);
   private readonly router = inject(Router);
   private readonly limits = inject(LimitsService);
+  private readonly api = inject(ApiService);
+  private readonly silent = SILENT_AUTH_CONTEXT;
   readonly product = inject(FOUNDATION_CONFIG).product;
 
   readonly navItems = input.required<AppNavItem[]>();
@@ -119,8 +123,21 @@ export class ApplicationShellComponent {
 
   logout(): void {
     const loginPath = this.store.loginPath();
-    this.limits.clear();
-    this.store.clear();
-    this.router.navigateByUrl(loginPath);
+    const endpoint = this.store.sessionType() === "employee"
+      ? "/foundation/auth/employees/logout"
+      : "/foundation/auth/users/logout";
+
+    // Revoca la sesión en el backend antes de limpiar el estado local. Si la
+    // llamada falla (sin red, token vencido) el finalize limpia igualmente.
+    this.api
+      .post<any>(endpoint, {}, this.silent)
+      .pipe(
+        finalize(() => {
+          this.limits.clear();
+          this.store.clear();
+          this.router.navigateByUrl(loginPath);
+        }),
+      )
+      .subscribe({ error: () => undefined });
   }
 }

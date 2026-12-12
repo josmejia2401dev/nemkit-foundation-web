@@ -8,6 +8,8 @@ export declare class ApplicationShellComponent {
     private readonly store;
     private readonly router;
     private readonly limits;
+    private readonly api;
+    private readonly silent;
     readonly product: import("@nemkit/foundation-web").FoundationProductPreset;
     readonly navItems: import("@angular/core").InputSignal<AppNavItem[]>;
     readonly mobilePaths: import("@angular/core").InputSignal<string[]>;
