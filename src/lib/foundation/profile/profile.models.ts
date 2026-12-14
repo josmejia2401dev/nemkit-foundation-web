@@ -17,6 +17,21 @@ export interface UserProfile {
   businessType?: "retail" | "restaurant";
   logoUrl?: string;
   whatsapp?: string;
+  phone?: string;
+  documentType?: string;
+  documentNumber?: string;
+  nitVerificationDigit?: string;
+  fiscalAddress?: string;
+  fiscalCity?: string;
+  fiscalDepartment?: string;
+  taxRegime?: string;
+  invoiceResolutionNumber?: string;
+  invoiceResolutionDate?: string;
+  invoicePrefix?: string;
+  invoiceRangeFrom?: string;
+  invoiceRangeTo?: string;
+  invoiceResolutionValidFrom?: string;
+  invoiceResolutionValidUntil?: string;
 }
 
 export type UserProfileResponse = Omit<UserProfile, "security"> & {

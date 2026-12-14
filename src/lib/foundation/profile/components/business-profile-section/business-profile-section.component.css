@@ -59,3 +59,40 @@
     align-items: flex-start;
   }
 }
+
+.profile-form-section-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 20px 0 10px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(30, 42, 36, 0.28);
+  color: var(--color-text-secondary);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+}
+
+.profile-field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.profile-field-grid .form-field--wide {
+  grid-column: 1 / -1;
+}
+
+.profile-field-spacer {
+  display: block;
+}
+
+@media (max-width: 640px) {
+  .profile-field-grid {
+    grid-template-columns: 1fr;
+  }
+  .profile-field-spacer {
+    display: none;
+  }
+}

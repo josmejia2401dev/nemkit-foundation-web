@@ -2,8 +2,8 @@
   <div class="section-heading">
     <div>
       <p class="eyebrow">DETALLES DE LA EMPRESA</p>
-      <h3>Negocio</h3>
-      <p>Configura el nombre, el logo y el WhatsApp de tu empresa.</p>
+      <h3>Negocio y facturación</h3>
+      <p>Configura el nombre, logo, contacto y datos fiscales/DIAN que se imprimen en tus comprobantes.</p>
     </div>
     <span class="section-mark"><i class="pi pi-shop" aria-hidden="true"></i></span>
   </div>
@@ -38,7 +38,7 @@
     </div>
 
     <label class="form-field profile-field-spaced">
-      <span>Nombre del negocio <b>*</b></span>
+      <span>Nombre o razón social <b>*</b></span>
       <input
         [ngModel]="name()"
         (ngModelChange)="name.set($event)"
@@ -64,9 +64,175 @@
       <small class="field-hint-inline">Se usará en el catálogo público para que los clientes pidan información.</small>
     </label>
 
+    <p class="profile-form-section-title"><i class="pi pi-id-card" aria-hidden="true"></i> Datos fiscales del emisor</p>
+    <div class="profile-field-grid">
+      <label class="form-field">
+        <span>Tipo de documento</span>
+        <select
+          [ngModel]="form().documentType"
+          (ngModelChange)="setField('documentType', $event)"
+          name="documentType"
+        >
+          <option value="NIT">NIT</option>
+          <option value="CC">Cédula de ciudadanía</option>
+        </select>
+      </label>
+      <label class="form-field">
+        <span>Número de documento / NIT</span>
+        <input
+          [ngModel]="form().documentNumber"
+          (ngModelChange)="setField('documentNumber', $event)"
+          name="documentNumber"
+          maxlength="40"
+          placeholder="Ej. 900123456"
+        />
+      </label>
+      <label class="form-field">
+        <span>Dígito de verificación (DV)</span>
+        <input
+          [ngModel]="form().nitVerificationDigit"
+          (ngModelChange)="setField('nitVerificationDigit', $event)"
+          name="nitVerificationDigit"
+          maxlength="1"
+          inputmode="numeric"
+          placeholder="Ej. 7"
+        />
+      </label>
+      <label class="form-field">
+        <span>Teléfono</span>
+        <input
+          type="tel"
+          [ngModel]="form().phone"
+          (ngModelChange)="setField('phone', $event)"
+          name="phone"
+          maxlength="40"
+          placeholder="+57 300 123 4567"
+        />
+      </label>
+      <label class="form-field form-field--wide">
+        <span>Dirección</span>
+        <input
+          [ngModel]="form().fiscalAddress"
+          (ngModelChange)="setField('fiscalAddress', $event)"
+          name="fiscalAddress"
+          maxlength="200"
+          placeholder="Ej. Cra 10 # 20-30, Local 2"
+        />
+      </label>
+      <label class="form-field">
+        <span>Ciudad / municipio</span>
+        <input
+          [ngModel]="form().fiscalCity"
+          (ngModelChange)="setField('fiscalCity', $event)"
+          name="fiscalCity"
+          maxlength="100"
+          placeholder="Ej. Medellín"
+        />
+      </label>
+      <label class="form-field">
+        <span>Departamento</span>
+        <input
+          [ngModel]="form().fiscalDepartment"
+          (ngModelChange)="setField('fiscalDepartment', $event)"
+          name="fiscalDepartment"
+          maxlength="100"
+          placeholder="Ej. Antioquia"
+        />
+      </label>
+      <label class="form-field form-field--wide">
+        <span>Régimen / responsabilidad tributaria</span>
+        <select
+          [ngModel]="form().taxRegime"
+          (ngModelChange)="setField('taxRegime', $event)"
+          name="taxRegime"
+        >
+          <option value="">Sin especificar</option>
+          <option value="responsable_iva">Responsable de IVA</option>
+          <option value="no_responsable">No responsable de IVA</option>
+          <option value="regimen_simple">Régimen Simple de Tributación</option>
+          <option value="retenedor">Agente retenedor</option>
+          <option value="autorretenedor">Autorretenedor</option>
+        </select>
+      </label>
+    </div>
+
+    <p class="profile-form-section-title"><i class="pi pi-file" aria-hidden="true"></i> Resolución DIAN de autorización de numeración</p>
+    <div class="profile-field-grid">
+      <label class="form-field">
+        <span>Número de resolución</span>
+        <input
+          [ngModel]="form().invoiceResolutionNumber"
+          (ngModelChange)="setField('invoiceResolutionNumber', $event)"
+          name="invoiceResolutionNumber"
+          maxlength="60"
+          placeholder="Ej. 18762000012345"
+        />
+      </label>
+      <label class="form-field">
+        <span>Fecha de resolución</span>
+        <input
+          type="date"
+          [ngModel]="form().invoiceResolutionDate"
+          (ngModelChange)="setField('invoiceResolutionDate', $event)"
+          name="invoiceResolutionDate"
+        />
+      </label>
+      <label class="form-field">
+        <span>Prefijo</span>
+        <input
+          [ngModel]="form().invoicePrefix"
+          (ngModelChange)="setField('invoicePrefix', $event)"
+          name="invoicePrefix"
+          maxlength="4"
+          placeholder="Ej. FE"
+        />
+      </label>
+      <span class="profile-field-spacer" aria-hidden="true"></span>
+      <label class="form-field">
+        <span>Rango desde</span>
+        <input
+          [ngModel]="form().invoiceRangeFrom"
+          (ngModelChange)="setField('invoiceRangeFrom', $event)"
+          name="invoiceRangeFrom"
+          maxlength="20"
+          inputmode="numeric"
+          placeholder="Ej. 1"
+        />
+      </label>
+      <label class="form-field">
+        <span>Rango hasta</span>
+        <input
+          [ngModel]="form().invoiceRangeTo"
+          (ngModelChange)="setField('invoiceRangeTo', $event)"
+          name="invoiceRangeTo"
+          maxlength="20"
+          inputmode="numeric"
+          placeholder="Ej. 5000"
+        />
+      </label>
+      <label class="form-field">
+        <span>Vigencia desde</span>
+        <input
+          type="date"
+          [ngModel]="form().invoiceResolutionValidFrom"
+          (ngModelChange)="setField('invoiceResolutionValidFrom', $event)"
+          name="invoiceResolutionValidFrom"
+        />
+      </label>
+      <label class="form-field">
+        <span>Vigencia hasta</span>
+        <input
+          type="date"
+          [ngModel]="form().invoiceResolutionValidUntil"
+          (ngModelChange)="setField('invoiceResolutionValidUntil', $event)"
+          name="invoiceResolutionValidUntil"
+        />
+      </label>
+    </div>
+
     <p class="form-hint">
       <i class="pi pi-info-circle" aria-hidden="true"></i>
-      Si cambias el tipo de negocio, cierra sesión y vuelve a entrar para actualizar la navegación.
+      Estos datos se imprimen en el comprobante interno de venta. NemKit no emite la factura electrónica validada por la DIAN (CUFE, firma y QR); el responsable de facturación debe gestionarla con su proveedor tecnológico autorizado.
     </p>
 
     <div class="profile-form-footer">

@@ -148,18 +148,34 @@ export class ProfileComponent implements OnInit {
     }
 
     this.savingBusinessProfile.set(true);
-    this.api.put<Pick<UserProfile, "companyName" | "logoUrl" | "whatsapp">>("/foundation/users/profile", changes).subscribe({
+    this.api.put<Partial<UserProfile>>("/foundation/users/profile", changes).subscribe({
       next: (response) => {
         const currentProfile = this.profile();
         if (currentProfile) this.profile.set({ ...currentProfile, ...response.data });
 
         const currentCompany = this.authStore.company();
         this.authStore.updateCompany({
+          ...(currentCompany ?? { id: currentProfile?.id ?? 0, name: changes.companyName }),
           id: currentCompany?.id ?? currentProfile?.id ?? 0,
           name: changes.companyName,
           businessType: currentCompany?.businessType ?? "retail",
           logoUrl: changes.logoUrl,
           whatsapp: changes.whatsapp,
+          phone: changes.phone,
+          documentType: changes.documentType,
+          documentNumber: changes.documentNumber,
+          nitVerificationDigit: changes.nitVerificationDigit,
+          fiscalAddress: changes.fiscalAddress,
+          fiscalCity: changes.fiscalCity,
+          fiscalDepartment: changes.fiscalDepartment,
+          taxRegime: changes.taxRegime,
+          invoiceResolutionNumber: changes.invoiceResolutionNumber,
+          invoiceResolutionDate: changes.invoiceResolutionDate,
+          invoicePrefix: changes.invoicePrefix,
+          invoiceRangeFrom: changes.invoiceRangeFrom,
+          invoiceRangeTo: changes.invoiceRangeTo,
+          invoiceResolutionValidFrom: changes.invoiceResolutionValidFrom,
+          invoiceResolutionValidUntil: changes.invoiceResolutionValidUntil,
         });
 
         this.savingBusinessProfile.set(false);

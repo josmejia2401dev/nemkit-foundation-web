@@ -12,10 +12,52 @@ export interface BusinessProfileChanges {
   companyName: string;
   logoUrl: string;
   whatsapp: string;
+  phone: string;
+  documentType: string;
+  documentNumber: string;
+  nitVerificationDigit: string;
+  fiscalAddress: string;
+  fiscalCity: string;
+  fiscalDepartment: string;
+  taxRegime: string;
+  invoiceResolutionNumber: string;
+  invoiceResolutionDate: string;
+  invoicePrefix: string;
+  invoiceRangeFrom: string;
+  invoiceRangeTo: string;
+  invoiceResolutionValidFrom: string;
+  invoiceResolutionValidUntil: string;
+}
+
+interface BusinessProfileForm extends Omit<BusinessProfileChanges, "logoUrl"> {
+  logoUrl: string;
 }
 
 const MAX_LOGO_BYTES = 200 * 1024;
 const ALLOWED_LOGO_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
+
+function emptyForm(): BusinessProfileForm {
+  return {
+    companyName: "",
+    logoUrl: "",
+    whatsapp: "",
+    phone: "",
+    documentType: "CC",
+    documentNumber: "",
+    nitVerificationDigit: "",
+    fiscalAddress: "",
+    fiscalCity: "",
+    fiscalDepartment: "",
+    taxRegime: "",
+    invoiceResolutionNumber: "",
+    invoiceResolutionDate: "",
+    invoicePrefix: "",
+    invoiceRangeFrom: "",
+    invoiceRangeTo: "",
+    invoiceResolutionValidFrom: "",
+    invoiceResolutionValidUntil: "",
+  };
+}
 
 @Component({
   selector: "app-business-profile-section",
@@ -29,6 +71,21 @@ export class BusinessProfileSectionComponent {
   readonly companyName = input("");
   readonly logoUrl = input("");
   readonly whatsapp = input("");
+  readonly phone = input("");
+  readonly documentType = input("CC");
+  readonly documentNumber = input("");
+  readonly nitVerificationDigit = input("");
+  readonly fiscalAddress = input("");
+  readonly fiscalCity = input("");
+  readonly fiscalDepartment = input("");
+  readonly taxRegime = input("");
+  readonly invoiceResolutionNumber = input("");
+  readonly invoiceResolutionDate = input("");
+  readonly invoicePrefix = input("");
+  readonly invoiceRangeFrom = input("");
+  readonly invoiceRangeTo = input("");
+  readonly invoiceResolutionValidFrom = input("");
+  readonly invoiceResolutionValidUntil = input("");
   readonly saving = input(false);
 
   readonly saveChanges = output<BusinessProfileChanges>();
@@ -36,6 +93,7 @@ export class BusinessProfileSectionComponent {
   readonly name = signal("");
   readonly logo = signal("");
   readonly whatsappValue = signal("");
+  readonly form = signal<BusinessProfileForm>(emptyForm());
   readonly logoError = signal("");
 
   constructor() {
@@ -43,7 +101,31 @@ export class BusinessProfileSectionComponent {
       this.name.set(this.companyName());
       this.logo.set(this.logoUrl());
       this.whatsappValue.set(this.whatsapp());
+      this.form.set({
+        companyName: this.companyName(),
+        logoUrl: this.logoUrl(),
+        whatsapp: this.whatsapp(),
+        phone: this.phone(),
+        documentType: this.documentType() || "CC",
+        documentNumber: this.documentNumber(),
+        nitVerificationDigit: this.nitVerificationDigit(),
+        fiscalAddress: this.fiscalAddress(),
+        fiscalCity: this.fiscalCity(),
+        fiscalDepartment: this.fiscalDepartment(),
+        taxRegime: this.taxRegime(),
+        invoiceResolutionNumber: this.invoiceResolutionNumber(),
+        invoiceResolutionDate: this.invoiceResolutionDate(),
+        invoicePrefix: this.invoicePrefix(),
+        invoiceRangeFrom: this.invoiceRangeFrom(),
+        invoiceRangeTo: this.invoiceRangeTo(),
+        invoiceResolutionValidFrom: this.invoiceResolutionValidFrom(),
+        invoiceResolutionValidUntil: this.invoiceResolutionValidUntil(),
+      });
     });
+  }
+
+  setField(field: keyof BusinessProfileForm, value: string): void {
+    this.form.update((current) => ({ ...current, [field]: value }));
   }
 
   onLogoSelected(event: Event): void {
@@ -76,10 +158,27 @@ export class BusinessProfileSectionComponent {
   }
 
   submit(): void {
+    const form = this.form();
+    const clean = (value: string) => String(value ?? "").trim();
     this.saveChanges.emit({
-      companyName: this.name().trim(),
+      companyName: clean(this.name()),
       logoUrl: this.logo(),
-      whatsapp: this.whatsappValue().trim(),
+      whatsapp: clean(this.whatsappValue()),
+      phone: clean(form.phone),
+      documentType: form.documentType || "CC",
+      documentNumber: clean(form.documentNumber).toUpperCase(),
+      nitVerificationDigit: clean(form.nitVerificationDigit),
+      fiscalAddress: clean(form.fiscalAddress),
+      fiscalCity: clean(form.fiscalCity),
+      fiscalDepartment: clean(form.fiscalDepartment),
+      taxRegime: clean(form.taxRegime),
+      invoiceResolutionNumber: clean(form.invoiceResolutionNumber),
+      invoiceResolutionDate: clean(form.invoiceResolutionDate),
+      invoicePrefix: clean(form.invoicePrefix).toUpperCase(),
+      invoiceRangeFrom: clean(form.invoiceRangeFrom),
+      invoiceRangeTo: clean(form.invoiceRangeTo),
+      invoiceResolutionValidFrom: clean(form.invoiceResolutionValidFrom),
+      invoiceResolutionValidUntil: clean(form.invoiceResolutionValidUntil),
     });
   }
 }
