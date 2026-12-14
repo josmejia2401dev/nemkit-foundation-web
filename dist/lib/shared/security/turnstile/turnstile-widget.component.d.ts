@@ -35,6 +35,9 @@ export declare class TurnstileWidgetComponent implements AfterViewInit, OnDestro
     readonly errorCode: import("@angular/core").WritableSignal<string>;
     private widgetId;
     private token;
+    private ready;
+    private resolveReady;
+    private rejectReady;
     private pendingExecute;
     ngAfterViewInit(): void;
     ngOnDestroy(): void;
@@ -42,13 +45,17 @@ export declare class TurnstileWidgetComponent implements AfterViewInit, OnDestro
     reset(): void;
     /**
      * Resuelve el reto y devuelve el token. Solo se usa con
-     * `execution="execute"`; es idempotente si ya hay un token vigente.
+     * `execution="execute"`; es idempotente si ya hay un token vigente. Si el
+     * widget aún se está montando (script de Cloudflare en vuelo), espera su
+     * montaje antes de rendirse para no perder el envío del formulario.
      */
     execute(): Promise<string>;
     /** Cierra la ejecución pendiente (token, reinicio o error). */
     private settleExecute;
     /** Reintenta el montaje tras un fallo de red o del propio widget. */
     retry(): void;
+    /** Promesa que se resuelve cuando el widget queda listo para ejecutarse. */
+    private createReady;
     /**
      * Monta el widget. `#host` vive dentro de `@if (siteKey)`, así que puede
      * tardar un frame en existir: se reintenta antes de declarar el fallo.

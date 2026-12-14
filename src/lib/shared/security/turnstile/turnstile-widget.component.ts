@@ -92,6 +92,9 @@ export class TurnstileWidgetComponent implements AfterViewInit, OnDestroy {
   readonly errorCode = signal("");
   private widgetId: string | null = null;
   private token = "";
+  private ready: Promise<void> | null = null;
+  private resolveReady: (() => void) | null = null;
+  private rejectReady: ((error: Error) => void) | null = null;
   private pendingExecute: {
     resolve: (token: string) => void;
     reject: (error: Error) => void;
@@ -99,6 +102,7 @@ export class TurnstileWidgetComponent implements AfterViewInit, OnDestroy {
 
   ngAfterViewInit(): void {
     if (!this.siteKey()) return;
+    this.createReady();
     this.mount(0);
   }
 
@@ -118,13 +122,25 @@ export class TurnstileWidgetComponent implements AfterViewInit, OnDestroy {
 
   /**
    * Resuelve el reto y devuelve el token. Solo se usa con
-   * `execution="execute"`; es idempotente si ya hay un token vigente.
+   * `execution="execute"`; es idempotente si ya hay un token vigente. Si el
+   * widget aún se está montando (script de Cloudflare en vuelo), espera su
+   * montaje antes de rendirse para no perder el envío del formulario.
    */
-  execute(): Promise<string> {
-    if (!this.siteKey()) return Promise.resolve("");
-    if (this.token) return Promise.resolve(this.token);
+  async execute(): Promise<string> {
+    if (!this.siteKey()) return "";
+    if (this.token) return this.token;
     if (!this.widgetId || !window.turnstile) {
-      return Promise.reject(new Error("widget-unavailable"));
+      if (this.ready) {
+        try {
+          await this.ready;
+        } catch {
+          /* el montaje falló; se informa abajo */
+        }
+      }
+    }
+    if (this.token) return this.token;
+    if (!this.widgetId || !window.turnstile) {
+      throw new Error(this.errorCode() || "widget-unavailable");
     }
 
     return new Promise<string>((resolve, reject) => {
@@ -167,7 +183,18 @@ export class TurnstileWidgetComponent implements AfterViewInit, OnDestroy {
   retry(): void {
     this.errorCode.set("");
     this.removeWidget();
+    this.createReady();
     this.mount(0);
+  }
+
+  /** Promesa que se resuelve cuando el widget queda listo para ejecutarse. */
+  private createReady(): void {
+    this.ready = new Promise<void>((resolve, reject) => {
+      this.resolveReady = resolve;
+      this.rejectReady = reject;
+    });
+    // Evita rechazos no capturados cuando nadie llama a execute().
+    this.ready.catch(() => undefined);
   }
 
   /**
@@ -218,6 +245,10 @@ export class TurnstileWidgetComponent implements AfterViewInit, OnDestroy {
         "timeout-callback": () => this.fail("timeout"),
         "error-callback": (error: string) => this.fail(String(error ?? "turnstile-error")),
       });
+      const resolve = this.resolveReady;
+      this.resolveReady = null;
+      this.rejectReady = null;
+      resolve?.();
     } catch (error) {
       this.fail(String((error as Error)?.message ?? error));
     }
@@ -227,6 +258,10 @@ export class TurnstileWidgetComponent implements AfterViewInit, OnDestroy {
   private fail(code: string): void {
     this.token = "";
     this.settleExecute("", new Error(code));
+    const reject = this.rejectReady;
+    this.resolveReady = null;
+    this.rejectReady = null;
+    reject?.(new Error(code));
     this.tokenChange.emit("");
     this.errorCode.set(code);
     this.failed.emit(code);

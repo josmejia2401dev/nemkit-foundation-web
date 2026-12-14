@@ -90,6 +90,16 @@
           inputStyleClass="auth-password-input"
           required
         />
+        @if (security.turnstileSiteKey) {
+          <!-- El reto de Turnstile se ejecuta al enviar el formulario, no al
+               entrar a la página: solo se consume cuando hay intención real. -->
+          <app-turnstile
+            execution="execute"
+            [siteKey]="security.turnstileSiteKey"
+            [action]="security.turnstileAction || 'register'"
+            (tokenChange)="turnstileToken.set($event)"
+          />
+        }
         <p-button
           type="submit"
           [label]="product.copy.login.cta"

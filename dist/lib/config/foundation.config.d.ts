@@ -44,7 +44,7 @@ export interface FoundationRuntimeConfig {
     tokenRefreshThresholdMs: number;
 }
 /**
- * Seguridad compartida del registro.
+ * Seguridad compartida de autenticación (registro e inicio de sesión).
  *
  * `turnstileSiteKey` es la clave pública de Cloudflare Turnstile. Si está
  * vacía, el widget no se renderiza y el backend decide si exige el captcha.

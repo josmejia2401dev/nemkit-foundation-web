@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, ViewChild, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { Router, RouterLink } from "@angular/router";
 import { ButtonModule } from "primeng/button";
@@ -10,6 +10,7 @@ import { AuthStore } from "../../../core/store/auth.store";
 import { RoleHomeService } from "../../../core/guards/role-home";
 import { FOUNDATION_CONFIG } from "../../../config/foundation.config";
 import { SILENT_AUTH_CONTEXT } from "../../../core/http/http-context.tokens";
+import { TurnstileWidgetComponent } from "../../../shared/security/turnstile/turnstile-widget.component";
 
 @Component({
   selector: "app-login",
@@ -22,6 +23,7 @@ import { SILENT_AUTH_CONTEXT } from "../../../core/http/http-context.tokens";
     PasswordModule,
     MessageModule,
     RouterLink,
+    TurnstileWidgetComponent,
   ],
   templateUrl: "./login.component.html",
 })
@@ -31,18 +33,45 @@ export class LoginComponent {
   private store = inject(AuthStore);
   private router = inject(Router);
   private roleHome = inject(RoleHomeService);
-  readonly product = inject(FOUNDATION_CONFIG).product;
+  private readonly config = inject(FOUNDATION_CONFIG);
+  readonly product = this.config.product;
+  readonly security = this.config.security;
+
+  @ViewChild(TurnstileWidgetComponent) turnstile?: TurnstileWidgetComponent;
 
   email = "";
   password = "";
+  turnstileToken = signal("");
   error = signal<string | null>(null);
   loading = signal(false);
 
-  onSubmit(): void {
+  get captchaRequired(): boolean {
+    return Boolean(this.security?.turnstileSiteKey);
+  }
+
+  async onSubmit(): Promise<void> {
     this.error.set(null);
     this.loading.set(true);
+
+    const turnstileToken = await this.resolveTurnstileToken();
+    if (this.captchaRequired && !turnstileToken) {
+      this.loading.set(false);
+      this.error.set(
+        "No pudimos completar la verificación de seguridad. Inténtalo de nuevo.",
+      );
+      return;
+    }
+
     this.api
-      .post<any>("/foundation/auth/users/login", { email: this.email, password: this.password }, this.silent)
+      .post<any>(
+        "/foundation/auth/users/login",
+        {
+          email: this.email,
+          password: this.password,
+          ...(turnstileToken ? { turnstileToken } : {}),
+        },
+        this.silent,
+      )
       .subscribe({
         next: (res) => {
           this.loading.set(false);
@@ -57,10 +86,19 @@ export class LoginComponent {
         },
         error: (err) => {
           this.loading.set(false);
+          this.turnstile?.reset();
+          this.turnstileToken.set("");
           if (err?.error?.code === "EMAIL_NOT_VERIFIED") {
             this.router.navigate(["/verify-email"], {
               queryParams: { email: this.email },
             });
+            return;
+          }
+          const code = err?.error?.code;
+          if (code === "CAPTCHA_REQUIRED" || code === "CAPTCHA_FAILED") {
+            this.error.set(
+              "No pudimos verificar que eres humano. Completa el captcha e inténtalo de nuevo.",
+            );
             return;
           }
           this.error.set(
@@ -69,5 +107,19 @@ export class LoginComponent {
           );
         },
       });
+  }
+
+  /** Ejecuta el reto de Turnstile solo cuando el usuario envía el formulario. */
+  private async resolveTurnstileToken(): Promise<string> {
+    if (!this.captchaRequired) return "";
+    const current = this.turnstileToken();
+    if (current) return current;
+    try {
+      const token = (await this.turnstile?.execute()) ?? "";
+      this.turnstileToken.set(token);
+      return token;
+    } catch {
+      return "";
+    }
   }
 }

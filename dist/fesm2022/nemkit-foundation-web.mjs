@@ -1,5 +1,5 @@
 import * as i0 from '@angular/core';
-import { InjectionToken, makeEnvironmentProviders, signal, computed, Injectable, inject, DestroyRef, provideAppInitializer, LOCALE_ID, ChangeDetectionStrategy, Component, input, output, ViewChild, viewChild, EventEmitter, HostListener, Output, Input, effect } from '@angular/core';
+import { InjectionToken, makeEnvironmentProviders, signal, computed, Injectable, inject, DestroyRef, provideAppInitializer, LOCALE_ID, input, output, ViewChild, ChangeDetectionStrategy, Component, viewChild, EventEmitter, HostListener, Output, Input, effect } from '@angular/core';
 import { HttpClient, HttpParams, HttpContextToken, HttpContext, HttpErrorResponse, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { definePreset } from '@primeng/themes';
 import { providePrimeNG } from 'primeng/config';
@@ -1926,61 +1926,6 @@ const authGuard = () => {
     return true;
 };
 
-class LoginComponent {
-    api = inject(ApiService);
-    silent = SILENT_AUTH_CONTEXT;
-    store = inject(AuthStore);
-    router = inject(Router);
-    roleHome = inject(RoleHomeService);
-    product = inject(FOUNDATION_CONFIG).product;
-    email = "";
-    password = "";
-    error = signal(null);
-    loading = signal(false);
-    onSubmit() {
-        this.error.set(null);
-        this.loading.set(true);
-        this.api
-            .post("/foundation/auth/users/login", { email: this.email, password: this.password }, this.silent)
-            .subscribe({
-            next: (res) => {
-                this.loading.set(false);
-                this.store.setSession(res.data.user, res.data.accessToken, res.data.refreshToken, res.data.company, "company");
-                this.router.navigateByUrl(this.roleHome.homeForRoles(res.data.user?.roles));
-            },
-            error: (err) => {
-                this.loading.set(false);
-                if (err?.error?.code === "EMAIL_NOT_VERIFIED") {
-                    this.router.navigate(["/verify-email"], {
-                        queryParams: { email: this.email },
-                    });
-                    return;
-                }
-                this.error.set(err.error?.message ??
-                    "No pudimos iniciar sesión. Revisa tus datos.");
-            },
-        });
-    }
-    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: LoginComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
-    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "19.2.25", type: LoginComponent, isStandalone: true, selector: "app-login", ngImport: i0, template: "<main class=\"auth-page\">\n  <div class=\"auth-art\">\n    <a routerLink=\"/login\" class=\"brand brand--light\"\n      ><span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span><span class=\"brand-copy\"\n        ><strong>nemkit</strong><small>{{ product.brandLabel }}</small></span\n      ></a\n    >\n    <div class=\"auth-art-copy\">\n      <span class=\"art-kicker\"\n        ><i class=\"pi pi-sparkles\"></i> {{ product.copy.login.kicker }}</span\n      >\n      <h1>{{ product.copy.login.titleLead }}<br /><em>{{ product.copy.login.titleAccent }}</em></h1>\n      <p>\n        {{ product.copy.login.description }}\n      </p>\n    </div>\n    <div class=\"art-orbit orbit-one\"></div>\n    <div class=\"art-orbit orbit-two\"></div>\n    <div class=\"art-card art-card--one\">\n      <span class=\"art-card-icon\"><i class=\"pi pi-box\"></i></span\n      ><span\n        ><small>{{ product.copy.login.highlightLabel }}</small\n        ><strong>{{ product.copy.login.highlightValue }}</strong></span\n      ><i class=\"pi pi-check-circle art-check\"></i>\n    </div>\n    <div class=\"art-card art-card--two\">\n      <span class=\"mini-bars\"><i></i><i></i><i></i><i></i><i></i></span\n      ><span\n        ><small>{{ product.brandLabel }}</small><strong>Crece con confianza</strong></span\n      >\n    </div>\n    <span class=\"art-footer\">{{ product.copy.login.footer }}</span>\n  </div>\n  <section class=\"auth-form-side\">\n    <div class=\"auth-mobile-brand\">\n      <a routerLink=\"/login\" class=\"brand\"\n        ><span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span><span class=\"brand-copy\"\n          ><strong>nemkit</strong><small>{{ product.brandLabel }}</small></span\n        ></a\n      >\n    </div>\n    <div class=\"auth-form-wrap\">\n      <span class=\"auth-overline\">QU\u00C9 BUENO TENERTE DE VUELTA</span>\n      <h2>Inicia sesi\u00F3n</h2>\n      <p class=\"auth-lead\">{{ product.copy.login.lead }}</p>\n      @if (error()) {\n        <p-message severity=\"error\" [text]=\"error()!\" class=\"auth-message\" />\n      }\n      <form (ngSubmit)=\"onSubmit()\" class=\"auth-form\">\n        <label class=\"field-label\" for=\"email\">Correo electr\u00F3nico <b>*</b></label>\n        <span class=\"input-wrap\"\n          ><i class=\"pi pi-envelope\"></i\n          ><input\n            id=\"email\"\n            pInputText\n            [(ngModel)]=\"email\"\n            name=\"email\"\n            type=\"email\"\n            placeholder=\"tu@negocio.com\"\n            autocomplete=\"email\"\n            required\n            maxlength=\"254\"\n        /></span>\n        <div class=\"auth-field-head\">\n          <label class=\"field-label\" for=\"password\">Contrase\u00F1a <b>*</b></label>\n          <a routerLink=\"/forgot-password\" class=\"auth-inline-link\">\u00BFOlvidaste tu contrase\u00F1a?</a>\n        </div>\n        <p-password\n          inputId=\"password\"\n          [(ngModel)]=\"password\"\n          name=\"password\"\n          placeholder=\"Tu contrase\u00F1a\"\n          autocomplete=\"current-password\"\n          [toggleMask]=\"true\"\n          [feedback]=\"false\"\n          [maxLength]=\"128\"\n          styleClass=\"auth-password\"\n          inputStyleClass=\"auth-password-input\"\n          required\n        />\n        <p-button\n          type=\"submit\"\n          [label]=\"product.copy.login.cta\"\n          icon=\"pi pi-arrow-right\"\n          iconPos=\"right\"\n          [loading]=\"loading()\"\n          styleClass=\"auth-submit\"\n        />\n      </form>\n      <p class=\"auth-switch\">\n        \u00BFPrimera vez aqu\u00ED?\n        <a routerLink=\"/register\"\n          >Crea tu cuenta <i class=\"pi pi-arrow-up-right\"></i\n        ></a>\n      </p>\n      @if (product.supportsEmployeeLogin) {\n        <a\n          routerLink=\"/employee/login\"\n          class=\"employee-login-callout\"\n          aria-label=\"Ir al acceso para empleados\"\n        >\n          <span class=\"employee-login-icon\"><i class=\"pi pi-id-card\" aria-hidden=\"true\"></i></span>\n          <span class=\"employee-login-copy\">\n            <strong>\u00BFEres empleado?</strong>\n            <small>Ingresa con la cuenta que te asign\u00F3 tu empresa.</small>\n          </span>\n          <i class=\"pi pi-arrow-right employee-login-arrow\" aria-hidden=\"true\"></i>\n        </a>\n      }\n    </div>\n    <span class=\"auth-legal\"\n      >{{ product.copy.login.legal }}</span\n    >\n  </section>\n</main>\n", dependencies: [{ kind: "ngmodule", type: FormsModule }, { kind: "directive", type: i1.ɵNgNoValidate, selector: "form:not([ngNoForm]):not([ngNativeValidate])" }, { kind: "directive", type: i1.DefaultValueAccessor, selector: "input:not([type=checkbox])[formControlName],textarea[formControlName],input:not([type=checkbox])[formControl],textarea[formControl],input:not([type=checkbox])[ngModel],textarea[ngModel],[ngDefaultControl]" }, { kind: "directive", type: i1.NgControlStatus, selector: "[formControlName],[ngModel],[formControl]" }, { kind: "directive", type: i1.NgControlStatusGroup, selector: "[formGroupName],[formArrayName],[ngModelGroup],[formGroup],form:not([ngNoForm]),[ngForm]" }, { kind: "directive", type: i1.RequiredValidator, selector: ":not([type=checkbox])[required][formControlName],:not([type=checkbox])[required][formControl],:not([type=checkbox])[required][ngModel]", inputs: ["required"] }, { kind: "directive", type: i1.MaxLengthValidator, selector: "[maxlength][formControlName],[maxlength][formControl],[maxlength][ngModel]", inputs: ["maxlength"] }, { kind: "directive", type: i1.NgModel, selector: "[ngModel]:not([formControlName]):not([formControl])", inputs: ["name", "disabled", "ngModel", "ngModelOptions"], outputs: ["ngModelChange"], exportAs: ["ngModel"] }, { kind: "directive", type: i1.NgForm, selector: "form:not([ngNoForm]):not([formGroup]),ng-form,[ngForm]", inputs: ["ngFormOptions"], outputs: ["ngSubmit"], exportAs: ["ngForm"] }, { kind: "ngmodule", type: ButtonModule }, { kind: "component", type: i2.Button, selector: "p-button", inputs: ["type", "iconPos", "icon", "badge", "label", "disabled", "loading", "loadingIcon", "raised", "rounded", "text", "plain", "severity", "outlined", "link", "tabindex", "size", "variant", "style", "styleClass", "badgeClass", "badgeSeverity", "ariaLabel", "autofocus", "fluid", "buttonProps"], outputs: ["onClick", "onFocus", "onBlur"] }, { kind: "ngmodule", type: InputTextModule }, { kind: "directive", type: i3.InputText, selector: "[pInputText]", inputs: ["variant", "fluid", "pSize"] }, { kind: "ngmodule", type: PasswordModule }, { kind: "component", type: i4.Password, selector: "p-password", inputs: ["ariaLabel", "fluid", "ariaLabelledBy", "label", "disabled", "promptLabel", "mediumRegex", "strongRegex", "weakLabel", "mediumLabel", "maxLength", "strongLabel", "inputId", "feedback", "appendTo", "toggleMask", "size", "inputStyleClass", "styleClass", "style", "inputStyle", "showTransitionOptions", "hideTransitionOptions", "autocomplete", "placeholder", "showClear", "autofocus", "variant", "tabindex"], outputs: ["onFocus", "onBlur", "onClear"] }, { kind: "ngmodule", type: MessageModule }, { kind: "component", type: i5.Message, selector: "p-message", inputs: ["severity", "text", "escape", "style", "styleClass", "closable", "icon", "closeIcon", "life", "showTransitionOptions", "hideTransitionOptions", "size", "variant"], outputs: ["onClose"] }, { kind: "directive", type: RouterLink, selector: "[routerLink]", inputs: ["target", "queryParams", "fragment", "queryParamsHandling", "state", "info", "relativeTo", "preserveFragment", "skipLocationChange", "replaceUrl", "routerLink"] }], changeDetection: i0.ChangeDetectionStrategy.OnPush });
-}
-i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: LoginComponent, decorators: [{
-            type: Component,
-            args: [{ selector: "app-login", standalone: true, changeDetection: ChangeDetectionStrategy.OnPush, imports: [
-                        FormsModule,
-                        ButtonModule,
-                        InputTextModule,
-                        PasswordModule,
-                        MessageModule,
-                        RouterLink,
-                    ], template: "<main class=\"auth-page\">\n  <div class=\"auth-art\">\n    <a routerLink=\"/login\" class=\"brand brand--light\"\n      ><span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span><span class=\"brand-copy\"\n        ><strong>nemkit</strong><small>{{ product.brandLabel }}</small></span\n      ></a\n    >\n    <div class=\"auth-art-copy\">\n      <span class=\"art-kicker\"\n        ><i class=\"pi pi-sparkles\"></i> {{ product.copy.login.kicker }}</span\n      >\n      <h1>{{ product.copy.login.titleLead }}<br /><em>{{ product.copy.login.titleAccent }}</em></h1>\n      <p>\n        {{ product.copy.login.description }}\n      </p>\n    </div>\n    <div class=\"art-orbit orbit-one\"></div>\n    <div class=\"art-orbit orbit-two\"></div>\n    <div class=\"art-card art-card--one\">\n      <span class=\"art-card-icon\"><i class=\"pi pi-box\"></i></span\n      ><span\n        ><small>{{ product.copy.login.highlightLabel }}</small\n        ><strong>{{ product.copy.login.highlightValue }}</strong></span\n      ><i class=\"pi pi-check-circle art-check\"></i>\n    </div>\n    <div class=\"art-card art-card--two\">\n      <span class=\"mini-bars\"><i></i><i></i><i></i><i></i><i></i></span\n      ><span\n        ><small>{{ product.brandLabel }}</small><strong>Crece con confianza</strong></span\n      >\n    </div>\n    <span class=\"art-footer\">{{ product.copy.login.footer }}</span>\n  </div>\n  <section class=\"auth-form-side\">\n    <div class=\"auth-mobile-brand\">\n      <a routerLink=\"/login\" class=\"brand\"\n        ><span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span><span class=\"brand-copy\"\n          ><strong>nemkit</strong><small>{{ product.brandLabel }}</small></span\n        ></a\n      >\n    </div>\n    <div class=\"auth-form-wrap\">\n      <span class=\"auth-overline\">QU\u00C9 BUENO TENERTE DE VUELTA</span>\n      <h2>Inicia sesi\u00F3n</h2>\n      <p class=\"auth-lead\">{{ product.copy.login.lead }}</p>\n      @if (error()) {\n        <p-message severity=\"error\" [text]=\"error()!\" class=\"auth-message\" />\n      }\n      <form (ngSubmit)=\"onSubmit()\" class=\"auth-form\">\n        <label class=\"field-label\" for=\"email\">Correo electr\u00F3nico <b>*</b></label>\n        <span class=\"input-wrap\"\n          ><i class=\"pi pi-envelope\"></i\n          ><input\n            id=\"email\"\n            pInputText\n            [(ngModel)]=\"email\"\n            name=\"email\"\n            type=\"email\"\n            placeholder=\"tu@negocio.com\"\n            autocomplete=\"email\"\n            required\n            maxlength=\"254\"\n        /></span>\n        <div class=\"auth-field-head\">\n          <label class=\"field-label\" for=\"password\">Contrase\u00F1a <b>*</b></label>\n          <a routerLink=\"/forgot-password\" class=\"auth-inline-link\">\u00BFOlvidaste tu contrase\u00F1a?</a>\n        </div>\n        <p-password\n          inputId=\"password\"\n          [(ngModel)]=\"password\"\n          name=\"password\"\n          placeholder=\"Tu contrase\u00F1a\"\n          autocomplete=\"current-password\"\n          [toggleMask]=\"true\"\n          [feedback]=\"false\"\n          [maxLength]=\"128\"\n          styleClass=\"auth-password\"\n          inputStyleClass=\"auth-password-input\"\n          required\n        />\n        <p-button\n          type=\"submit\"\n          [label]=\"product.copy.login.cta\"\n          icon=\"pi pi-arrow-right\"\n          iconPos=\"right\"\n          [loading]=\"loading()\"\n          styleClass=\"auth-submit\"\n        />\n      </form>\n      <p class=\"auth-switch\">\n        \u00BFPrimera vez aqu\u00ED?\n        <a routerLink=\"/register\"\n          >Crea tu cuenta <i class=\"pi pi-arrow-up-right\"></i\n        ></a>\n      </p>\n      @if (product.supportsEmployeeLogin) {\n        <a\n          routerLink=\"/employee/login\"\n          class=\"employee-login-callout\"\n          aria-label=\"Ir al acceso para empleados\"\n        >\n          <span class=\"employee-login-icon\"><i class=\"pi pi-id-card\" aria-hidden=\"true\"></i></span>\n          <span class=\"employee-login-copy\">\n            <strong>\u00BFEres empleado?</strong>\n            <small>Ingresa con la cuenta que te asign\u00F3 tu empresa.</small>\n          </span>\n          <i class=\"pi pi-arrow-right employee-login-arrow\" aria-hidden=\"true\"></i>\n        </a>\n      }\n    </div>\n    <span class=\"auth-legal\"\n      >{{ product.copy.login.legal }}</span\n    >\n  </section>\n</main>\n" }]
-        }] });
-
-var login_component = /*#__PURE__*/Object.freeze({
-    __proto__: null,
-    LoginComponent: LoginComponent
-});
-
 const SCRIPT_ID = "nemkit-turnstile-script";
 const SCRIPT_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 let scriptPromise = null;
@@ -2037,10 +1982,14 @@ class TurnstileWidgetComponent {
     errorCode = signal("");
     widgetId = null;
     token = "";
+    ready = null;
+    resolveReady = null;
+    rejectReady = null;
     pendingExecute = null;
     ngAfterViewInit() {
         if (!this.siteKey())
             return;
+        this.createReady();
         this.mount(0);
     }
     ngOnDestroy() {
@@ -2057,15 +2006,29 @@ class TurnstileWidgetComponent {
     }
     /**
      * Resuelve el reto y devuelve el token. Solo se usa con
-     * `execution="execute"`; es idempotente si ya hay un token vigente.
+     * `execution="execute"`; es idempotente si ya hay un token vigente. Si el
+     * widget aún se está montando (script de Cloudflare en vuelo), espera su
+     * montaje antes de rendirse para no perder el envío del formulario.
      */
-    execute() {
+    async execute() {
         if (!this.siteKey())
-            return Promise.resolve("");
+            return "";
         if (this.token)
-            return Promise.resolve(this.token);
+            return this.token;
         if (!this.widgetId || !window.turnstile) {
-            return Promise.reject(new Error("widget-unavailable"));
+            if (this.ready) {
+                try {
+                    await this.ready;
+                }
+                catch {
+                    /* el montaje falló; se informa abajo */
+                }
+            }
+        }
+        if (this.token)
+            return this.token;
+        if (!this.widgetId || !window.turnstile) {
+            throw new Error(this.errorCode() || "widget-unavailable");
         }
         return new Promise((resolve, reject) => {
             this.pendingExecute = { resolve, reject };
@@ -2097,7 +2060,17 @@ class TurnstileWidgetComponent {
     retry() {
         this.errorCode.set("");
         this.removeWidget();
+        this.createReady();
         this.mount(0);
+    }
+    /** Promesa que se resuelve cuando el widget queda listo para ejecutarse. */
+    createReady() {
+        this.ready = new Promise((resolve, reject) => {
+            this.resolveReady = resolve;
+            this.rejectReady = reject;
+        });
+        // Evita rechazos no capturados cuando nadie llama a execute().
+        this.ready.catch(() => undefined);
     }
     /**
      * Monta el widget. `#host` vive dentro de `@if (siteKey)`, así que puede
@@ -2147,6 +2120,10 @@ class TurnstileWidgetComponent {
                 "timeout-callback": () => this.fail("timeout"),
                 "error-callback": (error) => this.fail(String(error ?? "turnstile-error")),
             });
+            const resolve = this.resolveReady;
+            this.resolveReady = null;
+            this.rejectReady = null;
+            resolve?.();
         }
         catch (error) {
             this.fail(String(error?.message ?? error));
@@ -2156,6 +2133,10 @@ class TurnstileWidgetComponent {
     fail(code) {
         this.token = "";
         this.settleExecute("", new Error(code));
+        const reject = this.rejectReady;
+        this.resolveReady = null;
+        this.rejectReady = null;
+        reject?.(new Error(code));
         this.tokenChange.emit("");
         this.errorCode.set(code);
         this.failed.emit(code);
@@ -2182,6 +2163,105 @@ i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImpo
                 type: ViewChild,
                 args: ["host"]
             }] } });
+
+class LoginComponent {
+    api = inject(ApiService);
+    silent = SILENT_AUTH_CONTEXT;
+    store = inject(AuthStore);
+    router = inject(Router);
+    roleHome = inject(RoleHomeService);
+    config = inject(FOUNDATION_CONFIG);
+    product = this.config.product;
+    security = this.config.security;
+    turnstile;
+    email = "";
+    password = "";
+    turnstileToken = signal("");
+    error = signal(null);
+    loading = signal(false);
+    get captchaRequired() {
+        return Boolean(this.security?.turnstileSiteKey);
+    }
+    async onSubmit() {
+        this.error.set(null);
+        this.loading.set(true);
+        const turnstileToken = await this.resolveTurnstileToken();
+        if (this.captchaRequired && !turnstileToken) {
+            this.loading.set(false);
+            this.error.set("No pudimos completar la verificación de seguridad. Inténtalo de nuevo.");
+            return;
+        }
+        this.api
+            .post("/foundation/auth/users/login", {
+            email: this.email,
+            password: this.password,
+            ...(turnstileToken ? { turnstileToken } : {}),
+        }, this.silent)
+            .subscribe({
+            next: (res) => {
+                this.loading.set(false);
+                this.store.setSession(res.data.user, res.data.accessToken, res.data.refreshToken, res.data.company, "company");
+                this.router.navigateByUrl(this.roleHome.homeForRoles(res.data.user?.roles));
+            },
+            error: (err) => {
+                this.loading.set(false);
+                this.turnstile?.reset();
+                this.turnstileToken.set("");
+                if (err?.error?.code === "EMAIL_NOT_VERIFIED") {
+                    this.router.navigate(["/verify-email"], {
+                        queryParams: { email: this.email },
+                    });
+                    return;
+                }
+                const code = err?.error?.code;
+                if (code === "CAPTCHA_REQUIRED" || code === "CAPTCHA_FAILED") {
+                    this.error.set("No pudimos verificar que eres humano. Completa el captcha e inténtalo de nuevo.");
+                    return;
+                }
+                this.error.set(err.error?.message ??
+                    "No pudimos iniciar sesión. Revisa tus datos.");
+            },
+        });
+    }
+    /** Ejecuta el reto de Turnstile solo cuando el usuario envía el formulario. */
+    async resolveTurnstileToken() {
+        if (!this.captchaRequired)
+            return "";
+        const current = this.turnstileToken();
+        if (current)
+            return current;
+        try {
+            const token = (await this.turnstile?.execute()) ?? "";
+            this.turnstileToken.set(token);
+            return token;
+        }
+        catch {
+            return "";
+        }
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: LoginComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "19.2.25", type: LoginComponent, isStandalone: true, selector: "app-login", viewQueries: [{ propertyName: "turnstile", first: true, predicate: TurnstileWidgetComponent, descendants: true }], ngImport: i0, template: "<main class=\"auth-page\">\n  <div class=\"auth-art\">\n    <a routerLink=\"/login\" class=\"brand brand--light\"\n      ><span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span><span class=\"brand-copy\"\n        ><strong>nemkit</strong><small>{{ product.brandLabel }}</small></span\n      ></a\n    >\n    <div class=\"auth-art-copy\">\n      <span class=\"art-kicker\"\n        ><i class=\"pi pi-sparkles\"></i> {{ product.copy.login.kicker }}</span\n      >\n      <h1>{{ product.copy.login.titleLead }}<br /><em>{{ product.copy.login.titleAccent }}</em></h1>\n      <p>\n        {{ product.copy.login.description }}\n      </p>\n    </div>\n    <div class=\"art-orbit orbit-one\"></div>\n    <div class=\"art-orbit orbit-two\"></div>\n    <div class=\"art-card art-card--one\">\n      <span class=\"art-card-icon\"><i class=\"pi pi-box\"></i></span\n      ><span\n        ><small>{{ product.copy.login.highlightLabel }}</small\n        ><strong>{{ product.copy.login.highlightValue }}</strong></span\n      ><i class=\"pi pi-check-circle art-check\"></i>\n    </div>\n    <div class=\"art-card art-card--two\">\n      <span class=\"mini-bars\"><i></i><i></i><i></i><i></i><i></i></span\n      ><span\n        ><small>{{ product.brandLabel }}</small><strong>Crece con confianza</strong></span\n      >\n    </div>\n    <span class=\"art-footer\">{{ product.copy.login.footer }}</span>\n  </div>\n  <section class=\"auth-form-side\">\n    <div class=\"auth-mobile-brand\">\n      <a routerLink=\"/login\" class=\"brand\"\n        ><span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span><span class=\"brand-copy\"\n          ><strong>nemkit</strong><small>{{ product.brandLabel }}</small></span\n        ></a\n      >\n    </div>\n    <div class=\"auth-form-wrap\">\n      <span class=\"auth-overline\">QU\u00C9 BUENO TENERTE DE VUELTA</span>\n      <h2>Inicia sesi\u00F3n</h2>\n      <p class=\"auth-lead\">{{ product.copy.login.lead }}</p>\n      @if (error()) {\n        <p-message severity=\"error\" [text]=\"error()!\" class=\"auth-message\" />\n      }\n      <form (ngSubmit)=\"onSubmit()\" class=\"auth-form\">\n        <label class=\"field-label\" for=\"email\">Correo electr\u00F3nico <b>*</b></label>\n        <span class=\"input-wrap\"\n          ><i class=\"pi pi-envelope\"></i\n          ><input\n            id=\"email\"\n            pInputText\n            [(ngModel)]=\"email\"\n            name=\"email\"\n            type=\"email\"\n            placeholder=\"tu@negocio.com\"\n            autocomplete=\"email\"\n            required\n            maxlength=\"254\"\n        /></span>\n        <div class=\"auth-field-head\">\n          <label class=\"field-label\" for=\"password\">Contrase\u00F1a <b>*</b></label>\n          <a routerLink=\"/forgot-password\" class=\"auth-inline-link\">\u00BFOlvidaste tu contrase\u00F1a?</a>\n        </div>\n        <p-password\n          inputId=\"password\"\n          [(ngModel)]=\"password\"\n          name=\"password\"\n          placeholder=\"Tu contrase\u00F1a\"\n          autocomplete=\"current-password\"\n          [toggleMask]=\"true\"\n          [feedback]=\"false\"\n          [maxLength]=\"128\"\n          styleClass=\"auth-password\"\n          inputStyleClass=\"auth-password-input\"\n          required\n        />\n        @if (security.turnstileSiteKey) {\n          <!-- El reto de Turnstile se ejecuta al enviar el formulario, no al\n               entrar a la p\u00E1gina: solo se consume cuando hay intenci\u00F3n real. -->\n          <app-turnstile\n            execution=\"execute\"\n            [siteKey]=\"security.turnstileSiteKey\"\n            [action]=\"security.turnstileAction || 'register'\"\n            (tokenChange)=\"turnstileToken.set($event)\"\n          />\n        }\n        <p-button\n          type=\"submit\"\n          [label]=\"product.copy.login.cta\"\n          icon=\"pi pi-arrow-right\"\n          iconPos=\"right\"\n          [loading]=\"loading()\"\n          styleClass=\"auth-submit\"\n        />\n      </form>\n      <p class=\"auth-switch\">\n        \u00BFPrimera vez aqu\u00ED?\n        <a routerLink=\"/register\"\n          >Crea tu cuenta <i class=\"pi pi-arrow-up-right\"></i\n        ></a>\n      </p>\n      @if (product.supportsEmployeeLogin) {\n        <a\n          routerLink=\"/employee/login\"\n          class=\"employee-login-callout\"\n          aria-label=\"Ir al acceso para empleados\"\n        >\n          <span class=\"employee-login-icon\"><i class=\"pi pi-id-card\" aria-hidden=\"true\"></i></span>\n          <span class=\"employee-login-copy\">\n            <strong>\u00BFEres empleado?</strong>\n            <small>Ingresa con la cuenta que te asign\u00F3 tu empresa.</small>\n          </span>\n          <i class=\"pi pi-arrow-right employee-login-arrow\" aria-hidden=\"true\"></i>\n        </a>\n      }\n    </div>\n    <span class=\"auth-legal\"\n      >{{ product.copy.login.legal }}</span\n    >\n  </section>\n</main>\n", dependencies: [{ kind: "ngmodule", type: FormsModule }, { kind: "directive", type: i1.ɵNgNoValidate, selector: "form:not([ngNoForm]):not([ngNativeValidate])" }, { kind: "directive", type: i1.DefaultValueAccessor, selector: "input:not([type=checkbox])[formControlName],textarea[formControlName],input:not([type=checkbox])[formControl],textarea[formControl],input:not([type=checkbox])[ngModel],textarea[ngModel],[ngDefaultControl]" }, { kind: "directive", type: i1.NgControlStatus, selector: "[formControlName],[ngModel],[formControl]" }, { kind: "directive", type: i1.NgControlStatusGroup, selector: "[formGroupName],[formArrayName],[ngModelGroup],[formGroup],form:not([ngNoForm]),[ngForm]" }, { kind: "directive", type: i1.RequiredValidator, selector: ":not([type=checkbox])[required][formControlName],:not([type=checkbox])[required][formControl],:not([type=checkbox])[required][ngModel]", inputs: ["required"] }, { kind: "directive", type: i1.MaxLengthValidator, selector: "[maxlength][formControlName],[maxlength][formControl],[maxlength][ngModel]", inputs: ["maxlength"] }, { kind: "directive", type: i1.NgModel, selector: "[ngModel]:not([formControlName]):not([formControl])", inputs: ["name", "disabled", "ngModel", "ngModelOptions"], outputs: ["ngModelChange"], exportAs: ["ngModel"] }, { kind: "directive", type: i1.NgForm, selector: "form:not([ngNoForm]):not([formGroup]),ng-form,[ngForm]", inputs: ["ngFormOptions"], outputs: ["ngSubmit"], exportAs: ["ngForm"] }, { kind: "ngmodule", type: ButtonModule }, { kind: "component", type: i2.Button, selector: "p-button", inputs: ["type", "iconPos", "icon", "badge", "label", "disabled", "loading", "loadingIcon", "raised", "rounded", "text", "plain", "severity", "outlined", "link", "tabindex", "size", "variant", "style", "styleClass", "badgeClass", "badgeSeverity", "ariaLabel", "autofocus", "fluid", "buttonProps"], outputs: ["onClick", "onFocus", "onBlur"] }, { kind: "ngmodule", type: InputTextModule }, { kind: "directive", type: i3.InputText, selector: "[pInputText]", inputs: ["variant", "fluid", "pSize"] }, { kind: "ngmodule", type: PasswordModule }, { kind: "component", type: i4.Password, selector: "p-password", inputs: ["ariaLabel", "fluid", "ariaLabelledBy", "label", "disabled", "promptLabel", "mediumRegex", "strongRegex", "weakLabel", "mediumLabel", "maxLength", "strongLabel", "inputId", "feedback", "appendTo", "toggleMask", "size", "inputStyleClass", "styleClass", "style", "inputStyle", "showTransitionOptions", "hideTransitionOptions", "autocomplete", "placeholder", "showClear", "autofocus", "variant", "tabindex"], outputs: ["onFocus", "onBlur", "onClear"] }, { kind: "ngmodule", type: MessageModule }, { kind: "component", type: i5.Message, selector: "p-message", inputs: ["severity", "text", "escape", "style", "styleClass", "closable", "icon", "closeIcon", "life", "showTransitionOptions", "hideTransitionOptions", "size", "variant"], outputs: ["onClose"] }, { kind: "directive", type: RouterLink, selector: "[routerLink]", inputs: ["target", "queryParams", "fragment", "queryParamsHandling", "state", "info", "relativeTo", "preserveFragment", "skipLocationChange", "replaceUrl", "routerLink"] }, { kind: "component", type: TurnstileWidgetComponent, selector: "app-turnstile", inputs: ["siteKey", "action", "theme", "language", "execution"], outputs: ["tokenChange", "failed"] }], changeDetection: i0.ChangeDetectionStrategy.OnPush });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: LoginComponent, decorators: [{
+            type: Component,
+            args: [{ selector: "app-login", standalone: true, changeDetection: ChangeDetectionStrategy.OnPush, imports: [
+                        FormsModule,
+                        ButtonModule,
+                        InputTextModule,
+                        PasswordModule,
+                        MessageModule,
+                        RouterLink,
+                        TurnstileWidgetComponent,
+                    ], template: "<main class=\"auth-page\">\n  <div class=\"auth-art\">\n    <a routerLink=\"/login\" class=\"brand brand--light\"\n      ><span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span><span class=\"brand-copy\"\n        ><strong>nemkit</strong><small>{{ product.brandLabel }}</small></span\n      ></a\n    >\n    <div class=\"auth-art-copy\">\n      <span class=\"art-kicker\"\n        ><i class=\"pi pi-sparkles\"></i> {{ product.copy.login.kicker }}</span\n      >\n      <h1>{{ product.copy.login.titleLead }}<br /><em>{{ product.copy.login.titleAccent }}</em></h1>\n      <p>\n        {{ product.copy.login.description }}\n      </p>\n    </div>\n    <div class=\"art-orbit orbit-one\"></div>\n    <div class=\"art-orbit orbit-two\"></div>\n    <div class=\"art-card art-card--one\">\n      <span class=\"art-card-icon\"><i class=\"pi pi-box\"></i></span\n      ><span\n        ><small>{{ product.copy.login.highlightLabel }}</small\n        ><strong>{{ product.copy.login.highlightValue }}</strong></span\n      ><i class=\"pi pi-check-circle art-check\"></i>\n    </div>\n    <div class=\"art-card art-card--two\">\n      <span class=\"mini-bars\"><i></i><i></i><i></i><i></i><i></i></span\n      ><span\n        ><small>{{ product.brandLabel }}</small><strong>Crece con confianza</strong></span\n      >\n    </div>\n    <span class=\"art-footer\">{{ product.copy.login.footer }}</span>\n  </div>\n  <section class=\"auth-form-side\">\n    <div class=\"auth-mobile-brand\">\n      <a routerLink=\"/login\" class=\"brand\"\n        ><span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span><span class=\"brand-copy\"\n          ><strong>nemkit</strong><small>{{ product.brandLabel }}</small></span\n        ></a\n      >\n    </div>\n    <div class=\"auth-form-wrap\">\n      <span class=\"auth-overline\">QU\u00C9 BUENO TENERTE DE VUELTA</span>\n      <h2>Inicia sesi\u00F3n</h2>\n      <p class=\"auth-lead\">{{ product.copy.login.lead }}</p>\n      @if (error()) {\n        <p-message severity=\"error\" [text]=\"error()!\" class=\"auth-message\" />\n      }\n      <form (ngSubmit)=\"onSubmit()\" class=\"auth-form\">\n        <label class=\"field-label\" for=\"email\">Correo electr\u00F3nico <b>*</b></label>\n        <span class=\"input-wrap\"\n          ><i class=\"pi pi-envelope\"></i\n          ><input\n            id=\"email\"\n            pInputText\n            [(ngModel)]=\"email\"\n            name=\"email\"\n            type=\"email\"\n            placeholder=\"tu@negocio.com\"\n            autocomplete=\"email\"\n            required\n            maxlength=\"254\"\n        /></span>\n        <div class=\"auth-field-head\">\n          <label class=\"field-label\" for=\"password\">Contrase\u00F1a <b>*</b></label>\n          <a routerLink=\"/forgot-password\" class=\"auth-inline-link\">\u00BFOlvidaste tu contrase\u00F1a?</a>\n        </div>\n        <p-password\n          inputId=\"password\"\n          [(ngModel)]=\"password\"\n          name=\"password\"\n          placeholder=\"Tu contrase\u00F1a\"\n          autocomplete=\"current-password\"\n          [toggleMask]=\"true\"\n          [feedback]=\"false\"\n          [maxLength]=\"128\"\n          styleClass=\"auth-password\"\n          inputStyleClass=\"auth-password-input\"\n          required\n        />\n        @if (security.turnstileSiteKey) {\n          <!-- El reto de Turnstile se ejecuta al enviar el formulario, no al\n               entrar a la p\u00E1gina: solo se consume cuando hay intenci\u00F3n real. -->\n          <app-turnstile\n            execution=\"execute\"\n            [siteKey]=\"security.turnstileSiteKey\"\n            [action]=\"security.turnstileAction || 'register'\"\n            (tokenChange)=\"turnstileToken.set($event)\"\n          />\n        }\n        <p-button\n          type=\"submit\"\n          [label]=\"product.copy.login.cta\"\n          icon=\"pi pi-arrow-right\"\n          iconPos=\"right\"\n          [loading]=\"loading()\"\n          styleClass=\"auth-submit\"\n        />\n      </form>\n      <p class=\"auth-switch\">\n        \u00BFPrimera vez aqu\u00ED?\n        <a routerLink=\"/register\"\n          >Crea tu cuenta <i class=\"pi pi-arrow-up-right\"></i\n        ></a>\n      </p>\n      @if (product.supportsEmployeeLogin) {\n        <a\n          routerLink=\"/employee/login\"\n          class=\"employee-login-callout\"\n          aria-label=\"Ir al acceso para empleados\"\n        >\n          <span class=\"employee-login-icon\"><i class=\"pi pi-id-card\" aria-hidden=\"true\"></i></span>\n          <span class=\"employee-login-copy\">\n            <strong>\u00BFEres empleado?</strong>\n            <small>Ingresa con la cuenta que te asign\u00F3 tu empresa.</small>\n          </span>\n          <i class=\"pi pi-arrow-right employee-login-arrow\" aria-hidden=\"true\"></i>\n        </a>\n      }\n    </div>\n    <span class=\"auth-legal\"\n      >{{ product.copy.login.legal }}</span\n    >\n  </section>\n</main>\n" }]
+        }], propDecorators: { turnstile: [{
+                type: ViewChild,
+                args: [TurnstileWidgetComponent]
+            }] } });
+
+var login_component = /*#__PURE__*/Object.freeze({
+    __proto__: null,
+    LoginComponent: LoginComponent
+});
 
 /**
  * Textos legales de NemKit, empaquetados con el frontend.
@@ -2976,16 +3056,33 @@ class EmployeeLoginComponent {
     store = inject(AuthStore);
     router = inject(Router);
     roleHome = inject(RoleHomeService);
-    product = inject(FOUNDATION_CONFIG).product;
+    config = inject(FOUNDATION_CONFIG);
+    product = this.config.product;
+    security = this.config.security;
+    turnstile;
     email = "";
     password = "";
+    turnstileToken = signal("");
     error = signal(null);
     loading = signal(false);
-    onSubmit() {
+    get captchaRequired() {
+        return Boolean(this.security?.turnstileSiteKey);
+    }
+    async onSubmit() {
         this.error.set(null);
         this.loading.set(true);
+        const turnstileToken = await this.resolveTurnstileToken();
+        if (this.captchaRequired && !turnstileToken) {
+            this.loading.set(false);
+            this.error.set("No pudimos completar la verificación de seguridad. Inténtalo de nuevo.");
+            return;
+        }
         this.api
-            .post("/foundation/auth/employees/login", { email: this.email, password: this.password }, this.silent)
+            .post("/foundation/auth/employees/login", {
+            email: this.email,
+            password: this.password,
+            ...(turnstileToken ? { turnstileToken } : {}),
+        }, this.silent)
             .subscribe({
             next: (res) => {
                 this.loading.set(false);
@@ -2994,12 +3091,35 @@ class EmployeeLoginComponent {
             },
             error: (err) => {
                 this.loading.set(false);
+                this.turnstile?.reset();
+                this.turnstileToken.set("");
+                const code = err?.error?.code;
+                if (code === "CAPTCHA_REQUIRED" || code === "CAPTCHA_FAILED") {
+                    this.error.set("No pudimos verificar que eres humano. Completa el captcha e inténtalo de nuevo.");
+                    return;
+                }
                 this.error.set(err.error?.message ?? "No pudimos iniciar sesión. Revisa tus datos.");
             },
         });
     }
+    /** Ejecuta el reto de Turnstile solo cuando el usuario envía el formulario. */
+    async resolveTurnstileToken() {
+        if (!this.captchaRequired)
+            return "";
+        const current = this.turnstileToken();
+        if (current)
+            return current;
+        try {
+            const token = (await this.turnstile?.execute()) ?? "";
+            this.turnstileToken.set(token);
+            return token;
+        }
+        catch {
+            return "";
+        }
+    }
     static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: EmployeeLoginComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
-    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "19.2.25", type: EmployeeLoginComponent, isStandalone: true, selector: "app-employee-login", ngImport: i0, template: "<main class=\"auth-page\">\n  <div class=\"auth-art\">\n    <a routerLink=\"/employee/login\" class=\"brand brand--light\"\n      ><span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span><span class=\"brand-copy\"\n        ><strong>nemkit</strong><small>{{ product.brandLabel }} \u00B7 EQUIPO</small></span\n      ></a\n    >\n    <div class=\"auth-art-copy\">\n      <span class=\"art-kicker\"\n        ><i class=\"pi pi-id-card\"></i> ACCESO DEL EQUIPO</span\n      >\n      <h1>Tu turno,<br /><em>empieza aqu\u00ED.</em></h1>\n      <p>\n        Entra con tu cuenta de empleado para tomar pedidos, cocinar, entregar o\n        cobrar seg\u00FAn tu rol.\n      </p>\n    </div>\n    <div class=\"art-orbit orbit-one\"></div>\n    <div class=\"art-orbit orbit-two\"></div>\n    <div class=\"art-card art-card--one\">\n      <span class=\"art-card-icon\"><i class=\"pi pi-users\"></i></span\n      ><span\n        ><small>TU EQUIPO</small><strong>Cada quien en lo suyo</strong></span\n      ><i class=\"pi pi-check-circle art-check\"></i>\n    </div>\n    <div class=\"art-card art-card--two\">\n      <span class=\"mini-bars\"><i></i><i></i><i></i><i></i><i></i></span\n      ><span\n        ><small>OPERACI\u00D3N</small><strong>R\u00E1pido y claro</strong></span\n      >\n    </div>\n    <span class=\"art-footer\">CADA ROL, SU ESPACIO.</span>\n  </div>\n  <section class=\"auth-form-side\">\n    <div class=\"auth-mobile-brand\">\n      <a routerLink=\"/employee/login\" class=\"brand\"\n        ><span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span><span class=\"brand-copy\"\n          ><strong>nemkit</strong><small>{{ product.brandLabel }} \u00B7 EQUIPO</small></span\n        ></a\n      >\n    </div>\n    <div class=\"auth-form-wrap\">\n      <span class=\"auth-overline\">HOLA DE NUEVO</span>\n      <h2>Acceso de empleados</h2>\n      <p class=\"auth-lead\">Ingresa con tu cuenta de empleado.</p>\n      @if (error()) {\n        <p-message severity=\"error\" [text]=\"error()!\" class=\"auth-message\" />\n      }\n      <form (ngSubmit)=\"onSubmit()\" class=\"auth-form\">\n        <label class=\"field-label\" for=\"email\">Correo electr\u00F3nico <b>*</b></label>\n        <span class=\"input-wrap\"\n          ><i class=\"pi pi-envelope\"></i\n          ><input\n            id=\"email\"\n            pInputText\n            [(ngModel)]=\"email\"\n            name=\"email\"\n            type=\"email\"\n            placeholder=\"tu@correo.com\"\n            autocomplete=\"email\"\n            required\n            maxlength=\"254\"\n        /></span>\n        <div class=\"auth-field-head\">\n          <label class=\"field-label\" for=\"password\">Contrase\u00F1a <b>*</b></label>\n          <a routerLink=\"/employee/forgot-password\" class=\"auth-inline-link\">\u00BFOlvidaste tu contrase\u00F1a?</a>\n        </div>\n        <p-password\n          inputId=\"password\"\n          [(ngModel)]=\"password\"\n          name=\"password\"\n          placeholder=\"Tu contrase\u00F1a\"\n          autocomplete=\"current-password\"\n          [toggleMask]=\"true\"\n          [feedback]=\"false\"\n          [maxLength]=\"128\"\n          styleClass=\"auth-password\"\n          inputStyleClass=\"auth-password-input\"\n          required\n        />\n        <p-button\n          type=\"submit\"\n          label=\"Entrar\"\n          icon=\"pi pi-arrow-right\"\n          iconPos=\"right\"\n          [loading]=\"loading()\"\n          styleClass=\"auth-submit\"\n        />\n      </form>\n      <p class=\"auth-switch\">\n        \u00BFEres una empresa?\n        <a routerLink=\"/login\">Inicia sesi\u00F3n aqu\u00ED <i class=\"pi pi-arrow-up-right\"></i></a>\n      </p>\n    </div>\n    <span class=\"auth-legal\"\n      >Tu acceso depende del rol que te asign\u00F3 tu empresa.</span\n    >\n  </section>\n</main>\n", dependencies: [{ kind: "ngmodule", type: FormsModule }, { kind: "directive", type: i1.ɵNgNoValidate, selector: "form:not([ngNoForm]):not([ngNativeValidate])" }, { kind: "directive", type: i1.DefaultValueAccessor, selector: "input:not([type=checkbox])[formControlName],textarea[formControlName],input:not([type=checkbox])[formControl],textarea[formControl],input:not([type=checkbox])[ngModel],textarea[ngModel],[ngDefaultControl]" }, { kind: "directive", type: i1.NgControlStatus, selector: "[formControlName],[ngModel],[formControl]" }, { kind: "directive", type: i1.NgControlStatusGroup, selector: "[formGroupName],[formArrayName],[ngModelGroup],[formGroup],form:not([ngNoForm]),[ngForm]" }, { kind: "directive", type: i1.RequiredValidator, selector: ":not([type=checkbox])[required][formControlName],:not([type=checkbox])[required][formControl],:not([type=checkbox])[required][ngModel]", inputs: ["required"] }, { kind: "directive", type: i1.MaxLengthValidator, selector: "[maxlength][formControlName],[maxlength][formControl],[maxlength][ngModel]", inputs: ["maxlength"] }, { kind: "directive", type: i1.NgModel, selector: "[ngModel]:not([formControlName]):not([formControl])", inputs: ["name", "disabled", "ngModel", "ngModelOptions"], outputs: ["ngModelChange"], exportAs: ["ngModel"] }, { kind: "directive", type: i1.NgForm, selector: "form:not([ngNoForm]):not([formGroup]),ng-form,[ngForm]", inputs: ["ngFormOptions"], outputs: ["ngSubmit"], exportAs: ["ngForm"] }, { kind: "ngmodule", type: ButtonModule }, { kind: "component", type: i2.Button, selector: "p-button", inputs: ["type", "iconPos", "icon", "badge", "label", "disabled", "loading", "loadingIcon", "raised", "rounded", "text", "plain", "severity", "outlined", "link", "tabindex", "size", "variant", "style", "styleClass", "badgeClass", "badgeSeverity", "ariaLabel", "autofocus", "fluid", "buttonProps"], outputs: ["onClick", "onFocus", "onBlur"] }, { kind: "ngmodule", type: InputTextModule }, { kind: "directive", type: i3.InputText, selector: "[pInputText]", inputs: ["variant", "fluid", "pSize"] }, { kind: "ngmodule", type: PasswordModule }, { kind: "component", type: i4.Password, selector: "p-password", inputs: ["ariaLabel", "fluid", "ariaLabelledBy", "label", "disabled", "promptLabel", "mediumRegex", "strongRegex", "weakLabel", "mediumLabel", "maxLength", "strongLabel", "inputId", "feedback", "appendTo", "toggleMask", "size", "inputStyleClass", "styleClass", "style", "inputStyle", "showTransitionOptions", "hideTransitionOptions", "autocomplete", "placeholder", "showClear", "autofocus", "variant", "tabindex"], outputs: ["onFocus", "onBlur", "onClear"] }, { kind: "ngmodule", type: MessageModule }, { kind: "component", type: i5.Message, selector: "p-message", inputs: ["severity", "text", "escape", "style", "styleClass", "closable", "icon", "closeIcon", "life", "showTransitionOptions", "hideTransitionOptions", "size", "variant"], outputs: ["onClose"] }, { kind: "directive", type: RouterLink, selector: "[routerLink]", inputs: ["target", "queryParams", "fragment", "queryParamsHandling", "state", "info", "relativeTo", "preserveFragment", "skipLocationChange", "replaceUrl", "routerLink"] }], changeDetection: i0.ChangeDetectionStrategy.OnPush });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "19.2.25", type: EmployeeLoginComponent, isStandalone: true, selector: "app-employee-login", viewQueries: [{ propertyName: "turnstile", first: true, predicate: TurnstileWidgetComponent, descendants: true }], ngImport: i0, template: "<main class=\"auth-page\">\n  <div class=\"auth-art\">\n    <a routerLink=\"/employee/login\" class=\"brand brand--light\"\n      ><span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span><span class=\"brand-copy\"\n        ><strong>nemkit</strong><small>{{ product.brandLabel }} \u00B7 EQUIPO</small></span\n      ></a\n    >\n    <div class=\"auth-art-copy\">\n      <span class=\"art-kicker\"\n        ><i class=\"pi pi-id-card\"></i> ACCESO DEL EQUIPO</span\n      >\n      <h1>Tu turno,<br /><em>empieza aqu\u00ED.</em></h1>\n      <p>\n        Entra con tu cuenta de empleado para tomar pedidos, cocinar, entregar o\n        cobrar seg\u00FAn tu rol.\n      </p>\n    </div>\n    <div class=\"art-orbit orbit-one\"></div>\n    <div class=\"art-orbit orbit-two\"></div>\n    <div class=\"art-card art-card--one\">\n      <span class=\"art-card-icon\"><i class=\"pi pi-users\"></i></span\n      ><span\n        ><small>TU EQUIPO</small><strong>Cada quien en lo suyo</strong></span\n      ><i class=\"pi pi-check-circle art-check\"></i>\n    </div>\n    <div class=\"art-card art-card--two\">\n      <span class=\"mini-bars\"><i></i><i></i><i></i><i></i><i></i></span\n      ><span\n        ><small>OPERACI\u00D3N</small><strong>R\u00E1pido y claro</strong></span\n      >\n    </div>\n    <span class=\"art-footer\">CADA ROL, SU ESPACIO.</span>\n  </div>\n  <section class=\"auth-form-side\">\n    <div class=\"auth-mobile-brand\">\n      <a routerLink=\"/employee/login\" class=\"brand\"\n        ><span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span><span class=\"brand-copy\"\n          ><strong>nemkit</strong><small>{{ product.brandLabel }} \u00B7 EQUIPO</small></span\n        ></a\n      >\n    </div>\n    <div class=\"auth-form-wrap\">\n      <span class=\"auth-overline\">HOLA DE NUEVO</span>\n      <h2>Acceso de empleados</h2>\n      <p class=\"auth-lead\">Ingresa con tu cuenta de empleado.</p>\n      @if (error()) {\n        <p-message severity=\"error\" [text]=\"error()!\" class=\"auth-message\" />\n      }\n      <form (ngSubmit)=\"onSubmit()\" class=\"auth-form\">\n        <label class=\"field-label\" for=\"email\">Correo electr\u00F3nico <b>*</b></label>\n        <span class=\"input-wrap\"\n          ><i class=\"pi pi-envelope\"></i\n          ><input\n            id=\"email\"\n            pInputText\n            [(ngModel)]=\"email\"\n            name=\"email\"\n            type=\"email\"\n            placeholder=\"tu@correo.com\"\n            autocomplete=\"email\"\n            required\n            maxlength=\"254\"\n        /></span>\n        <div class=\"auth-field-head\">\n          <label class=\"field-label\" for=\"password\">Contrase\u00F1a <b>*</b></label>\n          <a routerLink=\"/employee/forgot-password\" class=\"auth-inline-link\">\u00BFOlvidaste tu contrase\u00F1a?</a>\n        </div>\n        <p-password\n          inputId=\"password\"\n          [(ngModel)]=\"password\"\n          name=\"password\"\n          placeholder=\"Tu contrase\u00F1a\"\n          autocomplete=\"current-password\"\n          [toggleMask]=\"true\"\n          [feedback]=\"false\"\n          [maxLength]=\"128\"\n          styleClass=\"auth-password\"\n          inputStyleClass=\"auth-password-input\"\n          required\n        />\n        @if (security.turnstileSiteKey) {\n          <!-- El reto de Turnstile se ejecuta al enviar el formulario, no al\n               entrar a la p\u00E1gina: solo se consume cuando hay intenci\u00F3n real. -->\n          <app-turnstile\n            execution=\"execute\"\n            [siteKey]=\"security.turnstileSiteKey\"\n            [action]=\"security.turnstileAction || 'register'\"\n            (tokenChange)=\"turnstileToken.set($event)\"\n          />\n        }\n        <p-button\n          type=\"submit\"\n          label=\"Entrar\"\n          icon=\"pi pi-arrow-right\"\n          iconPos=\"right\"\n          [loading]=\"loading()\"\n          styleClass=\"auth-submit\"\n        />\n      </form>\n      <p class=\"auth-switch\">\n        \u00BFEres una empresa?\n        <a routerLink=\"/login\">Inicia sesi\u00F3n aqu\u00ED <i class=\"pi pi-arrow-up-right\"></i></a>\n      </p>\n    </div>\n    <span class=\"auth-legal\"\n      >Tu acceso depende del rol que te asign\u00F3 tu empresa.</span\n    >\n  </section>\n</main>\n", dependencies: [{ kind: "ngmodule", type: FormsModule }, { kind: "directive", type: i1.ɵNgNoValidate, selector: "form:not([ngNoForm]):not([ngNativeValidate])" }, { kind: "directive", type: i1.DefaultValueAccessor, selector: "input:not([type=checkbox])[formControlName],textarea[formControlName],input:not([type=checkbox])[formControl],textarea[formControl],input:not([type=checkbox])[ngModel],textarea[ngModel],[ngDefaultControl]" }, { kind: "directive", type: i1.NgControlStatus, selector: "[formControlName],[ngModel],[formControl]" }, { kind: "directive", type: i1.NgControlStatusGroup, selector: "[formGroupName],[formArrayName],[ngModelGroup],[formGroup],form:not([ngNoForm]),[ngForm]" }, { kind: "directive", type: i1.RequiredValidator, selector: ":not([type=checkbox])[required][formControlName],:not([type=checkbox])[required][formControl],:not([type=checkbox])[required][ngModel]", inputs: ["required"] }, { kind: "directive", type: i1.MaxLengthValidator, selector: "[maxlength][formControlName],[maxlength][formControl],[maxlength][ngModel]", inputs: ["maxlength"] }, { kind: "directive", type: i1.NgModel, selector: "[ngModel]:not([formControlName]):not([formControl])", inputs: ["name", "disabled", "ngModel", "ngModelOptions"], outputs: ["ngModelChange"], exportAs: ["ngModel"] }, { kind: "directive", type: i1.NgForm, selector: "form:not([ngNoForm]):not([formGroup]),ng-form,[ngForm]", inputs: ["ngFormOptions"], outputs: ["ngSubmit"], exportAs: ["ngForm"] }, { kind: "ngmodule", type: ButtonModule }, { kind: "component", type: i2.Button, selector: "p-button", inputs: ["type", "iconPos", "icon", "badge", "label", "disabled", "loading", "loadingIcon", "raised", "rounded", "text", "plain", "severity", "outlined", "link", "tabindex", "size", "variant", "style", "styleClass", "badgeClass", "badgeSeverity", "ariaLabel", "autofocus", "fluid", "buttonProps"], outputs: ["onClick", "onFocus", "onBlur"] }, { kind: "ngmodule", type: InputTextModule }, { kind: "directive", type: i3.InputText, selector: "[pInputText]", inputs: ["variant", "fluid", "pSize"] }, { kind: "ngmodule", type: PasswordModule }, { kind: "component", type: i4.Password, selector: "p-password", inputs: ["ariaLabel", "fluid", "ariaLabelledBy", "label", "disabled", "promptLabel", "mediumRegex", "strongRegex", "weakLabel", "mediumLabel", "maxLength", "strongLabel", "inputId", "feedback", "appendTo", "toggleMask", "size", "inputStyleClass", "styleClass", "style", "inputStyle", "showTransitionOptions", "hideTransitionOptions", "autocomplete", "placeholder", "showClear", "autofocus", "variant", "tabindex"], outputs: ["onFocus", "onBlur", "onClear"] }, { kind: "ngmodule", type: MessageModule }, { kind: "component", type: i5.Message, selector: "p-message", inputs: ["severity", "text", "escape", "style", "styleClass", "closable", "icon", "closeIcon", "life", "showTransitionOptions", "hideTransitionOptions", "size", "variant"], outputs: ["onClose"] }, { kind: "directive", type: RouterLink, selector: "[routerLink]", inputs: ["target", "queryParams", "fragment", "queryParamsHandling", "state", "info", "relativeTo", "preserveFragment", "skipLocationChange", "replaceUrl", "routerLink"] }, { kind: "component", type: TurnstileWidgetComponent, selector: "app-turnstile", inputs: ["siteKey", "action", "theme", "language", "execution"], outputs: ["tokenChange", "failed"] }], changeDetection: i0.ChangeDetectionStrategy.OnPush });
 }
 i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImport: i0, type: EmployeeLoginComponent, decorators: [{
             type: Component,
@@ -3010,8 +3130,12 @@ i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "19.2.25", ngImpo
                         PasswordModule,
                         MessageModule,
                         RouterLink,
-                    ], template: "<main class=\"auth-page\">\n  <div class=\"auth-art\">\n    <a routerLink=\"/employee/login\" class=\"brand brand--light\"\n      ><span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span><span class=\"brand-copy\"\n        ><strong>nemkit</strong><small>{{ product.brandLabel }} \u00B7 EQUIPO</small></span\n      ></a\n    >\n    <div class=\"auth-art-copy\">\n      <span class=\"art-kicker\"\n        ><i class=\"pi pi-id-card\"></i> ACCESO DEL EQUIPO</span\n      >\n      <h1>Tu turno,<br /><em>empieza aqu\u00ED.</em></h1>\n      <p>\n        Entra con tu cuenta de empleado para tomar pedidos, cocinar, entregar o\n        cobrar seg\u00FAn tu rol.\n      </p>\n    </div>\n    <div class=\"art-orbit orbit-one\"></div>\n    <div class=\"art-orbit orbit-two\"></div>\n    <div class=\"art-card art-card--one\">\n      <span class=\"art-card-icon\"><i class=\"pi pi-users\"></i></span\n      ><span\n        ><small>TU EQUIPO</small><strong>Cada quien en lo suyo</strong></span\n      ><i class=\"pi pi-check-circle art-check\"></i>\n    </div>\n    <div class=\"art-card art-card--two\">\n      <span class=\"mini-bars\"><i></i><i></i><i></i><i></i><i></i></span\n      ><span\n        ><small>OPERACI\u00D3N</small><strong>R\u00E1pido y claro</strong></span\n      >\n    </div>\n    <span class=\"art-footer\">CADA ROL, SU ESPACIO.</span>\n  </div>\n  <section class=\"auth-form-side\">\n    <div class=\"auth-mobile-brand\">\n      <a routerLink=\"/employee/login\" class=\"brand\"\n        ><span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span><span class=\"brand-copy\"\n          ><strong>nemkit</strong><small>{{ product.brandLabel }} \u00B7 EQUIPO</small></span\n        ></a\n      >\n    </div>\n    <div class=\"auth-form-wrap\">\n      <span class=\"auth-overline\">HOLA DE NUEVO</span>\n      <h2>Acceso de empleados</h2>\n      <p class=\"auth-lead\">Ingresa con tu cuenta de empleado.</p>\n      @if (error()) {\n        <p-message severity=\"error\" [text]=\"error()!\" class=\"auth-message\" />\n      }\n      <form (ngSubmit)=\"onSubmit()\" class=\"auth-form\">\n        <label class=\"field-label\" for=\"email\">Correo electr\u00F3nico <b>*</b></label>\n        <span class=\"input-wrap\"\n          ><i class=\"pi pi-envelope\"></i\n          ><input\n            id=\"email\"\n            pInputText\n            [(ngModel)]=\"email\"\n            name=\"email\"\n            type=\"email\"\n            placeholder=\"tu@correo.com\"\n            autocomplete=\"email\"\n            required\n            maxlength=\"254\"\n        /></span>\n        <div class=\"auth-field-head\">\n          <label class=\"field-label\" for=\"password\">Contrase\u00F1a <b>*</b></label>\n          <a routerLink=\"/employee/forgot-password\" class=\"auth-inline-link\">\u00BFOlvidaste tu contrase\u00F1a?</a>\n        </div>\n        <p-password\n          inputId=\"password\"\n          [(ngModel)]=\"password\"\n          name=\"password\"\n          placeholder=\"Tu contrase\u00F1a\"\n          autocomplete=\"current-password\"\n          [toggleMask]=\"true\"\n          [feedback]=\"false\"\n          [maxLength]=\"128\"\n          styleClass=\"auth-password\"\n          inputStyleClass=\"auth-password-input\"\n          required\n        />\n        <p-button\n          type=\"submit\"\n          label=\"Entrar\"\n          icon=\"pi pi-arrow-right\"\n          iconPos=\"right\"\n          [loading]=\"loading()\"\n          styleClass=\"auth-submit\"\n        />\n      </form>\n      <p class=\"auth-switch\">\n        \u00BFEres una empresa?\n        <a routerLink=\"/login\">Inicia sesi\u00F3n aqu\u00ED <i class=\"pi pi-arrow-up-right\"></i></a>\n      </p>\n    </div>\n    <span class=\"auth-legal\"\n      >Tu acceso depende del rol que te asign\u00F3 tu empresa.</span\n    >\n  </section>\n</main>\n" }]
-        }] });
+                        TurnstileWidgetComponent,
+                    ], template: "<main class=\"auth-page\">\n  <div class=\"auth-art\">\n    <a routerLink=\"/employee/login\" class=\"brand brand--light\"\n      ><span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span><span class=\"brand-copy\"\n        ><strong>nemkit</strong><small>{{ product.brandLabel }} \u00B7 EQUIPO</small></span\n      ></a\n    >\n    <div class=\"auth-art-copy\">\n      <span class=\"art-kicker\"\n        ><i class=\"pi pi-id-card\"></i> ACCESO DEL EQUIPO</span\n      >\n      <h1>Tu turno,<br /><em>empieza aqu\u00ED.</em></h1>\n      <p>\n        Entra con tu cuenta de empleado para tomar pedidos, cocinar, entregar o\n        cobrar seg\u00FAn tu rol.\n      </p>\n    </div>\n    <div class=\"art-orbit orbit-one\"></div>\n    <div class=\"art-orbit orbit-two\"></div>\n    <div class=\"art-card art-card--one\">\n      <span class=\"art-card-icon\"><i class=\"pi pi-users\"></i></span\n      ><span\n        ><small>TU EQUIPO</small><strong>Cada quien en lo suyo</strong></span\n      ><i class=\"pi pi-check-circle art-check\"></i>\n    </div>\n    <div class=\"art-card art-card--two\">\n      <span class=\"mini-bars\"><i></i><i></i><i></i><i></i><i></i></span\n      ><span\n        ><small>OPERACI\u00D3N</small><strong>R\u00E1pido y claro</strong></span\n      >\n    </div>\n    <span class=\"art-footer\">CADA ROL, SU ESPACIO.</span>\n  </div>\n  <section class=\"auth-form-side\">\n    <div class=\"auth-mobile-brand\">\n      <a routerLink=\"/employee/login\" class=\"brand\"\n        ><span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span><span class=\"brand-copy\"\n          ><strong>nemkit</strong><small>{{ product.brandLabel }} \u00B7 EQUIPO</small></span\n        ></a\n      >\n    </div>\n    <div class=\"auth-form-wrap\">\n      <span class=\"auth-overline\">HOLA DE NUEVO</span>\n      <h2>Acceso de empleados</h2>\n      <p class=\"auth-lead\">Ingresa con tu cuenta de empleado.</p>\n      @if (error()) {\n        <p-message severity=\"error\" [text]=\"error()!\" class=\"auth-message\" />\n      }\n      <form (ngSubmit)=\"onSubmit()\" class=\"auth-form\">\n        <label class=\"field-label\" for=\"email\">Correo electr\u00F3nico <b>*</b></label>\n        <span class=\"input-wrap\"\n          ><i class=\"pi pi-envelope\"></i\n          ><input\n            id=\"email\"\n            pInputText\n            [(ngModel)]=\"email\"\n            name=\"email\"\n            type=\"email\"\n            placeholder=\"tu@correo.com\"\n            autocomplete=\"email\"\n            required\n            maxlength=\"254\"\n        /></span>\n        <div class=\"auth-field-head\">\n          <label class=\"field-label\" for=\"password\">Contrase\u00F1a <b>*</b></label>\n          <a routerLink=\"/employee/forgot-password\" class=\"auth-inline-link\">\u00BFOlvidaste tu contrase\u00F1a?</a>\n        </div>\n        <p-password\n          inputId=\"password\"\n          [(ngModel)]=\"password\"\n          name=\"password\"\n          placeholder=\"Tu contrase\u00F1a\"\n          autocomplete=\"current-password\"\n          [toggleMask]=\"true\"\n          [feedback]=\"false\"\n          [maxLength]=\"128\"\n          styleClass=\"auth-password\"\n          inputStyleClass=\"auth-password-input\"\n          required\n        />\n        @if (security.turnstileSiteKey) {\n          <!-- El reto de Turnstile se ejecuta al enviar el formulario, no al\n               entrar a la p\u00E1gina: solo se consume cuando hay intenci\u00F3n real. -->\n          <app-turnstile\n            execution=\"execute\"\n            [siteKey]=\"security.turnstileSiteKey\"\n            [action]=\"security.turnstileAction || 'register'\"\n            (tokenChange)=\"turnstileToken.set($event)\"\n          />\n        }\n        <p-button\n          type=\"submit\"\n          label=\"Entrar\"\n          icon=\"pi pi-arrow-right\"\n          iconPos=\"right\"\n          [loading]=\"loading()\"\n          styleClass=\"auth-submit\"\n        />\n      </form>\n      <p class=\"auth-switch\">\n        \u00BFEres una empresa?\n        <a routerLink=\"/login\">Inicia sesi\u00F3n aqu\u00ED <i class=\"pi pi-arrow-up-right\"></i></a>\n      </p>\n    </div>\n    <span class=\"auth-legal\"\n      >Tu acceso depende del rol que te asign\u00F3 tu empresa.</span\n    >\n  </section>\n</main>\n" }]
+        }], propDecorators: { turnstile: [{
+                type: ViewChild,
+                args: [TurnstileWidgetComponent]
+            }] } });
 
 var employeeLogin_component = /*#__PURE__*/Object.freeze({
     __proto__: null,
