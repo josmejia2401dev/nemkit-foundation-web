@@ -49,8 +49,8 @@ El `tsconfig.json` define rutas estables para código que compile dentro del mis
 ## Skills de UX/UI
 
 - **`primeng-tailwind`**: base oscura única, acento por producto (`--nk-accent`, `--nk-accent-text`), componentes standalone con `OnPush`/signals, clases semánticas propias, tablas `.inventory-table` (no `p-table` para tablas ya existentes), Tailwind solo puntual, sin `::ng-deep` ni `!important` nuevos. Aplica a toda la librería y a las apps.
-- **`custom-glass-navigation`**: sidebar/dock propio con CSS y variables, contraste, foco visible, `aria-current`, objetivos de 44×44, `env(safe-area-inset-*)`, fallback de transparencia y `prefers-reduced-motion`. Aplica al shell, auth, diálogos y navegación móvil.
-- **`spatial-glass-dashboard`**: adaptación Angular de la estética spatial glass (ventana flotante, dock de 4 vistas, rail secundario, KPI cards). Se usa **solo** en dashboards y capas de navegación; no se aplica a tablas densas. Se descartan las piezas React-específicas del skill (fondo fotográfico, `lucide`, `dnd-kit`, Zustand). Las primitivas viven en `styles/components/spatial-glass.css`.
+- **`nemkit-ux-mobile`**: UX/UI móvil nativa y glass navigation: sidebar/dock propio con CSS y variables, contraste, foco visible, `aria-current`, objetivos de 44×44, `env(safe-area-inset-*)`, bottom sheets, fallback de transparencia y `prefers-reduced-motion`. Aplica al shell, auth, diálogos y navegación móvil.
+- **`spatial-glass-dashboard`**: adaptación Angular de la estética spatial glass (ventana flotante, dock de 4 vistas, rail secundario, KPI cards). Se usa **solo** cuando el usuario lo solicita explícitamente, en dashboards y capas de navegación; no se aplica a tablas densas. Se descartan las piezas React-específicas del skill (fondo fotográfico, `lucide`, `dnd-kit`, Zustand). Las primitivas viven en `styles/components/spatial-glass.css`.
 
 ## Accesibilidad y móvil
 
