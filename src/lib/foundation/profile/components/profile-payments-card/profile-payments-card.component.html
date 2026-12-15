@@ -1,0 +1,72 @@
+<section class="panel profile-payments-card">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">FACTURACIÓN</p>
+      <h3>Mis pagos</h3>
+      <p>Historial de pagos registrados para tu empresa.</p>
+    </div>
+    <div class="section-heading-actions">
+      <button type="button" class="icon-button" title="Actualizar pagos" aria-label="Actualizar pagos" (click)="load()">
+        <i class="pi pi-refresh"></i>
+      </button>
+      <span class="section-mark"><i class="pi pi-wallet"></i></span>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-panel" role="status" aria-live="polite">
+      <i class="pi pi-spin pi-spinner"></i>
+      <span>Cargando pagos…</span>
+    </div>
+  } @else if (errorMessage()) {
+    <div class="empty-state" role="alert">
+      <span class="empty-icon"><i class="pi pi-exclamation-circle"></i></span>
+      <strong>No pudimos cargar tus pagos</strong>
+      <p>{{ errorMessage() }}</p>
+      <button type="button" class="button button-secondary button-small" (click)="load()">Reintentar</button>
+    </div>
+  } @else if (payments().length) {
+    <div class="table-scroll">
+      <table class="inventory-table">
+        <thead>
+          <tr>
+            <th scope="col">FECHA</th>
+            <th scope="col">PLAN</th>
+            <th scope="col">PERIODO</th>
+            <th scope="col">MONTO</th>
+            <th scope="col">ESTADO</th>
+            <th scope="col">REFERENCIA</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (payment of payments(); track payment.id || payment._id) {
+            <tr>
+              <td data-label="Fecha">{{ formatDate(payment.paidAt || payment.createdAt) }}</td>
+              <td data-label="Plan"><strong>{{ planLabel(payment) }}</strong></td>
+              <td data-label="Periodo">{{ payment.period || "—" }}</td>
+              <td data-label="Monto"><strong>{{ formatMoney(payment.amount, payment.currency) }}</strong></td>
+              <td data-label="Estado">
+                <span class="payment-status payment-status--{{ payment.status }}">{{ statusLabel(payment.status) }}</span>
+              </td>
+              <td data-label="Referencia">{{ payment.reference || "—" }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (pageCount() > 1) {
+      <app-pagination
+        [page]="page()"
+        [pageSize]="pageSize"
+        [totalItems]="total()"
+        (pageChange)="goToPage($event)"
+      />
+    }
+  } @else {
+    <div class="empty-state">
+      <span class="empty-icon"><i class="pi pi-credit-card"></i></span>
+      <strong>Aún no hay pagos registrados</strong>
+      <p>Cuando se registre un pago de tu plan aparecerá aquí.</p>
+    </div>
+  }
+</section>

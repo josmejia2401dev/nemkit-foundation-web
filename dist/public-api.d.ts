@@ -11,6 +11,7 @@ export * from "./lib/core/interceptors/failover.interceptor";
 export * from "./lib/core/interceptors/loading.interceptor";
 export * from "./lib/core/services/api.service";
 export * from "./lib/core/services/backend-endpoint.service";
+export * from "./lib/core/services/billing.service";
 export * from "./lib/core/services/confirm.service";
 export * from "./lib/core/services/limits.service";
 export * from "./lib/core/services/loading.service";
@@ -46,6 +47,7 @@ export * from "./lib/foundation/platform/user-detail/superadmin-user-detail.comp
 export * from "./lib/foundation/platform/employees/superadmin-employees.component";
 export * from "./lib/foundation/platform/companies/superadmin-companies.component";
 export * from "./lib/foundation/platform/company-detail/superadmin-company-detail.component";
+export * from "./lib/foundation/platform/payments/superadmin-payments.component";
 export * from "./lib/foundation/platform/reports/feedback-inbox.component";
 export * from "./lib/foundation/platform/security/security.service";
 export * from "./lib/foundation/platform/security/superadmin-security.component";

@@ -17,16 +17,22 @@ export interface PlanInfo {
   name: string;
   price: number;
   currency: string;
+  description?: string;
+  available?: boolean;
 }
 
 export interface PlanCatalogEntry extends PlanInfo {
   limits: Record<string, { max: number; period: LimitPeriod }>;
+  caps?: Record<string, number>;
+  features?: Record<string, number | boolean | string>;
 }
 
 export interface LimitUsage {
   plan: PlanInfo;
   period: string;
   limits: Record<string, LimitStatus>;
+  caps?: Record<string, number>;
+  features?: Record<string, number | boolean | string>;
 }
 
 @Injectable({ providedIn: "root" })

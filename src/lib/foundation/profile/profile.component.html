@@ -51,6 +51,9 @@
         @if (showPlanSection) {
           <app-profile-plan-card />
         }
+        @if (showPaymentsSection) {
+          <app-profile-payments-card />
+        }
 
         <app-profile-security-card
           [security]="user.security"

@@ -1,0 +1,158 @@
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">SUPER ADMIN · FACTURACIÓN</p>
+    <h1>Pagos</h1>
+    <p class="heading-subtitle">Facturas y pagos registrados para las empresas de esta plataforma.</p>
+  </div>
+  <button class="button button-secondary" type="button" (click)="load()">
+    <i class="pi pi-refresh" aria-hidden="true"></i>
+    Actualizar
+  </button>
+</div>
+
+<section class="panel">
+  <div class="filter-bar">
+    <div class="filter-title">
+      <span class="panel-icon"><i class="pi pi-credit-card" aria-hidden="true"></i></span>
+      <strong>Pagos</strong>
+      <span class="filter-count">{{ total() }}</span>
+    </div>
+    <div class="feedback-filters">
+      <input
+        [(ngModel)]="search"
+        name="search"
+        (keyup.enter)="applyFilters()"
+        placeholder="Buscar por empresa, dueño, correo o referencia"
+        aria-label="Buscar pagos"
+        maxlength="100"
+      />
+      <select [(ngModel)]="statusFilter" name="statusFilter" (ngModelChange)="applyFilters()" aria-label="Filtrar por estado">
+        <option value="">Todos los estados</option>
+        @for (status of statuses; track status) {
+          <option [value]="status">{{ statusLabels[status] }}</option>
+        }
+      </select>
+      <select [(ngModel)]="planFilter" name="planFilter" (ngModelChange)="applyFilters()" aria-label="Filtrar por plan">
+        <option value="">Todos los planes</option>
+        <option value="basic">Básico</option>
+        <option value="advanced">Avanzado</option>
+        <option value="free">Gratuito</option>
+      </select>
+      <button class="button button-secondary button-small" type="button" (click)="applyFilters()">
+        <i class="pi pi-search" aria-hidden="true"></i>
+        Buscar
+      </button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-panel" role="status">
+      <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+      <span>Cargando pagos…</span>
+    </div>
+  } @else if (errorMessage()) {
+    <div class="empty-state" role="alert">
+      <span class="empty-icon"><i class="pi pi-exclamation-circle" aria-hidden="true"></i></span>
+      <strong>No se pudo abrir la facturación</strong>
+      <p>{{ errorMessage() }}</p>
+      <button class="button button-secondary" type="button" (click)="load()">
+        <i class="pi pi-refresh" aria-hidden="true"></i>
+        Reintentar
+      </button>
+    </div>
+  } @else if (payments().length) {
+    <div class="table-scroll">
+      <table class="inventory-table">
+        <thead>
+          <tr>
+            <th scope="col">PAGO</th>
+            <th scope="col">FECHA</th>
+            <th scope="col">EMPRESA</th>
+            <th scope="col">DUEÑO</th>
+            <th scope="col">PLAN</th>
+            <th scope="col">PERIODO</th>
+            <th scope="col">MONTO</th>
+            <th scope="col">ESTADO</th>
+            <th scope="col">REFERENCIA</th>
+            <th scope="col">ACCIONES</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (payment of payments(); track payment.id || payment._id) {
+            <tr>
+              <td data-label="Pago"><strong>#{{ payment.id || payment._id }}</strong></td>
+              <td data-label="Fecha">{{ formatDate(payment.paidAt || payment.createdAt) }}</td>
+              <td data-label="Empresa">{{ payment.userSnapshot?.companyName || "—" }}</td>
+              <td data-label="Dueño">
+                <span>{{ payment.userSnapshot?.fullName || "—" }}</span>
+                @if (payment.userSnapshot?.email) {
+                  <small class="table-subtext">{{ payment.userSnapshot?.email }}</small>
+                }
+              </td>
+              <td data-label="Plan">{{ planLabel(payment) }}</td>
+              <td data-label="Periodo">{{ payment.period || "—" }}</td>
+              <td data-label="Monto"><strong>{{ formatMoney(payment.amount, payment.currency) }}</strong></td>
+              <td data-label="Estado">
+                <span class="payment-status payment-status--{{ payment.status }}">{{ statusLabel(payment.status) }}</span>
+              </td>
+              <td data-label="Referencia">{{ payment.reference || "—" }}</td>
+              <td data-label="Acciones">
+                <button class="icon-button" type="button" title="Ver detalle" aria-label="Ver detalle" (click)="open(payment)">
+                  <i class="pi pi-eye" aria-hidden="true"></i>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pagination
+      [page]="page()"
+      [pageSize]="pageSize"
+      [totalItems]="total()"
+      (pageChange)="goToPage($event)"
+    />
+  } @else {
+    <div class="empty-state">
+      <span class="empty-icon"><i class="pi pi-credit-card" aria-hidden="true"></i></span>
+      <strong>Sin pagos registrados</strong>
+      <p>Cuando el sistema de pagos registre movimientos, aparecerán en esta bandeja.</p>
+    </div>
+  }
+</section>
+
+@if (selected(); as payment) {
+  <div class="dialog-backdrop" (click)="close()">
+    <section class="form-dialog" role="dialog" aria-modal="true" aria-labelledby="payment-detail-title" (click)="$event.stopPropagation()">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">PAGO #{{ payment.id || payment._id }}</p>
+          <h2 id="payment-detail-title">{{ planLabel(payment) }}</h2>
+        </div>
+        <button class="icon-button" type="button" aria-label="Cerrar" (click)="close()"><i class="pi pi-times"></i></button>
+      </div>
+      <div class="feedback-detail">
+        <div class="feedback-detail-meta">
+          <span><i class="pi pi-building"></i> {{ payment.userSnapshot?.companyName || "—" }}</span>
+          <span><i class="pi pi-user"></i> {{ payment.userSnapshot?.fullName || "—" }}</span>
+          <span><i class="pi pi-envelope"></i> {{ payment.userSnapshot?.email || "—" }}</span>
+          <span><i class="pi pi-calendar"></i> {{ formatDate(payment.paidAt || payment.createdAt) }}</span>
+        </div>
+        <div class="detail-grid">
+          <div><small>Monto</small><strong>{{ formatMoney(payment.amount, payment.currency) }}</strong></div>
+          <div><small>Estado</small><strong>{{ statusLabel(payment.status) }}</strong></div>
+          <div><small>Método</small><strong>{{ methodLabel(payment.method) }}</strong></div>
+          <div><small>Periodo</small><strong>{{ payment.period || "—" }}</strong></div>
+          <div><small>Referencia</small><strong>{{ payment.reference || "—" }}</strong></div>
+          <div><small>ID empresa</small><strong>{{ payment.userId }}</strong></div>
+        </div>
+        @if (payment.notes) {
+          <p class="feedback-detail-body">{{ payment.notes }}</p>
+        }
+      </div>
+      <div class="dialog-actions">
+        <button class="button button-secondary" type="button" (click)="close()">Cerrar</button>
+      </div>
+    </section>
+  </div>
+}

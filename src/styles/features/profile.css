@@ -70,3 +70,30 @@
 .plan-note { display: flex; align-items: center; gap: 6px; margin: 12px 0 0; color: #A6B3AB; font-size: 8px; }
 .plan-note i { color: #A6B3AB; font-size: 9px; }
 .plan-usage-empty { margin: 16px 0 0; color: #A6B3AB; font-size: 9px; }
+
+/* ── Planes: pago por consignación y facturación ─────────────────────── */
+.plan-catalog-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.plan-catalog-description { color: #A6B3AB; font-size: 8px; }
+.plan-soon-pill { padding: 4px 7px; border-radius: 99px; color: #F2C46B; background: #111A15; font-size: 7px; font-weight: 700; white-space: nowrap; }
+.plan-pay-button { min-height: 32px; padding: 0 9px; font-size: 8px; white-space: nowrap; }
+.plan-pay-button i { font-size: 8px; }
+.plan-payment-summary { display: flex; flex-direction: column; gap: 4px; padding: 12px; border: 1px solid rgba(30, 42, 36, 0.27); border-radius: 10px; background: #0D1310; }
+.plan-payment-summary small { color: #A6B3AB; font-size: 8px; }
+.plan-payment-summary strong { color: #DCE5DF; font-size: 14px; font-weight: 650; }
+.plan-payment-instructions { display: grid; gap: 8px; }
+.plan-payment-instructions p { margin: 0; color: #DCE5DF; font-size: 10px; line-height: 1.5; }
+.plan-payment-phone, .plan-payment-reference { padding: 12px; border: 1px solid rgba(95, 169, 140, .35); border-radius: 10px; color: #F3F6F4; background: #0D1310; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 16px; font-weight: 700; letter-spacing: .5px; text-align: center; overflow-wrap: anywhere; }
+.plan-payment-reference { font-size: 14px; }
+.plan-payment-hint { color: #A6B3AB !important; font-size: 8px !important; }
+.profile-payments-card { padding: 19px 21px; }
+.profile-payments-card .section-heading-actions { display: flex; align-items: center; gap: 6px; }
+.profile-payments-card .loading-panel { margin-top: 14px; }
+.profile-payments-card .empty-state { padding: 18px 12px; }
+.profile-payments-card .table-scroll { margin-top: 14px; }
+.profile-payments-card .inventory-table th { font-size: 8px; }
+.profile-payments-card .inventory-table td { font-size: 9px; }
+.payment-status { display: inline-flex; align-items: center; padding: 4px 9px; border-radius: 99px; font-size: 8px; font-weight: 650; white-space: nowrap; }
+.payment-status--pending { color: #F2C46B; background: rgba(245, 158, 11, .12); }
+.payment-status--paid { color: #5FD39B; background: #0D1310; }
+.payment-status--failed { color: #F08A7E; background: rgba(239, 68, 68, .14); }
+.payment-status--cancelled { color: #A6B3AB; background: rgba(166, 179, 171, .12); }

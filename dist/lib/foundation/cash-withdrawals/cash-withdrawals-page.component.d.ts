@@ -32,7 +32,7 @@ export declare class CashWithdrawalsPageComponent implements OnInit {
         date: import("@angular/forms").FormControl<string>;
         reason: import("@angular/forms").FormControl<"other" | "operating_expense" | "supplier_payment" | "salary_advance" | "owner_withdrawal" | "petty_cash">;
         beneficiary: import("@angular/forms").FormControl<string>;
-        method: import("@angular/forms").FormControl<"cash" | "transfer" | "nequi" | "daviplata" | "card">;
+        method: import("@angular/forms").FormControl<"nequi" | "transfer" | "cash" | "card" | "daviplata">;
         reference: import("@angular/forms").FormControl<string>;
         notes: import("@angular/forms").FormControl<string>;
     }>;

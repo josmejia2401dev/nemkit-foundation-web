@@ -52,18 +52,31 @@
             [class.plan-catalog-row--current]="plan.code === usage.plan.code"
           >
             <div class="plan-catalog-info">
-              <strong>{{ plan.name }}</strong>
+              <div class="plan-catalog-title">
+                <strong>{{ plan.name }}</strong>
+                @if (plan.code === usage.plan.code) {
+                  <span class="plan-current-pill">Actual</span>
+                } @else if (plan.available === false) {
+                  <span class="plan-soon-pill">Próximamente</span>
+                }
+              </div>
+              @if (plan.description) {
+                <small class="plan-catalog-description">{{ plan.description }}</small>
+              }
               <small>{{ catalogSummary(plan) }}</small>
             </div>
             <span class="plan-catalog-price">{{ plan.price === 0 ? "Gratis" : (plan.price | currency: plan.currency) }}</span>
-            @if (plan.code === usage.plan.code) {
-              <span class="plan-current-pill">Actual</span>
+            @if (plan.code !== usage.plan.code && plan.price > 0) {
+              <button type="button" class="button button-secondary button-small plan-pay-button" (click)="openPayDialog(plan)">
+                <i class="pi pi-credit-card"></i>
+                Pagar
+              </button>
             }
           </div>
         }
         <p class="plan-note">
           <i class="pi pi-info-circle"></i>
-          El cambio de plan estará disponible al habilitar planes de pago.
+          Selecciona Pagar para ver los datos de consignación de los planes de pago.
         </p>
       </div>
     }
@@ -71,3 +84,57 @@
     <p class="plan-usage-empty">No pudimos cargar el uso de tu plan.</p>
   }
 </section>
+
+@if (payingPlan(); as plan) {
+  <div class="dialog-backdrop" (click)="closePayDialog()">
+    <section
+      class="form-dialog form-dialog--narrow"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="plan-payment-title"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="dialog-heading">
+        <div>
+          <p class="eyebrow">PAGO DE PLAN</p>
+          <h2 id="plan-payment-title">Pagar {{ plan.name }}</h2>
+        </div>
+        <button type="button" class="icon-button" aria-label="Cerrar" (click)="closePayDialog()">
+          <i class="pi pi-times"></i>
+        </button>
+      </header>
+
+      <div class="dialog-form">
+        <div class="plan-payment-summary">
+          <small>Total mensual</small>
+          <strong>{{ plan.price | currency: plan.currency }}</strong>
+        </div>
+
+        @if (paymentLoading()) {
+          <div class="loading-panel" role="status" aria-live="polite">
+            <i class="pi pi-spin pi-spinner"></i>
+            <span>Cargando datos de pago…</span>
+          </div>
+        } @else {
+          @if (paymentInstructions(); as info) {
+            <div class="plan-payment-instructions">
+              @if (info.configured) {
+                <p>Haz una consignación por <strong>{{ info.providerLabel }}</strong> a este número:</p>
+                <div class="plan-payment-phone">{{ info.phone }}</div>
+                <p>En la descripción escribe:</p>
+                <div class="plan-payment-reference">{{ info.reference }}</div>
+                <p class="plan-payment-hint">Usa exactamente esa referencia para identificar tu pago.</p>
+              } @else {
+                <p class="plan-payment-hint">{{ info.instructions }}</p>
+              }
+            </div>
+          }
+        }
+
+        <div class="dialog-actions">
+          <button type="button" class="button button-secondary" (click)="closePayDialog()">Cerrar</button>
+        </div>
+      </div>
+    </section>
+  </div>
+}

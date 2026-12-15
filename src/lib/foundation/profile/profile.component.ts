@@ -11,6 +11,7 @@ import { ProfileAccountCardComponent } from "./components/profile-account-card/p
 import { ProfileIdentityCardComponent, ProfileIdentityChanges } from "./components/profile-identity-card/profile-identity-card.component";
 import { PasswordChange, ProfilePasswordDialogComponent } from "./components/profile-password-dialog/profile-password-dialog.component";
 import { ProfilePlanCardComponent } from "./components/profile-plan-card/profile-plan-card.component";
+import { ProfilePaymentsCardComponent } from "./components/profile-payments-card/profile-payments-card.component";
 import { ProfileSecurityCardComponent } from "./components/profile-security-card/profile-security-card.component";
 import { UserProfile, UserProfileResponse } from "./profile.models";
 
@@ -25,6 +26,7 @@ import { UserProfile, UserProfileResponse } from "./profile.models";
     ProfileIdentityCardComponent,
     ProfilePasswordDialogComponent,
     ProfilePlanCardComponent,
+    ProfilePaymentsCardComponent,
     ProfileSecurityCardComponent,
   ],
   templateUrl: "./profile.component.html",
@@ -57,6 +59,12 @@ export class ProfileComponent implements OnInit {
   get showPlanSection(): boolean {
     const roles: string[] = this.authStore.user()?.roles ?? [];
     return this.authStore.sessionType() !== "employee" && !roles.includes("SUPERADMIN");
+  }
+
+  /** Pagos del tenant: solo el ADMIN titular (la API responde 403 a otros roles). */
+  get showPaymentsSection(): boolean {
+    const roles: string[] = this.authStore.user()?.roles ?? [];
+    return this.showPlanSection && roles.includes("ADMIN");
   }
 
   ngOnInit(): void {

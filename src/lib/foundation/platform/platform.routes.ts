@@ -36,6 +36,10 @@ export const platformRoutes: Routes = [
         loadComponent: () => import("./company-detail/superadmin-company-detail.component").then((m) => m.SuperadminCompanyDetailComponent),
       },
       {
+        path: "payments",
+        loadComponent: () => import("./payments/superadmin-payments.component").then((m) => m.SuperadminPaymentsComponent),
+      },
+      {
         path: "feedback-inbox",
         loadComponent: () => import("./reports/feedback-inbox.component").then((m) => m.FeedbackInboxComponent),
       },

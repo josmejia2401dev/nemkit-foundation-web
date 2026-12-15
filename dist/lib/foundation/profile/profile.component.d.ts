@@ -21,6 +21,8 @@ export declare class ProfileComponent implements OnInit {
     get showBusinessSettings(): boolean;
     /** El plan es del tenant: solo lo ve el titular, no empleados ni superadmin. */
     get showPlanSection(): boolean;
+    /** Pagos del tenant: solo el ADMIN titular (la API responde 403 a otros roles). */
+    get showPaymentsSection(): boolean;
     ngOnInit(): void;
     private loadPlan;
     loadProfile(): void;

@@ -18,6 +18,7 @@ export class SuperadminShellComponent {
     { path: "/superadmin/users", label: "Usuarios del sistema", icon: "pi pi-users" },
     { path: "/superadmin/employees", label: "Empleados", icon: "pi pi-id-card" },
     { path: "/superadmin/companies", label: "Empresas", icon: "pi pi-building" },
+    { path: "/superadmin/payments", label: "Pagos", icon: "pi pi-credit-card" },
     { path: "/superadmin/feedback-inbox", label: "Reportes de usuarios", icon: "pi pi-inbox" },
     { path: "/superadmin/security", label: "Seguridad de registro", icon: "pi pi-shield" },
   ];
