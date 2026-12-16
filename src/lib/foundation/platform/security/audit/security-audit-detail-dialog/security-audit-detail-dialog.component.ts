@@ -1,9 +1,9 @@
 import { CommonModule } from "@angular/common";
 import { ChangeDetectionStrategy, Component, input, output } from "@angular/core";
 import { SecurityAudit } from "../../security.service";
-import { DECISION_LABELS, REVIEW_LABELS, reasonLabel, signalLabel } from "../../security.labels";
+import { DECISION_LABELS, REVIEW_LABELS, eventLabel, reasonLabel, signalLabel } from "../../security.labels";
 
-/** Detalle de un intento de registro auditado. */
+/** Detalle de un intento de acceso auditado. */
 @Component({
   selector: "app-security-audit-detail-dialog",
   standalone: true,
@@ -19,6 +19,7 @@ export class SecurityAuditDetailDialogComponent {
 
   readonly decisionLabels = DECISION_LABELS;
   readonly reviewLabels = REVIEW_LABELS;
+  readonly eventLabel = eventLabel;
   readonly reasonLabel = reasonLabel;
   readonly signalLabel = signalLabel;
 

@@ -10,9 +10,11 @@ import {
   ReviewStatus,
 } from "../security.service";
 import {
+  AUDIT_EVENT_LABELS,
   DECISION_LABELS,
   REASON_LABELS,
   REVIEW_LABELS,
+  eventLabel,
   reasonLabel,
   signalLabel,
 } from "../security.labels";
@@ -45,6 +47,10 @@ export class SecurityAuditComponent implements OnInit {
   readonly decisionLabels = DECISION_LABELS;
   readonly reviewLabels = REVIEW_LABELS;
   readonly reasonOptions = REASON_OPTIONS;
+  readonly eventOptions = [
+    { value: "", label: "Todos los eventos" },
+    ...Object.entries(AUDIT_EVENT_LABELS).map(([value, label]) => ({ value, label: value === "registration" ? "Registros" : "Inicios de sesión" })),
+  ];
 
   private service = inject(PlatformSecurityService);
   private notifications = inject(NotificationService);
@@ -58,6 +64,7 @@ export class SecurityAuditComponent implements OnInit {
   stats = signal<AttemptStats | null>(null);
 
   search = "";
+  eventType = "";
   decision = "";
   reasonCode = "";
   country = "";
@@ -80,7 +87,7 @@ export class SecurityAuditComponent implements OnInit {
   bulkSaving = signal(false);
 
   purgeOpen = signal(false);
-  purgeMode = signal<"selected" | "all">("selected");
+  purgeMode = signal<"selected" | "all" | "older">("selected");
   purgeError = signal("");
   purgeSaving = signal(false);
 
@@ -134,6 +141,7 @@ export class SecurityAuditComponent implements OnInit {
 
   clearFilters(): void {
     this.search = "";
+    this.eventType = "";
     this.decision = "";
     this.reasonCode = "";
     this.country = "";
@@ -258,7 +266,7 @@ export class SecurityAuditComponent implements OnInit {
     }
   }
 
-  openPurge(mode: "selected" | "all"): void {
+  openPurge(mode: "selected" | "all" | "older"): void {
     if (mode === "selected" && !this.selectedIds().length) return;
     this.purgeMode.set(mode);
     this.purgeError.set("");
@@ -270,10 +278,14 @@ export class SecurityAuditComponent implements OnInit {
     this.purgeOpen.set(false);
   }
 
-  submitPurge(): void {
+  submitPurge(olderDays?: number): void {
     this.purgeSaving.set(true);
     this.purgeError.set("");
-    const body = this.purgeMode() === "all" ? { all: true } : { ids: this.selectedIds() };
+    const body = this.purgeMode() === "all"
+      ? { all: true }
+      : this.purgeMode() === "older"
+        ? { olderThanDays: Number(olderDays) }
+        : { ids: this.selectedIds() };
     this.service.purgeRegistrations(body).subscribe({
       next: (response) => {
         this.purgeSaving.set(false);
@@ -311,7 +323,7 @@ export class SecurityAuditComponent implements OnInit {
       includeSubnet,
       blockEmail: true,
       blockIp: true,
-      notes: "Bloqueo desde intentos de registro",
+      notes: "Bloqueo desde intento de acceso",
     }).subscribe({
       next: (response) => {
         this.bulkSaving.set(false);
@@ -337,7 +349,7 @@ export class SecurityAuditComponent implements OnInit {
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = url;
-        link.download = "intentos-registro.csv";
+        link.download = "intentos-acceso.csv";
         link.click();
         URL.revokeObjectURL(url);
       },
@@ -347,10 +359,12 @@ export class SecurityAuditComponent implements OnInit {
 
   reasonLabel = reasonLabel;
   signalLabel = signalLabel;
+  eventLabel = eventLabel;
 
   private filters(): Record<string, unknown> {
     return {
       search: this.search.trim() || undefined,
+      eventType: this.eventType || undefined,
       decision: this.decision || undefined,
       reasonCode: this.reasonCode || undefined,
       country: this.country.trim() || undefined,

@@ -1,13 +1,17 @@
 <div class="security-section-heading">
   <div>
     <p class="eyebrow">AUDITORÍA</p>
-    <h2>Intentos de registro</h2>
-    <p>IP, país, captcha, señales de bot y decisión de cada intento.</p>
+    <h2>Intentos de acceso</h2>
+    <p>Registros e inicios de sesión: IP, país, captcha, señales de bot y decisión.</p>
   </div>
   <div class="security-table-actions">
     <button class="button button-secondary" type="button" (click)="exportCsv()">
       <i class="pi pi-download" aria-hidden="true"></i>
       Exportar
+    </button>
+    <button class="button button-secondary" type="button" (click)="openPurge('older')" [disabled]="total() === 0">
+      <i class="pi pi-calendar-times" aria-hidden="true"></i>
+      Purgar antiguos
     </button>
     <button class="button button-secondary" type="button" (click)="openPurge('all')" [disabled]="total() === 0">
       <i class="pi pi-trash" aria-hidden="true"></i>
@@ -33,6 +37,11 @@
     </div>
     <div class="feedback-filters">
       <input [(ngModel)]="search" name="search" (keyup.enter)="applyFilters()" maxlength="100" placeholder="Buscar correo, IP o detalle" aria-label="Buscar registros" />
+      <select [(ngModel)]="eventType" name="eventType" (ngModelChange)="applyFilters()" aria-label="Filtrar por tipo de evento">
+        @for (event of eventOptions; track event.value) {
+          <option [value]="event.value">{{ event.label }}</option>
+        }
+      </select>
       <select [(ngModel)]="decision" name="decision" (ngModelChange)="applyFilters()" aria-label="Filtrar por decisión">
         <option value="">Todas las decisiones</option>
         <option value="allowed">Permitidos</option>
@@ -96,6 +105,7 @@
               <input type="checkbox" [checked]="selectedCount() === items().length" (change)="toggleAll()" aria-label="Seleccionar todos" />
             </th>
             <th scope="col">FECHA</th>
+            <th scope="col">EVENTO</th>
             <th scope="col">CORREO</th>
             <th scope="col">IP</th>
             <th scope="col">PAÍS</th>
@@ -113,6 +123,7 @@
                 <input type="checkbox" [checked]="isSelected(item.id)" (change)="toggleSelection(item.id)" [attr.aria-label]="'Seleccionar intento ' + item.id" />
               </td>
               <td data-label="Fecha">{{ item.createdAt | date: "d MMM yyyy, HH:mm" : "" : "es-CO" }}</td>
+              <td data-label="Evento"><span class="security-tag">{{ eventLabel(item.eventType) }}</span></td>
               <td data-label="Correo">
                 <strong>{{ item.email || "—" }}</strong>
                 @if (item.emailDomain) { <small class="table-subtext">{{ item.emailDomain }}</small> }
@@ -128,7 +139,7 @@
                 </span>
                 @if (item.blocked) { <small class="table-subtext">{{ item.blockNotes || "Bloqueo administrativo" }}</small> }
               </td>
-              <td data-label="Motivo">{{ reasonLabel(item.reasonCode) }}</td>
+              <td data-label="Motivo">{{ reasonLabel(item.reasonCode, item.eventType) }}</td>
               <td data-label="Señales">
                 @if (item.signals.length) {
                   <div class="security-signals">
@@ -207,7 +218,7 @@
     [count]="selectedCount()"
     [saving]="purgeSaving()"
     [error]="purgeError()"
-    (confirm)="submitPurge()"
+    (confirm)="submitPurge($event)"
     (close)="closePurge()"
   />
 }

@@ -9,10 +9,11 @@ export type BlockedIpKind = "ip" | "cidr";
 export type BlockStatus = "active" | "inactive";
 export type RegistrationDecision = "allowed" | "rejected" | "blocked";
 export type ReviewStatus = "pending" | "reviewed" | "dismissed";
+export type AuditEventType = "registration" | "login";
 export type ExceptionKind = "email" | "domain" | "ip" | "cidr";
 
 export interface SecuritySummary {
-  today: { total: number; allowed: number; rejected: number; suspicious: number };
+  today: { total: number; allowed: number; rejected: number; suspicious: number; registrations: number; logins: number };
   pendingReview: number;
   topReasons: Array<{ code: string; count: number }>;
   recent: SecurityAudit[];
@@ -23,6 +24,7 @@ export interface SecuritySummary {
 
 export interface SecurityAudit {
   id: number;
+  eventType: AuditEventType;
   email: string;
   emailDomain: string;
   ip: string | null;
@@ -209,7 +211,7 @@ export class PlatformSecurityService {
     return this.api.delete<SecurityException>(`/foundation/sys/security/exceptions/${id}`);
   }
 
-  // ── Intentos de registro ───────────────────────────────────
+  // ── Intentos de acceso (registro y login) ──────────────────
 
   listRegistrations(params?: Record<string, unknown>): Observable<PaginatedResponse<SecurityAudit>> {
     return this.api.list<SecurityAudit>("/foundation/sys/security/registrations", params);
@@ -241,8 +243,8 @@ export class PlatformSecurityService {
     return this.api.post<BulkBlockResult>("/foundation/sys/security/registrations/bulk-block", body);
   }
 
-  /** Limpieza manual: elimina los intentos seleccionados o todos. */
-  purgeRegistrations(body: { ids?: number[]; all?: boolean }): Observable<ApiResponse<{ deleted: number }>> {
+  /** Limpieza manual: elimina los intentos seleccionados, todos o por antigüedad. */
+  purgeRegistrations(body: { ids?: number[]; all?: boolean; olderThanDays?: number }): Observable<ApiResponse<{ deleted: number }>> {
     return this.api.post<{ deleted: number }>("/foundation/sys/security/registrations/purge", body);
   }
 

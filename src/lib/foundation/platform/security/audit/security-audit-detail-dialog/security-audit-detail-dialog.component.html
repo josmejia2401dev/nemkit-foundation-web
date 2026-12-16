@@ -2,7 +2,7 @@
   <section class="security-dialog" role="dialog" aria-modal="true" aria-labelledby="audit-detail-title" (click)="$event.stopPropagation()">
     <header class="security-dialog__heading">
       <div>
-        <p class="eyebrow">INTENTO #{{ item().id }}</p>
+        <p class="eyebrow">INTENTO DE ACCESO #{{ item().id }}</p>
         <h2 id="audit-detail-title">{{ decisionLabels[item().decision] }}</h2>
         <p>{{ item().email || "Sin correo" }}</p>
       </div>
@@ -11,14 +11,15 @@
     <div class="security-dialog__body">
       <dl class="security-detail-list">
         <div><dt>Fecha</dt><dd>{{ item().createdAt | date: "d MMM yyyy, HH:mm:ss" : "" : "es-CO" }}</dd></div>
-        <div><dt>Motivo</dt><dd>{{ reasonLabel(item().reasonCode) }} ({{ item().reasonCode }})</dd></div>
+        <div><dt>Evento</dt><dd>{{ eventLabel(item().eventType) }}</dd></div>
+        <div><dt>Motivo</dt><dd>{{ reasonLabel(item().reasonCode, item().eventType) }} ({{ item().reasonCode }})</dd></div>
         <div><dt>IP</dt><dd>{{ item().ip || "—" }}</dd></div>
         <div><dt>Subred</dt><dd>{{ item().subnet || "—" }}</dd></div>
         <div><dt>País</dt><dd>{{ item().country || "—" }}{{ item().countrySource ? " · " + item().countrySource : "" }}</dd></div>
         <div><dt>Captcha</dt><dd>{{ captchaLabel(item()) }}</dd></div>
         <div><dt>Ruta</dt><dd>{{ item().requestPath || "—" }}</dd></div>
         <div><dt>Request ID</dt><dd>{{ item().requestId || "—" }}</dd></div>
-        <div><dt>Usuario creado</dt><dd>{{ item().userId ?? "—" }}</dd></div>
+        <div><dt>Usuario</dt><dd>{{ item().userId ?? "—" }}</dd></div>
         <div><dt>Revisión</dt><dd>{{ reviewLabels[item().reviewStatus] || "Sin revisar" }}{{ item().reviewedAt ? " · " + (item().reviewedAt | date: "d MMM yyyy" : "" : "es-CO") : "" }}</dd></div>
         <div class="security-field--wide">
           <dt>Señales</dt>

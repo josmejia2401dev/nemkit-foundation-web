@@ -13,17 +13,28 @@ import { FormsModule } from "@angular/forms";
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SecurityAuditPurgeDialogComponent {
-  readonly mode = input.required<"selected" | "all">();
+  readonly mode = input.required<"selected" | "all" | "older">();
   readonly count = input(0);
   readonly saving = input(false);
   readonly error = input("");
 
-  readonly confirm = output<void>();
+  readonly confirm = output<number | undefined>();
   readonly close = output<void>();
 
   readonly confirmation = signal("");
+  olderDays = 30;
 
   canConfirm(): boolean {
-    return this.confirmation().trim().toUpperCase() === "PURGAR";
+    const daysOk = !this.modeIsOlder() || (Number.isInteger(this.olderDays) && this.olderDays >= 1 && this.olderDays <= 3650);
+    return this.confirmation().trim().toUpperCase() === "PURGAR" && daysOk;
+  }
+
+  modeIsOlder(): boolean {
+    return this.mode() === "older";
+  }
+
+  submit(): void {
+    if (!this.canConfirm()) return;
+    this.confirm.emit(this.modeIsOlder() ? this.olderDays : undefined);
   }
 }

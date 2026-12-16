@@ -1,4 +1,9 @@
-import { RegistrationDecision, ReviewStatus } from "./security.service";
+import { AuditEventType, RegistrationDecision, ReviewStatus } from "./security.service";
+
+export const AUDIT_EVENT_LABELS: Record<AuditEventType, string> = {
+  registration: "Registro",
+  login: "Inicio de sesión",
+};
 
 export const DECISION_LABELS: Record<RegistrationDecision, string> = {
   allowed: "Permitido",
@@ -21,7 +26,7 @@ export const SIGNAL_LABELS: Record<string, string> = {
 };
 
 export const REASON_LABELS: Record<string, string> = {
-  OK: "Registro permitido",
+  OK: "Acceso permitido",
   IP_BLOCKED: "IP bloqueada",
   EMAIL_BLOCKED: "Correo bloqueado",
   DOMAIN_BLOCKED: "Dominio bloqueado",
@@ -30,6 +35,7 @@ export const REASON_LABELS: Record<string, string> = {
   CAPTCHA_REQUIRED: "Captcha requerido",
   CAPTCHA_FAILED: "Captcha inválido",
   REGISTRATION_FAILED: "Fallo al registrar",
+  LOGIN_FAILED: "Inicio de sesión fallido",
 };
 
 export const BLOCK_REASONS = [
@@ -41,7 +47,16 @@ export const BLOCK_REASONS = [
   { value: "import", label: "Importación" },
 ];
 
-export function reasonLabel(code: string): string {
+export function eventLabel(eventType: string | null | undefined): string {
+  return AUDIT_EVENT_LABELS[eventType as AuditEventType] ?? "Registro";
+}
+
+export function reasonLabel(code: string, eventType?: AuditEventType | null): string {
+  if (eventType === "login") {
+    if (code === "OK") return "Inicio de sesión permitido";
+    if (code === "REGISTRATION_FAILED") return "Inicio de sesión fallido";
+  }
+  if (eventType === "registration" && code === "OK") return "Registro permitido";
   return REASON_LABELS[code] ?? code;
 }
 

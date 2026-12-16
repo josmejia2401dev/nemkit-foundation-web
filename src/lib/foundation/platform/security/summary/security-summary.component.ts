@@ -1,7 +1,7 @@
 import { CommonModule } from "@angular/common";
 import { Component, ChangeDetectionStrategy, OnInit, inject, signal } from "@angular/core";
 import { PlatformSecurityService, SecuritySummary } from "../security.service";
-import { DECISION_LABELS, reasonLabel } from "../security.labels";
+import { DECISION_LABELS, eventLabel, reasonLabel } from "../security.labels";
 
 @Component({
   selector: "app-security-summary",
@@ -39,6 +39,7 @@ export class SecuritySummaryComponent implements OnInit {
   }
 
   reasonLabel = reasonLabel;
+  eventLabel = eventLabel;
 
   share(count: number): number {
     const rejected = this.summary()?.today.rejected ?? 0;

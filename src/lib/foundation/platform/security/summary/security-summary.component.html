@@ -1,8 +1,8 @@
 <div class="security-section-heading">
   <div>
     <p class="eyebrow">HOY</p>
-    <h2>Actividad de registro</h2>
-    <p>Intentos de creación de cuentas y bloqueos activos en toda la plataforma.</p>
+    <h2>Actividad de acceso</h2>
+    <p>Registros, inicios de sesión y bloqueos activos en toda la plataforma.</p>
   </div>
   <button class="button button-secondary" type="button" (click)="load()">
     <i class="pi pi-refresh" aria-hidden="true"></i>
@@ -35,7 +35,7 @@
     <article class="security-stat security-stat--success spatial-card">
       <span class="security-stat-icon"><i class="pi pi-check-circle" aria-hidden="true"></i></span>
       <strong>{{ data.today.allowed }}</strong>
-      <span>Registros permitidos</span>
+      <span>Accesos permitidos</span>
     </article>
     <article class="security-stat security-stat--danger spatial-card">
       <span class="security-stat-icon"><i class="pi pi-ban" aria-hidden="true"></i></span>
@@ -119,7 +119,7 @@
               </span>
               <div class="security-recent-copy">
                 <strong>{{ item.email || "Sin correo" }}</strong>
-                <small>{{ item.reasonCode }} · {{ item.ip || "IP desconocida" }} · {{ item.country || "—" }}</small>
+                <small>{{ eventLabel(item.eventType) }} · {{ reasonLabel(item.reasonCode, item.eventType) }} · {{ item.ip || "IP desconocida" }} · {{ item.country || "—" }}</small>
               </div>
               <time>{{ item.createdAt | date: "HH:mm" : "" : "es-CO" }}</time>
             </li>

@@ -6,9 +6,13 @@
         <h2 id="audit-purge-title">Eliminar intentos</h2>
         <p>
           @if (mode() === "all") {
-            Se eliminarán todos los intentos de registro, sin importar los filtros.
+            Se eliminarán todos los intentos de acceso, sin importar los filtros.
+          } @else if (mode() === "older") {
+            Se eliminarán los intentos con más de {{ olderDays }} día{{ olderDays === 1 ? "" : "s" }} de antigüedad.
+          } @else if (count() === 1) {
+            Se eliminará 1 intento seleccionado.
           } @else {
-            Se eliminarán {{ count() }} intento{{ count() === 1 ? "" : "s" }} seleccionado{{ count() === 1 ? "" : "s" }}.
+            Se eliminarán {{ count() }} intentos seleccionados.
           }
           Esta acción no se puede deshacer.
         </p>
@@ -21,13 +25,20 @@
         <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
         La evidencia de estos intentos se borrará de forma definitiva.
       </p>
+      @if (modeIsOlder()) {
+        <label class="security-field security-field--wide">
+          <span>Eliminar intentos con más de (días)</span>
+          <input type="number" min="1" max="3650" step="1" [(ngModel)]="olderDays" name="purgeOlderDays" />
+          <small>Rango permitido: 1 a 3650 días.</small>
+        </label>
+      }
       <label class="security-field security-field--wide">
         <span>Escribe <b>PURGAR</b> para confirmar</span>
         <input [(ngModel)]="confirmation" name="purgeConfirmation" autocomplete="off" placeholder="PURGAR" />
       </label>
       <div class="security-dialog__actions">
         <button class="button button-secondary" type="button" (click)="close.emit()" [disabled]="saving()">Cancelar</button>
-        <button class="button button-primary" type="button" (click)="confirm.emit()" [disabled]="saving() || !canConfirm()">
+        <button class="button button-primary" type="button" (click)="submit()" [disabled]="saving() || !canConfirm()">
           <i class="pi" [class.pi-spin]="saving()" [class.pi-spinner]="saving()" [class.pi-trash]="!saving()"></i>
           {{ saving() ? "Eliminando…" : "Eliminar" }}
         </button>
