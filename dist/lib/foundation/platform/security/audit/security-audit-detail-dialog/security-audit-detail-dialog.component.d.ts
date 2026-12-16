@@ -1,7 +1,7 @@
 import { SecurityAudit } from "../../security.service";
-import { reasonLabel, signalLabel } from "../../security.labels";
+import { eventLabel, reasonLabel, signalLabel } from "../../security.labels";
 import * as i0 from "@angular/core";
-/** Detalle de un intento de registro auditado. */
+/** Detalle de un intento de acceso auditado. */
 export declare class SecurityAuditDetailDialogComponent {
     readonly item: import("@angular/core").InputSignal<SecurityAudit>;
     readonly close: import("@angular/core").OutputEmitterRef<void>;
@@ -9,6 +9,7 @@ export declare class SecurityAuditDetailDialogComponent {
     readonly unblock: import("@angular/core").OutputEmitterRef<SecurityAudit>;
     readonly decisionLabels: Record<import("@nemkit/foundation-web").RegistrationDecision, string>;
     readonly reviewLabels: Record<import("@nemkit/foundation-web").ReviewStatus, string>;
+    readonly eventLabel: typeof eventLabel;
     readonly reasonLabel: typeof reasonLabel;
     readonly signalLabel: typeof signalLabel;
     previousDecisionLabel(item: SecurityAudit): string;

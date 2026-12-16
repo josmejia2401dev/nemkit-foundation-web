@@ -20,6 +20,6 @@ export class SuperadminShellComponent {
     { path: "/superadmin/companies", label: "Empresas", icon: "pi pi-building" },
     { path: "/superadmin/payments", label: "Pagos", icon: "pi pi-credit-card" },
     { path: "/superadmin/feedback-inbox", label: "Reportes de usuarios", icon: "pi pi-inbox" },
-    { path: "/superadmin/security", label: "Seguridad de registro", icon: "pi pi-shield" },
+    { path: "/superadmin/security", label: "Seguridad de acceso", icon: "pi pi-shield" },
   ];
 }

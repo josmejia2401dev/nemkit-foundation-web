@@ -8,7 +8,13 @@ cambia entre Inventory, Restaurant y Notify:
 - Layout (`ApplicationShell`), navegación, sidebar y barra superior.
 - HTTP: `ApiService`, balanceador de nodos, interceptores de auth, errores,
   loading y failover.
-- Sesión (`AuthStore`), límites del plan, confirmaciones y notificaciones.
+- Sesión (`AuthStore`), límites del plan (`LimitsService`), facturación
+  (`BillingService`), confirmaciones y notificaciones.
+- Plan y límites en el perfil con catálogo de planes, features y diálogo
+  **Pagar** con consignación Nequi y referencia del titular; historial «Mis pagos»
+  para `ADMIN`.
+- Panel superadmin con bandeja global de pagos (`/superadmin/payments`), filtros
+  y detalle.
 - Sistema visual compartido: tokens, base oscura, design system, auth, shell,
   tablas, formularios, estados y responsive.
 

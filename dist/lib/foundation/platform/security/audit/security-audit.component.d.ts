@@ -1,6 +1,6 @@
 import { OnInit } from "@angular/core";
 import { AttemptStats, SecurityAudit, ReviewStatus } from "../security.service";
-import { reasonLabel, signalLabel } from "../security.labels";
+import { eventLabel, reasonLabel, signalLabel } from "../security.labels";
 import { SecurityBlockRequest } from "./security-audit-block-dialog/security-audit-block-dialog.component";
 import * as i0 from "@angular/core";
 export declare class SecurityAuditComponent implements OnInit {
@@ -8,6 +8,10 @@ export declare class SecurityAuditComponent implements OnInit {
     readonly decisionLabels: Record<import("@nemkit/foundation-web").RegistrationDecision, string>;
     readonly reviewLabels: Record<ReviewStatus, string>;
     readonly reasonOptions: {
+        value: string;
+        label: string;
+    }[];
+    readonly eventOptions: {
         value: string;
         label: string;
     }[];
@@ -21,6 +25,7 @@ export declare class SecurityAuditComponent implements OnInit {
     total: import("@angular/core").WritableSignal<number>;
     stats: import("@angular/core").WritableSignal<AttemptStats | null>;
     search: string;
+    eventType: string;
     decision: string;
     reasonCode: string;
     country: string;
@@ -39,7 +44,7 @@ export declare class SecurityAuditComponent implements OnInit {
     bulkError: import("@angular/core").WritableSignal<string>;
     bulkSaving: import("@angular/core").WritableSignal<boolean>;
     purgeOpen: import("@angular/core").WritableSignal<boolean>;
-    purgeMode: import("@angular/core").WritableSignal<"selected" | "all">;
+    purgeMode: import("@angular/core").WritableSignal<"selected" | "all" | "older">;
     purgeError: import("@angular/core").WritableSignal<string>;
     purgeSaving: import("@angular/core").WritableSignal<boolean>;
     ngOnInit(): void;
@@ -60,15 +65,16 @@ export declare class SecurityAuditComponent implements OnInit {
     unblock(item: SecurityAudit): void;
     /** Revisa uno o varios intentos seleccionados. */
     reviewSelection(status: ReviewStatus): void;
-    openPurge(mode: "selected" | "all"): void;
+    openPurge(mode: "selected" | "all" | "older"): void;
     closePurge(): void;
-    submitPurge(): void;
+    submitPurge(olderDays?: number): void;
     openBulk(): void;
     closeBulk(): void;
     submitBulk(includeSubnet: boolean): void;
     exportCsv(): void;
     reasonLabel: typeof reasonLabel;
     signalLabel: typeof signalLabel;
+    eventLabel: typeof eventLabel;
     private filters;
     private finishReview;
     static ɵfac: i0.ɵɵFactoryDeclaration<SecurityAuditComponent, never>;

@@ -6,6 +6,7 @@ export type BlockedIpKind = "ip" | "cidr";
 export type BlockStatus = "active" | "inactive";
 export type RegistrationDecision = "allowed" | "rejected" | "blocked";
 export type ReviewStatus = "pending" | "reviewed" | "dismissed";
+export type AuditEventType = "registration" | "login";
 export type ExceptionKind = "email" | "domain" | "ip" | "cidr";
 export interface SecuritySummary {
     today: {
@@ -13,6 +14,8 @@ export interface SecuritySummary {
         allowed: number;
         rejected: number;
         suspicious: number;
+        registrations: number;
+        logins: number;
     };
     pendingReview: number;
     topReasons: Array<{
@@ -34,6 +37,7 @@ export interface SecuritySummary {
 }
 export interface SecurityAudit {
     id: number;
+    eventType: AuditEventType;
     email: string;
     emailDomain: string;
     ip: string | null;
@@ -202,10 +206,11 @@ export declare class PlatformSecurityService {
         blockIp?: boolean;
         notes?: string;
     }): Observable<ApiResponse<BulkBlockResult>>;
-    /** Limpieza manual: elimina los intentos seleccionados o todos. */
+    /** Limpieza manual: elimina los intentos seleccionados, todos o por antigüedad. */
     purgeRegistrations(body: {
         ids?: number[];
         all?: boolean;
+        olderThanDays?: number;
     }): Observable<ApiResponse<{
         deleted: number;
     }>>;
