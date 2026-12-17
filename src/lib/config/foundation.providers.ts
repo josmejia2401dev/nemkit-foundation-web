@@ -9,9 +9,9 @@ import {
   provideHttpClient,
   withInterceptors,
 } from "@angular/common/http";
-import { definePreset } from "@primeng/themes";
+import { definePreset } from "@primeuix/themes";
 import { providePrimeNG } from "primeng/config";
-import Aura from "@primeng/themes/aura";
+import Aura from "@primeuix/themes/aura";
 import { authInterceptor } from "../core/interceptors/auth.interceptor";
 import { errorInterceptor } from "../core/interceptors/error.interceptor";
 import { failoverInterceptor } from "../core/interceptors/failover.interceptor";

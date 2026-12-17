@@ -1,4 +1,4 @@
-import { CommonModule } from "@angular/common";
+
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { BillingService, PaymentRecord, PaymentStatus } from "../../../core/services/billing.service";
@@ -25,7 +25,7 @@ const METHOD_LABELS: Record<string, string> = {
   selector: "app-superadmin-payments",
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, PaginationComponent],
+  imports: [FormsModule, PaginationComponent],
   templateUrl: "./superadmin-payments.component.html",
 })
 export class SuperadminPaymentsComponent implements OnInit {

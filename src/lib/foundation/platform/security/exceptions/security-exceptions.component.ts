@@ -1,4 +1,4 @@
-import { CommonModule } from "@angular/common";
+
 import { Component, ChangeDetectionStrategy, OnInit, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { Observable } from "rxjs";
@@ -21,7 +21,7 @@ const KIND_LABELS: Record<ExceptionKind, string> = {
   selector: "app-security-exceptions",
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, PaginationComponent],
+  imports: [FormsModule, PaginationComponent],
   templateUrl: "./security-exceptions.component.html",
 })
 export class SecurityExceptionsComponent implements OnInit {

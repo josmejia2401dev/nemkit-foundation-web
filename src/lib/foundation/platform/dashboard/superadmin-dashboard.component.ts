@@ -1,4 +1,4 @@
-import { CommonModule } from "@angular/common";
+
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { PlatformService, PlatformOverview } from "../platform.service";
@@ -6,7 +6,7 @@ import { PlatformService, PlatformOverview } from "../platform.service";
 @Component({
   selector: "app-superadmin-dashboard",
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [RouterLink],
   templateUrl: "./superadmin-dashboard.component.html",
   styleUrl: "./superadmin-dashboard.component.css",
   changeDetection: ChangeDetectionStrategy.OnPush,

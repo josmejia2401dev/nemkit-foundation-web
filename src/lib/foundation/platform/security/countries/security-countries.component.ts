@@ -1,4 +1,4 @@
-import { CommonModule } from "@angular/common";
+
 import { Component, ChangeDetectionStrategy, OnInit, computed, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { firstValueFrom } from "rxjs";
@@ -33,7 +33,7 @@ type CountryOperation = "enable" | "disable";
   selector: "app-security-countries",
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, PaginationComponent, SecurityJsonImportDialogComponent],
+  imports: [FormsModule, PaginationComponent, SecurityJsonImportDialogComponent],
   templateUrl: "./security-countries.component.html",
 })
 export class SecurityCountriesComponent implements OnInit {

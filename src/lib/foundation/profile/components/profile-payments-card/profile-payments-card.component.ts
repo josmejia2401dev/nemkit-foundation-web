@@ -1,4 +1,4 @@
-import { CommonModule } from "@angular/common";
+
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from "@angular/core";
 import { BillingService, PaymentRecord, PaymentStatus } from "../../../../core/services/billing.service";
 import { PaginationComponent } from "../../../../shared/components/pagination/pagination.component";
@@ -17,7 +17,7 @@ const STATUS_LABELS: Record<PaymentStatus, string> = {
 @Component({
   selector: "app-profile-payments-card",
   standalone: true,
-  imports: [CommonModule, PaginationComponent],
+  imports: [PaginationComponent],
   templateUrl: "./profile-payments-card.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

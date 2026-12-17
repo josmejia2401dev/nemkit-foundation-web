@@ -1,5 +1,5 @@
-import { DOCUMENT } from "@angular/common";
-import { Injectable, OnDestroy, computed, inject, signal } from "@angular/core";
+
+import { Injectable, OnDestroy, computed, inject, signal, DOCUMENT } from "@angular/core";
 import { Subject } from "rxjs";
 import { BarcodeConfigService } from "./barcode-config.service";
 import { BarcodeDispatcherService } from "./barcode-dispatcher.service";

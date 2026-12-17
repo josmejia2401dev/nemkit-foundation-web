@@ -6,10 +6,10 @@
   "private": false,
   "main": "dist/fesm2022/nemkit-foundation-web.mjs",
   "module": "fesm2022/nemkit-foundation-web.mjs",
-  "types": "dist/index.d.ts",
+  "types": "dist/types/nemkit-foundation-web.d.ts",
   "exports": {
     ".": {
-      "types": "./index.d.ts",
+      "types": "./types/nemkit-foundation-web.d.ts",
       "default": "./fesm2022/nemkit-foundation-web.mjs"
     },
     "./styles/*": "./dist/styles/*",
@@ -22,17 +22,18 @@
     "README.md"
   ],
   "peerDependencies": {
-    "@angular/common": "^19.2.0",
-    "@angular/core": "^19.2.0",
-    "@angular/forms": "^19.2.0",
-    "@angular/router": "^19.2.0",
-    "@primeng/themes": "^19.1.4",
     "primeicons": "^7.0.0",
-    "primeng": "^19.1.4",
-    "rxjs": "^7.8.0"
+    "primeng": "^21.1.10",
+    "rxjs": "^7.8.0",
+    "@angular/common": "^21.0.0",
+    "@angular/core": "^21.0.0",
+    "@angular/forms": "^21.0.0",
+    "@angular/router": "^21.0.0",
+    "@primeuix/themes": "^2.0.3"
   },
-  "typings": "index.d.ts",
+  "typings": "types/nemkit-foundation-web.d.ts",
   "sideEffects": false,
+  "type": "module",
   "dependencies": {
     "tslib": "^2.3.0"
   }

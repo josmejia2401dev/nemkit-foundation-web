@@ -154,7 +154,7 @@
           styleClass="auth-password"
           inputStyleClass="auth-password-input"
           required
-          minlength="6"
+          [minlength]="6"
         />
         @if (security.turnstileSiteKey) {
           <!-- El reto de Turnstile se ejecuta al enviar el formulario, no al

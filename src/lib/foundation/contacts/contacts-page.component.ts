@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { ChangeDetectionStrategy, Component, OnInit, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DialogModule } from 'primeng/dialog';
@@ -10,7 +10,7 @@ import { Contact, ContactInput, ContactKind, ContactStatus, ContactsService } fr
 @Component({
   selector: 'app-foundation-contacts-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, DialogModule, PaginationComponent],
+  imports: [FormsModule, DialogModule, PaginationComponent],
   templateUrl: './contacts-page.component.html',
   styleUrl: './contacts-page.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

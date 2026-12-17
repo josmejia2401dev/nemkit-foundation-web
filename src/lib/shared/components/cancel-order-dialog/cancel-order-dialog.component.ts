@@ -1,4 +1,4 @@
-import { CommonModule } from "@angular/common";
+
 import { ChangeDetectionStrategy, Component, input, output, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { CANCEL_REASONS, CancelReason } from "../../cancel-reasons";
@@ -16,7 +16,7 @@ export interface CancelOrderResult {
 @Component({
   selector: "app-cancel-order-dialog",
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule],
   templateUrl: "./cancel-order-dialog.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

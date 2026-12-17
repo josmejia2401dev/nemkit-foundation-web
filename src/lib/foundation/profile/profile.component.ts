@@ -1,4 +1,4 @@
-import { CommonModule } from "@angular/common";
+
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from "@angular/core";
 import { finalize, timeout } from "rxjs";
 import { ApiService } from "../../core/services/api.service";
@@ -27,7 +27,6 @@ interface ProfileTab {
   selector: "app-profile",
   standalone: true,
   imports: [
-    CommonModule,
     BusinessProfileSectionComponent,
     LegalConsentCardComponent,
     ProfileAccountCardComponent,
@@ -35,8 +34,8 @@ interface ProfileTab {
     ProfilePasswordDialogComponent,
     ProfilePlanCardComponent,
     ProfilePaymentsCardComponent,
-    ProfileSecurityCardComponent,
-  ],
+    ProfileSecurityCardComponent
+],
   templateUrl: "./profile.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

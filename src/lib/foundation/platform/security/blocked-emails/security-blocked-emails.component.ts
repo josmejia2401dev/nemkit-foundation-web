@@ -1,4 +1,4 @@
-import { CommonModule } from "@angular/common";
+
 import { Component, ChangeDetectionStrategy, OnInit, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { firstValueFrom } from "rxjs";
@@ -33,7 +33,7 @@ interface EmailBlockImport {
   selector: "app-security-blocked-emails",
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, PaginationComponent, SecurityJsonImportDialogComponent],
+  imports: [FormsModule, PaginationComponent, SecurityJsonImportDialogComponent],
   templateUrl: "./security-blocked-emails.component.html",
 })
 export class SecurityBlockedEmailsComponent implements OnInit {

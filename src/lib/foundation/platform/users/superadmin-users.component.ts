@@ -1,4 +1,4 @@
-import { CommonModule } from "@angular/common";
+
 import { Component, ChangeDetectionStrategy, inject, OnInit, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { RouterLink } from "@angular/router";
@@ -9,7 +9,7 @@ import { DEFAULT_PAGE_SIZE, PaginationComponent } from "../../../shared/componen
   selector: "app-superadmin-users",
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, RouterLink, PaginationComponent],
+  imports: [FormsModule, RouterLink, PaginationComponent],
   templateUrl: "./superadmin-users.component.html",
 })
 export class SuperadminUsersComponent implements OnInit {

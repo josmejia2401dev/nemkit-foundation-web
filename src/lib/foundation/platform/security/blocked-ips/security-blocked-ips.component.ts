@@ -1,4 +1,4 @@
-import { CommonModule } from "@angular/common";
+
 import { Component, ChangeDetectionStrategy, OnInit, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { firstValueFrom } from "rxjs";
@@ -34,7 +34,7 @@ interface IpBlockImport {
   selector: "app-security-blocked-ips",
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, PaginationComponent, SecurityJsonImportDialogComponent],
+  imports: [FormsModule, PaginationComponent, SecurityJsonImportDialogComponent],
   templateUrl: "./security-blocked-ips.component.html",
 })
 export class SecurityBlockedIpsComponent implements OnInit {

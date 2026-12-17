@@ -1,4 +1,4 @@
-import { CommonModule } from "@angular/common";
+
 import { Component, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { ApiService } from "../../core/services/api.service";
@@ -13,7 +13,7 @@ type FeedbackType = "bug" | "suggestion" | "other";
 @Component({
   selector: "app-feedback",
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule],
   templateUrl: "./feedback.component.html",
 })
 export class FeedbackComponent {
