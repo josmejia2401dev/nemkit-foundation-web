@@ -43,7 +43,7 @@
       }
     </div>
 
-    @if (limits.plans().length) {
+    @if (hasAlternativePlans()) {
       <div class="plan-catalog">
         <p class="eyebrow">PLANES DISPONIBLES</p>
         @for (plan of limits.plans(); track plan.code) {

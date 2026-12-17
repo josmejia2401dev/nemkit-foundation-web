@@ -42,6 +42,11 @@ export class ProfilePlanCardComponent {
     return Object.keys(usage.limits);
   }
 
+  hasAlternativePlans(): boolean {
+    const current = this.limits.usage()?.plan.code;
+    return this.limits.plans().some((plan) => plan.code !== current);
+  }
+
   limitLabel(key: string): string {
     return this.limitLabels[key] ?? key;
   }
