@@ -1,5 +1,5 @@
 import { DatePipe } from "@angular/common";
-import { Component, OnInit, inject, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { RouterLink } from "@angular/router";
 import { NotificationService } from "../../core/services/notification.service";
@@ -13,6 +13,7 @@ import { LegalConsent, LegalService } from "./legal.service";
 @Component({
   selector: "app-legal-consent-card",
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DatePipe, FormsModule, RouterLink],
   templateUrl: "./legal-consent-card.component.html",
 })

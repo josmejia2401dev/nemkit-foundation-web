@@ -334,6 +334,20 @@
   color: #F08A7E !important;
 }
 
+.confirm-dialog-message {
+  margin: 0;
+  color: var(--deploy-text-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.confirm-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
 /* Variante glass para diálogos flotantes */
 .glass-dialog .p-dialog {
   border: 1px solid var(--glass-border) !important;

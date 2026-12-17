@@ -3,9 +3,9 @@
           (visibleChange)="onVisibleChange($event)"
           [modal]="true" [closable]="false" [draggable]="false"
           [style]="{width: '400px'}">
-  <p class="text-sm" style="color: var(--deploy-text-muted)">{{ confirmService.options().message }}</p>
+  <p class="confirm-dialog-message">{{ confirmService.options().message }}</p>
   <ng-template #footer>
-    <div class="flex justify-end gap-2 mt-4">
+    <div class="confirm-dialog-actions">
       <p-button [label]="confirmService.options().cancelLabel ?? 'Cancelar'" [text]="true" (onClick)="confirmService.reject()" />
       <p-button [label]="confirmService.options().confirmLabel ?? 'Confirmar'"
                 [severity]="confirmService.options().severity === 'danger' ? 'danger' : 'primary'"

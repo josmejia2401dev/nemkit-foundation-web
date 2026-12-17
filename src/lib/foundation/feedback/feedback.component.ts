@@ -1,5 +1,5 @@
 
-import { Component, inject, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { ApiService } from "../../core/services/api.service";
 import { NotificationService } from "../../core/services/notification.service";
@@ -13,6 +13,7 @@ type FeedbackType = "bug" | "suggestion" | "other";
 @Component({
   selector: "app-feedback",
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule],
   templateUrl: "./feedback.component.html",
 })

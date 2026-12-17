@@ -1,5 +1,5 @@
 import { Location } from "@angular/common";
-import { Component, inject, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject, signal } from "@angular/core";
 import { ActivatedRoute, RouterLink } from "@angular/router";
 import {
   LegalDocument,
@@ -16,6 +16,7 @@ import { LEGAL_CONTACT_EMAIL } from "./legal.content";
 @Component({
   selector: "app-legal-document",
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink],
   templateUrl: "./legal-document.component.html",
 })
