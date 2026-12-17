@@ -147,11 +147,11 @@ export class ProfileComponent implements OnInit {
       });
   }
 
-  saveProfile({ fullName, email }: ProfileIdentityChanges): void {
+  saveProfile({ fullName }: ProfileIdentityChanges): void {
     this.savingProfile.set(true);
     const body = this.authStore.sessionType() === "employee"
-      ? { name: fullName, email }
-      : { fullName, email };
+      ? { name: fullName }
+      : { fullName };
     this.api.put<UserProfile & { name?: string }>(this.base, body).subscribe({
       next: (response) => {
         const current = this.profile();
@@ -169,7 +169,6 @@ export class ProfileComponent implements OnInit {
         this.authStore.updateUser({
           ...this.authStore.user(),
           fullName: updatedProfile.fullName,
-          email: updatedProfile.email,
         });
         this.savingProfile.set(false);
         this.notifications.success("Perfil actualizado");

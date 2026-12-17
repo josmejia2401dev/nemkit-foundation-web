@@ -2085,7 +2085,6 @@ interface UserProfile {
 
 interface ProfileIdentityChanges {
     fullName: string;
-    email: string;
 }
 
 interface PasswordChange {
@@ -2122,7 +2121,7 @@ declare class ProfileComponent implements OnInit {
     ngOnInit(): void;
     private loadPlan;
     loadProfile(): void;
-    saveProfile({ fullName, email }: ProfileIdentityChanges): void;
+    saveProfile({ fullName }: ProfileIdentityChanges): void;
     saveBusinessProfile(changes: BusinessProfileChanges): void;
     selectTab(tab: ProfileTabId): void;
     onTabKeydown(event: KeyboardEvent, index: number): void;

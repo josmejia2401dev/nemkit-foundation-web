@@ -35,17 +35,16 @@
       />
     </label>
 
-    <label class="form-field profile-field-spaced">
-      <span>Correo electrónico <b>*</b></span>
-      <input
-        [(ngModel)]="email"
-        name="email"
-        type="email"
-        autocomplete="email"
-        required
-        maxlength="254"
-      />
-    </label>
+    <div class="form-field profile-field-spaced profile-readonly-field">
+      <span>Correo electrónico</span>
+      <div class="profile-readonly-value">
+        <i class="pi pi-lock" aria-hidden="true"></i>
+        <span>{{ user().email }}</span>
+      </div>
+      <small class="profile-readonly-hint">
+        El correo electrónico de la cuenta no se puede modificar.
+      </small>
+    </div>
 
     <div class="profile-form-footer">
       <span><i class="pi pi-info-circle"></i> Guarda para aplicar los cambios.</span>

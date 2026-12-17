@@ -5,7 +5,6 @@ import { UserProfile } from "../../profile.models";
 
 export interface ProfileIdentityChanges {
   fullName: string;
-  email: string;
 }
 
 /** Tarjeta de identidad y edición de los datos personales del perfil. */
@@ -24,20 +23,17 @@ export class ProfileIdentityCardComponent implements OnInit {
   readonly save = output<ProfileIdentityChanges>();
 
   fullName = "";
-  email = "";
 
   ngOnInit(): void {
     this.fullName = this.user().fullName;
-    this.email = this.user().email;
   }
 
   submit(): void {
     const fullName = this.fullName.trim();
-    const email = this.email.trim().toLowerCase();
-    if (fullName.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      this.notifications.warn("Revisa tus datos", "Escribe tu nombre y un correo electrónico válido.");
+    if (fullName.length < 2) {
+      this.notifications.warn("Revisa tus datos", "Escribe un nombre completo válido.");
       return;
     }
-    this.save.emit({ fullName, email });
+    this.save.emit({ fullName });
   }
 }
