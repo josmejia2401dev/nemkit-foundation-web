@@ -30,3 +30,133 @@
   color: var(--deploy-error);
   font-weight: 650;
 }
+
+/* ═══════════════════════════════════════════════════
+   Formularios y campos
+   Bordes siempre visibles, superficies suaves y foco claro.
+   Los selectores base tienen especificidad de elemento para ganar al
+   reset de Tailwind sin pisar reglas de componente (.input-wrap,
+   .search-box, .notify-form, etc.).
+   ═══════════════════════════════════════════════════ */
+
+.form-field,
+.filter-field,
+.security-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-field > span:first-child:not(:has(input)),
+.field-label,
+.filter-field > span:first-child:not(:has(input)),
+.security-field > span:first-child:not(:has(input)) {
+  color: var(--nk-body);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  line-height: 1.35;
+}
+
+input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="image"], [type="hidden"], [type="button"], [type="submit"], [type="reset"])),
+select,
+textarea {
+  box-sizing: border-box;
+  border: 1px solid var(--nk-line-strong, #2A3A32);
+  border-radius: 9px;
+  color: var(--nk-text);
+  background-color: var(--nk-panel-2, #111A15);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.4;
+  caret-color: var(--nk-accent-text, #5FA98C);
+  transition:
+    border-color 0.16s ease,
+    background-color 0.16s ease,
+    box-shadow 0.16s ease,
+    color 0.16s ease;
+}
+
+input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="image"], [type="hidden"], [type="button"], [type="submit"], [type="reset"])),
+select {
+  min-height: 38px;
+  padding: 8px 11px;
+}
+
+textarea {
+  min-height: 86px;
+  padding: 10px 11px;
+  resize: vertical;
+}
+
+select {
+  padding-right: 30px;
+  cursor: pointer;
+}
+
+select option,
+select optgroup {
+  color: var(--nk-text);
+  background-color: var(--nk-panel, #0D1310);
+}
+
+input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="image"], [type="hidden"], [type="button"], [type="submit"], [type="reset"])):hover:not(:disabled):not(:focus),
+select:hover:not(:disabled):not(:focus),
+textarea:hover:not(:disabled):not(:focus) {
+  border-color: color-mix(in srgb, var(--nk-accent-text, #5FA98C) 32%, var(--nk-line-strong, #2A3A32));
+}
+
+input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="image"], [type="hidden"], [type="button"], [type="submit"], [type="reset"])):focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--nk-accent-text, #5FA98C);
+  box-shadow: 0 0 0 3px var(--nk-glow, rgba(39, 102, 80, 0.38));
+}
+
+input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="image"], [type="hidden"], [type="button"], [type="submit"], [type="reset"]))::placeholder,
+textarea::placeholder {
+  color: var(--nk-muted, #7D8A82);
+  opacity: 0.9;
+}
+
+input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="image"], [type="hidden"], [type="button"], [type="submit"], [type="reset"])):disabled,
+select:disabled,
+textarea:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  background-color: var(--deploy-surface-1, #0A0F0C);
+}
+
+input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="image"], [type="hidden"], [type="button"], [type="submit"], [type="reset"])).ng-invalid.ng-touched:not(:focus),
+select.ng-invalid.ng-touched:not(:focus),
+textarea.ng-invalid.ng-touched:not(:focus) {
+  border-color: color-mix(in srgb, var(--deploy-error, #F08A7E) 62%, transparent);
+}
+
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"] {
+  accent-color: var(--nk-accent, #276650);
+}
+
+/* Filtros con etiqueta encima: el campo crece de forma ordenada en la barra. */
+.filter-bar > .form-field {
+  min-width: 150px;
+  max-width: 320px;
+  flex: 1 1 170px;
+}
+
+.filter-bar > .form-field input,
+.filter-bar > .form-field select {
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  input,
+  select,
+  textarea {
+    transition: none;
+  }
+}

@@ -17,50 +17,110 @@
   @if (profile(); as user) {
     <div class="profile-grid">
       <div class="profile-main-column">
-        <app-profile-identity-card
-          [user]="user"
-          [saving]="savingProfile()"
-          (save)="saveProfile($event)"
-        />
+        <nav class="profile-tabs" role="tablist" aria-label="Secciones del perfil">
+          @for (tab of tabs(); track tab.id; let i = $index) {
+            <button
+              class="profile-tab"
+              type="button"
+              role="tab"
+              [id]="'profile-tab-' + tab.id"
+              [attr.aria-selected]="activeTab() === tab.id"
+              [attr.aria-controls]="'profile-panel-' + tab.id"
+              [attr.tabindex]="activeTab() === tab.id ? 0 : -1"
+              [class.profile-tab--active]="activeTab() === tab.id"
+              (click)="selectTab(tab.id)"
+              (keydown)="onTabKeydown($event, i)"
+            >
+              <i [class]="tab.icon" aria-hidden="true"></i>
+              {{ tab.label }}
+            </button>
+          }
+        </nav>
+
+        <div
+          class="profile-tab-panel"
+          role="tabpanel"
+          id="profile-panel-personal"
+          aria-labelledby="profile-tab-personal"
+          [hidden]="activeTab() !== 'personal'"
+        >
+          <app-profile-identity-card
+            [user]="user"
+            [saving]="savingProfile()"
+            (save)="saveProfile($event)"
+          />
+        </div>
 
         @if (showBusinessSettings && user.companyName && user.businessType) {
-          <app-business-profile-section
-            [companyName]="user.companyName"
-            [logoUrl]="user.logoUrl ?? ''"
-            [whatsapp]="user.whatsapp ?? ''"
-            [phone]="user.phone ?? ''"
-            [documentType]="user.documentType ?? 'CC'"
-            [documentNumber]="user.documentNumber ?? ''"
-            [nitVerificationDigit]="user.nitVerificationDigit ?? ''"
-            [fiscalAddress]="user.fiscalAddress ?? ''"
-            [fiscalCity]="user.fiscalCity ?? ''"
-            [fiscalDepartment]="user.fiscalDepartment ?? ''"
-            [taxRegime]="user.taxRegime ?? ''"
-            [invoiceResolutionNumber]="user.invoiceResolutionNumber ?? ''"
-            [invoiceResolutionDate]="user.invoiceResolutionDate ?? ''"
-            [invoicePrefix]="user.invoicePrefix ?? ''"
-            [invoiceRangeFrom]="user.invoiceRangeFrom ?? ''"
-            [invoiceRangeTo]="user.invoiceRangeTo ?? ''"
-            [invoiceResolutionValidFrom]="user.invoiceResolutionValidFrom ?? ''"
-            [invoiceResolutionValidUntil]="user.invoiceResolutionValidUntil ?? ''"
-            [saving]="savingBusinessProfile()"
-            (saveChanges)="saveBusinessProfile($event)"
-          />
+          <div
+            class="profile-tab-panel"
+            role="tabpanel"
+            id="profile-panel-business"
+            aria-labelledby="profile-tab-business"
+            [hidden]="activeTab() !== 'business'"
+          >
+            <app-business-profile-section
+              [companyName]="user.companyName"
+              [logoUrl]="user.logoUrl ?? ''"
+              [whatsapp]="user.whatsapp ?? ''"
+              [phone]="user.phone ?? ''"
+              [documentType]="user.documentType ?? 'CC'"
+              [documentNumber]="user.documentNumber ?? ''"
+              [nitVerificationDigit]="user.nitVerificationDigit ?? ''"
+              [fiscalAddress]="user.fiscalAddress ?? ''"
+              [fiscalCity]="user.fiscalCity ?? ''"
+              [fiscalDepartment]="user.fiscalDepartment ?? ''"
+              [taxRegime]="user.taxRegime ?? ''"
+              [invoiceResolutionNumber]="user.invoiceResolutionNumber ?? ''"
+              [invoiceResolutionDate]="user.invoiceResolutionDate ?? ''"
+              [invoicePrefix]="user.invoicePrefix ?? ''"
+              [invoiceRangeFrom]="user.invoiceRangeFrom ?? ''"
+              [invoiceRangeTo]="user.invoiceRangeTo ?? ''"
+              [invoiceResolutionValidFrom]="user.invoiceResolutionValidFrom ?? ''"
+              [invoiceResolutionValidUntil]="user.invoiceResolutionValidUntil ?? ''"
+              [saving]="savingBusinessProfile()"
+              (saveChanges)="saveBusinessProfile($event)"
+            />
+          </div>
         }
 
         @if (showPlanSection) {
-          <app-profile-plan-card />
+          <div
+            class="profile-tab-panel"
+            role="tabpanel"
+            id="profile-panel-plan"
+            aria-labelledby="profile-tab-plan"
+            [hidden]="activeTab() !== 'plan'"
+          >
+            <app-profile-plan-card />
+          </div>
         }
+
         @if (showPaymentsSection) {
-          <app-profile-payments-card />
+          <div
+            class="profile-tab-panel"
+            role="tabpanel"
+            id="profile-panel-payments"
+            aria-labelledby="profile-tab-payments"
+            [hidden]="activeTab() !== 'payments'"
+          >
+            <app-profile-payments-card />
+          </div>
         }
 
-        <app-profile-security-card
-          [security]="user.security"
-          (changePassword)="openPasswordDialog()"
-        />
-
-        <app-legal-consent-card />
+        <div
+          class="profile-tab-panel"
+          role="tabpanel"
+          id="profile-panel-security"
+          aria-labelledby="profile-tab-security"
+          [hidden]="activeTab() !== 'security'"
+        >
+          <app-profile-security-card
+            [security]="user.security"
+            (changePassword)="openPasswordDialog()"
+          />
+          <app-legal-consent-card />
+        </div>
       </div>
 
       <aside class="profile-side-column">

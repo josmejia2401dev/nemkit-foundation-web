@@ -1,5 +1,33 @@
 /* Utilidades de UI usadas por el foundation en todos los productos. */
 
+/* Tarjetas de sección: las apps de dominio pueden sobrescribirlas. */
+.panel {
+  overflow: hidden;
+  border: 1px solid var(--nk-line);
+  border-radius: 13px;
+  background: var(--nk-panel);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.21);
+}
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 20px 21px 15px;
+}
+
+.panel-heading .eyebrow { margin-bottom: 5px; }
+
+.panel-heading h2,
+.quick-actions h2 {
+  margin: 0;
+  color: var(--nk-text);
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.4px;
+}
+
 /* Tablas de datos */
 .table-scroll { width: 100%; overflow-x: auto; }
 .inventory-table { width: 100%; border-collapse: collapse; white-space: nowrap; }

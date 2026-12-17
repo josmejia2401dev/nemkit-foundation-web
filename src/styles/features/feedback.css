@@ -13,7 +13,7 @@
 .feedback-sent strong { font-size: 18px; color: #F3F6F4; }
 .feedback-sent p { color: #DCE5DF; margin: 0 0 8px; }
 .feedback-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.feedback-filters input, .feedback-filters select { min-width: 150px; padding: 7px 10px; border: 1px solid rgba(30, 42, 36, 0.36); border-radius: 8px; font-size: 13px; }
+.feedback-filters input, .feedback-filters select { min-width: 150px; padding: 8px 10px; font-size: 13px; }
 .feedback-tag { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 99px; font-size: 11px; font-weight: 650; white-space: nowrap; }
 .feedback-tag--bug { color: #F08A7E; background: rgba(239, 68, 68, .14); }
 .feedback-tag--suggestion { color: #F2C46B; background: rgba(245, 158, 11, .12); }

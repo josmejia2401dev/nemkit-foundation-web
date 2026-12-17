@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, inject, input, output } from "@angular/core";
+import {
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  HostListener,
+  inject,
+  input,
+  output,
+} from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { NotificationService } from "../../../../core/services/notification.service";
 
@@ -15,8 +24,9 @@ export interface PasswordChange {
   templateUrl: "./profile-password-dialog.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ProfilePasswordDialogComponent {
+export class ProfilePasswordDialogComponent implements AfterViewInit {
   private readonly notifications = inject(NotificationService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly saving = input(false);
   readonly submitChange = output<PasswordChange>();
@@ -25,6 +35,15 @@ export class ProfilePasswordDialogComponent {
   currentPassword = "";
   newPassword = "";
   confirmPassword = "";
+
+  ngAfterViewInit(): void {
+    this.host.nativeElement.querySelector<HTMLInputElement>("input")?.focus();
+  }
+
+  @HostListener("document:keydown.escape")
+  onEscape(): void {
+    if (!this.saving()) this.close.emit();
+  }
 
   submit(): void {
     if (!this.currentPassword || !this.newPassword) {

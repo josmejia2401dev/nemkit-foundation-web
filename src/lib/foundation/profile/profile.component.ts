@@ -1,5 +1,5 @@
 import { CommonModule } from "@angular/common";
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from "@angular/core";
 import { finalize, timeout } from "rxjs";
 import { ApiService } from "../../core/services/api.service";
 import { NotificationService } from "../../core/services/notification.service";
@@ -14,6 +14,14 @@ import { ProfilePlanCardComponent } from "./components/profile-plan-card/profile
 import { ProfilePaymentsCardComponent } from "./components/profile-payments-card/profile-payments-card.component";
 import { ProfileSecurityCardComponent } from "./components/profile-security-card/profile-security-card.component";
 import { UserProfile, UserProfileResponse } from "./profile.models";
+
+type ProfileTabId = "personal" | "business" | "plan" | "payments" | "security";
+
+interface ProfileTab {
+  id: ProfileTabId;
+  label: string;
+  icon: string;
+}
 
 @Component({
   selector: "app-profile",
@@ -44,6 +52,24 @@ export class ProfileComponent implements OnInit {
   savingBusinessProfile = signal(false);
   passwordDialogVisible = signal(false);
   savingPassword = signal(false);
+  activeTab = signal<ProfileTabId>("personal");
+
+  readonly tabs = computed<ProfileTab[]>(() => {
+    const tabs: ProfileTab[] = [
+      { id: "personal", label: "Datos personales", icon: "pi pi-user" },
+    ];
+    if (this.showBusinessSettings) {
+      tabs.push({ id: "business", label: "Negocio", icon: "pi pi-building" });
+    }
+    if (this.showPlanSection) {
+      tabs.push({ id: "plan", label: "Plan", icon: "pi pi-chart-pie" });
+    }
+    if (this.showPaymentsSection) {
+      tabs.push({ id: "payments", label: "Pagos", icon: "pi pi-wallet" });
+    }
+    tabs.push({ id: "security", label: "Seguridad", icon: "pi pi-shield" });
+    return tabs;
+  });
 
   /** Base del endpoint de perfil según el tipo de sesión (empresa o empleado). */
   private get base(): string {
@@ -193,6 +219,28 @@ export class ProfileComponent implements OnInit {
         );
       },
       error: () => this.savingBusinessProfile.set(false),
+    });
+  }
+
+  selectTab(tab: ProfileTabId): void {
+    this.activeTab.set(tab);
+  }
+
+  onTabKeydown(event: KeyboardEvent, index: number): void {
+    if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+
+    const tabs = this.tabs();
+    const last = tabs.length - 1;
+    let next = index;
+    if (event.key === "ArrowRight") next = index === last ? 0 : index + 1;
+    if (event.key === "ArrowLeft") next = index === 0 ? last : index - 1;
+    if (event.key === "Home") next = 0;
+    if (event.key === "End") next = last;
+
+    this.activeTab.set(tabs[next].id);
+    requestAnimationFrame(() => {
+      document.getElementById(`profile-tab-${tabs[next].id}`)?.focus();
     });
   }
 

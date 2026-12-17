@@ -41,7 +41,12 @@
       <strong>Contraseña</strong>
       <small>Actualiza tu contraseña cuando lo necesites.</small>
     </div>
-    <button class="button button-secondary" (click)="changePassword.emit()">
+    <button
+      class="button button-secondary"
+      type="button"
+      aria-haspopup="dialog"
+      (click)="changePassword.emit()"
+    >
       Cambiar contraseña
       <i class="pi pi-arrow-right"></i>
     </button>
