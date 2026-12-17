@@ -51,7 +51,7 @@
           />
         </div>
 
-        @if (showBusinessSettings && user.companyName && user.businessType) {
+        @if (showBusinessSettings) {
           <div
             class="profile-tab-panel"
             role="tabpanel"
@@ -60,7 +60,7 @@
             [hidden]="activeTab() !== 'business'"
           >
             <app-business-profile-section
-              [companyName]="user.companyName"
+              [companyName]="user.companyName ?? ''"
               [logoUrl]="user.logoUrl ?? ''"
               [whatsapp]="user.whatsapp ?? ''"
               [phone]="user.phone ?? ''"

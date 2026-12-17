@@ -915,7 +915,6 @@ declare class LegalService {
     static ɵprov: _angular_core.ɵɵInjectableDeclaration<LegalService>;
 }
 
-type DocumentType = "CC" | "NIT";
 declare class RegisterComponent implements OnInit {
     private api;
     private readonly silent;
@@ -926,17 +925,11 @@ declare class RegisterComponent implements OnInit {
     private readonly legal;
     readonly product: _nemkit_foundation_web.FoundationProductPreset;
     readonly security: _nemkit_foundation_web.FoundationSecurityConfig;
-    readonly documentTypes: readonly {
-        value: DocumentType;
-        label: string;
-    }[];
     turnstile?: TurnstileWidgetComponent;
     fullName: string;
     companyName: string;
     email: string;
     phone: string;
-    documentType: DocumentType;
-    documentNumber: string;
     password: string;
     turnstileToken: _angular_core.WritableSignal<string>;
     error: _angular_core.WritableSignal<string | null>;

@@ -13,14 +13,6 @@ import { SILENT_AUTH_CONTEXT } from "../../../core/http/http-context.tokens";
 import { TurnstileWidgetComponent } from "../../../shared/security/turnstile/turnstile-widget.component";
 import { LegalService, LegalVersions } from "../../legal/legal.service";
 
-// El titular de una cuenta es una empresa (NIT) o una persona adulta (CC).
-type DocumentType = "CC" | "NIT";
-
-const DOCUMENT_TYPES: ReadonlyArray<{ value: DocumentType; label: string }> = [
-  { value: "CC", label: "Cédula de ciudadanía" },
-  { value: "NIT", label: "NIT" },
-];
-
 @Component({
   selector: "app-register",
   standalone: true,
@@ -46,7 +38,6 @@ export class RegisterComponent implements OnInit {
   private readonly legal = inject(LegalService);
   readonly product = this.config.product;
   readonly security = this.config.security;
-  readonly documentTypes = DOCUMENT_TYPES;
 
   @ViewChild(TurnstileWidgetComponent) turnstile?: TurnstileWidgetComponent;
 
@@ -54,8 +45,6 @@ export class RegisterComponent implements OnInit {
   companyName = "";
   email = "";
   phone = "";
-  documentType: DocumentType = "CC";
-  documentNumber = "";
   password = "";
   turnstileToken = signal("");
   error = signal<string | null>(null);
@@ -122,8 +111,6 @@ export class RegisterComponent implements OnInit {
         companyName: this.companyName,
         email: this.email,
         phone: this.phone,
-        documentType: this.documentType,
-        documentNumber: this.documentNumber,
         password: this.password,
         acceptedTerms: true,
         marketingConsent: this.marketingConsent,

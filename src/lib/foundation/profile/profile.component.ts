@@ -77,7 +77,11 @@ export class ProfileComponent implements OnInit {
 
   get showBusinessSettings(): boolean {
     const profile = this.profile();
-    return Boolean(profile?.companyName && profile.roles.includes("ADMIN"));
+    return Boolean(
+      profile &&
+        this.authStore.sessionType() !== "employee" &&
+        profile.roles.includes("ADMIN"),
+    );
   }
 
   /** El plan es del tenant: solo lo ve el titular, no empleados ni superadmin. */
