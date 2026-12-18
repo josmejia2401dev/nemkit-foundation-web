@@ -67,6 +67,9 @@ export * from "./lib/foundation/platform/security/exceptions/security-exceptions
 export * from "./lib/foundation/push/push.service";
 export * from "./lib/foundation/push/push-client.service";
 export * from "./lib/foundation/push/push-session.service";
+export * from "./lib/foundation/push/push-inbox.service";
+export * from "./lib/foundation/push/push-activation-banner/push-activation-banner.component";
+export * from "./lib/foundation/push/push-notifications-bell/push-notifications-bell.component";
 export * from "./lib/foundation/push/push-notifications-card/push-notifications-card.component";
 export * from "./lib/foundation/platform/push/superadmin-push.component";
 export * from "./lib/foundation/profile/profile.component";

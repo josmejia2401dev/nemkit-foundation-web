@@ -1,0 +1,48 @@
+@if (show()) {
+  <section
+    class="push-prompt"
+    [class.push-prompt--blocked]="state.permissionDenied()"
+    role="region"
+    aria-label="Notificaciones push"
+  >
+    <span class="push-prompt__icon" aria-hidden="true">
+      <i [class]="state.permissionDenied() ? 'pi pi-bell-slash' : 'pi pi-bell'"></i>
+    </span>
+    <div class="push-prompt__copy">
+      <strong>
+        {{
+          state.permissionDenied()
+            ? "Las notificaciones están bloqueadas en este navegador"
+            : "Activa las notificaciones en este dispositivo"
+        }}
+      </strong>
+      <span>
+        @if (state.permissionDenied()) {
+          Habilítalas desde la configuración del sitio en tu navegador para recibir avisos.
+        } @else {
+          Recibe avisos importantes aunque no tengas la aplicación abierta. Puedes desactivarlas cuando quieras.
+        }
+      </span>
+    </div>
+    <div class="push-prompt__actions">
+      @if (!state.permissionDenied()) {
+        <button
+          class="button button-primary button-small"
+          type="button"
+          [disabled]="state.busy()"
+          (click)="activate()"
+        >
+          <i [class]="state.busy() ? 'pi pi-spin pi-spinner' : 'pi pi-bell'" aria-hidden="true"></i>
+          {{ state.busy() ? "Activando…" : "Activar notificaciones" }}
+        </button>
+      }
+      <button
+        class="button button-secondary button-small push-prompt__dismiss"
+        type="button"
+        (click)="dismiss()"
+      >
+        {{ state.permissionDenied() ? "Entendido" : "Ahora no" }}
+      </button>
+    </div>
+  </section>
+}

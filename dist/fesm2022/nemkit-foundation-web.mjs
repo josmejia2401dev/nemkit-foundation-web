@@ -1,5 +1,5 @@
 import * as i0 from '@angular/core';
-import { InjectionToken, makeEnvironmentProviders, signal, computed, Injectable, inject, DestroyRef, provideAppInitializer, LOCALE_ID, DOCUMENT, input, output, ViewChild, ChangeDetectionStrategy, Component, viewChild, EventEmitter, HostListener, Output, Input, effect, ElementRef } from '@angular/core';
+import { InjectionToken, makeEnvironmentProviders, signal, computed, Injectable, inject, DestroyRef, provideAppInitializer, LOCALE_ID, DOCUMENT, input, output, ViewChild, ChangeDetectionStrategy, Component, viewChild, HostListener, EventEmitter, Output, Input, effect, ElementRef } from '@angular/core';
 import { HttpClient, HttpParams, HttpContextToken, HttpContext, HttpErrorResponse, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { definePreset } from '@primeuix/themes';
 import { providePrimeNG } from 'primeng/config';
@@ -1430,7 +1430,7 @@ const BARCODE_SENSITIVITIES = [
     { value: "medium", label: "Media (recomendada)", minLength: 4, maxKeyGapMs: 120, maxAverageGapMs: 50 },
     { value: "low", label: "Baja (pistolas lentas)", minLength: 6, maxKeyGapMs: 180, maxAverageGapMs: 80 },
 ];
-const STORAGE_KEY$2 = "nemkit.barcode.config.v1";
+const STORAGE_KEY$3 = "nemkit.barcode.config.v1";
 const DEFAULT_CONFIG = {
     enabled: true,
     minLength: 4,
@@ -1496,7 +1496,7 @@ class BarcodeConfigService {
         if (typeof localStorage === "undefined")
             return { ...DEFAULT_CONFIG };
         try {
-            const stored = localStorage.getItem(STORAGE_KEY$2);
+            const stored = localStorage.getItem(STORAGE_KEY$3);
             if (!stored)
                 return { ...DEFAULT_CONFIG };
             return this.sanitize({ ...DEFAULT_CONFIG, ...JSON.parse(stored) });
@@ -1509,7 +1509,7 @@ class BarcodeConfigService {
         if (typeof localStorage === "undefined")
             return false;
         try {
-            return localStorage.getItem(`${STORAGE_KEY$2}.customized`) === "1";
+            return localStorage.getItem(`${STORAGE_KEY$3}.customized`) === "1";
         }
         catch {
             return false;
@@ -1519,8 +1519,8 @@ class BarcodeConfigService {
         if (typeof localStorage === "undefined")
             return;
         try {
-            localStorage.setItem(STORAGE_KEY$2, JSON.stringify(this.state()));
-            localStorage.setItem(`${STORAGE_KEY$2}.customized`, this.custom() ? "1" : "0");
+            localStorage.setItem(STORAGE_KEY$3, JSON.stringify(this.state()));
+            localStorage.setItem(`${STORAGE_KEY$3}.customized`, this.custom() ? "1" : "0");
         }
         catch {
             // Sin almacenamiento disponible: la configuración vive solo en memoria.
@@ -3584,6 +3584,25 @@ class PushService {
     unregisterOwn(deviceId) {
         return this.api.delete(`/foundation/push/devices/${deviceId}`);
     }
+    listInbox(params = {}) {
+        return this.api
+            .get('/foundation/push/inbox', params, SILENT_HTTP)
+            .pipe(map((response) => ({
+            items: response.data ?? [],
+            unread: Number(response.metadata?.unread ?? 0),
+            pagination: response.metadata?.pagination,
+        })));
+    }
+    markInboxRead(campaignId) {
+        return this.api
+            .post(`/foundation/push/inbox/${campaignId}/read`, {}, SILENT_HTTP)
+            .pipe(map((response) => response.data));
+    }
+    markAllInboxRead() {
+        return this.api
+            .post('/foundation/push/inbox/read-all', {}, SILENT_HTTP)
+            .pipe(map((response) => response.data));
+    }
     // ── Endpoints de superadministrador de plataforma ──
     listDevices(params = {}) {
         return this.api.list('/foundation/sys/push/devices', params).pipe(map((response) => ({
@@ -3614,10 +3633,10 @@ i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "21.2.27", ngImpo
             args: [{ providedIn: 'root' }]
         }] });
 
-const STORAGE_KEY$1 = "nk:push-device";
+const STORAGE_KEY$2 = "nk:push-device";
 function readStoredDevice() {
     try {
-        const raw = localStorage.getItem(STORAGE_KEY$1);
+        const raw = localStorage.getItem(STORAGE_KEY$2);
         if (!raw)
             return null;
         const parsed = JSON.parse(raw);
@@ -3877,7 +3896,7 @@ class PushDeviceSessionService {
     }
     saveStored(value) {
         try {
-            localStorage.setItem(STORAGE_KEY$1, JSON.stringify(value));
+            localStorage.setItem(STORAGE_KEY$2, JSON.stringify(value));
         }
         catch {
             // Sin almacenamiento local el heartbeat se resuelve al reabrir la app.
@@ -3885,7 +3904,7 @@ class PushDeviceSessionService {
     }
     clearStored() {
         try {
-            localStorage.removeItem(STORAGE_KEY$1);
+            localStorage.removeItem(STORAGE_KEY$2);
         }
         catch {
             // ignore
@@ -3898,6 +3917,263 @@ i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "21.2.27", ngImpo
             type: Injectable,
             args: [{ providedIn: "root" }]
         }] });
+
+const STORAGE_KEY$1 = "nk:push-activation-dismissed";
+/**
+ * Aviso del dashboard para activar Web Push sin ir a Perfil → Seguridad.
+ * El diálogo nativo del navegador solo puede abrirse tras un clic, por eso se
+ * ofrece un botón visible; si el permiso está bloqueado, explica cómo habilitarlo.
+ */
+class PushActivationBannerComponent {
+    state = inject(PushDeviceSessionService);
+    dismissed = signal(this.readDismissed(), ...(ngDevMode ? [{ debugName: "dismissed" }] : /* istanbul ignore next */ []));
+    show = computed(() => this.state.visible() && !this.state.activeHere() && !this.dismissed(), ...(ngDevMode ? [{ debugName: "show" }] : /* istanbul ignore next */ []));
+    activate() {
+        void this.state.activate();
+    }
+    dismiss() {
+        this.dismissed.set(true);
+        try {
+            sessionStorage.setItem(STORAGE_KEY$1, "dismissed");
+        }
+        catch {
+            // Sin almacenamiento de sesión el aviso solo se oculta en memoria.
+        }
+    }
+    readDismissed() {
+        try {
+            return sessionStorage.getItem(STORAGE_KEY$1) === "dismissed";
+        }
+        catch {
+            return false;
+        }
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "21.2.27", ngImport: i0, type: PushActivationBannerComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "21.2.27", type: PushActivationBannerComponent, isStandalone: true, selector: "app-push-activation-banner", ngImport: i0, template: "@if (show()) {\n  <section\n    class=\"push-prompt\"\n    [class.push-prompt--blocked]=\"state.permissionDenied()\"\n    role=\"region\"\n    aria-label=\"Notificaciones push\"\n  >\n    <span class=\"push-prompt__icon\" aria-hidden=\"true\">\n      <i [class]=\"state.permissionDenied() ? 'pi pi-bell-slash' : 'pi pi-bell'\"></i>\n    </span>\n    <div class=\"push-prompt__copy\">\n      <strong>\n        {{\n          state.permissionDenied()\n            ? \"Las notificaciones est\u00E1n bloqueadas en este navegador\"\n            : \"Activa las notificaciones en este dispositivo\"\n        }}\n      </strong>\n      <span>\n        @if (state.permissionDenied()) {\n          Habil\u00EDtalas desde la configuraci\u00F3n del sitio en tu navegador para recibir avisos.\n        } @else {\n          Recibe avisos importantes aunque no tengas la aplicaci\u00F3n abierta. Puedes desactivarlas cuando quieras.\n        }\n      </span>\n    </div>\n    <div class=\"push-prompt__actions\">\n      @if (!state.permissionDenied()) {\n        <button\n          class=\"button button-primary button-small\"\n          type=\"button\"\n          [disabled]=\"state.busy()\"\n          (click)=\"activate()\"\n        >\n          <i [class]=\"state.busy() ? 'pi pi-spin pi-spinner' : 'pi pi-bell'\" aria-hidden=\"true\"></i>\n          {{ state.busy() ? \"Activando\u2026\" : \"Activar notificaciones\" }}\n        </button>\n      }\n      <button\n        class=\"button button-secondary button-small push-prompt__dismiss\"\n        type=\"button\"\n        (click)=\"dismiss()\"\n      >\n        {{ state.permissionDenied() ? \"Entendido\" : \"Ahora no\" }}\n      </button>\n    </div>\n  </section>\n}\n", styles: [":host{display:block}.push-prompt{display:flex;align-items:center;gap:13px;margin-bottom:18px;padding:13px 16px;border:1px solid rgba(95,169,140,.38);border-radius:14px;background:linear-gradient(180deg,#0d1310,#0d1310);box-shadow:0 4px 15px #00000036}.push-prompt--blocked{border-color:#f2c46b59}.push-prompt__icon{display:grid;width:36px;height:36px;flex:0 0 auto;place-items:center;border-radius:10px;color:var(--nk-accent-text, #7fe0b4);background:var(--nk-accent-soft, rgba(95, 169, 140, .2));font-size:15px}.push-prompt--blocked .push-prompt__icon{color:var(--deploy-warning, #f2c46b);background:#f59e0b1f}.push-prompt__copy{display:flex;min-width:0;flex:1;flex-direction:column;gap:3px}.push-prompt__copy strong{color:var(--nk-text, #dce5df);font-size:12px;font-weight:650;letter-spacing:-.15px}.push-prompt__copy span{color:var(--nk-body, #a6b3ab);font-size:10px;line-height:1.45}.push-prompt__actions{display:flex;flex:0 0 auto;align-items:center;gap:8px}.push-prompt__actions .button{min-height:38px;padding:0 12px;font-size:10px;white-space:nowrap}.push-prompt__actions .button i{font-size:10px}.push-prompt__dismiss{color:var(--nk-body, #a6b3ab)}@media(max-width:760px){.push-prompt{flex-wrap:wrap;align-items:flex-start;gap:10px;margin-bottom:16px;padding:13px}.push-prompt__copy{flex-basis:calc(100% - 46px)}.push-prompt__copy strong{font-size:13px}.push-prompt__copy span{font-size:12px}.push-prompt__actions{width:100%;flex-wrap:wrap}.push-prompt__actions .button{min-height:44px;flex:1 1 auto;justify-content:center;padding:0 12px;font-size:12px}}@media(prefers-reduced-motion:reduce){.push-prompt{transition:none}}\n"], changeDetection: i0.ChangeDetectionStrategy.OnPush });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "21.2.27", ngImport: i0, type: PushActivationBannerComponent, decorators: [{
+            type: Component,
+            args: [{ selector: "app-push-activation-banner", standalone: true, changeDetection: ChangeDetectionStrategy.OnPush, template: "@if (show()) {\n  <section\n    class=\"push-prompt\"\n    [class.push-prompt--blocked]=\"state.permissionDenied()\"\n    role=\"region\"\n    aria-label=\"Notificaciones push\"\n  >\n    <span class=\"push-prompt__icon\" aria-hidden=\"true\">\n      <i [class]=\"state.permissionDenied() ? 'pi pi-bell-slash' : 'pi pi-bell'\"></i>\n    </span>\n    <div class=\"push-prompt__copy\">\n      <strong>\n        {{\n          state.permissionDenied()\n            ? \"Las notificaciones est\u00E1n bloqueadas en este navegador\"\n            : \"Activa las notificaciones en este dispositivo\"\n        }}\n      </strong>\n      <span>\n        @if (state.permissionDenied()) {\n          Habil\u00EDtalas desde la configuraci\u00F3n del sitio en tu navegador para recibir avisos.\n        } @else {\n          Recibe avisos importantes aunque no tengas la aplicaci\u00F3n abierta. Puedes desactivarlas cuando quieras.\n        }\n      </span>\n    </div>\n    <div class=\"push-prompt__actions\">\n      @if (!state.permissionDenied()) {\n        <button\n          class=\"button button-primary button-small\"\n          type=\"button\"\n          [disabled]=\"state.busy()\"\n          (click)=\"activate()\"\n        >\n          <i [class]=\"state.busy() ? 'pi pi-spin pi-spinner' : 'pi pi-bell'\" aria-hidden=\"true\"></i>\n          {{ state.busy() ? \"Activando\u2026\" : \"Activar notificaciones\" }}\n        </button>\n      }\n      <button\n        class=\"button button-secondary button-small push-prompt__dismiss\"\n        type=\"button\"\n        (click)=\"dismiss()\"\n      >\n        {{ state.permissionDenied() ? \"Entendido\" : \"Ahora no\" }}\n      </button>\n    </div>\n  </section>\n}\n", styles: [":host{display:block}.push-prompt{display:flex;align-items:center;gap:13px;margin-bottom:18px;padding:13px 16px;border:1px solid rgba(95,169,140,.38);border-radius:14px;background:linear-gradient(180deg,#0d1310,#0d1310);box-shadow:0 4px 15px #00000036}.push-prompt--blocked{border-color:#f2c46b59}.push-prompt__icon{display:grid;width:36px;height:36px;flex:0 0 auto;place-items:center;border-radius:10px;color:var(--nk-accent-text, #7fe0b4);background:var(--nk-accent-soft, rgba(95, 169, 140, .2));font-size:15px}.push-prompt--blocked .push-prompt__icon{color:var(--deploy-warning, #f2c46b);background:#f59e0b1f}.push-prompt__copy{display:flex;min-width:0;flex:1;flex-direction:column;gap:3px}.push-prompt__copy strong{color:var(--nk-text, #dce5df);font-size:12px;font-weight:650;letter-spacing:-.15px}.push-prompt__copy span{color:var(--nk-body, #a6b3ab);font-size:10px;line-height:1.45}.push-prompt__actions{display:flex;flex:0 0 auto;align-items:center;gap:8px}.push-prompt__actions .button{min-height:38px;padding:0 12px;font-size:10px;white-space:nowrap}.push-prompt__actions .button i{font-size:10px}.push-prompt__dismiss{color:var(--nk-body, #a6b3ab)}@media(max-width:760px){.push-prompt{flex-wrap:wrap;align-items:flex-start;gap:10px;margin-bottom:16px;padding:13px}.push-prompt__copy{flex-basis:calc(100% - 46px)}.push-prompt__copy strong{font-size:13px}.push-prompt__copy span{font-size:12px}.push-prompt__actions{width:100%;flex-wrap:wrap}.push-prompt__actions .button{min-height:44px;flex:1 1 auto;justify-content:center;padding:0 12px;font-size:12px}}@media(prefers-reduced-motion:reduce){.push-prompt{transition:none}}\n"] }]
+        }] });
+
+const POLL_INTERVAL_MS = 60_000;
+const INBOX_PAGE_SIZE = 20;
+/**
+ * Bandeja de avisos push de la cuenta abierta. Mantiene el contador de no
+ * leídos de la campanita alineado entre dispositivos y expone las acciones
+ * para abrir el panel y marcar avisos como leídos.
+ */
+class PushInboxService {
+    push = inject(PushService);
+    authStore = inject(AuthStore);
+    pollTimer = null;
+    started = false;
+    generation = 0;
+    mutationVersion = 0;
+    items = signal([], ...(ngDevMode ? [{ debugName: "items" }] : /* istanbul ignore next */ []));
+    unread = signal(0, ...(ngDevMode ? [{ debugName: "unread" }] : /* istanbul ignore next */ []));
+    loading = signal(false, ...(ngDevMode ? [{ debugName: "loading" }] : /* istanbul ignore next */ []));
+    refreshing = signal(false, ...(ngDevMode ? [{ debugName: "refreshing" }] : /* istanbul ignore next */ []));
+    loaded = signal(false, ...(ngDevMode ? [{ debugName: "loaded" }] : /* istanbul ignore next */ []));
+    error = signal(false, ...(ngDevMode ? [{ debugName: "error" }] : /* istanbul ignore next */ []));
+    panelOpen = signal(false, ...(ngDevMode ? [{ debugName: "panelOpen" }] : /* istanbul ignore next */ []));
+    busy = signal(false, ...(ngDevMode ? [{ debugName: "busy" }] : /* istanbul ignore next */ []));
+    isSuperAdmin = computed(() => (this.authStore.user()?.roles ?? []).includes("SUPERADMIN"), ...(ngDevMode ? [{ debugName: "isSuperAdmin" }] : /* istanbul ignore next */ []));
+    eligible = computed(() => Boolean(this.authStore.user()) && this.authStore.isLoggedIn() && !this.isSuperAdmin(), ...(ngDevMode ? [{ debugName: "eligible" }] : /* istanbul ignore next */ []));
+    hasUnread = computed(() => this.unread() > 0, ...(ngDevMode ? [{ debugName: "hasUnread" }] : /* istanbul ignore next */ []));
+    badge = computed(() => (this.unread() > 99 ? "99+" : String(this.unread())), ...(ngDevMode ? [{ debugName: "badge" }] : /* istanbul ignore next */ []));
+    async start() {
+        if (this.started)
+            return;
+        this.started = true;
+        const current = ++this.generation;
+        if (!this.eligible()) {
+            this.loaded.set(true);
+            return;
+        }
+        await this.refresh();
+        if (current !== this.generation)
+            return;
+        this.startPolling();
+    }
+    stop() {
+        this.generation += 1;
+        this.mutationVersion = 0;
+        this.started = false;
+        this.stopPolling();
+        this.items.set([]);
+        this.unread.set(0);
+        this.loading.set(false);
+        this.refreshing.set(false);
+        this.loaded.set(false);
+        this.error.set(false);
+        this.panelOpen.set(false);
+        this.busy.set(false);
+    }
+    onVisibilityChange() {
+        if (document.visibilityState === "visible" && this.eligible())
+            void this.refresh();
+    }
+    onOnline() {
+        if (this.eligible())
+            void this.refresh();
+    }
+    setPanelOpen(open) {
+        this.panelOpen.set(open);
+        if (open)
+            void this.refresh();
+    }
+    togglePanel() {
+        this.setPanelOpen(!this.panelOpen());
+    }
+    closePanel() {
+        this.panelOpen.set(false);
+    }
+    async refresh() {
+        if (!this.eligible() || this.refreshing())
+            return;
+        const current = this.generation;
+        const mutationAtStart = this.mutationVersion;
+        this.refreshing.set(true);
+        if (!this.loaded())
+            this.loading.set(true);
+        try {
+            const response = await firstValueFrom(this.push.listInbox({ page: 1, limit: INBOX_PAGE_SIZE }));
+            if (current !== this.generation || mutationAtStart !== this.mutationVersion)
+                return;
+            this.items.set(response.items);
+            this.unread.set(response.unread);
+            this.loaded.set(true);
+            this.error.set(false);
+        }
+        catch {
+            if (current === this.generation && mutationAtStart === this.mutationVersion) {
+                this.error.set(true);
+            }
+        }
+        finally {
+            if (current === this.generation) {
+                this.loading.set(false);
+                this.refreshing.set(false);
+            }
+        }
+    }
+    async markRead(item) {
+        if (item.isRead)
+            return;
+        const current = this.generation;
+        this.mutationVersion += 1;
+        const previousItems = this.items();
+        const previousUnread = this.unread();
+        this.items.update((list) => list.map((entry) => entry.campaignId === item.campaignId ? { ...entry, isRead: true } : entry));
+        this.unread.update((value) => Math.max(0, value - 1));
+        try {
+            await firstValueFrom(this.push.markInboxRead(item.campaignId));
+        }
+        catch {
+            if (current === this.generation) {
+                this.items.set(previousItems);
+                this.unread.set(previousUnread);
+            }
+        }
+    }
+    async markAllRead() {
+        if (this.busy() || !this.hasUnread())
+            return;
+        const current = this.generation;
+        this.mutationVersion += 1;
+        const previousItems = this.items();
+        const previousUnread = this.unread();
+        this.busy.set(true);
+        this.items.update((list) => list.map((entry) => ({ ...entry, isRead: true })));
+        this.unread.set(0);
+        try {
+            await firstValueFrom(this.push.markAllInboxRead());
+        }
+        catch {
+            if (current === this.generation) {
+                this.items.set(previousItems);
+                this.unread.set(previousUnread);
+            }
+        }
+        finally {
+            if (current === this.generation)
+                this.busy.set(false);
+        }
+    }
+    startPolling() {
+        this.stopPolling();
+        this.pollTimer = setInterval(() => {
+            if (document.visibilityState === "visible" && navigator.onLine !== false) {
+                void this.refresh();
+            }
+        }, POLL_INTERVAL_MS);
+    }
+    stopPolling() {
+        if (this.pollTimer != null) {
+            clearInterval(this.pollTimer);
+            this.pollTimer = null;
+        }
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "21.2.27", ngImport: i0, type: PushInboxService, deps: [], target: i0.ɵɵFactoryTarget.Injectable });
+    static ɵprov = i0.ɵɵngDeclareInjectable({ minVersion: "12.0.0", version: "21.2.27", ngImport: i0, type: PushInboxService, providedIn: "root" });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "21.2.27", ngImport: i0, type: PushInboxService, decorators: [{
+            type: Injectable,
+            args: [{ providedIn: "root" }]
+        }] });
+
+/** Campanita del layout con bandeja de avisos push de la cuenta actual. */
+class PushNotificationsBellComponent {
+    inbox = inject(PushInboxService);
+    router = inject(Router);
+    destroyRef = inject(DestroyRef);
+    bellButton = viewChild("bellButton", ...(ngDevMode ? [{ debugName: "bellButton" }] : /* istanbul ignore next */ []));
+    panel = viewChild("panel", ...(ngDevMode ? [{ debugName: "panel" }] : /* istanbul ignore next */ []));
+    constructor() {
+        this.router.events
+            .pipe(filter((event) => event instanceof NavigationEnd), takeUntilDestroyed(this.destroyRef))
+            .subscribe(() => this.inbox.closePanel());
+    }
+    toggle() {
+        const willOpen = !this.inbox.panelOpen();
+        this.inbox.setPanelOpen(willOpen);
+        if (willOpen) {
+            queueMicrotask(() => this.panel()?.nativeElement.focus());
+        }
+    }
+    close() {
+        if (!this.inbox.panelOpen())
+            return;
+        this.inbox.closePanel();
+        this.bellButton()?.nativeElement.focus();
+    }
+    onEscape() {
+        if (this.inbox.panelOpen())
+            this.close();
+    }
+    openItem(item) {
+        void this.inbox.markRead(item);
+        this.inbox.closePanel();
+        const target = item.url?.trim() || "/";
+        if (target.startsWith("/") && !target.startsWith("//")) {
+            void this.router.navigateByUrl(target);
+            return;
+        }
+        if (/^https:\/\//i.test(target)) {
+            window.open(target, "_blank", "noopener,noreferrer");
+        }
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "21.2.27", ngImport: i0, type: PushNotificationsBellComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "21.2.27", type: PushNotificationsBellComponent, isStandalone: true, selector: "app-push-notifications-bell", host: { listeners: { "document:keydown.escape": "onEscape()" } }, viewQueries: [{ propertyName: "bellButton", first: true, predicate: ["bellButton"], descendants: true, isSignal: true }, { propertyName: "panel", first: true, predicate: ["panel"], descendants: true, isSignal: true }], ngImport: i0, template: "@if (inbox.eligible()) {\n  <div class=\"bell-wrap\">\n    <button\n      #bellButton\n      class=\"bell-button\"\n      [class.bell-button--unread]=\"inbox.hasUnread()\"\n      type=\"button\"\n      [attr.aria-label]=\"inbox.hasUnread() ? 'Notificaciones: ' + inbox.unread() + ' sin leer' : 'Notificaciones'\"\n      [attr.aria-expanded]=\"inbox.panelOpen()\"\n      aria-controls=\"push-inbox-panel\"\n      (click)=\"toggle()\"\n    >\n      <i class=\"pi pi-bell\" aria-hidden=\"true\"></i>\n      @if (inbox.hasUnread()) {\n        <span class=\"bell-badge\" aria-hidden=\"true\">{{ inbox.badge() }}</span>\n      }\n    </button>\n\n    @if (inbox.panelOpen()) {\n      <button\n        class=\"bell-backdrop\"\n        type=\"button\"\n        aria-label=\"Cerrar notificaciones\"\n        tabindex=\"-1\"\n        (click)=\"close()\"\n      ></button>\n      <section\n        #panel\n        id=\"push-inbox-panel\"\n        class=\"bell-panel\"\n        role=\"dialog\"\n        aria-modal=\"false\"\n        aria-labelledby=\"push-inbox-title\"\n        tabindex=\"-1\"\n      >\n        <header class=\"bell-panel__head\">\n          <div>\n            <p class=\"eyebrow\">AVISOS</p>\n            <h2 id=\"push-inbox-title\">Notificaciones</h2>\n          </div>\n          @if (inbox.hasUnread()) {\n            <button\n              class=\"button button-secondary button-small\"\n              type=\"button\"\n              [disabled]=\"inbox.busy()\"\n              (click)=\"inbox.markAllRead()\"\n            >\n              <i [class]=\"inbox.busy() ? 'pi pi-spin pi-spinner' : 'pi pi-check-circle'\" aria-hidden=\"true\"></i>\n              Marcar todas\n            </button>\n          }\n        </header>\n\n        <div class=\"bell-panel__body\">\n          @if (inbox.loading()) {\n            <div class=\"bell-state\" role=\"status\">\n              <i class=\"pi pi-spin pi-spinner\" aria-hidden=\"true\"></i>\n              <span>Cargando notificaciones\u2026</span>\n            </div>\n          } @else if (inbox.error() && inbox.items().length === 0) {\n            <div class=\"bell-state bell-state--error\" role=\"alert\">\n              <i class=\"pi pi-exclamation-circle\" aria-hidden=\"true\"></i>\n              <span>No pudimos cargar las notificaciones.</span>\n              <button class=\"button button-secondary button-small\" type=\"button\" (click)=\"inbox.refresh()\">\n                Reintentar\n              </button>\n            </div>\n          } @else if (inbox.items().length === 0) {\n            <div class=\"bell-state\">\n              <i class=\"pi pi-bell\" aria-hidden=\"true\"></i>\n              <strong>Sin notificaciones por ahora</strong>\n              <span>Aqu\u00ED ver\u00E1s los avisos que se env\u00EDen a tu cuenta.</span>\n            </div>\n          } @else {\n            <ul class=\"bell-list\">\n              @for (item of inbox.items(); track item.campaignId) {\n                <li>\n                  <button\n                    class=\"bell-item\"\n                    [class.bell-item--unread]=\"!item.isRead\"\n                    type=\"button\"\n                    (click)=\"openItem(item)\"\n                  >\n                    <span class=\"bell-item__dot\" aria-hidden=\"true\"></span>\n                    <span class=\"bell-item__copy\">\n                      <strong>{{ item.title }}</strong>\n                      <span class=\"bell-item__body\">{{ item.body }}</span>\n                      <small>\n                        @if (item.sentAt) {\n                          {{ item.sentAt | date: \"d MMM, HH:mm\" }}\n                        } @else {\n                          Aviso reciente\n                        }\n                        @if (!item.isRead) {\n                          \u00B7 Nueva\n                        }\n                      </small>\n                    </span>\n                    <i class=\"pi pi-angle-right bell-item__arrow\" aria-hidden=\"true\"></i>\n                  </button>\n                </li>\n              }\n            </ul>\n          }\n        </div>\n      </section>\n    }\n  </div>\n}\n", styles: [":host{display:inline-flex}.bell-wrap{position:relative;display:inline-flex}.bell-button{position:relative;display:inline-grid;width:34px;height:34px;flex:0 0 auto;place-items:center;border:0;border-radius:10px;color:var(--nk-body, #a6b3ab);background:transparent;cursor:pointer;transition:color .15s ease,background-color .15s ease}.bell-button:hover,.bell-button:focus-visible{color:var(--nk-text, #dce5df);background:#ffffff14}.bell-button:focus-visible{outline:2px solid var(--nk-accent-text, #7fe0b4);outline-offset:2px}.bell-button--unread{color:var(--nk-accent-text, #7fe0b4)}.bell-button i{font-size:15px}.bell-badge{position:absolute;top:1px;right:-2px;display:grid;min-width:16px;height:16px;place-items:center;padding:0 4px;border-radius:99px;color:#fff;background:#ef4444;box-shadow:0 0 0 2px #0d1310;font-size:8px;font-weight:700;line-height:1}.bell-backdrop{position:fixed;z-index:1;inset:0;border:0;background:transparent;cursor:default}.bell-panel{position:absolute;z-index:2;top:calc(100% + 16px);right:0;display:flex;width:min(380px,calc(100vw - 32px));max-height:min(70vh,520px);flex-direction:column;overflow:hidden;border:1px solid var(--nk-line-strong, rgba(255, 255, 255, .16));border-radius:16px;background:var(--nk-panel, #0d1310);box-shadow:0 18px 45px #00000073;outline:none}.bell-panel__head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 18px 12px;border-bottom:1px solid var(--nk-line, rgba(30, 42, 36, .35))}.bell-panel__head .eyebrow{margin:0;font-size:9px}.bell-panel__head h2{margin:4px 0 0;color:var(--nk-text, #dce5df);font-size:16px;font-weight:650;letter-spacing:-.3px}.bell-panel__head .button{flex:0 0 auto;white-space:nowrap}.bell-panel__body{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px}.bell-list{display:grid;gap:4px;margin:0;padding:0;list-style:none}.bell-item{display:flex;width:100%;min-height:60px;align-items:flex-start;gap:10px;padding:10px;border:1px solid transparent;border-radius:11px;color:inherit;background:transparent;text-align:left;cursor:pointer;transition:background-color .15s ease,border-color .15s ease}.bell-item:hover,.bell-item:focus-visible{border-color:var(--nk-line, rgba(30, 42, 36, .35));background:var(--nk-panel-2, #111a15)}.bell-item:focus-visible{outline:2px solid var(--nk-accent-text, #7fe0b4);outline-offset:-2px}.bell-item--unread{border-color:#5fa98c3d;background:#5fa98c14}.bell-item__dot{width:8px;height:8px;flex:0 0 auto;margin-top:5px;border:1px solid var(--nk-line-strong, rgba(255, 255, 255, .16));border-radius:50%}.bell-item--unread .bell-item__dot{border-color:var(--nk-accent-text, #7fe0b4);background:var(--nk-accent-text, #7fe0b4);box-shadow:0 0 0 3px var(--nk-accent-soft, rgba(95, 169, 140, .2))}.bell-item__copy{display:flex;min-width:0;flex:1;flex-direction:column;gap:4px}.bell-item__copy strong{color:var(--nk-text, #dce5df);font-size:12px;font-weight:650;line-height:1.3}.bell-item__body{color:var(--nk-body, #a6b3ab);font-size:11px;line-height:1.4;overflow-wrap:anywhere}.bell-item__copy small{color:var(--nk-muted, #7d8a82);font-size:9px;line-height:1.3}.bell-item__arrow{flex:0 0 auto;margin-top:4px;color:var(--nk-muted, #7d8a82);font-size:10px}.bell-state{display:flex;min-height:160px;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px 18px;color:var(--nk-body, #a6b3ab);font-size:11px;line-height:1.45;text-align:center}.bell-state i{color:var(--nk-accent-text, #7fe0b4);font-size:20px}.bell-state strong{color:var(--nk-text, #dce5df);font-size:12px;font-weight:650}.bell-state--error i{color:var(--deploy-error, #f08a7e)}@media(max-width:760px){.bell-button{width:44px;height:44px;border-radius:12px}.bell-button i{font-size:17px}.bell-badge{top:4px;right:2px}.bell-panel{position:fixed;top:calc(58px + env(safe-area-inset-top));right:10px;left:10px;width:auto;max-height:calc(100dvh - 144px - env(safe-area-inset-top) - env(safe-area-inset-bottom));border-radius:16px}.bell-panel__head{padding:14px 14px 10px}.bell-panel__head .button{min-height:44px;padding:0 11px;font-size:11px}.bell-item{min-height:64px;padding:12px 10px}.bell-item__copy strong{font-size:13px}.bell-item__body{font-size:12px}.bell-item__copy small{font-size:10px}}@media(prefers-reduced-motion:reduce){.bell-button,.bell-item{transition:none}}\n"], dependencies: [{ kind: "pipe", type: DatePipe, name: "date" }], changeDetection: i0.ChangeDetectionStrategy.OnPush });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "21.2.27", ngImport: i0, type: PushNotificationsBellComponent, decorators: [{
+            type: Component,
+            args: [{ selector: "app-push-notifications-bell", standalone: true, imports: [DatePipe], changeDetection: ChangeDetectionStrategy.OnPush, template: "@if (inbox.eligible()) {\n  <div class=\"bell-wrap\">\n    <button\n      #bellButton\n      class=\"bell-button\"\n      [class.bell-button--unread]=\"inbox.hasUnread()\"\n      type=\"button\"\n      [attr.aria-label]=\"inbox.hasUnread() ? 'Notificaciones: ' + inbox.unread() + ' sin leer' : 'Notificaciones'\"\n      [attr.aria-expanded]=\"inbox.panelOpen()\"\n      aria-controls=\"push-inbox-panel\"\n      (click)=\"toggle()\"\n    >\n      <i class=\"pi pi-bell\" aria-hidden=\"true\"></i>\n      @if (inbox.hasUnread()) {\n        <span class=\"bell-badge\" aria-hidden=\"true\">{{ inbox.badge() }}</span>\n      }\n    </button>\n\n    @if (inbox.panelOpen()) {\n      <button\n        class=\"bell-backdrop\"\n        type=\"button\"\n        aria-label=\"Cerrar notificaciones\"\n        tabindex=\"-1\"\n        (click)=\"close()\"\n      ></button>\n      <section\n        #panel\n        id=\"push-inbox-panel\"\n        class=\"bell-panel\"\n        role=\"dialog\"\n        aria-modal=\"false\"\n        aria-labelledby=\"push-inbox-title\"\n        tabindex=\"-1\"\n      >\n        <header class=\"bell-panel__head\">\n          <div>\n            <p class=\"eyebrow\">AVISOS</p>\n            <h2 id=\"push-inbox-title\">Notificaciones</h2>\n          </div>\n          @if (inbox.hasUnread()) {\n            <button\n              class=\"button button-secondary button-small\"\n              type=\"button\"\n              [disabled]=\"inbox.busy()\"\n              (click)=\"inbox.markAllRead()\"\n            >\n              <i [class]=\"inbox.busy() ? 'pi pi-spin pi-spinner' : 'pi pi-check-circle'\" aria-hidden=\"true\"></i>\n              Marcar todas\n            </button>\n          }\n        </header>\n\n        <div class=\"bell-panel__body\">\n          @if (inbox.loading()) {\n            <div class=\"bell-state\" role=\"status\">\n              <i class=\"pi pi-spin pi-spinner\" aria-hidden=\"true\"></i>\n              <span>Cargando notificaciones\u2026</span>\n            </div>\n          } @else if (inbox.error() && inbox.items().length === 0) {\n            <div class=\"bell-state bell-state--error\" role=\"alert\">\n              <i class=\"pi pi-exclamation-circle\" aria-hidden=\"true\"></i>\n              <span>No pudimos cargar las notificaciones.</span>\n              <button class=\"button button-secondary button-small\" type=\"button\" (click)=\"inbox.refresh()\">\n                Reintentar\n              </button>\n            </div>\n          } @else if (inbox.items().length === 0) {\n            <div class=\"bell-state\">\n              <i class=\"pi pi-bell\" aria-hidden=\"true\"></i>\n              <strong>Sin notificaciones por ahora</strong>\n              <span>Aqu\u00ED ver\u00E1s los avisos que se env\u00EDen a tu cuenta.</span>\n            </div>\n          } @else {\n            <ul class=\"bell-list\">\n              @for (item of inbox.items(); track item.campaignId) {\n                <li>\n                  <button\n                    class=\"bell-item\"\n                    [class.bell-item--unread]=\"!item.isRead\"\n                    type=\"button\"\n                    (click)=\"openItem(item)\"\n                  >\n                    <span class=\"bell-item__dot\" aria-hidden=\"true\"></span>\n                    <span class=\"bell-item__copy\">\n                      <strong>{{ item.title }}</strong>\n                      <span class=\"bell-item__body\">{{ item.body }}</span>\n                      <small>\n                        @if (item.sentAt) {\n                          {{ item.sentAt | date: \"d MMM, HH:mm\" }}\n                        } @else {\n                          Aviso reciente\n                        }\n                        @if (!item.isRead) {\n                          \u00B7 Nueva\n                        }\n                      </small>\n                    </span>\n                    <i class=\"pi pi-angle-right bell-item__arrow\" aria-hidden=\"true\"></i>\n                  </button>\n                </li>\n              }\n            </ul>\n          }\n        </div>\n      </section>\n    }\n  </div>\n}\n", styles: [":host{display:inline-flex}.bell-wrap{position:relative;display:inline-flex}.bell-button{position:relative;display:inline-grid;width:34px;height:34px;flex:0 0 auto;place-items:center;border:0;border-radius:10px;color:var(--nk-body, #a6b3ab);background:transparent;cursor:pointer;transition:color .15s ease,background-color .15s ease}.bell-button:hover,.bell-button:focus-visible{color:var(--nk-text, #dce5df);background:#ffffff14}.bell-button:focus-visible{outline:2px solid var(--nk-accent-text, #7fe0b4);outline-offset:2px}.bell-button--unread{color:var(--nk-accent-text, #7fe0b4)}.bell-button i{font-size:15px}.bell-badge{position:absolute;top:1px;right:-2px;display:grid;min-width:16px;height:16px;place-items:center;padding:0 4px;border-radius:99px;color:#fff;background:#ef4444;box-shadow:0 0 0 2px #0d1310;font-size:8px;font-weight:700;line-height:1}.bell-backdrop{position:fixed;z-index:1;inset:0;border:0;background:transparent;cursor:default}.bell-panel{position:absolute;z-index:2;top:calc(100% + 16px);right:0;display:flex;width:min(380px,calc(100vw - 32px));max-height:min(70vh,520px);flex-direction:column;overflow:hidden;border:1px solid var(--nk-line-strong, rgba(255, 255, 255, .16));border-radius:16px;background:var(--nk-panel, #0d1310);box-shadow:0 18px 45px #00000073;outline:none}.bell-panel__head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 18px 12px;border-bottom:1px solid var(--nk-line, rgba(30, 42, 36, .35))}.bell-panel__head .eyebrow{margin:0;font-size:9px}.bell-panel__head h2{margin:4px 0 0;color:var(--nk-text, #dce5df);font-size:16px;font-weight:650;letter-spacing:-.3px}.bell-panel__head .button{flex:0 0 auto;white-space:nowrap}.bell-panel__body{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px}.bell-list{display:grid;gap:4px;margin:0;padding:0;list-style:none}.bell-item{display:flex;width:100%;min-height:60px;align-items:flex-start;gap:10px;padding:10px;border:1px solid transparent;border-radius:11px;color:inherit;background:transparent;text-align:left;cursor:pointer;transition:background-color .15s ease,border-color .15s ease}.bell-item:hover,.bell-item:focus-visible{border-color:var(--nk-line, rgba(30, 42, 36, .35));background:var(--nk-panel-2, #111a15)}.bell-item:focus-visible{outline:2px solid var(--nk-accent-text, #7fe0b4);outline-offset:-2px}.bell-item--unread{border-color:#5fa98c3d;background:#5fa98c14}.bell-item__dot{width:8px;height:8px;flex:0 0 auto;margin-top:5px;border:1px solid var(--nk-line-strong, rgba(255, 255, 255, .16));border-radius:50%}.bell-item--unread .bell-item__dot{border-color:var(--nk-accent-text, #7fe0b4);background:var(--nk-accent-text, #7fe0b4);box-shadow:0 0 0 3px var(--nk-accent-soft, rgba(95, 169, 140, .2))}.bell-item__copy{display:flex;min-width:0;flex:1;flex-direction:column;gap:4px}.bell-item__copy strong{color:var(--nk-text, #dce5df);font-size:12px;font-weight:650;line-height:1.3}.bell-item__body{color:var(--nk-body, #a6b3ab);font-size:11px;line-height:1.4;overflow-wrap:anywhere}.bell-item__copy small{color:var(--nk-muted, #7d8a82);font-size:9px;line-height:1.3}.bell-item__arrow{flex:0 0 auto;margin-top:4px;color:var(--nk-muted, #7d8a82);font-size:10px}.bell-state{display:flex;min-height:160px;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px 18px;color:var(--nk-body, #a6b3ab);font-size:11px;line-height:1.45;text-align:center}.bell-state i{color:var(--nk-accent-text, #7fe0b4);font-size:20px}.bell-state strong{color:var(--nk-text, #dce5df);font-size:12px;font-weight:650}.bell-state--error i{color:var(--deploy-error, #f08a7e)}@media(max-width:760px){.bell-button{width:44px;height:44px;border-radius:12px}.bell-button i{font-size:17px}.bell-badge{top:4px;right:2px}.bell-panel{position:fixed;top:calc(58px + env(safe-area-inset-top));right:10px;left:10px;width:auto;max-height:calc(100dvh - 144px - env(safe-area-inset-top) - env(safe-area-inset-bottom));border-radius:16px}.bell-panel__head{padding:14px 14px 10px}.bell-panel__head .button{min-height:44px;padding:0 11px;font-size:11px}.bell-item{min-height:64px;padding:12px 10px}.bell-item__copy strong{font-size:13px}.bell-item__body{font-size:12px}.bell-item__copy small{font-size:10px}}@media(prefers-reduced-motion:reduce){.bell-button,.bell-item{transition:none}}\n"] }]
+        }], ctorParameters: () => [], propDecorators: { bellButton: [{ type: i0.ViewChild, args: ["bellButton", { isSignal: true }] }], panel: [{ type: i0.ViewChild, args: ["panel", { isSignal: true }] }], onEscape: [{
+                type: HostListener,
+                args: ["document:keydown.escape"]
+            }] } });
 
 class BackendStatusTagComponent {
     endpoint = inject(BackendEndpointService);
@@ -4275,6 +4551,7 @@ class ApplicationShellComponent {
     api = inject(ApiService);
     silent = SILENT_AUTH_CONTEXT;
     pushSession = inject(PushDeviceSessionService);
+    pushInbox = inject(PushInboxService);
     destroyRef = inject(DestroyRef);
     product = inject(FOUNDATION_CONFIG).product;
     navItems = input.required(...(ngDevMode ? [{ debugName: "navItems" }] : /* istanbul ignore next */ []));
@@ -4290,14 +4567,20 @@ class ApplicationShellComponent {
     sidebarOpen = signal(false, ...(ngDevMode ? [{ debugName: "sidebarOpen" }] : /* istanbul ignore next */ []));
     currentUrl = toSignal(this.router.events.pipe(filter((event) => event instanceof NavigationEnd), map((event) => event.urlAfterRedirects)), { initialValue: this.router.url });
     ngOnInit() {
-        this.destroyRef.onDestroy(() => this.pushSession.stop());
+        this.destroyRef.onDestroy(() => {
+            this.pushSession.stop();
+            this.pushInbox.stop();
+        });
         void this.pushSession.start();
+        void this.pushInbox.start();
     }
     onVisibilityChange() {
         this.pushSession.onVisibilityChange();
+        this.pushInbox.onVisibilityChange();
     }
     onOnline() {
         this.pushSession.onOnline();
+        this.pushInbox.onOnline();
     }
     user = this.store.user;
     company = this.store.company;
@@ -4319,6 +4602,11 @@ class ApplicationShellComponent {
             return "Reportes de usuarios";
         return this.navItems().find((item) => item.path.endsWith(last))?.label ?? "Resumen";
     }, ...(ngDevMode ? [{ debugName: "currentPage" }] : /* istanbul ignore next */ []));
+    isDashboard = computed(() => {
+        const current = (this.currentUrl() ?? "").split(/[?#]/)[0].replace(/\/+$/, "") || "/";
+        const dashboard = this.dashboardPath().split(/[?#]/)[0].replace(/\/+$/, "") || "/";
+        return current === dashboard;
+    }, ...(ngDevMode ? [{ debugName: "isDashboard" }] : /* istanbul ignore next */ []));
     currentRoleLabel = computed(() => {
         const role = (this.currentUrl() ?? "").split("/").filter(Boolean)[0]?.toUpperCase();
         return this.product.roleLabels[role ?? ""] ?? "Usuario";
@@ -4356,7 +4644,7 @@ class ApplicationShellComponent {
             .subscribe({ error: () => undefined });
     }
     static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "21.2.27", ngImport: i0, type: ApplicationShellComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
-    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "21.2.27", type: ApplicationShellComponent, isStandalone: true, selector: "app-application-shell", inputs: { navItems: { classPropertyName: "navItems", publicName: "navItems", isSignal: true, isRequired: true, transformFunction: null }, mobilePaths: { classPropertyName: "mobilePaths", publicName: "mobilePaths", isSignal: true, isRequired: false, transformFunction: null }, showAlerts: { classPropertyName: "showAlerts", publicName: "showAlerts", isSignal: true, isRequired: false, transformFunction: null }, alertCount: { classPropertyName: "alertCount", publicName: "alertCount", isSignal: true, isRequired: false, transformFunction: null }, dashboardPath: { classPropertyName: "dashboardPath", publicName: "dashboardPath", isSignal: true, isRequired: false, transformFunction: null }, alertsPath: { classPropertyName: "alertsPath", publicName: "alertsPath", isSignal: true, isRequired: false, transformFunction: null }, profilePath: { classPropertyName: "profilePath", publicName: "profilePath", isSignal: true, isRequired: false, transformFunction: null }, reportPath: { classPropertyName: "reportPath", publicName: "reportPath", isSignal: true, isRequired: false, transformFunction: null }, showBarcodeTools: { classPropertyName: "showBarcodeTools", publicName: "showBarcodeTools", isSignal: true, isRequired: false, transformFunction: null }, workspaceLabel: { classPropertyName: "workspaceLabel", publicName: "workspaceLabel", isSignal: true, isRequired: false, transformFunction: null } }, host: { listeners: { "document:visibilitychange": "onVisibilityChange()", "window:online": "onOnline()", "document:keydown.escape": "closeSidebarWithEscape()" } }, ngImport: i0, template: "<div class=\"app-shell\">\n  <a class=\"skip-link\" href=\"#main-content\">Saltar al contenido</a>\n  @if (sidebarOpen()) {\n    <button\n      class=\"sidebar-backdrop\"\n      aria-label=\"Cerrar men\u00FA\"\n      (click)=\"closeSidebar()\"\n    ></button>\n  }\n\n  <aside\n    id=\"app-sidebar\"\n    class=\"sidebar\"\n    aria-label=\"Navegaci\u00F3n principal\"\n    [class.sidebar--open]=\"sidebarOpen()\"\n  >\n    <a [routerLink]=\"dashboardPath()\" class=\"brand\" (click)=\"closeSidebar()\">\n      <span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span>\n      <span class=\"brand-copy\"\n        ><strong>{{ company()?.name || \"nemkit\" }}</strong><small>{{ workspaceLabel() }}</small></span\n      >\n    </a>\n\n    <div class=\"workspace-label\">ESPACIO DE TRABAJO</div>\n    <nav class=\"side-nav\" aria-label=\"Men\u00FA de la aplicaci\u00F3n\">\n      @for (item of navItems(); track item.path) {\n        <a\n          [routerLink]=\"item.path\"\n          routerLinkActive=\"nav-link--active\"\n          ariaCurrentWhenActive=\"page\"\n          [routerLinkActiveOptions]=\"{ exact: item.path === dashboardPath() }\"\n          class=\"nav-link\"\n          (click)=\"closeSidebar()\"\n        >\n          <i [class]=\"item.icon\"></i><span>{{ item.label }}</span>\n          @if (showAlerts() && item.path.endsWith(\"/alerts\") && alertCount()) {\n            <span class=\"nav-count\">{{ alertCount() > 99 ? \"99+\" : alertCount() }}</span>\n          }\n        </a>\n      }\n    </nav>\n\n    <div class=\"sidebar-bottom\">\n      <a\n        [routerLink]=\"effectiveReportPath()\"\n        routerLinkActive=\"report-link--active\"\n        class=\"report-link\"\n        aria-label=\"Reportar un problema\"\n        (click)=\"closeSidebar()\"\n      >\n        <i class=\"pi pi-flag\"></i><span>Reportar un problema</span>\n      </a>\n      <div class=\"user-row\">\n        <a\n          [routerLink]=\"profilePath()\"\n          class=\"user-profile-link\"\n          aria-label=\"Ver y editar mi perfil\"\n          (click)=\"closeSidebar()\"\n        >\n          <span class=\"avatar\">{{\n            (user()?.fullName || user()?.email || \"U\").slice(0, 1).toUpperCase()\n          }}</span>\n          <span class=\"user-copy\"\n            ><strong>{{ user()?.fullName || \"Mi cuenta\" }}</strong\n            ><small>Mi perfil \u00B7 {{ user()?.email }}</small></span\n          >\n        </a>\n        <button\n          class=\"icon-button logout-button\"\n          title=\"Cerrar sesi\u00F3n\"\n          aria-label=\"Cerrar sesi\u00F3n\"\n          (click)=\"logout()\"\n        >\n          <i class=\"pi pi-sign-out\"></i>\n        </button>\n      </div>\n      <app-backend-status-tag />\n    </div>\n  </aside>\n\n  <main class=\"main-area\" id=\"main-content\" tabindex=\"-1\">\n    <header class=\"topbar\">\n      <button\n        class=\"icon-button mobile-menu\"\n        [attr.aria-label]=\"sidebarOpen() ? 'Cerrar men\u00FA' : 'Abrir men\u00FA'\"\n        [attr.aria-expanded]=\"sidebarOpen()\"\n        aria-controls=\"app-sidebar\"\n        (click)=\"toggleSidebar()\"\n      >\n        <i class=\"pi pi-bars\"></i>\n      </button>\n      <div class=\"breadcrumb\">\n        <span>{{ workspaceLabel() }}</span><i class=\"pi pi-angle-right\"></i\n        ><strong>{{ currentPage() }}</strong>\n        <span class=\"role-context-badge\" [attr.aria-label]=\"'Rol activo: ' + currentRoleLabel()\">{{ currentRoleLabel() }}</span>\n      </div>\n      <div class=\"topbar-actions\">\n        @if (showBarcodeTools()) {\n          <app-barcode-status />\n        }\n        <span class=\"today-label\"\n          ><i class=\"pi pi-calendar\"></i>\n          {{ today | date: \"EEEE, d MMMM\" }}</span\n        >\n        @if (showAlerts()) {\n          <a [routerLink]=\"alertsPath()\" class=\"alert-bell\" [attr.aria-label]=\"alertCount() ? alertCount() + ' alertas de stock' : 'Alertas de stock'\" title=\"Alertas de stock\">\n            <i class=\"pi pi-bell\"></i>\n            @if (alertCount()) { <span>{{ alertCount() > 99 ? \"99+\" : alertCount() }}</span> }\n          </a>\n        }\n        <a\n          [routerLink]=\"profilePath()\"\n          class=\"topbar-avatar\"\n          title=\"Mi perfil\"\n          aria-label=\"Ver y editar mi perfil\"\n        >\n          {{\n            (user()?.fullName || user()?.email || \"U\").slice(0, 1).toUpperCase()\n          }}\n        </a>\n      </div>\n    </header>\n    @if (showBarcodeTools()) {\n      <app-barcode-discovery-banner />\n    }\n    <section class=\"page-content\"><router-outlet /></section>\n    <footer class=\"page-footer\">\n      <span>\u00A9 2026 Nemkit</span\n      ><span>Gesti\u00F3n clara. Decisiones seguras.</span>\n    </footer>\n  </main>\n\n  @if (showBarcodeTools()) {\n    <app-barcode-overlays />\n  }\n\n  <nav class=\"mobile-tab-bar\" [style.--mobile-nav-count]=\"mobileNavItems().length\" aria-label=\"Navegaci\u00F3n principal\">\n    @for (item of mobileNavItems(); track item.path) {\n      <a\n        [routerLink]=\"item.path\"\n        routerLinkActive=\"mobile-tab--active\"\n        ariaCurrentWhenActive=\"page\"\n        [routerLinkActiveOptions]=\"{ exact: item.path === dashboardPath() }\"\n        [attr.aria-label]=\"item.label\"\n        (click)=\"closeSidebar()\"\n      >\n        <i [class]=\"item.icon\" aria-hidden=\"true\"></i>\n        <span>{{ item.label }}</span>\n      </a>\n    }\n  </nav>\n</div>\n", dependencies: [{ kind: "ngmodule", type: CommonModule }, { kind: "directive", type: RouterOutlet, selector: "router-outlet", inputs: ["name", "routerOutletData"], outputs: ["activate", "deactivate", "attach", "detach"], exportAs: ["outlet"] }, { kind: "directive", type: RouterLink, selector: "[routerLink]", inputs: ["target", "queryParams", "fragment", "queryParamsHandling", "state", "info", "relativeTo", "preserveFragment", "skipLocationChange", "replaceUrl", "routerLink"] }, { kind: "directive", type: RouterLinkActive, selector: "[routerLinkActive]", inputs: ["routerLinkActiveOptions", "ariaCurrentWhenActive", "routerLinkActive"], outputs: ["isActiveChange"], exportAs: ["routerLinkActive"] }, { kind: "component", type: BackendStatusTagComponent, selector: "app-backend-status-tag", inputs: ["compact"] }, { kind: "component", type: BarcodeStatusComponent, selector: "app-barcode-status" }, { kind: "component", type: BarcodeOverlaysComponent, selector: "app-barcode-overlays" }, { kind: "component", type: BarcodeDiscoveryBannerComponent, selector: "app-barcode-discovery-banner" }, { kind: "pipe", type: i1$2.DatePipe, name: "date" }], changeDetection: i0.ChangeDetectionStrategy.OnPush });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "21.2.27", type: ApplicationShellComponent, isStandalone: true, selector: "app-application-shell", inputs: { navItems: { classPropertyName: "navItems", publicName: "navItems", isSignal: true, isRequired: true, transformFunction: null }, mobilePaths: { classPropertyName: "mobilePaths", publicName: "mobilePaths", isSignal: true, isRequired: false, transformFunction: null }, showAlerts: { classPropertyName: "showAlerts", publicName: "showAlerts", isSignal: true, isRequired: false, transformFunction: null }, alertCount: { classPropertyName: "alertCount", publicName: "alertCount", isSignal: true, isRequired: false, transformFunction: null }, dashboardPath: { classPropertyName: "dashboardPath", publicName: "dashboardPath", isSignal: true, isRequired: false, transformFunction: null }, alertsPath: { classPropertyName: "alertsPath", publicName: "alertsPath", isSignal: true, isRequired: false, transformFunction: null }, profilePath: { classPropertyName: "profilePath", publicName: "profilePath", isSignal: true, isRequired: false, transformFunction: null }, reportPath: { classPropertyName: "reportPath", publicName: "reportPath", isSignal: true, isRequired: false, transformFunction: null }, showBarcodeTools: { classPropertyName: "showBarcodeTools", publicName: "showBarcodeTools", isSignal: true, isRequired: false, transformFunction: null }, workspaceLabel: { classPropertyName: "workspaceLabel", publicName: "workspaceLabel", isSignal: true, isRequired: false, transformFunction: null } }, host: { listeners: { "document:visibilitychange": "onVisibilityChange()", "window:online": "onOnline()", "document:keydown.escape": "closeSidebarWithEscape()" } }, ngImport: i0, template: "<div class=\"app-shell\">\n  <a class=\"skip-link\" href=\"#main-content\">Saltar al contenido</a>\n  @if (sidebarOpen()) {\n    <button\n      class=\"sidebar-backdrop\"\n      aria-label=\"Cerrar men\u00FA\"\n      (click)=\"closeSidebar()\"\n    ></button>\n  }\n\n  <aside\n    id=\"app-sidebar\"\n    class=\"sidebar\"\n    aria-label=\"Navegaci\u00F3n principal\"\n    [class.sidebar--open]=\"sidebarOpen()\"\n  >\n    <a [routerLink]=\"dashboardPath()\" class=\"brand\" (click)=\"closeSidebar()\">\n      <span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span>\n      <span class=\"brand-copy\"\n        ><strong>{{ company()?.name || \"nemkit\" }}</strong><small>{{ workspaceLabel() }}</small></span\n      >\n    </a>\n\n    <div class=\"workspace-label\">ESPACIO DE TRABAJO</div>\n    <nav class=\"side-nav\" aria-label=\"Men\u00FA de la aplicaci\u00F3n\">\n      @for (item of navItems(); track item.path) {\n        <a\n          [routerLink]=\"item.path\"\n          routerLinkActive=\"nav-link--active\"\n          ariaCurrentWhenActive=\"page\"\n          [routerLinkActiveOptions]=\"{ exact: item.path === dashboardPath() }\"\n          class=\"nav-link\"\n          (click)=\"closeSidebar()\"\n        >\n          <i [class]=\"item.icon\"></i><span>{{ item.label }}</span>\n          @if (showAlerts() && item.path.endsWith(\"/alerts\") && alertCount()) {\n            <span class=\"nav-count\">{{ alertCount() > 99 ? \"99+\" : alertCount() }}</span>\n          }\n        </a>\n      }\n    </nav>\n\n    <div class=\"sidebar-bottom\">\n      <a\n        [routerLink]=\"effectiveReportPath()\"\n        routerLinkActive=\"report-link--active\"\n        class=\"report-link\"\n        aria-label=\"Reportar un problema\"\n        (click)=\"closeSidebar()\"\n      >\n        <i class=\"pi pi-flag\"></i><span>Reportar un problema</span>\n      </a>\n      <div class=\"user-row\">\n        <a\n          [routerLink]=\"profilePath()\"\n          class=\"user-profile-link\"\n          aria-label=\"Ver y editar mi perfil\"\n          (click)=\"closeSidebar()\"\n        >\n          <span class=\"avatar\">{{\n            (user()?.fullName || user()?.email || \"U\").slice(0, 1).toUpperCase()\n          }}</span>\n          <span class=\"user-copy\"\n            ><strong>{{ user()?.fullName || \"Mi cuenta\" }}</strong\n            ><small>Mi perfil \u00B7 {{ user()?.email }}</small></span\n          >\n        </a>\n        <button\n          class=\"icon-button logout-button\"\n          title=\"Cerrar sesi\u00F3n\"\n          aria-label=\"Cerrar sesi\u00F3n\"\n          (click)=\"logout()\"\n        >\n          <i class=\"pi pi-sign-out\"></i>\n        </button>\n      </div>\n      <app-backend-status-tag />\n    </div>\n  </aside>\n\n  <main class=\"main-area\" id=\"main-content\" tabindex=\"-1\">\n    <header class=\"topbar\">\n      <button\n        class=\"icon-button mobile-menu\"\n        [attr.aria-label]=\"sidebarOpen() ? 'Cerrar men\u00FA' : 'Abrir men\u00FA'\"\n        [attr.aria-expanded]=\"sidebarOpen()\"\n        aria-controls=\"app-sidebar\"\n        (click)=\"toggleSidebar()\"\n      >\n        <i class=\"pi pi-bars\"></i>\n      </button>\n      <div class=\"breadcrumb\">\n        <span>{{ workspaceLabel() }}</span><i class=\"pi pi-angle-right\"></i\n        ><strong>{{ currentPage() }}</strong>\n        <span class=\"role-context-badge\" [attr.aria-label]=\"'Rol activo: ' + currentRoleLabel()\">{{ currentRoleLabel() }}</span>\n      </div>\n      <div class=\"topbar-actions\">\n        @if (showBarcodeTools()) {\n          <app-barcode-status />\n        }\n        <span class=\"today-label\"\n          ><i class=\"pi pi-calendar\"></i>\n          {{ today | date: \"EEEE, d MMMM\" }}</span\n        >\n        @if (showAlerts()) {\n          <a [routerLink]=\"alertsPath()\" class=\"alert-bell\" [attr.aria-label]=\"alertCount() ? alertCount() + ' alertas de stock' : 'Alertas de stock'\" title=\"Alertas de stock\">\n            <i class=\"pi pi-bell\"></i>\n            @if (alertCount()) { <span>{{ alertCount() > 99 ? \"99+\" : alertCount() }}</span> }\n          </a>\n        }\n        <app-push-notifications-bell />\n        <a\n          [routerLink]=\"profilePath()\"\n          class=\"topbar-avatar\"\n          title=\"Mi perfil\"\n          aria-label=\"Ver y editar mi perfil\"\n        >\n          {{\n            (user()?.fullName || user()?.email || \"U\").slice(0, 1).toUpperCase()\n          }}\n        </a>\n      </div>\n    </header>\n    @if (showBarcodeTools()) {\n      <app-barcode-discovery-banner />\n    }\n    <section class=\"page-content\">\n      @if (isDashboard()) {\n        <app-push-activation-banner />\n      }\n      <router-outlet />\n    </section>\n    <footer class=\"page-footer\">\n      <span>\u00A9 2026 Nemkit</span\n      ><span>Gesti\u00F3n clara. Decisiones seguras.</span>\n    </footer>\n  </main>\n\n  @if (showBarcodeTools()) {\n    <app-barcode-overlays />\n  }\n\n  <nav class=\"mobile-tab-bar\" [style.--mobile-nav-count]=\"mobileNavItems().length\" aria-label=\"Navegaci\u00F3n principal\">\n    @for (item of mobileNavItems(); track item.path) {\n      <a\n        [routerLink]=\"item.path\"\n        routerLinkActive=\"mobile-tab--active\"\n        ariaCurrentWhenActive=\"page\"\n        [routerLinkActiveOptions]=\"{ exact: item.path === dashboardPath() }\"\n        [attr.aria-label]=\"item.label\"\n        (click)=\"closeSidebar()\"\n      >\n        <i [class]=\"item.icon\" aria-hidden=\"true\"></i>\n        <span>{{ item.label }}</span>\n      </a>\n    }\n  </nav>\n</div>\n", dependencies: [{ kind: "ngmodule", type: CommonModule }, { kind: "directive", type: RouterOutlet, selector: "router-outlet", inputs: ["name", "routerOutletData"], outputs: ["activate", "deactivate", "attach", "detach"], exportAs: ["outlet"] }, { kind: "directive", type: RouterLink, selector: "[routerLink]", inputs: ["target", "queryParams", "fragment", "queryParamsHandling", "state", "info", "relativeTo", "preserveFragment", "skipLocationChange", "replaceUrl", "routerLink"] }, { kind: "directive", type: RouterLinkActive, selector: "[routerLinkActive]", inputs: ["routerLinkActiveOptions", "ariaCurrentWhenActive", "routerLinkActive"], outputs: ["isActiveChange"], exportAs: ["routerLinkActive"] }, { kind: "component", type: BackendStatusTagComponent, selector: "app-backend-status-tag", inputs: ["compact"] }, { kind: "component", type: BarcodeStatusComponent, selector: "app-barcode-status" }, { kind: "component", type: BarcodeOverlaysComponent, selector: "app-barcode-overlays" }, { kind: "component", type: BarcodeDiscoveryBannerComponent, selector: "app-barcode-discovery-banner" }, { kind: "component", type: PushActivationBannerComponent, selector: "app-push-activation-banner" }, { kind: "component", type: PushNotificationsBellComponent, selector: "app-push-notifications-bell" }, { kind: "pipe", type: i1$2.DatePipe, name: "date" }], changeDetection: i0.ChangeDetectionStrategy.OnPush });
 }
 i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "21.2.27", ngImport: i0, type: ApplicationShellComponent, decorators: [{
             type: Component,
@@ -4369,7 +4657,9 @@ i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "21.2.27", ngImpo
                         BarcodeStatusComponent,
                         BarcodeOverlaysComponent,
                         BarcodeDiscoveryBannerComponent,
-                    ], changeDetection: ChangeDetectionStrategy.OnPush, template: "<div class=\"app-shell\">\n  <a class=\"skip-link\" href=\"#main-content\">Saltar al contenido</a>\n  @if (sidebarOpen()) {\n    <button\n      class=\"sidebar-backdrop\"\n      aria-label=\"Cerrar men\u00FA\"\n      (click)=\"closeSidebar()\"\n    ></button>\n  }\n\n  <aside\n    id=\"app-sidebar\"\n    class=\"sidebar\"\n    aria-label=\"Navegaci\u00F3n principal\"\n    [class.sidebar--open]=\"sidebarOpen()\"\n  >\n    <a [routerLink]=\"dashboardPath()\" class=\"brand\" (click)=\"closeSidebar()\">\n      <span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span>\n      <span class=\"brand-copy\"\n        ><strong>{{ company()?.name || \"nemkit\" }}</strong><small>{{ workspaceLabel() }}</small></span\n      >\n    </a>\n\n    <div class=\"workspace-label\">ESPACIO DE TRABAJO</div>\n    <nav class=\"side-nav\" aria-label=\"Men\u00FA de la aplicaci\u00F3n\">\n      @for (item of navItems(); track item.path) {\n        <a\n          [routerLink]=\"item.path\"\n          routerLinkActive=\"nav-link--active\"\n          ariaCurrentWhenActive=\"page\"\n          [routerLinkActiveOptions]=\"{ exact: item.path === dashboardPath() }\"\n          class=\"nav-link\"\n          (click)=\"closeSidebar()\"\n        >\n          <i [class]=\"item.icon\"></i><span>{{ item.label }}</span>\n          @if (showAlerts() && item.path.endsWith(\"/alerts\") && alertCount()) {\n            <span class=\"nav-count\">{{ alertCount() > 99 ? \"99+\" : alertCount() }}</span>\n          }\n        </a>\n      }\n    </nav>\n\n    <div class=\"sidebar-bottom\">\n      <a\n        [routerLink]=\"effectiveReportPath()\"\n        routerLinkActive=\"report-link--active\"\n        class=\"report-link\"\n        aria-label=\"Reportar un problema\"\n        (click)=\"closeSidebar()\"\n      >\n        <i class=\"pi pi-flag\"></i><span>Reportar un problema</span>\n      </a>\n      <div class=\"user-row\">\n        <a\n          [routerLink]=\"profilePath()\"\n          class=\"user-profile-link\"\n          aria-label=\"Ver y editar mi perfil\"\n          (click)=\"closeSidebar()\"\n        >\n          <span class=\"avatar\">{{\n            (user()?.fullName || user()?.email || \"U\").slice(0, 1).toUpperCase()\n          }}</span>\n          <span class=\"user-copy\"\n            ><strong>{{ user()?.fullName || \"Mi cuenta\" }}</strong\n            ><small>Mi perfil \u00B7 {{ user()?.email }}</small></span\n          >\n        </a>\n        <button\n          class=\"icon-button logout-button\"\n          title=\"Cerrar sesi\u00F3n\"\n          aria-label=\"Cerrar sesi\u00F3n\"\n          (click)=\"logout()\"\n        >\n          <i class=\"pi pi-sign-out\"></i>\n        </button>\n      </div>\n      <app-backend-status-tag />\n    </div>\n  </aside>\n\n  <main class=\"main-area\" id=\"main-content\" tabindex=\"-1\">\n    <header class=\"topbar\">\n      <button\n        class=\"icon-button mobile-menu\"\n        [attr.aria-label]=\"sidebarOpen() ? 'Cerrar men\u00FA' : 'Abrir men\u00FA'\"\n        [attr.aria-expanded]=\"sidebarOpen()\"\n        aria-controls=\"app-sidebar\"\n        (click)=\"toggleSidebar()\"\n      >\n        <i class=\"pi pi-bars\"></i>\n      </button>\n      <div class=\"breadcrumb\">\n        <span>{{ workspaceLabel() }}</span><i class=\"pi pi-angle-right\"></i\n        ><strong>{{ currentPage() }}</strong>\n        <span class=\"role-context-badge\" [attr.aria-label]=\"'Rol activo: ' + currentRoleLabel()\">{{ currentRoleLabel() }}</span>\n      </div>\n      <div class=\"topbar-actions\">\n        @if (showBarcodeTools()) {\n          <app-barcode-status />\n        }\n        <span class=\"today-label\"\n          ><i class=\"pi pi-calendar\"></i>\n          {{ today | date: \"EEEE, d MMMM\" }}</span\n        >\n        @if (showAlerts()) {\n          <a [routerLink]=\"alertsPath()\" class=\"alert-bell\" [attr.aria-label]=\"alertCount() ? alertCount() + ' alertas de stock' : 'Alertas de stock'\" title=\"Alertas de stock\">\n            <i class=\"pi pi-bell\"></i>\n            @if (alertCount()) { <span>{{ alertCount() > 99 ? \"99+\" : alertCount() }}</span> }\n          </a>\n        }\n        <a\n          [routerLink]=\"profilePath()\"\n          class=\"topbar-avatar\"\n          title=\"Mi perfil\"\n          aria-label=\"Ver y editar mi perfil\"\n        >\n          {{\n            (user()?.fullName || user()?.email || \"U\").slice(0, 1).toUpperCase()\n          }}\n        </a>\n      </div>\n    </header>\n    @if (showBarcodeTools()) {\n      <app-barcode-discovery-banner />\n    }\n    <section class=\"page-content\"><router-outlet /></section>\n    <footer class=\"page-footer\">\n      <span>\u00A9 2026 Nemkit</span\n      ><span>Gesti\u00F3n clara. Decisiones seguras.</span>\n    </footer>\n  </main>\n\n  @if (showBarcodeTools()) {\n    <app-barcode-overlays />\n  }\n\n  <nav class=\"mobile-tab-bar\" [style.--mobile-nav-count]=\"mobileNavItems().length\" aria-label=\"Navegaci\u00F3n principal\">\n    @for (item of mobileNavItems(); track item.path) {\n      <a\n        [routerLink]=\"item.path\"\n        routerLinkActive=\"mobile-tab--active\"\n        ariaCurrentWhenActive=\"page\"\n        [routerLinkActiveOptions]=\"{ exact: item.path === dashboardPath() }\"\n        [attr.aria-label]=\"item.label\"\n        (click)=\"closeSidebar()\"\n      >\n        <i [class]=\"item.icon\" aria-hidden=\"true\"></i>\n        <span>{{ item.label }}</span>\n      </a>\n    }\n  </nav>\n</div>\n" }]
+                        PushActivationBannerComponent,
+                        PushNotificationsBellComponent,
+                    ], changeDetection: ChangeDetectionStrategy.OnPush, template: "<div class=\"app-shell\">\n  <a class=\"skip-link\" href=\"#main-content\">Saltar al contenido</a>\n  @if (sidebarOpen()) {\n    <button\n      class=\"sidebar-backdrop\"\n      aria-label=\"Cerrar men\u00FA\"\n      (click)=\"closeSidebar()\"\n    ></button>\n  }\n\n  <aside\n    id=\"app-sidebar\"\n    class=\"sidebar\"\n    aria-label=\"Navegaci\u00F3n principal\"\n    [class.sidebar--open]=\"sidebarOpen()\"\n  >\n    <a [routerLink]=\"dashboardPath()\" class=\"brand\" (click)=\"closeSidebar()\">\n      <span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span>\n      <span class=\"brand-copy\"\n        ><strong>{{ company()?.name || \"nemkit\" }}</strong><small>{{ workspaceLabel() }}</small></span\n      >\n    </a>\n\n    <div class=\"workspace-label\">ESPACIO DE TRABAJO</div>\n    <nav class=\"side-nav\" aria-label=\"Men\u00FA de la aplicaci\u00F3n\">\n      @for (item of navItems(); track item.path) {\n        <a\n          [routerLink]=\"item.path\"\n          routerLinkActive=\"nav-link--active\"\n          ariaCurrentWhenActive=\"page\"\n          [routerLinkActiveOptions]=\"{ exact: item.path === dashboardPath() }\"\n          class=\"nav-link\"\n          (click)=\"closeSidebar()\"\n        >\n          <i [class]=\"item.icon\"></i><span>{{ item.label }}</span>\n          @if (showAlerts() && item.path.endsWith(\"/alerts\") && alertCount()) {\n            <span class=\"nav-count\">{{ alertCount() > 99 ? \"99+\" : alertCount() }}</span>\n          }\n        </a>\n      }\n    </nav>\n\n    <div class=\"sidebar-bottom\">\n      <a\n        [routerLink]=\"effectiveReportPath()\"\n        routerLinkActive=\"report-link--active\"\n        class=\"report-link\"\n        aria-label=\"Reportar un problema\"\n        (click)=\"closeSidebar()\"\n      >\n        <i class=\"pi pi-flag\"></i><span>Reportar un problema</span>\n      </a>\n      <div class=\"user-row\">\n        <a\n          [routerLink]=\"profilePath()\"\n          class=\"user-profile-link\"\n          aria-label=\"Ver y editar mi perfil\"\n          (click)=\"closeSidebar()\"\n        >\n          <span class=\"avatar\">{{\n            (user()?.fullName || user()?.email || \"U\").slice(0, 1).toUpperCase()\n          }}</span>\n          <span class=\"user-copy\"\n            ><strong>{{ user()?.fullName || \"Mi cuenta\" }}</strong\n            ><small>Mi perfil \u00B7 {{ user()?.email }}</small></span\n          >\n        </a>\n        <button\n          class=\"icon-button logout-button\"\n          title=\"Cerrar sesi\u00F3n\"\n          aria-label=\"Cerrar sesi\u00F3n\"\n          (click)=\"logout()\"\n        >\n          <i class=\"pi pi-sign-out\"></i>\n        </button>\n      </div>\n      <app-backend-status-tag />\n    </div>\n  </aside>\n\n  <main class=\"main-area\" id=\"main-content\" tabindex=\"-1\">\n    <header class=\"topbar\">\n      <button\n        class=\"icon-button mobile-menu\"\n        [attr.aria-label]=\"sidebarOpen() ? 'Cerrar men\u00FA' : 'Abrir men\u00FA'\"\n        [attr.aria-expanded]=\"sidebarOpen()\"\n        aria-controls=\"app-sidebar\"\n        (click)=\"toggleSidebar()\"\n      >\n        <i class=\"pi pi-bars\"></i>\n      </button>\n      <div class=\"breadcrumb\">\n        <span>{{ workspaceLabel() }}</span><i class=\"pi pi-angle-right\"></i\n        ><strong>{{ currentPage() }}</strong>\n        <span class=\"role-context-badge\" [attr.aria-label]=\"'Rol activo: ' + currentRoleLabel()\">{{ currentRoleLabel() }}</span>\n      </div>\n      <div class=\"topbar-actions\">\n        @if (showBarcodeTools()) {\n          <app-barcode-status />\n        }\n        <span class=\"today-label\"\n          ><i class=\"pi pi-calendar\"></i>\n          {{ today | date: \"EEEE, d MMMM\" }}</span\n        >\n        @if (showAlerts()) {\n          <a [routerLink]=\"alertsPath()\" class=\"alert-bell\" [attr.aria-label]=\"alertCount() ? alertCount() + ' alertas de stock' : 'Alertas de stock'\" title=\"Alertas de stock\">\n            <i class=\"pi pi-bell\"></i>\n            @if (alertCount()) { <span>{{ alertCount() > 99 ? \"99+\" : alertCount() }}</span> }\n          </a>\n        }\n        <app-push-notifications-bell />\n        <a\n          [routerLink]=\"profilePath()\"\n          class=\"topbar-avatar\"\n          title=\"Mi perfil\"\n          aria-label=\"Ver y editar mi perfil\"\n        >\n          {{\n            (user()?.fullName || user()?.email || \"U\").slice(0, 1).toUpperCase()\n          }}\n        </a>\n      </div>\n    </header>\n    @if (showBarcodeTools()) {\n      <app-barcode-discovery-banner />\n    }\n    <section class=\"page-content\">\n      @if (isDashboard()) {\n        <app-push-activation-banner />\n      }\n      <router-outlet />\n    </section>\n    <footer class=\"page-footer\">\n      <span>\u00A9 2026 Nemkit</span\n      ><span>Gesti\u00F3n clara. Decisiones seguras.</span>\n    </footer>\n  </main>\n\n  @if (showBarcodeTools()) {\n    <app-barcode-overlays />\n  }\n\n  <nav class=\"mobile-tab-bar\" [style.--mobile-nav-count]=\"mobileNavItems().length\" aria-label=\"Navegaci\u00F3n principal\">\n    @for (item of mobileNavItems(); track item.path) {\n      <a\n        [routerLink]=\"item.path\"\n        routerLinkActive=\"mobile-tab--active\"\n        ariaCurrentWhenActive=\"page\"\n        [routerLinkActiveOptions]=\"{ exact: item.path === dashboardPath() }\"\n        [attr.aria-label]=\"item.label\"\n        (click)=\"closeSidebar()\"\n      >\n        <i [class]=\"item.icon\" aria-hidden=\"true\"></i>\n        <span>{{ item.label }}</span>\n      </a>\n    }\n  </nav>\n</div>\n" }]
         }], propDecorators: { navItems: [{ type: i0.Input, args: [{ isSignal: true, alias: "navItems", required: true }] }], mobilePaths: [{ type: i0.Input, args: [{ isSignal: true, alias: "mobilePaths", required: false }] }], showAlerts: [{ type: i0.Input, args: [{ isSignal: true, alias: "showAlerts", required: false }] }], alertCount: [{ type: i0.Input, args: [{ isSignal: true, alias: "alertCount", required: false }] }], dashboardPath: [{ type: i0.Input, args: [{ isSignal: true, alias: "dashboardPath", required: false }] }], alertsPath: [{ type: i0.Input, args: [{ isSignal: true, alias: "alertsPath", required: false }] }], profilePath: [{ type: i0.Input, args: [{ isSignal: true, alias: "profilePath", required: false }] }], reportPath: [{ type: i0.Input, args: [{ isSignal: true, alias: "reportPath", required: false }] }], showBarcodeTools: [{ type: i0.Input, args: [{ isSignal: true, alias: "showBarcodeTools", required: false }] }], workspaceLabel: [{ type: i0.Input, args: [{ isSignal: true, alias: "workspaceLabel", required: false }] }], onVisibilityChange: [{
                 type: HostListener,
                 args: ["document:visibilitychange"]
@@ -8581,5 +8871,5 @@ const foundationCashWithdrawalsRoutes = [
  * Generated bundle index. Do not edit.
  */
 
-export { ApiService, ApplicationShellComponent, AuthStore, BARCODE_CAMERA_FORMATS, BARCODE_SENSITIVITIES, BackendEndpointService, BackendStatusTagComponent, BarcodeCameraBarComponent, BarcodeCameraService, BarcodeConfigDialogComponent, BarcodeConfigService, BarcodeDiscoveryBannerComponent, BarcodeDispatcherService, BarcodeOverlaysComponent, BarcodeScanToolsComponent, BarcodeScannerService, BarcodeStatusComponent, BarcodeToolsService, BillingService, BusinessProfileSectionComponent, CANCEL_REASONS, CASH_WITHDRAWAL_METHODS, CASH_WITHDRAWAL_REASONS, CancelOrderDialogComponent, CashWithdrawalsPageComponent, CashWithdrawalsService, ConfirmDialogComponent, ConfirmService, ContactsOverviewPageComponent, ContactsPageComponent, ContactsService, ContentLoaderComponent, CustomersPageComponent, DEFAULT_PAGE_SIZE, EMPTY_SCAN, EmployeeLoginComponent, EndpointBalancer, FAILOVER_ATTEMPTED, FOUNDATION_CONFIG, FOUNDATION_PRODUCT_PRESETS, FeedbackComponent, FeedbackInboxComponent, LegalConsentCardComponent, LegalDocumentComponent, LegalService, LimitsService, LoadingBarComponent, LoadingService, LoginComponent, NEMKIT_PRIMARY_PALETTES, NotificationService, PROBES_TO_RETURN, PaginationComponent, PlanLimitBannerComponent, PlatformSecurityService, PlatformService, ProfileComponent, PushClientError, PushClientService, PushDeviceSessionService, PushNotificationsCardComponent, PushService, RegisterComponent, RoleHomeService, SILENT_AUTH_CONTEXT, SKIP_AUTH, SKIP_ERROR_TOAST, SKIP_LOADING, SecurityAuditComponent, SecurityBlockedEmailsComponent, SecurityBlockedIpsComponent, SecurityCountriesComponent, SecurityExceptionsComponent, SecuritySummaryComponent, SuperadminCompaniesComponent, SuperadminCompanyDetailComponent, SuperadminDashboardComponent, SuperadminEmployeesComponent, SuperadminPaymentsComponent, SuperadminPushComponent, SuperadminSecurityComponent, SuperadminShellComponent, SuperadminUserDetailComponent, SuperadminUsersComponent, SuppliersPageComponent, ToastComponent, TurnstileWidgetComponent, VerifyEmailComponent, authGuard, authInterceptor, cancelReasonLabel, createFoundationAuthRoutes, createFoundationLegalRoutes, createNemkitPreset, detectDeviceLabel, detectPushPlatform, errorInterceptor, failoverInterceptor, formatCurrency, formatDuration, formatDurationShort, formatLegalDate, foundationAuthRoutes, foundationCashWithdrawalsRoutes, foundationContactsRoutes, foundationFeedbackRoutes, foundationLegalRoutes, foundationProfileRoutes, homeForRoles, loadingInterceptor, nextScan, platformRoutes, primaryRole, primengSpanish, provideFoundationHttp, provideFoundationLocale, provideFoundationWeb, provideNemkitPrimeNG, roleGuard, rootRedirectGuard, shouldRetryOnOtherNode, superadminGuard };
+export { ApiService, ApplicationShellComponent, AuthStore, BARCODE_CAMERA_FORMATS, BARCODE_SENSITIVITIES, BackendEndpointService, BackendStatusTagComponent, BarcodeCameraBarComponent, BarcodeCameraService, BarcodeConfigDialogComponent, BarcodeConfigService, BarcodeDiscoveryBannerComponent, BarcodeDispatcherService, BarcodeOverlaysComponent, BarcodeScanToolsComponent, BarcodeScannerService, BarcodeStatusComponent, BarcodeToolsService, BillingService, BusinessProfileSectionComponent, CANCEL_REASONS, CASH_WITHDRAWAL_METHODS, CASH_WITHDRAWAL_REASONS, CancelOrderDialogComponent, CashWithdrawalsPageComponent, CashWithdrawalsService, ConfirmDialogComponent, ConfirmService, ContactsOverviewPageComponent, ContactsPageComponent, ContactsService, ContentLoaderComponent, CustomersPageComponent, DEFAULT_PAGE_SIZE, EMPTY_SCAN, EmployeeLoginComponent, EndpointBalancer, FAILOVER_ATTEMPTED, FOUNDATION_CONFIG, FOUNDATION_PRODUCT_PRESETS, FeedbackComponent, FeedbackInboxComponent, LegalConsentCardComponent, LegalDocumentComponent, LegalService, LimitsService, LoadingBarComponent, LoadingService, LoginComponent, NEMKIT_PRIMARY_PALETTES, NotificationService, PROBES_TO_RETURN, PaginationComponent, PlanLimitBannerComponent, PlatformSecurityService, PlatformService, ProfileComponent, PushActivationBannerComponent, PushClientError, PushClientService, PushDeviceSessionService, PushInboxService, PushNotificationsBellComponent, PushNotificationsCardComponent, PushService, RegisterComponent, RoleHomeService, SILENT_AUTH_CONTEXT, SKIP_AUTH, SKIP_ERROR_TOAST, SKIP_LOADING, SecurityAuditComponent, SecurityBlockedEmailsComponent, SecurityBlockedIpsComponent, SecurityCountriesComponent, SecurityExceptionsComponent, SecuritySummaryComponent, SuperadminCompaniesComponent, SuperadminCompanyDetailComponent, SuperadminDashboardComponent, SuperadminEmployeesComponent, SuperadminPaymentsComponent, SuperadminPushComponent, SuperadminSecurityComponent, SuperadminShellComponent, SuperadminUserDetailComponent, SuperadminUsersComponent, SuppliersPageComponent, ToastComponent, TurnstileWidgetComponent, VerifyEmailComponent, authGuard, authInterceptor, cancelReasonLabel, createFoundationAuthRoutes, createFoundationLegalRoutes, createNemkitPreset, detectDeviceLabel, detectPushPlatform, errorInterceptor, failoverInterceptor, formatCurrency, formatDuration, formatDurationShort, formatLegalDate, foundationAuthRoutes, foundationCashWithdrawalsRoutes, foundationContactsRoutes, foundationFeedbackRoutes, foundationLegalRoutes, foundationProfileRoutes, homeForRoles, loadingInterceptor, nextScan, platformRoutes, primaryRole, primengSpanish, provideFoundationHttp, provideFoundationLocale, provideFoundationWeb, provideNemkitPrimeNG, roleGuard, rootRedirectGuard, shouldRetryOnOtherNode, superadminGuard };
 //# sourceMappingURL=nemkit-foundation-web.mjs.map

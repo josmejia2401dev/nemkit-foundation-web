@@ -1,0 +1,120 @@
+:host {
+  display: block;
+}
+
+.push-prompt {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 18px;
+  padding: 13px 16px;
+  border: 1px solid rgba(95, 169, 140, 0.38);
+  border-radius: 14px;
+  background: linear-gradient(180deg, #0d1310, #0d1310);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.21);
+}
+
+.push-prompt--blocked {
+  border-color: rgba(242, 196, 107, 0.35);
+}
+
+.push-prompt__icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 10px;
+  color: var(--nk-accent-text, #7fe0b4);
+  background: var(--nk-accent-soft, rgba(95, 169, 140, 0.2));
+  font-size: 15px;
+}
+
+.push-prompt--blocked .push-prompt__icon {
+  color: var(--deploy-warning, #f2c46b);
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.push-prompt__copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.push-prompt__copy strong {
+  color: var(--nk-text, #dce5df);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: -0.15px;
+}
+
+.push-prompt__copy span {
+  color: var(--nk-body, #a6b3ab);
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.push-prompt__actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.push-prompt__actions .button {
+  min-height: 38px;
+  padding: 0 12px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.push-prompt__actions .button i {
+  font-size: 10px;
+}
+
+.push-prompt__dismiss {
+  color: var(--nk-body, #a6b3ab);
+}
+
+@media (max-width: 760px) {
+  .push-prompt {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding: 13px;
+  }
+
+  .push-prompt__copy {
+    flex-basis: calc(100% - 46px);
+  }
+
+  .push-prompt__copy strong {
+    font-size: 13px;
+  }
+
+  .push-prompt__copy span {
+    font-size: 12px;
+  }
+
+  .push-prompt__actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .push-prompt__actions .button {
+    min-height: 44px;
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .push-prompt {
+    transition: none;
+  }
+}

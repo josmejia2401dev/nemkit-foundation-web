@@ -24,6 +24,9 @@ import { SILENT_AUTH_CONTEXT } from "../../core/http/http-context.tokens";
 import { AuthStore } from "../../core/store/auth.store";
 import { FOUNDATION_CONFIG } from "../../config/foundation.config";
 import { LimitsService } from "../../core/services/limits.service";
+import { PushActivationBannerComponent } from "../push/push-activation-banner/push-activation-banner.component";
+import { PushInboxService } from "../push/push-inbox.service";
+import { PushNotificationsBellComponent } from "../push/push-notifications-bell/push-notifications-bell.component";
 import { PushDeviceSessionService } from "../push/push-session.service";
 import { BackendStatusTagComponent } from "../../shared/components/backend-status-tag/backend-status-tag.component";
 import { BarcodeStatusComponent } from "../../shared/barcode/barcode-status/barcode-status.component";
@@ -48,6 +51,8 @@ export interface AppNavItem {
     BarcodeStatusComponent,
     BarcodeOverlaysComponent,
     BarcodeDiscoveryBannerComponent,
+    PushActivationBannerComponent,
+    PushNotificationsBellComponent,
   ],
   templateUrl: "./application-shell.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -59,6 +64,7 @@ export class ApplicationShellComponent implements OnInit {
   private readonly api = inject(ApiService);
   private readonly silent = SILENT_AUTH_CONTEXT;
   private readonly pushSession = inject(PushDeviceSessionService);
+  private readonly pushInbox = inject(PushInboxService);
   private readonly destroyRef = inject(DestroyRef);
   readonly product = inject(FOUNDATION_CONFIG).product;
 
@@ -83,18 +89,24 @@ export class ApplicationShellComponent implements OnInit {
   );
 
   ngOnInit(): void {
-    this.destroyRef.onDestroy(() => this.pushSession.stop());
+    this.destroyRef.onDestroy(() => {
+      this.pushSession.stop();
+      this.pushInbox.stop();
+    });
     void this.pushSession.start();
+    void this.pushInbox.start();
   }
 
   @HostListener("document:visibilitychange")
   onVisibilityChange(): void {
     this.pushSession.onVisibilityChange();
+    this.pushInbox.onVisibilityChange();
   }
 
   @HostListener("window:online")
   onOnline(): void {
     this.pushSession.onOnline();
+    this.pushInbox.onOnline();
   }
 
   readonly user = this.store.user;
@@ -115,6 +127,12 @@ export class ApplicationShellComponent implements OnInit {
     if (last === "feedback") return "Reportar un problema";
     if (last === "feedback-inbox") return "Reportes de usuarios";
     return this.navItems().find((item) => item.path.endsWith(last))?.label ?? "Resumen";
+  });
+
+  readonly isDashboard = computed(() => {
+    const current = (this.currentUrl() ?? "").split(/[?#]/)[0].replace(/\/+$/, "") || "/";
+    const dashboard = this.dashboardPath().split(/[?#]/)[0].replace(/\/+$/, "") || "/";
+    return current === dashboard;
   });
 
   readonly currentRoleLabel = computed(() => {

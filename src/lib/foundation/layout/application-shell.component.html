@@ -114,6 +114,7 @@
             @if (alertCount()) { <span>{{ alertCount() > 99 ? "99+" : alertCount() }}</span> }
           </a>
         }
+        <app-push-notifications-bell />
         <a
           [routerLink]="profilePath()"
           class="topbar-avatar"
@@ -129,7 +130,12 @@
     @if (showBarcodeTools()) {
       <app-barcode-discovery-banner />
     }
-    <section class="page-content"><router-outlet /></section>
+    <section class="page-content">
+      @if (isDashboard()) {
+        <app-push-activation-banner />
+      }
+      <router-outlet />
+    </section>
     <footer class="page-footer">
       <span>© 2026 Nemkit</span
       ><span>Gestión clara. Decisiones seguras.</span>

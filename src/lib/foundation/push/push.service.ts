@@ -77,6 +77,35 @@ export interface PushHeartbeatResponse {
   device: PushDevice;
 }
 
+export interface PushInboxItem {
+  campaignId: number;
+  title: string;
+  body: string;
+  url: string;
+  tag: string;
+  sentAt: string | null;
+  createdAt?: string | null;
+  isRead: boolean;
+}
+
+export interface PushInboxResponse {
+  items: PushInboxItem[];
+  unread: number;
+  pagination?: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+    hasNext: boolean;
+    hasPrev: boolean;
+  };
+}
+
+export interface PushMarkReadResponse {
+  campaignId: number;
+  readAt: string;
+}
+
 export interface PushSendPayload {
   target: 'all' | 'devices';
   deviceIds?: number[];
@@ -163,6 +192,30 @@ export class PushService {
 
   unregisterOwn(deviceId: number): Observable<unknown> {
     return this.api.delete(`/foundation/push/devices/${deviceId}`);
+  }
+
+  listInbox(params: { page?: number; limit?: number } = {}): Observable<PushInboxResponse> {
+    return this.api
+      .get<PushInboxItem[]>('/foundation/push/inbox', params, SILENT_HTTP)
+      .pipe(
+        map((response) => ({
+          items: response.data ?? [],
+          unread: Number(response.metadata?.unread ?? 0),
+          pagination: response.metadata?.pagination,
+        })),
+      );
+  }
+
+  markInboxRead(campaignId: number): Observable<PushMarkReadResponse> {
+    return this.api
+      .post<PushMarkReadResponse>(`/foundation/push/inbox/${campaignId}/read`, {}, SILENT_HTTP)
+      .pipe(map((response) => response.data));
+  }
+
+  markAllInboxRead(): Observable<unknown> {
+    return this.api
+      .post('/foundation/push/inbox/read-all', {}, SILENT_HTTP)
+      .pipe(map((response) => response.data));
   }
 
   // ── Endpoints de superadministrador de plataforma ──

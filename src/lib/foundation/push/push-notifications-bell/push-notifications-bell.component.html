@@ -1,0 +1,109 @@
+@if (inbox.eligible()) {
+  <div class="bell-wrap">
+    <button
+      #bellButton
+      class="bell-button"
+      [class.bell-button--unread]="inbox.hasUnread()"
+      type="button"
+      [attr.aria-label]="inbox.hasUnread() ? 'Notificaciones: ' + inbox.unread() + ' sin leer' : 'Notificaciones'"
+      [attr.aria-expanded]="inbox.panelOpen()"
+      aria-controls="push-inbox-panel"
+      (click)="toggle()"
+    >
+      <i class="pi pi-bell" aria-hidden="true"></i>
+      @if (inbox.hasUnread()) {
+        <span class="bell-badge" aria-hidden="true">{{ inbox.badge() }}</span>
+      }
+    </button>
+
+    @if (inbox.panelOpen()) {
+      <button
+        class="bell-backdrop"
+        type="button"
+        aria-label="Cerrar notificaciones"
+        tabindex="-1"
+        (click)="close()"
+      ></button>
+      <section
+        #panel
+        id="push-inbox-panel"
+        class="bell-panel"
+        role="dialog"
+        aria-modal="false"
+        aria-labelledby="push-inbox-title"
+        tabindex="-1"
+      >
+        <header class="bell-panel__head">
+          <div>
+            <p class="eyebrow">AVISOS</p>
+            <h2 id="push-inbox-title">Notificaciones</h2>
+          </div>
+          @if (inbox.hasUnread()) {
+            <button
+              class="button button-secondary button-small"
+              type="button"
+              [disabled]="inbox.busy()"
+              (click)="inbox.markAllRead()"
+            >
+              <i [class]="inbox.busy() ? 'pi pi-spin pi-spinner' : 'pi pi-check-circle'" aria-hidden="true"></i>
+              Marcar todas
+            </button>
+          }
+        </header>
+
+        <div class="bell-panel__body">
+          @if (inbox.loading()) {
+            <div class="bell-state" role="status">
+              <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+              <span>Cargando notificaciones…</span>
+            </div>
+          } @else if (inbox.error() && inbox.items().length === 0) {
+            <div class="bell-state bell-state--error" role="alert">
+              <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+              <span>No pudimos cargar las notificaciones.</span>
+              <button class="button button-secondary button-small" type="button" (click)="inbox.refresh()">
+                Reintentar
+              </button>
+            </div>
+          } @else if (inbox.items().length === 0) {
+            <div class="bell-state">
+              <i class="pi pi-bell" aria-hidden="true"></i>
+              <strong>Sin notificaciones por ahora</strong>
+              <span>Aquí verás los avisos que se envíen a tu cuenta.</span>
+            </div>
+          } @else {
+            <ul class="bell-list">
+              @for (item of inbox.items(); track item.campaignId) {
+                <li>
+                  <button
+                    class="bell-item"
+                    [class.bell-item--unread]="!item.isRead"
+                    type="button"
+                    (click)="openItem(item)"
+                  >
+                    <span class="bell-item__dot" aria-hidden="true"></span>
+                    <span class="bell-item__copy">
+                      <strong>{{ item.title }}</strong>
+                      <span class="bell-item__body">{{ item.body }}</span>
+                      <small>
+                        @if (item.sentAt) {
+                          {{ item.sentAt | date: "d MMM, HH:mm" }}
+                        } @else {
+                          Aviso reciente
+                        }
+                        @if (!item.isRead) {
+                          · Nueva
+                        }
+                      </small>
+                    </span>
+                    <i class="pi pi-angle-right bell-item__arrow" aria-hidden="true"></i>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </section>
+    }
+  </div>
+}
