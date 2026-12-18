@@ -218,6 +218,12 @@ export class PushService {
       .pipe(map((response) => response.data));
   }
 
+  removeInboxItem(campaignId: number): Observable<unknown> {
+    return this.api
+      .delete(`/foundation/push/inbox/${campaignId}`, SILENT_HTTP)
+      .pipe(map((response) => response.data));
+  }
+
   // ── Endpoints de superadministrador de plataforma ──
 
   listDevices(params: Record<string, unknown> = {}): Observable<PushDeviceListResponse> {
@@ -247,5 +253,9 @@ export class PushService {
 
   getCampaign(id: number): Observable<PushCampaignDetail> {
     return this.api.get<PushCampaignDetail>(`/foundation/sys/push/campaigns/${id}`).pipe(map((r) => r.data));
+  }
+
+  removeCampaign(id: number): Observable<unknown> {
+    return this.api.delete(`/foundation/sys/push/campaigns/${id}`).pipe(map((r) => r.data));
   }
 }

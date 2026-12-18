@@ -341,16 +341,27 @@
                   }
                 </div>
               </td>
-              <td data-label="Acciones">
-                <button
-                  class="icon-button"
-                  type="button"
-                  (click)="openCampaignDetail(campaign)"
-                  title="Ver detalle"
-                  [attr.aria-label]="'Ver detalle del envío ' + campaign.title"
-                >
-                  <i class="pi pi-eye" aria-hidden="true"></i>
-                </button>
+              <td data-label="Acciones" class="row-actions-cell">
+                <div class="row-actions">
+                  <button
+                    class="icon-button"
+                    type="button"
+                    (click)="openCampaignDetail(campaign)"
+                    title="Ver detalle"
+                    [attr.aria-label]="'Ver detalle del envío ' + campaign.title"
+                  >
+                    <i class="pi pi-eye" aria-hidden="true"></i>
+                  </button>
+                  <button
+                    class="icon-button icon-button--danger"
+                    type="button"
+                    (click)="removeCampaign(campaign)"
+                    title="Eliminar notificación"
+                    [attr.aria-label]="'Eliminar notificación ' + campaign.title"
+                  >
+                    <i class="pi pi-trash" aria-hidden="true"></i>
+                  </button>
+                </div>
               </td>
             </tr>
           }

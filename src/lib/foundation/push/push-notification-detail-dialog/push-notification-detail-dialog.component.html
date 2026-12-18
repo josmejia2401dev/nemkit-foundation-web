@@ -1,0 +1,70 @@
+@if (inbox.detailItem(); as item) {
+  <div class="dialog-backdrop" (click)="close()">
+    <section
+      class="form-dialog push-notification-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="push-notification-detail-title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">NOTIFICACIÓN</p>
+          <h2 id="push-notification-detail-title">{{ item.title }}</h2>
+        </div>
+        <button class="icon-button" type="button" (click)="close()" aria-label="Cerrar">
+          <i class="pi pi-times" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="push-notification-dialog__body">
+        <p class="push-notification-dialog__message">{{ item.body }}</p>
+        <div class="push-notification-dialog__meta">
+          <span>
+            <i class="pi pi-calendar" aria-hidden="true"></i>
+            {{ item.sentAt ? (item.sentAt | date: "d MMM y, HH:mm") : "Aviso reciente" }}
+          </span>
+          @if (hasLink(item)) {
+            <span>
+              <i class="pi pi-link" aria-hidden="true"></i>
+              {{ item.url }}
+            </span>
+          }
+          <span>
+            <i class="pi pi-eye" aria-hidden="true"></i>
+            {{ item.isRead ? "Vista" : "Nueva" }}
+          </span>
+        </div>
+      </div>
+
+      <div class="dialog-actions push-notification-dialog__actions">
+        @if (!item.isRead) {
+          <button
+            class="button button-secondary"
+            type="button"
+            [disabled]="inbox.busy()"
+            (click)="markViewed(item)"
+          >
+            <i class="pi pi-eye" aria-hidden="true"></i>
+            Marcar como vista
+          </button>
+        }
+        <button
+          class="button button-secondary push-notification-dialog__delete"
+          type="button"
+          [disabled]="inbox.busy()"
+          (click)="remove(item)"
+        >
+          <i class="pi pi-trash" aria-hidden="true"></i>
+          Eliminar
+        </button>
+        @if (hasLink(item)) {
+          <button class="button button-primary" type="button" (click)="openLink(item)">
+            <i class="pi pi-external-link" aria-hidden="true"></i>
+            Abrir enlace
+          </button>
+        }
+      </div>
+    </section>
+  </div>
+}

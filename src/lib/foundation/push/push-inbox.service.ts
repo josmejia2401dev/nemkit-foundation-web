@@ -1,5 +1,6 @@
 import { Injectable, computed, inject, signal } from "@angular/core";
 import { firstValueFrom } from "rxjs";
+import { NotificationService } from "../../core/services/notification.service";
 import { AuthStore } from "../../core/store/auth.store";
 import { PushInboxItem, PushService } from "./push.service";
 
@@ -15,6 +16,7 @@ const INBOX_PAGE_SIZE = 20;
 export class PushInboxService {
   private readonly push = inject(PushService);
   private readonly authStore = inject(AuthStore);
+  private readonly notifications = inject(NotificationService);
 
   private pollTimer: ReturnType<typeof setInterval> | null = null;
   private started = false;
@@ -28,6 +30,7 @@ export class PushInboxService {
   readonly loaded = signal(false);
   readonly error = signal(false);
   readonly panelOpen = signal(false);
+  readonly detailItem = signal<PushInboxItem | null>(null);
   readonly busy = signal(false);
 
   readonly isSuperAdmin = computed(() =>
@@ -68,6 +71,7 @@ export class PushInboxService {
     this.loaded.set(false);
     this.error.set(false);
     this.panelOpen.set(false);
+    this.detailItem.set(null);
     this.busy.set(false);
   }
 
@@ -92,6 +96,15 @@ export class PushInboxService {
     this.panelOpen.set(false);
   }
 
+  openDetail(item: PushInboxItem): void {
+    this.panelOpen.set(false);
+    this.detailItem.set(item);
+  }
+
+  closeDetail(): void {
+    this.detailItem.set(null);
+  }
+
   async refresh(): Promise<void> {
     if (!this.eligible() || this.refreshing()) return;
     const current = this.generation;
@@ -107,6 +120,11 @@ export class PushInboxService {
       this.unread.set(response.unread);
       this.loaded.set(true);
       this.error.set(false);
+      const detail = this.detailItem();
+      if (detail) {
+        const updated = response.items.find((entry) => entry.campaignId === detail.campaignId);
+        this.detailItem.set(updated ?? null);
+      }
     } catch {
       if (current === this.generation && mutationAtStart === this.mutationVersion) {
         this.error.set(true);
@@ -125,11 +143,15 @@ export class PushInboxService {
     this.mutationVersion += 1;
     const previousItems = this.items();
     const previousUnread = this.unread();
+    const previousDetail = this.detailItem();
     this.items.update((list) =>
       list.map((entry) =>
         entry.campaignId === item.campaignId ? { ...entry, isRead: true } : entry,
       ),
     );
+    if (this.detailItem()?.campaignId === item.campaignId) {
+      this.detailItem.update((entry) => (entry ? { ...entry, isRead: true } : entry));
+    }
     this.unread.update((value) => Math.max(0, value - 1));
     try {
       await firstValueFrom(this.push.markInboxRead(item.campaignId));
@@ -137,6 +159,7 @@ export class PushInboxService {
       if (current === this.generation) {
         this.items.set(previousItems);
         this.unread.set(previousUnread);
+        this.detailItem.set(previousDetail);
       }
     }
   }
@@ -147,8 +170,12 @@ export class PushInboxService {
     this.mutationVersion += 1;
     const previousItems = this.items();
     const previousUnread = this.unread();
+    const previousDetail = this.detailItem();
     this.busy.set(true);
     this.items.update((list) => list.map((entry) => ({ ...entry, isRead: true })));
+    if (this.detailItem()) {
+      this.detailItem.update((entry) => (entry ? { ...entry, isRead: true } : entry));
+    }
     this.unread.set(0);
     try {
       await firstValueFrom(this.push.markAllInboxRead());
@@ -156,6 +183,37 @@ export class PushInboxService {
       if (current === this.generation) {
         this.items.set(previousItems);
         this.unread.set(previousUnread);
+        this.detailItem.set(previousDetail);
+      }
+    } finally {
+      if (current === this.generation) this.busy.set(false);
+    }
+  }
+
+  async deleteItem(item: PushInboxItem): Promise<void> {
+    if (this.busy()) return;
+    const current = this.generation;
+    this.mutationVersion += 1;
+    const previousItems = this.items();
+    const previousUnread = this.unread();
+    const previousDetail = this.detailItem();
+    this.busy.set(true);
+    this.items.update((list) =>
+      list.filter((entry) => entry.campaignId !== item.campaignId),
+    );
+    if (!item.isRead) this.unread.update((value) => Math.max(0, value - 1));
+    if (this.detailItem()?.campaignId === item.campaignId) this.detailItem.set(null);
+    try {
+      await firstValueFrom(this.push.removeInboxItem(item.campaignId));
+    } catch {
+      if (current === this.generation) {
+        this.items.set(previousItems);
+        this.unread.set(previousUnread);
+        this.detailItem.set(previousDetail);
+        this.notifications.error(
+          "No se pudo eliminar la notificación",
+          "Intenta nuevamente.",
+        );
       }
     } finally {
       if (current === this.generation) this.busy.set(false);

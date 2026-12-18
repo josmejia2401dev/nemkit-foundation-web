@@ -2152,12 +2152,14 @@ declare class PushService {
     }): Observable<PushInboxResponse>;
     markInboxRead(campaignId: number): Observable<PushMarkReadResponse>;
     markAllInboxRead(): Observable<unknown>;
+    removeInboxItem(campaignId: number): Observable<unknown>;
     listDevices(params?: Record<string, unknown>): Observable<PushDeviceListResponse>;
     getDevice(id: number): Observable<PushDevice>;
     removeDevice(id: number): Observable<unknown>;
     send(payload: PushSendPayload): Observable<PushSendResponse>;
     listCampaigns(params?: Record<string, unknown>): Observable<PaginatedResponse<PushCampaign>>;
     getCampaign(id: number): Observable<PushCampaignDetail>;
+    removeCampaign(id: number): Observable<unknown>;
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<PushService, never>;
     static ɵprov: _angular_core.ɵɵInjectableDeclaration<PushService>;
 }
@@ -2242,6 +2244,7 @@ declare class PushDeviceSessionService {
 declare class PushInboxService {
     private readonly push;
     private readonly authStore;
+    private readonly notifications;
     private pollTimer;
     private started;
     private generation;
@@ -2253,6 +2256,7 @@ declare class PushInboxService {
     readonly loaded: _angular_core.WritableSignal<boolean>;
     readonly error: _angular_core.WritableSignal<boolean>;
     readonly panelOpen: _angular_core.WritableSignal<boolean>;
+    readonly detailItem: _angular_core.WritableSignal<PushInboxItem | null>;
     readonly busy: _angular_core.WritableSignal<boolean>;
     readonly isSuperAdmin: _angular_core.Signal<any>;
     readonly eligible: _angular_core.Signal<boolean>;
@@ -2265,9 +2269,12 @@ declare class PushInboxService {
     setPanelOpen(open: boolean): void;
     togglePanel(): void;
     closePanel(): void;
+    openDetail(item: PushInboxItem): void;
+    closeDetail(): void;
     refresh(): Promise<void>;
     markRead(item: PushInboxItem): Promise<void>;
     markAllRead(): Promise<void>;
+    deleteItem(item: PushInboxItem): Promise<void>;
     private startPolling;
     private stopPolling;
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<PushInboxService, never>;
@@ -2288,6 +2295,21 @@ declare class PushActivationBannerComponent {
     private readDismissed;
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<PushActivationBannerComponent, never>;
     static ɵcmp: _angular_core.ɵɵComponentDeclaration<PushActivationBannerComponent, "app-push-activation-banner", never, {}, {}, never, never, true, never>;
+}
+
+/** Diálogo con el detalle de una notificación push y sus acciones por cuenta. */
+declare class PushNotificationDetailDialogComponent {
+    readonly inbox: PushInboxService;
+    private readonly confirm;
+    private readonly router;
+    onEscape(): void;
+    close(): void;
+    hasLink(item: PushInboxItem): boolean;
+    markViewed(item: PushInboxItem): Promise<void>;
+    remove(item: PushInboxItem): Promise<void>;
+    openLink(item: PushInboxItem): void;
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<PushNotificationDetailDialogComponent, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<PushNotificationDetailDialogComponent, "app-push-notification-detail-dialog", never, {}, {}, never, never, true, never>;
 }
 
 /** Campanita del layout con bandeja de avisos push de la cuenta actual. */
@@ -2375,6 +2397,7 @@ declare class SuperadminPushComponent implements OnInit {
     goToCampaignPage(next: number): void;
     openCampaignDetail(campaign: PushCampaign): void;
     closeCampaignDetail(): void;
+    removeCampaign(campaign: PushCampaign): Promise<void>;
     accountTypeLabel(accountType: string): string;
     platformLabel(platform: string): string;
     platformIcon(platform: string): string;
@@ -2678,8 +2701,8 @@ declare class BackendStatusTagComponent {
     private endpoint;
     compact: _angular_core.InputSignal<boolean>;
     status: _angular_core.WritableSignal<_nemkit_foundation_web.EndpointStatus>;
-    label: _angular_core.Signal<"…" | "Verificando API" | "Secundario" | "Servidor secundario" | "Principal" | "Servidor principal" | "Despertando" | "Despertando servidor" | "Sin conexión">;
-    severity: _angular_core.Signal<"success" | "warn" | "danger" | "secondary">;
+    label: _angular_core.Signal<"Sin conexión" | "…" | "Verificando API" | "Secundario" | "Servidor secundario" | "Principal" | "Servidor principal" | "Despertando" | "Despertando servidor">;
+    severity: _angular_core.Signal<"danger" | "warn" | "success" | "secondary">;
     icon: _angular_core.Signal<"pi pi-spin pi-spinner" | "pi pi-check-circle" | "pi pi-clock" | "pi pi-times-circle">;
     tooltip: _angular_core.Signal<"Comprobando conexión con la API" | "El servidor secundario está arrancando; el primer request puede tardar hasta 1 minuto" | "No se pudo conectar con ningún servidor. Revisa la red e inténtalo de nuevo" | "Servidor secundario en uso" | "Servidor principal en uso">;
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<BackendStatusTagComponent, never>;
@@ -2997,5 +3020,5 @@ declare class CashWithdrawalsPageComponent implements OnInit {
 /** Ruta relativa para montar los retiros de caja en cualquier producto. */
 declare const foundationCashWithdrawalsRoutes: Routes;
 
-export { ApiService, ApplicationShellComponent, AuthStore, BARCODE_CAMERA_FORMATS, BARCODE_SENSITIVITIES, BackendEndpointService, BackendStatusTagComponent, BarcodeCameraBarComponent, BarcodeCameraService, BarcodeConfigDialogComponent, BarcodeConfigService, BarcodeDiscoveryBannerComponent, BarcodeDispatcherService, BarcodeOverlaysComponent, BarcodeScanToolsComponent, BarcodeScannerService, BarcodeStatusComponent, BarcodeToolsService, BillingService, BusinessProfileSectionComponent, CANCEL_REASONS, CASH_WITHDRAWAL_METHODS, CASH_WITHDRAWAL_REASONS, CancelOrderDialogComponent, CashWithdrawalsPageComponent, CashWithdrawalsService, ConfirmDialogComponent, ConfirmService, ContactsOverviewPageComponent, ContactsPageComponent, ContactsService, ContentLoaderComponent, CustomersPageComponent, DEFAULT_PAGE_SIZE, EMPTY_SCAN, EmployeeLoginComponent, EndpointBalancer, FAILOVER_ATTEMPTED, FOUNDATION_CONFIG, FOUNDATION_PRODUCT_PRESETS, FeedbackComponent, FeedbackInboxComponent, LegalConsentCardComponent, LegalDocumentComponent, LegalService, LimitsService, LoadingBarComponent, LoadingService, LoginComponent, NEMKIT_PRIMARY_PALETTES, NotificationService, PROBES_TO_RETURN, PaginationComponent, PlanLimitBannerComponent, PlatformSecurityService, PlatformService, ProfileComponent, PushActivationBannerComponent, PushClientError, PushClientService, PushDeviceSessionService, PushInboxService, PushNotificationsBellComponent, PushNotificationsCardComponent, PushService, RegisterComponent, RoleHomeService, SILENT_AUTH_CONTEXT, SKIP_AUTH, SKIP_ERROR_TOAST, SKIP_LOADING, SecurityAuditComponent, SecurityBlockedEmailsComponent, SecurityBlockedIpsComponent, SecurityCountriesComponent, SecurityExceptionsComponent, SecuritySummaryComponent, SuperadminCompaniesComponent, SuperadminCompanyDetailComponent, SuperadminDashboardComponent, SuperadminEmployeesComponent, SuperadminPaymentsComponent, SuperadminPushComponent, SuperadminSecurityComponent, SuperadminShellComponent, SuperadminUserDetailComponent, SuperadminUsersComponent, SuppliersPageComponent, ToastComponent, TurnstileWidgetComponent, VerifyEmailComponent, authGuard, authInterceptor, cancelReasonLabel, createFoundationAuthRoutes, createFoundationLegalRoutes, createNemkitPreset, detectDeviceLabel, detectPushPlatform, errorInterceptor, failoverInterceptor, formatCurrency, formatDuration, formatDurationShort, formatLegalDate, foundationAuthRoutes, foundationCashWithdrawalsRoutes, foundationContactsRoutes, foundationFeedbackRoutes, foundationLegalRoutes, foundationProfileRoutes, homeForRoles, loadingInterceptor, nextScan, platformRoutes, primaryRole, primengSpanish, provideFoundationHttp, provideFoundationLocale, provideFoundationWeb, provideNemkitPrimeNG, roleGuard, rootRedirectGuard, shouldRetryOnOtherNode, superadminGuard };
+export { ApiService, ApplicationShellComponent, AuthStore, BARCODE_CAMERA_FORMATS, BARCODE_SENSITIVITIES, BackendEndpointService, BackendStatusTagComponent, BarcodeCameraBarComponent, BarcodeCameraService, BarcodeConfigDialogComponent, BarcodeConfigService, BarcodeDiscoveryBannerComponent, BarcodeDispatcherService, BarcodeOverlaysComponent, BarcodeScanToolsComponent, BarcodeScannerService, BarcodeStatusComponent, BarcodeToolsService, BillingService, BusinessProfileSectionComponent, CANCEL_REASONS, CASH_WITHDRAWAL_METHODS, CASH_WITHDRAWAL_REASONS, CancelOrderDialogComponent, CashWithdrawalsPageComponent, CashWithdrawalsService, ConfirmDialogComponent, ConfirmService, ContactsOverviewPageComponent, ContactsPageComponent, ContactsService, ContentLoaderComponent, CustomersPageComponent, DEFAULT_PAGE_SIZE, EMPTY_SCAN, EmployeeLoginComponent, EndpointBalancer, FAILOVER_ATTEMPTED, FOUNDATION_CONFIG, FOUNDATION_PRODUCT_PRESETS, FeedbackComponent, FeedbackInboxComponent, LegalConsentCardComponent, LegalDocumentComponent, LegalService, LimitsService, LoadingBarComponent, LoadingService, LoginComponent, NEMKIT_PRIMARY_PALETTES, NotificationService, PROBES_TO_RETURN, PaginationComponent, PlanLimitBannerComponent, PlatformSecurityService, PlatformService, ProfileComponent, PushActivationBannerComponent, PushClientError, PushClientService, PushDeviceSessionService, PushInboxService, PushNotificationDetailDialogComponent, PushNotificationsBellComponent, PushNotificationsCardComponent, PushService, RegisterComponent, RoleHomeService, SILENT_AUTH_CONTEXT, SKIP_AUTH, SKIP_ERROR_TOAST, SKIP_LOADING, SecurityAuditComponent, SecurityBlockedEmailsComponent, SecurityBlockedIpsComponent, SecurityCountriesComponent, SecurityExceptionsComponent, SecuritySummaryComponent, SuperadminCompaniesComponent, SuperadminCompanyDetailComponent, SuperadminDashboardComponent, SuperadminEmployeesComponent, SuperadminPaymentsComponent, SuperadminPushComponent, SuperadminSecurityComponent, SuperadminShellComponent, SuperadminUserDetailComponent, SuperadminUsersComponent, SuppliersPageComponent, ToastComponent, TurnstileWidgetComponent, VerifyEmailComponent, authGuard, authInterceptor, cancelReasonLabel, createFoundationAuthRoutes, createFoundationLegalRoutes, createNemkitPreset, detectDeviceLabel, detectPushPlatform, errorInterceptor, failoverInterceptor, formatCurrency, formatDuration, formatDurationShort, formatLegalDate, foundationAuthRoutes, foundationCashWithdrawalsRoutes, foundationContactsRoutes, foundationFeedbackRoutes, foundationLegalRoutes, foundationProfileRoutes, homeForRoles, loadingInterceptor, nextScan, platformRoutes, primaryRole, primengSpanish, provideFoundationHttp, provideFoundationLocale, provideFoundationWeb, provideNemkitPrimeNG, roleGuard, rootRedirectGuard, shouldRetryOnOtherNode, superadminGuard };
 export type { ApiEndpointConfig, ApiResponse, AppNavItem, AttemptBlockInput, AttemptStats, AuditEventType, BalancerOptions, BarcodeConfig, BarcodeScan, BarcodeScanHandler, BarcodeScanSource, BarcodeScannerState, BarcodeSensitivity, BarcodeTerminator, BlockStatus, BlockedEmail, BlockedEmailKind, BlockedEntryInput, BlockedIp, BlockedIpKind, BulkBlockResult, BusinessProfileChanges, CameraStop, CancelOrderResult, CancelReason, CashWithdrawal, CashWithdrawalFilters, CashWithdrawalMethod, CashWithdrawalPayload, CashWithdrawalReason, CashWithdrawalSummary, CompanyInfo, ConfirmOptions, Contact, ContactInput, ContactKind, ContactStatus, CountryBulkResult, CountryCatalogItem, CountryInput, CountryRule, EndpointProbe, EndpointSnapshot, EndpointStatus, ExceptionInput, ExceptionKind, FoundationAuthPageCopy, FoundationAuthRouteOptions, FoundationConfig, FoundationProductId, FoundationProductInput, FoundationProductPreset, FoundationRegisterCopy, FoundationRuntimeConfig, FoundationSecurityConfig, FoundationWebOptions, LegalConsent, LegalConsentEntry, LegalDocument, LegalDocumentSummary, LegalDocumentType, LegalDocumentsResponse, LegalSection, LegalVersions, LimitKey, LimitPeriod, LimitStatus, LimitUsage, NemkitAccent, Notification, PaginatedResponse, PaginationMeta, PaymentInstructions, PaymentQuery, PaymentRecord, PaymentStatus, PlanCatalogEntry, PlanInfo, PlatformCompany, PlatformCompanyDetail, PlatformEmployee, PlatformEmployeeRoleSummary, PlatformOverview, PlatformUser, ProbeClassification, ProbeResult, PushAccountType, PushCampaign, PushCampaignDetail, PushClientErrorCode, PushConfig, PushDelivery, PushDeliveryStatus, PushDevice, PushDeviceListResponse, PushDeviceStatus, PushHeartbeatResponse, PushInboxItem, PushInboxResponse, PushMarkReadResponse, PushMineResponse, PushPlatform, PushRegisterResponse, PushRegistrationPayload, PushSendPayload, PushSendResponse, PushSummary, RegistrationDecision, ReviewStatus, ScanRequest, SecurityAudit, SecurityException, SecuritySummary, SessionType };

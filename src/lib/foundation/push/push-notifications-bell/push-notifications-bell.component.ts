@@ -60,15 +60,6 @@ export class PushNotificationsBellComponent {
   }
 
   openItem(item: PushInboxItem): void {
-    void this.inbox.markRead(item);
-    this.inbox.closePanel();
-    const target = item.url?.trim() || "/";
-    if (target.startsWith("/") && !target.startsWith("//")) {
-      void this.router.navigateByUrl(target);
-      return;
-    }
-    if (/^https:\/\//i.test(target)) {
-      window.open(target, "_blank", "noopener,noreferrer");
-    }
+    this.inbox.openDetail(item);
   }
 }

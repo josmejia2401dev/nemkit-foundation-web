@@ -26,6 +26,7 @@ import { FOUNDATION_CONFIG } from "../../config/foundation.config";
 import { LimitsService } from "../../core/services/limits.service";
 import { PushActivationBannerComponent } from "../push/push-activation-banner/push-activation-banner.component";
 import { PushInboxService } from "../push/push-inbox.service";
+import { PushNotificationDetailDialogComponent } from "../push/push-notification-detail-dialog/push-notification-detail-dialog.component";
 import { PushNotificationsBellComponent } from "../push/push-notifications-bell/push-notifications-bell.component";
 import { PushDeviceSessionService } from "../push/push-session.service";
 import { BackendStatusTagComponent } from "../../shared/components/backend-status-tag/backend-status-tag.component";
@@ -52,6 +53,7 @@ export interface AppNavItem {
     BarcodeOverlaysComponent,
     BarcodeDiscoveryBannerComponent,
     PushActivationBannerComponent,
+    PushNotificationDetailDialogComponent,
     PushNotificationsBellComponent,
   ],
   templateUrl: "./application-shell.component.html",

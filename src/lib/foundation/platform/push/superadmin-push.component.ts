@@ -384,6 +384,26 @@ export class SuperadminPushComponent implements OnInit {
     this.campaignDetailLoading.set(false);
   }
 
+  async removeCampaign(campaign: PushCampaign): Promise<void> {
+    const confirmed = await this.confirm.ask({
+      title: "Eliminar notificación",
+      message: `"${campaign.title}" se quitará del historial y de la bandeja de los usuarios. No se puede deshacer.`,
+      confirmLabel: "Eliminar",
+      cancelLabel: "Cancelar",
+      severity: "danger",
+    });
+    if (!confirmed) return;
+
+    try {
+      await firstValueFrom(this.push.removeCampaign(campaign.id));
+      if (this.campaignDetail()?.id === campaign.id) this.closeCampaignDetail();
+      this.notifications.success("Notificación eliminada");
+      this.loadCampaigns();
+    } catch {
+      // El interceptor global muestra el error.
+    }
+  }
+
   accountTypeLabel(accountType: string): string {
     return accountType === "employee" ? "Empleado" : "Titular / admin";
   }
