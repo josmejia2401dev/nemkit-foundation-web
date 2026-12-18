@@ -1,0 +1,574 @@
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">PLATAFORMA</p>
+    <h1>Notificaciones push</h1>
+    <p class="heading-subtitle">
+      Dispositivos registrados y envío de avisos a cuentas de empresa y empleados.
+    </p>
+  </div>
+  <button class="button button-secondary" type="button" (click)="reload()">
+    <i class="pi pi-refresh" aria-hidden="true"></i>
+    Actualizar
+  </button>
+</div>
+
+@if (!summary().enabled) {
+  <section class="panel push-alert" role="status">
+    <span class="push-alert-icon"><i class="pi pi-exclamation-triangle" aria-hidden="true"></i></span>
+    <div>
+      <strong>Web Push no está configurado en este servidor</strong>
+      <p>
+        Faltan las claves VAPID del entorno. Los dispositivos existentes se pueden consultar y
+        eliminar, pero el registro y el envío están deshabilitados.
+      </p>
+    </div>
+  </section>
+}
+
+<section class="push-summary-grid" aria-label="Resumen de dispositivos push">
+  <article class="panel push-summary-card">
+    <span class="push-summary-icon"><i class="pi pi-mobile" aria-hidden="true"></i></span>
+    <div>
+      <small>Registrados</small>
+      <strong>{{ summary().total }}</strong>
+      <p>Dispositivos visibles en el listado.</p>
+    </div>
+  </article>
+  <article class="panel push-summary-card push-summary-card--online">
+    <span class="push-summary-icon"><i class="pi pi-wifi" aria-hidden="true"></i></span>
+    <div>
+      <small>En línea</small>
+      <strong>{{ summary().online }}</strong>
+      <p>Señal en los últimos {{ onlineWindowMinutes() }} min.</p>
+    </div>
+  </article>
+  <article class="panel push-summary-card push-summary-card--offline">
+    <span class="push-summary-icon"><i class="pi pi-clock" aria-hidden="true"></i></span>
+    <div>
+      <small>Sin conexión</small>
+      <strong>{{ summary().offline }}</strong>
+      <p>Pueden recibir push igual.</p>
+    </div>
+  </article>
+  <article class="panel push-summary-card push-summary-card--invalid">
+    <span class="push-summary-icon"><i class="pi pi-ban" aria-hidden="true"></i></span>
+    <div>
+      <small>Inválidos</small>
+      <strong>{{ summary().invalid }}</strong>
+      <p>Revocados o expirados (404/410).</p>
+    </div>
+  </article>
+</section>
+
+<section class="panel">
+  <div class="filter-bar">
+    <div class="filter-title">
+      <span class="panel-icon"><i class="pi pi-bell" aria-hidden="true"></i></span>
+      <strong>Dispositivos</strong>
+      <span class="filter-count">{{ total() }}</span>
+    </div>
+    <div class="feedback-filters">
+      <input
+        [(ngModel)]="search"
+        name="search"
+        (keyup.enter)="applyFilters()"
+        placeholder="Buscar dispositivo, cuenta o correo"
+        aria-label="Buscar dispositivos push"
+        maxlength="100"
+      />
+      <select
+        [(ngModel)]="statusFilter"
+        name="status"
+        (ngModelChange)="applyFilters()"
+        aria-label="Filtrar por estado"
+      >
+        <option value="all">Todos los estados</option>
+        <option value="online">En línea</option>
+        <option value="offline">Sin conexión</option>
+        <option value="invalid">Inválidos</option>
+      </select>
+      <select
+        [(ngModel)]="accountTypeFilter"
+        name="accountType"
+        (ngModelChange)="applyFilters()"
+        aria-label="Filtrar por tipo de cuenta"
+      >
+        <option value="all">Todas las cuentas</option>
+        <option value="user">Titulares / admin</option>
+        <option value="employee">Empleados</option>
+      </select>
+      <select
+        [(ngModel)]="platformFilter"
+        name="platform"
+        (ngModelChange)="applyFilters()"
+        aria-label="Filtrar por plataforma"
+      >
+        <option value="all">Todas las plataformas</option>
+        <option value="desktop">Escritorio</option>
+        <option value="android">Android</option>
+        <option value="ios">iOS</option>
+        <option value="other">Otro</option>
+      </select>
+      <button class="button button-secondary button-small" type="button" (click)="applyFilters()">
+        <i class="pi pi-search" aria-hidden="true"></i>
+        Buscar
+      </button>
+    </div>
+  </div>
+
+  <div class="push-toolbar">
+    <span class="push-toolbar-info">
+      <i class="pi pi-check-square" aria-hidden="true"></i>
+      {{ selectedCount() }} seleccionado(s)
+    </span>
+    <div class="push-toolbar-actions">
+      <button
+        class="button button-secondary button-small"
+        type="button"
+        [disabled]="!selectedCount() || !summary().enabled"
+        (click)="openSendSelected()"
+      >
+        <i class="pi pi-send" aria-hidden="true"></i>
+        Enviar a seleccionados
+      </button>
+      <button
+        class="button button-primary button-small"
+        type="button"
+        [disabled]="!canSendAll()"
+        (click)="openSendAll()"
+      >
+        <i class="pi pi-megaphone" aria-hidden="true"></i>
+        Enviar a todos
+      </button>
+      <button
+        class="button button-danger button-small"
+        type="button"
+        [disabled]="!selectedCount()"
+        (click)="removeSelected()"
+      >
+        <i class="pi pi-trash" aria-hidden="true"></i>
+        Eliminar seleccionados
+      </button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-panel" role="status">
+      <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+      <span>Cargando dispositivos…</span>
+    </div>
+  } @else if (devices().length) {
+    <div class="table-scroll">
+      <table class="inventory-table">
+        <thead>
+          <tr>
+            <th scope="col" class="push-check-cell">
+              <input
+                type="checkbox"
+                [checked]="allSelected()"
+                [disabled]="!selectableDevices().length"
+                (change)="toggleSelectAll($any($event.target).checked)"
+                aria-label="Seleccionar dispositivos de esta página"
+              />
+            </th>
+            <th scope="col">DISPOSITIVO</th>
+            <th scope="col">CUENTA</th>
+            <th scope="col">ESTADO</th>
+            <th scope="col">ÚLTIMA SEÑAL</th>
+            <th scope="col">ÚLTIMO ENVÍO</th>
+            <th scope="col">ACCIONES</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (device of devices(); track device.id) {
+            <tr [class.push-row--selected]="isSelected(device.id)">
+              <td class="push-check-cell" data-label="Seleccionar">
+                <input
+                  type="checkbox"
+                  [checked]="isSelected(device.id)"
+                  [disabled]="!device.canReceivePush"
+                  (change)="toggleSelect(device.id, $any($event.target).checked)"
+                  [attr.aria-label]="'Seleccionar ' + (device.label || 'dispositivo')"
+                />
+              </td>
+              <td data-label="Dispositivo">
+                <div class="push-device-cell">
+                  <span class="push-device-glyph">
+                    <i [class]="platformIcon(device.platform)" aria-hidden="true"></i>
+                  </span>
+                  <div>
+                    <strong>{{ device.label || "Sin nombre" }}</strong>
+                    <small class="table-subtext">
+                      {{ platformLabel(device.platform) }} · #{{ device.id }}
+                    </small>
+                    @if (device.userAgent) {
+                      <small class="table-subtext push-ua" [title]="device.userAgent">
+                        {{ device.userAgent }}
+                      </small>
+                    }
+                  </div>
+                </div>
+              </td>
+              <td data-label="Cuenta">
+                <strong>{{ device.accountName || "Sin nombre" }}</strong>
+                <span class="table-subtext">{{ device.accountEmail || "Sin correo" }}</span>
+                <span class="push-account-tag">{{ accountTypeLabel(device.accountType) }}</span>
+              </td>
+              <td data-label="Estado">
+                <span
+                  class="push-pill"
+                  [class.push-pill--online]="device.status === 'online'"
+                  [class.push-pill--offline]="device.status === 'offline'"
+                  [class.push-pill--invalid]="device.status === 'invalid'"
+                >
+                  <i class="push-dot" aria-hidden="true"></i>
+                  {{ statusLabel(device.status) }}
+                </span>
+                @if (device.revokedReason) {
+                  <span class="table-subtext">{{ device.revokedReason }}</span>
+                }
+              </td>
+              <td data-label="Última señal">
+                {{ device.lastHeartbeatAt ? (device.lastHeartbeatAt | date: "d MMM y, HH:mm") : "Nunca" }}
+              </td>
+              <td data-label="Último envío">
+                @if (device.lastPushAt) {
+                  {{ device.lastPushAt | date: "d MMM y, HH:mm" }}
+                  <span class="table-subtext">{{ device.lastPushStatus || "—" }}</span>
+                } @else {
+                  Nunca
+                }
+              </td>
+              <td data-label="Acciones" class="row-actions-cell">
+                <div class="row-actions">
+                  <button
+                    class="icon-button"
+                    type="button"
+                    [disabled]="!device.canReceivePush || !summary().enabled"
+                    (click)="openSendToDevice(device)"
+                    title="Enviar notificación"
+                    [attr.aria-label]="'Enviar notificación a ' + (device.label || 'dispositivo')"
+                  >
+                    <i class="pi pi-send" aria-hidden="true"></i>
+                  </button>
+                  <button
+                    class="icon-button"
+                    type="button"
+                    (click)="removeDevice(device)"
+                    title="Eliminar dispositivo"
+                    [attr.aria-label]="'Eliminar ' + (device.label || 'dispositivo')"
+                  >
+                    <i class="pi pi-trash" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pagination
+      [page]="page()"
+      [pageSize]="pageSize"
+      [totalItems]="total()"
+      itemLabel="dispositivos"
+      (pageChange)="goToPage($event)"
+    />
+  } @else {
+    <div class="empty-state">
+      <span class="empty-icon"><i class="pi pi-bell" aria-hidden="true"></i></span>
+      <strong>Sin dispositivos</strong>
+      <p>
+        Cuando los usuarios activen las notificaciones desde su perfil aparecerán aquí con su estado
+        de conexión.
+      </p>
+    </div>
+  }
+</section>
+
+<section class="panel push-campaigns">
+  <div class="filter-bar">
+    <div class="filter-title">
+      <span class="panel-icon"><i class="pi pi-history" aria-hidden="true"></i></span>
+      <strong>Historial de envíos</strong>
+      <span class="filter-count">{{ campaignsTotal() }}</span>
+    </div>
+    <button class="button button-secondary button-small" type="button" (click)="loadCampaigns()">
+      <i class="pi pi-refresh" aria-hidden="true"></i>
+      Actualizar
+    </button>
+  </div>
+
+  @if (campaignsLoading()) {
+    <div class="loading-panel" role="status">
+      <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+      <span>Cargando envíos…</span>
+    </div>
+  } @else if (campaigns().length) {
+    <div class="table-scroll">
+      <table class="inventory-table">
+        <thead>
+          <tr>
+            <th scope="col">FECHA</th>
+            <th scope="col">TÍTULO</th>
+            <th scope="col">DESTINO</th>
+            <th scope="col">RESULTADO</th>
+            <th scope="col">ACCIONES</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (campaign of campaigns(); track campaign.id) {
+            <tr>
+              <td data-label="Fecha">
+                {{ campaign.createdAt ? (campaign.createdAt | date: "d MMM y, HH:mm") : "—" }}
+              </td>
+              <td data-label="Título">
+                <strong>{{ campaign.title }}</strong>
+                <span class="table-subtext">{{ campaign.body }}</span>
+              </td>
+              <td data-label="Destino">
+                {{ campaign.targetType === "all" ? "Todos" : "Selección" }}
+                <span class="table-subtext">{{ campaign.total }} dispositivo(s)</span>
+              </td>
+              <td data-label="Resultado">
+                <div class="push-result-chips">
+                  <span class="push-pill push-pill--online">{{ campaign.sent }} enviados</span>
+                  @if (campaign.failed) {
+                    <span class="push-pill push-pill--offline">{{ campaign.failed }} fallidos</span>
+                  }
+                  @if (campaign.invalid) {
+                    <span class="push-pill push-pill--invalid">{{ campaign.invalid }} inválidos</span>
+                  }
+                </div>
+              </td>
+              <td data-label="Acciones">
+                <button
+                  class="icon-button"
+                  type="button"
+                  (click)="openCampaignDetail(campaign)"
+                  title="Ver detalle"
+                  [attr.aria-label]="'Ver detalle del envío ' + campaign.title"
+                >
+                  <i class="pi pi-eye" aria-hidden="true"></i>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pagination
+      [page]="campaignsPage()"
+      [pageSize]="campaignPageSize"
+      [totalItems]="campaignsTotal()"
+      itemLabel="envíos"
+      (pageChange)="goToCampaignPage($event)"
+    />
+  } @else {
+    <div class="empty-state empty-state--compact">
+      <span class="empty-icon"><i class="pi pi-history" aria-hidden="true"></i></span>
+      <strong>Sin envíos todavía</strong>
+      <p>Los avisos que envíes desde este panel quedarán registrados aquí con su resultado.</p>
+    </div>
+  }
+</section>
+
+@if (sendDialog(); as dialog) {
+  <div class="dialog-backdrop" (click)="!sending() && closeSendDialog()">
+    <section
+      class="form-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="push-send-title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">NUEVO AVISO</p>
+          <h2 id="push-send-title">Enviar notificación push</h2>
+          <p class="heading-subtitle">Destino: {{ dialog.label }}</p>
+        </div>
+        <button
+          class="icon-button"
+          type="button"
+          [disabled]="sending()"
+          (click)="closeSendDialog()"
+          aria-label="Cerrar"
+        >
+          <i class="pi pi-times" aria-hidden="true"></i>
+        </button>
+      </div>
+      <form class="dialog-form" (ngSubmit)="submitSend()">
+        <label class="form-field">
+          <span>Título <b>*</b></span>
+          <input
+            [(ngModel)]="sendTitle"
+            name="title"
+            maxlength="120"
+            required
+            [disabled]="sending()"
+            placeholder="Ej. Nuevo pedido confirmado"
+          />
+        </label>
+        <label class="form-field profile-field-spaced">
+          <span>Mensaje <b>*</b></span>
+          <textarea
+            [(ngModel)]="sendBody"
+            name="body"
+            rows="3"
+            maxlength="500"
+            required
+            [disabled]="sending()"
+            placeholder="Escribe el contenido del aviso"
+          ></textarea>
+        </label>
+        <label class="form-field profile-field-spaced">
+          <span>URL al tocar (opcional)</span>
+          <input
+            [(ngModel)]="sendUrl"
+            name="url"
+            maxlength="500"
+            [disabled]="sending()"
+            placeholder="/admin/pedidos o https://..."
+          />
+        </label>
+        <label class="form-field profile-field-spaced">
+          <span>Etiqueta (opcional)</span>
+          <input
+            [(ngModel)]="sendTag"
+            name="tag"
+            maxlength="64"
+            [disabled]="sending()"
+            placeholder="pedidos"
+          />
+        </label>
+        <p class="push-dialog-hint">
+          Las URL externas deben usar https. Los dispositivos sin conexión recibirán el aviso cuando
+          vuelvan a estar disponibles.
+        </p>
+        <div class="dialog-actions">
+          <button
+            type="button"
+            class="button button-secondary"
+            [disabled]="sending()"
+            (click)="closeSendDialog()"
+          >
+            Cancelar
+          </button>
+          <button class="button button-primary" [disabled]="sending()">
+            <i [class]="sending() ? 'pi pi-spin pi-spinner' : 'pi pi-send'" aria-hidden="true"></i>
+            {{ sending() ? "Enviando…" : "Enviar notificación" }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+}
+
+@if (campaignDetailLoading()) {
+  <div class="dialog-backdrop" (click)="closeCampaignDetail()">
+    <section
+      class="form-dialog form-dialog--narrow"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Cargando detalle del envío"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="loading-panel" role="status">
+        <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+        <span>Cargando detalle…</span>
+      </div>
+    </section>
+  </div>
+}
+
+@if (campaignDetail(); as detail) {
+  <div class="dialog-backdrop" (click)="closeCampaignDetail()">
+    <section
+      class="form-dialog push-detail-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="push-campaign-title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">CAMPAÑA #{{ detail.id }}</p>
+          <h2 id="push-campaign-title">{{ detail.title }}</h2>
+        </div>
+        <button class="icon-button" type="button" (click)="closeCampaignDetail()" aria-label="Cerrar">
+          <i class="pi pi-times" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="push-detail-body">
+        <p class="push-detail-message">{{ detail.body }}</p>
+        <div class="push-detail-meta">
+          <span><i class="pi pi-calendar" aria-hidden="true"></i> {{ detail.createdAt | date: "d MMM y, HH:mm" }}</span>
+          <span><i class="pi pi-link" aria-hidden="true"></i> {{ detail.url || "/" }}</span>
+          @if (detail.tag) {
+            <span><i class="pi pi-tag" aria-hidden="true"></i> {{ detail.tag }}</span>
+          }
+          <span>
+            <i class="pi pi-filter" aria-hidden="true"></i>
+            {{ detail.targetType === "all" ? "Todos los dispositivos" : "Selección de dispositivos" }}
+          </span>
+        </div>
+        <div class="push-detail-stats">
+          <span><small>Total</small><strong>{{ detail.total }}</strong></span>
+          <span><small>Enviados</small><strong>{{ detail.sent }}</strong></span>
+          <span><small>Fallidos</small><strong>{{ detail.failed }}</strong></span>
+          <span><small>Inválidos</small><strong>{{ detail.invalid }}</strong></span>
+        </div>
+        <div class="table-scroll push-deliveries-table">
+          <table class="inventory-table">
+            <thead>
+              <tr>
+                <th scope="col">DISPOSITIVO</th>
+                <th scope="col">CUENTA</th>
+                <th scope="col">ESTADO</th>
+                <th scope="col">DETALLE</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (delivery of detail.deliveries; track delivery.id) {
+                <tr>
+                  <td data-label="Dispositivo">
+                    {{ delivery.deviceLabel || ("#" + delivery.deviceId) }}
+                  </td>
+                  <td data-label="Cuenta">
+                    {{ delivery.accountName || delivery.accountEmail || ("#" + delivery.accountId) }}
+                    @if (delivery.accountEmail && delivery.accountName) {
+                      <span class="table-subtext">{{ delivery.accountEmail }}</span>
+                    }
+                  </td>
+                  <td data-label="Estado">
+                    <span
+                      class="push-pill"
+                      [class.push-pill--online]="delivery.status === 'sent'"
+                      [class.push-pill--offline]="delivery.status === 'failed'"
+                      [class.push-pill--invalid]="delivery.status === 'invalid'"
+                    >
+                      <i class="push-dot" aria-hidden="true"></i>
+                      {{ deliveryStatusLabel(delivery.status) }}
+                    </span>
+                  </td>
+                  <td data-label="Detalle">
+                    {{
+                      delivery.errorCode
+                        ? delivery.errorCode + (delivery.errorMessage ? " · " + delivery.errorMessage : "")
+                        : "Entrega confirmada"
+                    }}
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="4">Sin entregas registradas</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+}

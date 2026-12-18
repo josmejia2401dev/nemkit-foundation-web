@@ -13,6 +13,7 @@ import { PasswordChange, ProfilePasswordDialogComponent } from "./components/pro
 import { ProfilePlanCardComponent } from "./components/profile-plan-card/profile-plan-card.component";
 import { ProfilePaymentsCardComponent } from "./components/profile-payments-card/profile-payments-card.component";
 import { ProfileSecurityCardComponent } from "./components/profile-security-card/profile-security-card.component";
+import { PushNotificationsCardComponent } from "../push/push-notifications-card/push-notifications-card.component";
 import { UserProfile, UserProfileResponse } from "./profile.models";
 
 type ProfileTabId = "personal" | "business" | "plan" | "payments" | "security";
@@ -34,7 +35,8 @@ interface ProfileTab {
     ProfilePasswordDialogComponent,
     ProfilePlanCardComponent,
     ProfilePaymentsCardComponent,
-    ProfileSecurityCardComponent
+    ProfileSecurityCardComponent,
+    PushNotificationsCardComponent
 ],
   templateUrl: "./profile.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,

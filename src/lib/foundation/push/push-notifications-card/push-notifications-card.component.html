@@ -1,0 +1,104 @@
+@if (state.visible()) {
+  <section class="panel push-card" aria-labelledby="push-card-title">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">NOTIFICACIONES</p>
+        <h3 id="push-card-title">Avisos push</h3>
+        <p>Recibe novedades de tu cuenta directo en este dispositivo.</p>
+      </div>
+      <span class="section-mark section-mark--gold">
+        <i class="pi pi-bell" aria-hidden="true"></i>
+      </span>
+    </div>
+
+    <div class="push-toggle-row">
+      <span class="push-status-icon" [class.push-status-icon--on]="state.activeHere()">
+        <i class="pi pi-bell" aria-hidden="true"></i>
+      </span>
+      <div class="push-status-copy">
+        <strong>{{ state.statusTitle() }}</strong>
+        <small>{{ state.statusDetail() }}</small>
+        @if (state.permissionDenied()) {
+          <small class="push-warning">
+            El navegador tiene bloqueadas las notificaciones para este sitio. Habilítalas desde la configuración del sitio.
+          </small>
+        }
+      </div>
+      @if (state.activeHere()) {
+        <button
+          class="button button-secondary"
+          type="button"
+          [disabled]="state.busy()"
+          (click)="state.deactivateCurrent()"
+        >
+          <i class="pi pi-bell-slash" aria-hidden="true"></i>
+          Desactivar
+        </button>
+      } @else {
+        <button
+          class="button button-primary"
+          type="button"
+          [disabled]="state.busy()"
+          (click)="state.activate()"
+        >
+          <i [class]="state.busy() ? 'pi pi-spin pi-spinner' : 'pi pi-bell'" aria-hidden="true"></i>
+          {{ state.busy() ? "Activando…" : "Activar" }}
+        </button>
+      }
+    </div>
+
+    @if (state.devices().length) {
+      <div class="push-device-list">
+        <p class="push-list-title">Dispositivos de tu cuenta</p>
+        @for (device of state.devices(); track device.id) {
+          <div class="push-device-row">
+            <span class="push-device-icon">
+              <i [class]="platformIcon(device.platform)" aria-hidden="true"></i>
+            </span>
+            <div class="push-device-copy">
+              <strong>
+                {{ device.label || "Dispositivo" }}
+                @if (isCurrent(device)) {
+                  <span class="push-current-tag">Este dispositivo</span>
+                }
+              </strong>
+              <small>
+                @if (device.accountName || device.accountEmail) {
+                  {{ device.accountName || device.accountEmail }} ·
+                }
+                {{
+                  device.lastHeartbeatAt
+                    ? "Última señal " + (device.lastHeartbeatAt | date: "d MMM, HH:mm")
+                    : "Sin señal aún"
+                }}
+              </small>
+            </div>
+            <span
+              class="push-status-pill"
+              [class.push-status-pill--online]="device.status === 'online'"
+              [class.push-status-pill--offline]="device.status === 'offline'"
+              [class.push-status-pill--invalid]="device.status === 'invalid'"
+            >
+              {{
+                device.status === "online"
+                  ? "En línea"
+                  : device.status === "offline"
+                    ? "Sin conexión"
+                    : "Inválido"
+              }}
+            </span>
+            <button
+              class="icon-button"
+              type="button"
+              [attr.aria-label]="'Eliminar ' + (device.label || 'dispositivo')"
+              title="Eliminar dispositivo"
+              (click)="state.removeDevice(device)"
+            >
+              <i class="pi pi-trash" aria-hidden="true"></i>
+            </button>
+          </div>
+        }
+      </div>
+    }
+  </section>
+}

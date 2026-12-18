@@ -22,8 +22,8 @@ export class ApiService {
     return this.endpoint.apiUrl;
   }
 
-  get<T>(path: string, params?: Record<string, unknown>): Observable<ApiResponse<T>> {
-    return this.http.get<ApiResponse<T>>(`${this.base}${path}`, { params: this.toParams(params) });
+  get<T>(path: string, params?: Record<string, unknown>, context?: HttpContext): Observable<ApiResponse<T>> {
+    return this.http.get<ApiResponse<T>>(`${this.base}${path}`, { params: this.toParams(params), context });
   }
 
   list<T>(path: string, params?: Record<string, unknown>): Observable<PaginatedResponse<T>> {

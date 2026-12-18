@@ -309,7 +309,7 @@ declare class ApiService {
     private endpoint;
     /** Getter: cada request se construye contra el nodo activo del balanceador. */
     private get base();
-    get<T>(path: string, params?: Record<string, unknown>): Observable<ApiResponse<T>>;
+    get<T>(path: string, params?: Record<string, unknown>, context?: HttpContext): Observable<ApiResponse<T>>;
     list<T>(path: string, params?: Record<string, unknown>): Observable<PaginatedResponse<T>>;
     post<T>(path: string, body: unknown, context?: HttpContext): Observable<ApiResponse<T>>;
     put<T>(path: string, body: unknown, context?: HttpContext): Observable<ApiResponse<T>>;
@@ -1095,12 +1095,14 @@ interface AppNavItem {
     label: string;
     icon: string;
 }
-declare class ApplicationShellComponent {
+declare class ApplicationShellComponent implements OnInit {
     private readonly store;
     private readonly router;
     private readonly limits;
     private readonly api;
     private readonly silent;
+    private readonly pushSession;
+    private readonly destroyRef;
     readonly product: _nemkit_foundation_web.FoundationProductPreset;
     readonly navItems: _angular_core.InputSignal<AppNavItem[]>;
     readonly mobilePaths: _angular_core.InputSignal<string[]>;
@@ -1114,6 +1116,9 @@ declare class ApplicationShellComponent {
     readonly workspaceLabel: _angular_core.InputSignal<string>;
     readonly sidebarOpen: _angular_core.WritableSignal<boolean>;
     private readonly currentUrl;
+    ngOnInit(): void;
+    onVisibilityChange(): void;
+    onOnline(): void;
     readonly user: _angular_core.Signal<any>;
     readonly company: _angular_core.Signal<_nemkit_foundation_web.CompanyInfo | null>;
     readonly today: Date;
@@ -1724,7 +1729,7 @@ declare class SecurityAuditComponent implements OnInit {
     bulkError: _angular_core.WritableSignal<string>;
     bulkSaving: _angular_core.WritableSignal<boolean>;
     purgeOpen: _angular_core.WritableSignal<boolean>;
-    purgeMode: _angular_core.WritableSignal<"selected" | "all" | "older">;
+    purgeMode: _angular_core.WritableSignal<"all" | "selected" | "older">;
     purgeError: _angular_core.WritableSignal<string>;
     purgeSaving: _angular_core.WritableSignal<boolean>;
     ngOnInit(): void;
@@ -1988,6 +1993,293 @@ declare class SecurityExceptionsComponent implements OnInit {
     private emptyForm;
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<SecurityExceptionsComponent, never>;
     static ɵcmp: _angular_core.ɵɵComponentDeclaration<SecurityExceptionsComponent, "app-security-exceptions", never, {}, {}, never, never, true, never>;
+}
+
+type PushPlatform = 'android' | 'ios' | 'desktop' | 'other';
+type PushDeviceStatus = 'online' | 'offline' | 'invalid';
+type PushAccountType = 'user' | 'employee';
+type PushDeliveryStatus = 'sent' | 'failed' | 'invalid';
+interface PushConfig {
+    enabled: boolean;
+    publicKey: string;
+    onlineThresholdMs: number;
+    heartbeatIntervalMs: number;
+    maxDevicesPerAccount?: number;
+}
+interface PushDevice {
+    id: number;
+    accountType: PushAccountType;
+    accountId: number;
+    accountName: string;
+    accountEmail: string;
+    companyId: number | null;
+    label: string;
+    platform: PushPlatform;
+    status: PushDeviceStatus;
+    canReceivePush: boolean;
+    lastHeartbeatAt: string | null;
+    lastPushAt: string | null;
+    lastPushStatus: string | null;
+    failureCount: number;
+    revokedAt: string | null;
+    revokedReason: string | null;
+    createdAt: string | null;
+    updatedAt: string | null;
+    userAgent?: string;
+    recordStatus?: string;
+}
+interface PushMineResponse {
+    enabled: boolean;
+    devices: PushDevice[];
+    serverTime: string;
+    onlineThresholdMs: number;
+}
+interface PushSummary {
+    total: number;
+    online: number;
+    offline: number;
+    invalid: number;
+    enabled: boolean;
+    onlineThresholdMs: number;
+}
+interface PushDeviceListResponse extends PaginatedResponse<PushDevice> {
+    summary: PushSummary;
+}
+interface PushRegistrationPayload {
+    endpoint: string;
+    keys: {
+        p256dh: string;
+        auth: string;
+    };
+    label?: string;
+    platform?: PushPlatform;
+}
+interface PushRegisterResponse {
+    device: PushDevice;
+    created?: boolean;
+}
+interface PushHeartbeatResponse {
+    active: boolean;
+    device: PushDevice;
+}
+interface PushSendPayload {
+    target: 'all' | 'devices';
+    deviceIds?: number[];
+    title: string;
+    body: string;
+    url?: string;
+    tag?: string;
+}
+interface PushCampaign {
+    id: number;
+    title: string;
+    body: string;
+    url: string;
+    tag: string;
+    targetType: 'all' | 'devices';
+    total: number;
+    sent: number;
+    failed: number;
+    invalid: number;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+}
+interface PushDelivery {
+    id: number;
+    campaignId: number;
+    deviceId: number;
+    deviceLabel: string;
+    accountType: PushAccountType;
+    accountId: number;
+    accountName: string;
+    accountEmail: string;
+    status: PushDeliveryStatus;
+    errorCode: string;
+    errorMessage: string;
+    sentAt: string | null;
+    createdAt?: string | null;
+}
+interface PushCampaignDetail extends PushCampaign {
+    deliveries: PushDelivery[];
+}
+interface PushSendResponse {
+    campaign: PushCampaign;
+    results: {
+        total: number;
+        sent: number;
+        failed: number;
+        invalid: number;
+    };
+}
+declare class PushService {
+    private readonly api;
+    getConfig(): Observable<PushConfig>;
+    register(payload: PushRegistrationPayload): Observable<PushRegisterResponse>;
+    heartbeat(deviceId: number): Observable<PushHeartbeatResponse>;
+    listMine(): Observable<PushMineResponse>;
+    unregisterOwn(deviceId: number): Observable<unknown>;
+    listDevices(params?: Record<string, unknown>): Observable<PushDeviceListResponse>;
+    getDevice(id: number): Observable<PushDevice>;
+    removeDevice(id: number): Observable<unknown>;
+    send(payload: PushSendPayload): Observable<PushSendResponse>;
+    listCampaigns(params?: Record<string, unknown>): Observable<PaginatedResponse<PushCampaign>>;
+    getCampaign(id: number): Observable<PushCampaignDetail>;
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<PushService, never>;
+    static ɵprov: _angular_core.ɵɵInjectableDeclaration<PushService>;
+}
+
+type PushClientErrorCode = 'unsupported' | 'denied' | 'subscribe_failed';
+declare class PushClientError extends Error {
+    readonly code: PushClientErrorCode;
+    constructor(code: PushClientErrorCode, message: string);
+}
+declare function detectPushPlatform(): PushPlatform;
+declare function detectDeviceLabel(): string;
+/**
+ * Cliente Web Push del navegador: encapsula permiso, Service Worker,
+ * suscripción y conversión al contrato de `POST /foundation/push/devices`.
+ */
+declare class PushClientService {
+    isSupported(): boolean;
+    permission(): NotificationPermission;
+    getExistingSubscription(): Promise<PushSubscription | null>;
+    subscribe(publicKey: string): Promise<PushRegistrationPayload>;
+    unsubscribe(): Promise<void>;
+    toPayload(subscription: PushSubscription): PushRegistrationPayload;
+    private requestPermission;
+    private keyAsBase64Url;
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<PushClientService, never>;
+    static ɵprov: _angular_core.ɵɵInjectableDeclaration<PushClientService>;
+}
+
+/**
+ * Estado de Web Push del dispositivo actual para la sesión abierta.
+ *
+ * Vive en la raíz para que el heartbeat de presencia siga corriendo mientras
+ * la app esté visible aunque el usuario no esté en su perfil. El registro y la
+ * baja siempre requieren una acción explícita del usuario.
+ */
+declare class PushDeviceSessionService {
+    private readonly push;
+    private readonly client;
+    private readonly notifications;
+    private readonly authStore;
+    private heartbeatTimer;
+    private started;
+    private generation;
+    readonly supported: _angular_core.WritableSignal<boolean>;
+    readonly config: _angular_core.WritableSignal<PushConfig | null>;
+    readonly loading: _angular_core.WritableSignal<boolean>;
+    readonly busy: _angular_core.WritableSignal<boolean>;
+    readonly devices: _angular_core.WritableSignal<PushDevice[]>;
+    readonly currentDeviceId: _angular_core.WritableSignal<number | null>;
+    readonly currentStatus: _angular_core.WritableSignal<PushDeviceStatus | null>;
+    readonly permissionDenied: _angular_core.WritableSignal<boolean>;
+    readonly isSuperAdmin: _angular_core.Signal<any>;
+    readonly visible: _angular_core.Signal<boolean>;
+    readonly currentDevice: _angular_core.Signal<PushDevice | null>;
+    readonly activeHere: _angular_core.Signal<boolean>;
+    readonly statusTitle: _angular_core.Signal<"Notificaciones desactivadas en este dispositivo" | "Notificaciones activas" | "Notificaciones activas · sin conexión reciente" | "Notificaciones activas en este dispositivo">;
+    readonly statusDetail: _angular_core.Signal<"Actívalas para recibir avisos importantes aunque no tengas la aplicación abierta." | "El dispositivo no ha reportado recientemente, pero seguirá recibiendo los envíos." | "Recibirás avisos en este dispositivo mientras la suscripción esté vigente.">;
+    start(): Promise<void>;
+    stop(): void;
+    onVisibilityChange(): void;
+    onOnline(): void;
+    activate(): Promise<void>;
+    deactivateCurrent(): Promise<void>;
+    removeDevice(device: PushDevice): Promise<void>;
+    private syncState;
+    private startHeartbeat;
+    private stopHeartbeat;
+    private sendHeartbeat;
+    private handleRevoked;
+    private refreshMine;
+    private saveStored;
+    private clearStored;
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<PushDeviceSessionService, never>;
+    static ɵprov: _angular_core.ɵɵInjectableDeclaration<PushDeviceSessionService>;
+}
+
+declare class PushNotificationsCardComponent {
+    readonly state: PushDeviceSessionService;
+    isCurrent(device: PushDevice): boolean;
+    platformIcon(platform: PushPlatform): string;
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<PushNotificationsCardComponent, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<PushNotificationsCardComponent, "app-push-notifications-card", never, {}, {}, never, never, true, never>;
+}
+
+interface SendDialogState {
+    target: "all" | "devices";
+    deviceIds: number[];
+    label: string;
+}
+declare class SuperadminPushComponent implements OnInit {
+    private readonly push;
+    private readonly notifications;
+    private readonly confirm;
+    readonly pageSize = 10;
+    readonly campaignPageSize = 10;
+    devices: _angular_core.WritableSignal<PushDevice[]>;
+    summary: _angular_core.WritableSignal<PushSummary>;
+    loading: _angular_core.WritableSignal<boolean>;
+    page: _angular_core.WritableSignal<number>;
+    pageCount: _angular_core.WritableSignal<number>;
+    total: _angular_core.WritableSignal<number>;
+    search: string;
+    statusFilter: string;
+    accountTypeFilter: string;
+    platformFilter: string;
+    selected: _angular_core.WritableSignal<ReadonlySet<number>>;
+    campaigns: _angular_core.WritableSignal<PushCampaign[]>;
+    campaignsLoading: _angular_core.WritableSignal<boolean>;
+    campaignsPage: _angular_core.WritableSignal<number>;
+    campaignsPageCount: _angular_core.WritableSignal<number>;
+    campaignsTotal: _angular_core.WritableSignal<number>;
+    sendDialog: _angular_core.WritableSignal<SendDialogState | null>;
+    sending: _angular_core.WritableSignal<boolean>;
+    sendTitle: string;
+    sendBody: string;
+    sendUrl: string;
+    sendTag: string;
+    campaignDetail: _angular_core.WritableSignal<PushCampaignDetail | null>;
+    campaignDetailLoading: _angular_core.WritableSignal<boolean>;
+    readonly selectedCount: _angular_core.Signal<number>;
+    readonly selectableDevices: _angular_core.Signal<PushDevice[]>;
+    readonly allSelected: _angular_core.Signal<boolean>;
+    readonly deliverableCount: _angular_core.Signal<number>;
+    readonly canSendAll: _angular_core.Signal<boolean>;
+    readonly onlineWindowMinutes: _angular_core.Signal<number>;
+    ngOnInit(): void;
+    onEscape(): void;
+    loadDevices(): void;
+    applyFilters(): void;
+    reload(): void;
+    goToPage(next: number): void;
+    isSelected(id: number): boolean;
+    toggleSelect(id: number, checked: boolean): void;
+    toggleSelectAll(checked: boolean): void;
+    openSendAll(): void;
+    openSendSelected(): void;
+    openSendToDevice(device: PushDevice): void;
+    closeSendDialog(): void;
+    submitSend(): Promise<void>;
+    removeDevice(device: PushDevice): Promise<void>;
+    removeSelected(): Promise<void>;
+    loadCampaigns(page?: number): void;
+    goToCampaignPage(next: number): void;
+    openCampaignDetail(campaign: PushCampaign): void;
+    closeCampaignDetail(): void;
+    accountTypeLabel(accountType: string): string;
+    platformLabel(platform: string): string;
+    platformIcon(platform: string): string;
+    statusLabel(status: string): string;
+    deliveryStatusLabel(status: string): string;
+    private openSendDialog;
+    private resetSendForm;
+    private removeFromSelection;
+    private pruneSelection;
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<SuperadminPushComponent, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<SuperadminPushComponent, "app-superadmin-push", never, {}, {}, never, never, true, never>;
 }
 
 interface BusinessProfileChanges {
@@ -2599,5 +2891,5 @@ declare class CashWithdrawalsPageComponent implements OnInit {
 /** Ruta relativa para montar los retiros de caja en cualquier producto. */
 declare const foundationCashWithdrawalsRoutes: Routes;
 
-export { ApiService, ApplicationShellComponent, AuthStore, BARCODE_CAMERA_FORMATS, BARCODE_SENSITIVITIES, BackendEndpointService, BackendStatusTagComponent, BarcodeCameraBarComponent, BarcodeCameraService, BarcodeConfigDialogComponent, BarcodeConfigService, BarcodeDiscoveryBannerComponent, BarcodeDispatcherService, BarcodeOverlaysComponent, BarcodeScanToolsComponent, BarcodeScannerService, BarcodeStatusComponent, BarcodeToolsService, BillingService, BusinessProfileSectionComponent, CANCEL_REASONS, CASH_WITHDRAWAL_METHODS, CASH_WITHDRAWAL_REASONS, CancelOrderDialogComponent, CashWithdrawalsPageComponent, CashWithdrawalsService, ConfirmDialogComponent, ConfirmService, ContactsOverviewPageComponent, ContactsPageComponent, ContactsService, ContentLoaderComponent, CustomersPageComponent, DEFAULT_PAGE_SIZE, EMPTY_SCAN, EmployeeLoginComponent, EndpointBalancer, FAILOVER_ATTEMPTED, FOUNDATION_CONFIG, FOUNDATION_PRODUCT_PRESETS, FeedbackComponent, FeedbackInboxComponent, LegalConsentCardComponent, LegalDocumentComponent, LegalService, LimitsService, LoadingBarComponent, LoadingService, LoginComponent, NEMKIT_PRIMARY_PALETTES, NotificationService, PROBES_TO_RETURN, PaginationComponent, PlanLimitBannerComponent, PlatformSecurityService, PlatformService, ProfileComponent, RegisterComponent, RoleHomeService, SILENT_AUTH_CONTEXT, SKIP_AUTH, SKIP_ERROR_TOAST, SKIP_LOADING, SecurityAuditComponent, SecurityBlockedEmailsComponent, SecurityBlockedIpsComponent, SecurityCountriesComponent, SecurityExceptionsComponent, SecuritySummaryComponent, SuperadminCompaniesComponent, SuperadminCompanyDetailComponent, SuperadminDashboardComponent, SuperadminEmployeesComponent, SuperadminPaymentsComponent, SuperadminSecurityComponent, SuperadminShellComponent, SuperadminUserDetailComponent, SuperadminUsersComponent, SuppliersPageComponent, ToastComponent, TurnstileWidgetComponent, VerifyEmailComponent, authGuard, authInterceptor, cancelReasonLabel, createFoundationAuthRoutes, createFoundationLegalRoutes, createNemkitPreset, errorInterceptor, failoverInterceptor, formatCurrency, formatDuration, formatDurationShort, formatLegalDate, foundationAuthRoutes, foundationCashWithdrawalsRoutes, foundationContactsRoutes, foundationFeedbackRoutes, foundationLegalRoutes, foundationProfileRoutes, homeForRoles, loadingInterceptor, nextScan, platformRoutes, primaryRole, primengSpanish, provideFoundationHttp, provideFoundationLocale, provideFoundationWeb, provideNemkitPrimeNG, roleGuard, rootRedirectGuard, shouldRetryOnOtherNode, superadminGuard };
-export type { ApiEndpointConfig, ApiResponse, AppNavItem, AttemptBlockInput, AttemptStats, AuditEventType, BalancerOptions, BarcodeConfig, BarcodeScan, BarcodeScanHandler, BarcodeScanSource, BarcodeScannerState, BarcodeSensitivity, BarcodeTerminator, BlockStatus, BlockedEmail, BlockedEmailKind, BlockedEntryInput, BlockedIp, BlockedIpKind, BulkBlockResult, BusinessProfileChanges, CameraStop, CancelOrderResult, CancelReason, CashWithdrawal, CashWithdrawalFilters, CashWithdrawalMethod, CashWithdrawalPayload, CashWithdrawalReason, CashWithdrawalSummary, CompanyInfo, ConfirmOptions, Contact, ContactInput, ContactKind, ContactStatus, CountryBulkResult, CountryCatalogItem, CountryInput, CountryRule, EndpointProbe, EndpointSnapshot, EndpointStatus, ExceptionInput, ExceptionKind, FoundationAuthPageCopy, FoundationAuthRouteOptions, FoundationConfig, FoundationProductId, FoundationProductInput, FoundationProductPreset, FoundationRegisterCopy, FoundationRuntimeConfig, FoundationSecurityConfig, FoundationWebOptions, LegalConsent, LegalConsentEntry, LegalDocument, LegalDocumentSummary, LegalDocumentType, LegalDocumentsResponse, LegalSection, LegalVersions, LimitKey, LimitPeriod, LimitStatus, LimitUsage, NemkitAccent, Notification, PaginatedResponse, PaginationMeta, PaymentInstructions, PaymentQuery, PaymentRecord, PaymentStatus, PlanCatalogEntry, PlanInfo, PlatformCompany, PlatformCompanyDetail, PlatformEmployee, PlatformEmployeeRoleSummary, PlatformOverview, PlatformUser, ProbeClassification, ProbeResult, RegistrationDecision, ReviewStatus, ScanRequest, SecurityAudit, SecurityException, SecuritySummary, SessionType };
+export { ApiService, ApplicationShellComponent, AuthStore, BARCODE_CAMERA_FORMATS, BARCODE_SENSITIVITIES, BackendEndpointService, BackendStatusTagComponent, BarcodeCameraBarComponent, BarcodeCameraService, BarcodeConfigDialogComponent, BarcodeConfigService, BarcodeDiscoveryBannerComponent, BarcodeDispatcherService, BarcodeOverlaysComponent, BarcodeScanToolsComponent, BarcodeScannerService, BarcodeStatusComponent, BarcodeToolsService, BillingService, BusinessProfileSectionComponent, CANCEL_REASONS, CASH_WITHDRAWAL_METHODS, CASH_WITHDRAWAL_REASONS, CancelOrderDialogComponent, CashWithdrawalsPageComponent, CashWithdrawalsService, ConfirmDialogComponent, ConfirmService, ContactsOverviewPageComponent, ContactsPageComponent, ContactsService, ContentLoaderComponent, CustomersPageComponent, DEFAULT_PAGE_SIZE, EMPTY_SCAN, EmployeeLoginComponent, EndpointBalancer, FAILOVER_ATTEMPTED, FOUNDATION_CONFIG, FOUNDATION_PRODUCT_PRESETS, FeedbackComponent, FeedbackInboxComponent, LegalConsentCardComponent, LegalDocumentComponent, LegalService, LimitsService, LoadingBarComponent, LoadingService, LoginComponent, NEMKIT_PRIMARY_PALETTES, NotificationService, PROBES_TO_RETURN, PaginationComponent, PlanLimitBannerComponent, PlatformSecurityService, PlatformService, ProfileComponent, PushClientError, PushClientService, PushDeviceSessionService, PushNotificationsCardComponent, PushService, RegisterComponent, RoleHomeService, SILENT_AUTH_CONTEXT, SKIP_AUTH, SKIP_ERROR_TOAST, SKIP_LOADING, SecurityAuditComponent, SecurityBlockedEmailsComponent, SecurityBlockedIpsComponent, SecurityCountriesComponent, SecurityExceptionsComponent, SecuritySummaryComponent, SuperadminCompaniesComponent, SuperadminCompanyDetailComponent, SuperadminDashboardComponent, SuperadminEmployeesComponent, SuperadminPaymentsComponent, SuperadminPushComponent, SuperadminSecurityComponent, SuperadminShellComponent, SuperadminUserDetailComponent, SuperadminUsersComponent, SuppliersPageComponent, ToastComponent, TurnstileWidgetComponent, VerifyEmailComponent, authGuard, authInterceptor, cancelReasonLabel, createFoundationAuthRoutes, createFoundationLegalRoutes, createNemkitPreset, detectDeviceLabel, detectPushPlatform, errorInterceptor, failoverInterceptor, formatCurrency, formatDuration, formatDurationShort, formatLegalDate, foundationAuthRoutes, foundationCashWithdrawalsRoutes, foundationContactsRoutes, foundationFeedbackRoutes, foundationLegalRoutes, foundationProfileRoutes, homeForRoles, loadingInterceptor, nextScan, platformRoutes, primaryRole, primengSpanish, provideFoundationHttp, provideFoundationLocale, provideFoundationWeb, provideNemkitPrimeNG, roleGuard, rootRedirectGuard, shouldRetryOnOtherNode, superadminGuard };
+export type { ApiEndpointConfig, ApiResponse, AppNavItem, AttemptBlockInput, AttemptStats, AuditEventType, BalancerOptions, BarcodeConfig, BarcodeScan, BarcodeScanHandler, BarcodeScanSource, BarcodeScannerState, BarcodeSensitivity, BarcodeTerminator, BlockStatus, BlockedEmail, BlockedEmailKind, BlockedEntryInput, BlockedIp, BlockedIpKind, BulkBlockResult, BusinessProfileChanges, CameraStop, CancelOrderResult, CancelReason, CashWithdrawal, CashWithdrawalFilters, CashWithdrawalMethod, CashWithdrawalPayload, CashWithdrawalReason, CashWithdrawalSummary, CompanyInfo, ConfirmOptions, Contact, ContactInput, ContactKind, ContactStatus, CountryBulkResult, CountryCatalogItem, CountryInput, CountryRule, EndpointProbe, EndpointSnapshot, EndpointStatus, ExceptionInput, ExceptionKind, FoundationAuthPageCopy, FoundationAuthRouteOptions, FoundationConfig, FoundationProductId, FoundationProductInput, FoundationProductPreset, FoundationRegisterCopy, FoundationRuntimeConfig, FoundationSecurityConfig, FoundationWebOptions, LegalConsent, LegalConsentEntry, LegalDocument, LegalDocumentSummary, LegalDocumentType, LegalDocumentsResponse, LegalSection, LegalVersions, LimitKey, LimitPeriod, LimitStatus, LimitUsage, NemkitAccent, Notification, PaginatedResponse, PaginationMeta, PaymentInstructions, PaymentQuery, PaymentRecord, PaymentStatus, PlanCatalogEntry, PlanInfo, PlatformCompany, PlatformCompanyDetail, PlatformEmployee, PlatformEmployeeRoleSummary, PlatformOverview, PlatformUser, ProbeClassification, ProbeResult, PushAccountType, PushCampaign, PushCampaignDetail, PushClientErrorCode, PushConfig, PushDelivery, PushDeliveryStatus, PushDevice, PushDeviceListResponse, PushDeviceStatus, PushHeartbeatResponse, PushMineResponse, PushPlatform, PushRegisterResponse, PushRegistrationPayload, PushSendPayload, PushSendResponse, PushSummary, RegistrationDecision, ReviewStatus, ScanRequest, SecurityAudit, SecurityException, SecuritySummary, SessionType };

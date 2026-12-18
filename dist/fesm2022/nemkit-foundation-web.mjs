@@ -628,8 +628,8 @@ class ApiService {
     get base() {
         return this.endpoint.apiUrl;
     }
-    get(path, params) {
-        return this.http.get(`${this.base}${path}`, { params: this.toParams(params) });
+    get(path, params, context) {
+        return this.http.get(`${this.base}${path}`, { params: this.toParams(params), context });
     }
     list(path, params) {
         return this.http.get(`${this.base}${path}`, { params: this.toParams(params) }).pipe(
@@ -1430,7 +1430,7 @@ const BARCODE_SENSITIVITIES = [
     { value: "medium", label: "Media (recomendada)", minLength: 4, maxKeyGapMs: 120, maxAverageGapMs: 50 },
     { value: "low", label: "Baja (pistolas lentas)", minLength: 6, maxKeyGapMs: 180, maxAverageGapMs: 80 },
 ];
-const STORAGE_KEY$1 = "nemkit.barcode.config.v1";
+const STORAGE_KEY$2 = "nemkit.barcode.config.v1";
 const DEFAULT_CONFIG = {
     enabled: true,
     minLength: 4,
@@ -1496,7 +1496,7 @@ class BarcodeConfigService {
         if (typeof localStorage === "undefined")
             return { ...DEFAULT_CONFIG };
         try {
-            const stored = localStorage.getItem(STORAGE_KEY$1);
+            const stored = localStorage.getItem(STORAGE_KEY$2);
             if (!stored)
                 return { ...DEFAULT_CONFIG };
             return this.sanitize({ ...DEFAULT_CONFIG, ...JSON.parse(stored) });
@@ -1509,7 +1509,7 @@ class BarcodeConfigService {
         if (typeof localStorage === "undefined")
             return false;
         try {
-            return localStorage.getItem(`${STORAGE_KEY$1}.customized`) === "1";
+            return localStorage.getItem(`${STORAGE_KEY$2}.customized`) === "1";
         }
         catch {
             return false;
@@ -1519,8 +1519,8 @@ class BarcodeConfigService {
         if (typeof localStorage === "undefined")
             return;
         try {
-            localStorage.setItem(STORAGE_KEY$1, JSON.stringify(this.state()));
-            localStorage.setItem(`${STORAGE_KEY$1}.customized`, this.custom() ? "1" : "0");
+            localStorage.setItem(STORAGE_KEY$2, JSON.stringify(this.state()));
+            localStorage.setItem(`${STORAGE_KEY$2}.customized`, this.custom() ? "1" : "0");
         }
         catch {
             // Sin almacenamiento disponible: la configuración vive solo en memoria.
@@ -3371,6 +3371,534 @@ i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "21.2.27", ngImpo
             args: [{ selector: "app-legal-consent-card", standalone: true, changeDetection: ChangeDetectionStrategy.OnPush, imports: [DatePipe, FormsModule, RouterLink], template: "<section class=\"panel legal-consent-card\">\n  <div class=\"section-heading\">\n    <div>\n      <p class=\"eyebrow\">PRIVACIDAD</p>\n      <h3>T\u00E9rminos y datos personales</h3>\n      <p>\n        Revisa la versi\u00F3n de los documentos que aceptaste y administra tus\n        comunicaciones comerciales.\n      </p>\n    </div>\n    <span class=\"section-mark section-mark--gold\">\n      <i class=\"pi pi-verified\"></i>\n    </span>\n  </div>\n\n  @if (loading()) {\n    <p class=\"legal-consent-state\">\n      <i class=\"pi pi-spin pi-spinner\"></i> Cargando tus autorizaciones\u2026\n    </p>\n  } @else if (error()) {\n    <p class=\"legal-consent-state legal-consent-state--error\" role=\"alert\">\n      <i class=\"pi pi-exclamation-circle\"></i> {{ error() }}\n      <button type=\"button\" class=\"text-button\" (click)=\"load()\">Reintentar</button>\n    </p>\n  } @else {\n    @if (consent(); as current) {\n    <div class=\"legal-consent-versions\">\n      <span>\n        T\u00E9rminos y Condiciones\n        <strong>{{ current.termsVersion ?? \"\u2014\" }}</strong>\n      </span>\n      <span>\n        Pol\u00EDtica de datos\n        <strong>{{ current.privacyVersion ?? \"\u2014\" }}</strong>\n      </span>\n      <span>\n        Aceptados el\n        <strong>{{\n          current.consents.termsAndConditions.acceptedAt\n            ? (current.consents.termsAndConditions.acceptedAt | date: \"d MMM y, HH:mm\")\n            : \"\u2014\"\n        }}</strong>\n      </span>\n    </div>\n\n    @if (current.needsAcceptance) {\n      <p class=\"legal-consent-version-warning\">\n        <i class=\"pi pi-info-circle\"></i>\n        Publicamos una versi\u00F3n nueva de los documentos legales. Revisa la\n        versi\u00F3n vigente desde los enlaces de abajo.\n      </p>\n    }\n\n    <label class=\"legal-consent-toggle\">\n      <input\n        type=\"checkbox\"\n        [(ngModel)]=\"marketingConsent\"\n        name=\"marketingConsent\"\n        class=\"legal-consent-input\"\n      />\n      <span>\n        <strong>Comunicaciones comerciales (opcional)</strong>\n        <small>\n          Autorizo recibir promociones, novedades y comunicaciones comerciales de\n          NemKit. Puedo revocarlo en cualquier momento sin afectar mi cuenta.\n        </small>\n      </span>\n    </label>\n\n    <div class=\"legal-consent-footer\">\n      <div class=\"legal-consent-links\">\n        <a routerLink=\"/legal/terminos\">\n          Leer t\u00E9rminos <i class=\"pi pi-arrow-up-right\"></i>\n        </a>\n        <a routerLink=\"/legal/privacidad\">\n          Leer pol\u00EDtica de datos <i class=\"pi pi-arrow-up-right\"></i>\n        </a>\n      </div>\n      <button\n        type=\"button\"\n        class=\"button button-primary\"\n        [disabled]=\"saving() || !dirty\"\n        (click)=\"save()\"\n      >\n        <i\n          [class]=\"saving() ? 'pi pi-spin pi-spinner' : 'pi pi-check'\"\n        ></i>\n        {{ saving() ? \"Guardando\u2026\" : \"Guardar autorizaci\u00F3n\" }}\n      </button>\n    </div>\n    }\n  }\n</section>\n" }]
         }] });
 
+class PushClientError extends Error {
+    code;
+    constructor(code, message) {
+        super(message);
+        this.code = code;
+        this.name = 'PushClientError';
+    }
+}
+const SW_URL = '/push-sw.js';
+const SW_SCOPE = '/';
+function urlBase64ToUint8Array(value) {
+    const padding = '='.repeat((4 - (value.length % 4)) % 4);
+    const base64 = (value + padding).replace(/-/g, '+').replace(/_/g, '/');
+    const raw = atob(base64);
+    const output = new Uint8Array(raw.length);
+    for (let index = 0; index < raw.length; index += 1)
+        output[index] = raw.charCodeAt(index);
+    return output;
+}
+function arrayBufferToBase64Url(buffer) {
+    const bytes = new Uint8Array(buffer);
+    let binary = '';
+    for (let index = 0; index < bytes.length; index += 1)
+        binary += String.fromCharCode(bytes[index]);
+    return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+function sameKey(left, right) {
+    if (!left)
+        return false;
+    const leftBytes = new Uint8Array(left);
+    if (leftBytes.length !== right.length)
+        return false;
+    for (let index = 0; index < leftBytes.length; index += 1) {
+        if (leftBytes[index] !== right[index])
+            return false;
+    }
+    return true;
+}
+function detectPushPlatform() {
+    if (typeof navigator === 'undefined')
+        return 'other';
+    const ua = navigator.userAgent ?? '';
+    if (/android/i.test(ua))
+        return 'android';
+    if (/iphone|ipad|ipod/i.test(ua))
+        return 'ios';
+    if (/windows|macintosh|mac os x|linux|cros/i.test(ua))
+        return 'desktop';
+    return 'other';
+}
+function detectDeviceLabel() {
+    if (typeof navigator === 'undefined')
+        return 'Dispositivo';
+    const ua = navigator.userAgent ?? '';
+    const platform = /android/i.test(ua)
+        ? 'Android'
+        : /iphone|ipad|ipod/i.test(ua)
+            ? 'iOS'
+            : /windows/i.test(ua)
+                ? 'Windows'
+                : /macintosh|mac os x/i.test(ua)
+                    ? 'macOS'
+                    : /linux/i.test(ua)
+                        ? 'Linux'
+                        : 'Dispositivo';
+    const browser = /edg\//i.test(ua)
+        ? 'Edge'
+        : /opr\/|opera/i.test(ua)
+            ? 'Opera'
+            : /chrome|crios/i.test(ua)
+                ? 'Chrome'
+                : /firefox|fxios/i.test(ua)
+                    ? 'Firefox'
+                    : /safari/i.test(ua)
+                        ? 'Safari'
+                        : 'Navegador';
+    return `${platform} · ${browser}`.slice(0, 80);
+}
+/**
+ * Cliente Web Push del navegador: encapsula permiso, Service Worker,
+ * suscripción y conversión al contrato de `POST /foundation/push/devices`.
+ */
+class PushClientService {
+    isSupported() {
+        return typeof window !== 'undefined'
+            && typeof navigator !== 'undefined'
+            && 'serviceWorker' in navigator
+            && 'PushManager' in window
+            && 'Notification' in window;
+    }
+    permission() {
+        return this.isSupported() ? Notification.permission : 'denied';
+    }
+    async getExistingSubscription() {
+        if (!this.isSupported())
+            return null;
+        const registration = await navigator.serviceWorker.getRegistration(SW_SCOPE);
+        if (!registration?.pushManager)
+            return null;
+        return registration.pushManager.getSubscription();
+    }
+    async subscribe(publicKey) {
+        if (!this.isSupported()) {
+            throw new PushClientError('unsupported', 'Este navegador no soporta notificaciones push.');
+        }
+        if (!publicKey) {
+            throw new PushClientError('subscribe_failed', 'El servidor no tiene Web Push configurado.');
+        }
+        const permission = Notification.permission === 'default'
+            ? await this.requestPermission()
+            : Notification.permission;
+        if (permission !== 'granted') {
+            throw new PushClientError('denied', 'Debes permitir las notificaciones en este dispositivo.');
+        }
+        const applicationServerKey = urlBase64ToUint8Array(publicKey);
+        try {
+            const registration = await navigator.serviceWorker.register(SW_URL, { scope: SW_SCOPE });
+            const activeRegistration = await navigator.serviceWorker.ready;
+            const manager = (activeRegistration ?? registration).pushManager;
+            let subscription = await manager.getSubscription();
+            if (subscription && !sameKey(subscription.options.applicationServerKey, applicationServerKey)) {
+                await subscription.unsubscribe();
+                subscription = null;
+            }
+            if (!subscription) {
+                subscription = await manager.subscribe({ userVisibleOnly: true, applicationServerKey });
+            }
+            return this.toPayload(subscription);
+        }
+        catch (error) {
+            if (error instanceof PushClientError)
+                throw error;
+            throw new PushClientError('subscribe_failed', error instanceof Error && error.message ? error.message : 'No se pudo activar el dispositivo.');
+        }
+    }
+    async unsubscribe() {
+        if (!this.isSupported())
+            return;
+        try {
+            const subscription = await this.getExistingSubscription();
+            if (subscription)
+                await subscription.unsubscribe();
+        }
+        catch {
+            // El navegador puede no tener registro activo; no bloquea la desactivación.
+        }
+    }
+    toPayload(subscription) {
+        const json = subscription.toJSON();
+        const p256dh = json.keys?.p256dh ?? this.keyAsBase64Url(subscription, 'p256dh');
+        const auth = json.keys?.auth ?? this.keyAsBase64Url(subscription, 'auth');
+        return {
+            endpoint: subscription.endpoint,
+            keys: { p256dh, auth },
+            label: detectDeviceLabel(),
+            platform: detectPushPlatform(),
+        };
+    }
+    async requestPermission() {
+        try {
+            const result = Notification.requestPermission();
+            if (result && typeof result.then === 'function') {
+                return await result;
+            }
+            return await new Promise((resolve) => {
+                Notification.requestPermission((permission) => resolve(permission));
+            });
+        }
+        catch {
+            return Notification.permission;
+        }
+    }
+    keyAsBase64Url(subscription, name) {
+        const key = subscription.getKey?.(name);
+        return key ? arrayBufferToBase64Url(key) : '';
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "21.2.27", ngImport: i0, type: PushClientService, deps: [], target: i0.ɵɵFactoryTarget.Injectable });
+    static ɵprov = i0.ɵɵngDeclareInjectable({ minVersion: "12.0.0", version: "21.2.27", ngImport: i0, type: PushClientService, providedIn: 'root' });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "21.2.27", ngImport: i0, type: PushClientService, decorators: [{
+            type: Injectable,
+            args: [{ providedIn: 'root' }]
+        }] });
+
+const EMPTY_SUMMARY$1 = {
+    total: 0,
+    online: 0,
+    offline: 0,
+    invalid: 0,
+    enabled: false,
+    onlineThresholdMs: 180000,
+};
+const SILENT_HTTP = new HttpContext().set(SKIP_ERROR_TOAST, true);
+class PushService {
+    api = inject(ApiService);
+    // ── Endpoints autenticados (dispositivo de la cuenta actual) ──
+    getConfig() {
+        return this.api.get('/foundation/push/config', undefined, SILENT_HTTP).pipe(map((r) => r.data));
+    }
+    register(payload) {
+        return this.api.post('/foundation/push/devices', payload).pipe(map((r) => r.data));
+    }
+    heartbeat(deviceId) {
+        return this.api
+            .post('/foundation/push/devices/heartbeat', { deviceId }, SILENT_HTTP)
+            .pipe(map((r) => r.data));
+    }
+    listMine() {
+        return this.api.get('/foundation/push/devices/me').pipe(map((r) => r.data));
+    }
+    unregisterOwn(deviceId) {
+        return this.api.delete(`/foundation/push/devices/${deviceId}`);
+    }
+    // ── Endpoints de superadministrador de plataforma ──
+    listDevices(params = {}) {
+        return this.api.list('/foundation/sys/push/devices', params).pipe(map((response) => ({
+            ...response,
+            summary: response.metadata?.summary ?? EMPTY_SUMMARY$1,
+        })));
+    }
+    getDevice(id) {
+        return this.api.get(`/foundation/sys/push/devices/${id}`).pipe(map((r) => r.data));
+    }
+    removeDevice(id) {
+        return this.api.delete(`/foundation/sys/push/devices/${id}`);
+    }
+    send(payload) {
+        return this.api.post('/foundation/sys/push/send', payload).pipe(map((r) => r.data));
+    }
+    listCampaigns(params = {}) {
+        return this.api.list('/foundation/sys/push/campaigns', params);
+    }
+    getCampaign(id) {
+        return this.api.get(`/foundation/sys/push/campaigns/${id}`).pipe(map((r) => r.data));
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "21.2.27", ngImport: i0, type: PushService, deps: [], target: i0.ɵɵFactoryTarget.Injectable });
+    static ɵprov = i0.ɵɵngDeclareInjectable({ minVersion: "12.0.0", version: "21.2.27", ngImport: i0, type: PushService, providedIn: 'root' });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "21.2.27", ngImport: i0, type: PushService, decorators: [{
+            type: Injectable,
+            args: [{ providedIn: 'root' }]
+        }] });
+
+const STORAGE_KEY$1 = "nk:push-device";
+function readStoredDevice() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY$1);
+        if (!raw)
+            return null;
+        const parsed = JSON.parse(raw);
+        return typeof parsed?.deviceId === "number" && typeof parsed?.endpoint === "string"
+            ? parsed
+            : null;
+    }
+    catch {
+        return null;
+    }
+}
+/**
+ * Estado de Web Push del dispositivo actual para la sesión abierta.
+ *
+ * Vive en la raíz para que el heartbeat de presencia siga corriendo mientras
+ * la app esté visible aunque el usuario no esté en su perfil. El registro y la
+ * baja siempre requieren una acción explícita del usuario.
+ */
+class PushDeviceSessionService {
+    push = inject(PushService);
+    client = inject(PushClientService);
+    notifications = inject(NotificationService);
+    authStore = inject(AuthStore);
+    heartbeatTimer = null;
+    started = false;
+    generation = 0;
+    supported = signal(this.client.isSupported(), ...(ngDevMode ? [{ debugName: "supported" }] : /* istanbul ignore next */ []));
+    config = signal(null, ...(ngDevMode ? [{ debugName: "config" }] : /* istanbul ignore next */ []));
+    loading = signal(true, ...(ngDevMode ? [{ debugName: "loading" }] : /* istanbul ignore next */ []));
+    busy = signal(false, ...(ngDevMode ? [{ debugName: "busy" }] : /* istanbul ignore next */ []));
+    devices = signal([], ...(ngDevMode ? [{ debugName: "devices" }] : /* istanbul ignore next */ []));
+    currentDeviceId = signal(null, ...(ngDevMode ? [{ debugName: "currentDeviceId" }] : /* istanbul ignore next */ []));
+    currentStatus = signal(null, ...(ngDevMode ? [{ debugName: "currentStatus" }] : /* istanbul ignore next */ []));
+    permissionDenied = signal(this.client.permission() === "denied", ...(ngDevMode ? [{ debugName: "permissionDenied" }] : /* istanbul ignore next */ []));
+    isSuperAdmin = computed(() => (this.authStore.user()?.roles ?? []).includes("SUPERADMIN"), ...(ngDevMode ? [{ debugName: "isSuperAdmin" }] : /* istanbul ignore next */ []));
+    visible = computed(() => this.supported() && !this.isSuperAdmin() && this.config()?.enabled === true, ...(ngDevMode ? [{ debugName: "visible" }] : /* istanbul ignore next */ []));
+    currentDevice = computed(() => {
+        const id = this.currentDeviceId();
+        return id == null ? null : this.devices().find((device) => device.id === id) ?? null;
+    }, ...(ngDevMode ? [{ debugName: "currentDevice" }] : /* istanbul ignore next */ []));
+    activeHere = computed(() => this.currentDeviceId() !== null && this.currentStatus() !== "invalid", ...(ngDevMode ? [{ debugName: "activeHere" }] : /* istanbul ignore next */ []));
+    statusTitle = computed(() => {
+        if (!this.activeHere())
+            return "Notificaciones desactivadas en este dispositivo";
+        const status = this.currentStatus();
+        if (status === "online")
+            return "Notificaciones activas";
+        if (status === "offline")
+            return "Notificaciones activas · sin conexión reciente";
+        return "Notificaciones activas en este dispositivo";
+    }, ...(ngDevMode ? [{ debugName: "statusTitle" }] : /* istanbul ignore next */ []));
+    statusDetail = computed(() => {
+        if (!this.activeHere()) {
+            return "Actívalas para recibir avisos importantes aunque no tengas la aplicación abierta.";
+        }
+        if (this.currentStatus() === "offline") {
+            return "El dispositivo no ha reportado recientemente, pero seguirá recibiendo los envíos.";
+        }
+        return "Recibirás avisos en este dispositivo mientras la suscripción esté vigente.";
+    }, ...(ngDevMode ? [{ debugName: "statusDetail" }] : /* istanbul ignore next */ []));
+    async start() {
+        if (this.started)
+            return;
+        this.started = true;
+        this.supported.set(this.client.isSupported());
+        this.permissionDenied.set(this.client.permission() === "denied");
+        const current = ++this.generation;
+        if (!this.supported() || this.isSuperAdmin()) {
+            this.loading.set(false);
+            return;
+        }
+        try {
+            const config = await firstValueFrom(this.push.getConfig());
+            if (current !== this.generation)
+                return;
+            this.config.set(config);
+            this.loading.set(false);
+            if (config.enabled)
+                await this.syncState(current);
+        }
+        catch {
+            if (current === this.generation)
+                this.loading.set(false);
+        }
+    }
+    stop() {
+        this.generation += 1;
+        this.started = false;
+        this.stopHeartbeat();
+        this.config.set(null);
+        this.loading.set(true);
+        this.busy.set(false);
+        this.devices.set([]);
+        this.currentDeviceId.set(null);
+        this.currentStatus.set(null);
+    }
+    onVisibilityChange() {
+        if (document.visibilityState === "visible" && this.activeHere())
+            this.sendHeartbeat();
+    }
+    onOnline() {
+        if (this.activeHere())
+            this.sendHeartbeat();
+    }
+    async activate() {
+        const config = this.config();
+        if (!config?.enabled || this.busy())
+            return;
+        const current = this.generation;
+        this.busy.set(true);
+        try {
+            const payload = await this.client.subscribe(config.publicKey);
+            const result = await firstValueFrom(this.push.register(payload));
+            if (current !== this.generation)
+                return;
+            this.saveStored({ deviceId: result.device.id, endpoint: payload.endpoint });
+            this.currentDeviceId.set(result.device.id);
+            this.currentStatus.set(result.device.status);
+            this.permissionDenied.set(false);
+            await this.refreshMine();
+            if (current !== this.generation)
+                return;
+            this.startHeartbeat();
+            this.notifications.success("Notificaciones activadas", "Este dispositivo recibirá los avisos de la cuenta.");
+        }
+        catch (error) {
+            if (error instanceof PushClientError) {
+                this.permissionDenied.set(this.client.permission() === "denied");
+                this.notifications.error("No se pudo activar", error.message);
+            }
+        }
+        finally {
+            this.busy.set(false);
+        }
+    }
+    async deactivateCurrent() {
+        const id = this.currentDeviceId();
+        this.stopHeartbeat();
+        if (id != null) {
+            try {
+                await firstValueFrom(this.push.unregisterOwn(id));
+            }
+            catch {
+                // Si el registro ya no existe, igualmente se limpia la suscripción local.
+            }
+        }
+        await this.client.unsubscribe();
+        this.clearStored();
+        this.currentDeviceId.set(null);
+        this.currentStatus.set(null);
+        await this.refreshMine();
+        this.notifications.success("Notificaciones desactivadas");
+    }
+    async removeDevice(device) {
+        try {
+            await firstValueFrom(this.push.unregisterOwn(device.id));
+            if (device.id === this.currentDeviceId()) {
+                this.stopHeartbeat();
+                this.clearStored();
+                this.currentDeviceId.set(null);
+                this.currentStatus.set(null);
+                await this.client.unsubscribe();
+            }
+            await this.refreshMine();
+            this.notifications.success("Dispositivo eliminado");
+        }
+        catch {
+            // El interceptor global muestra el error.
+        }
+    }
+    async syncState(generation) {
+        await this.refreshMine();
+        if (generation !== this.generation)
+            return;
+        const subscription = await this.client.getExistingSubscription();
+        if (generation !== this.generation)
+            return;
+        const stored = readStoredDevice();
+        if (!subscription) {
+            if (stored)
+                this.clearStored();
+            this.currentDeviceId.set(null);
+            this.currentStatus.set(null);
+            return;
+        }
+        const owned = stored
+            ? this.devices().find((device) => device.id === stored.deviceId)
+            : null;
+        if (stored && owned && stored.endpoint === subscription.endpoint) {
+            this.currentDeviceId.set(stored.deviceId);
+            this.currentStatus.set(owned.status);
+            this.startHeartbeat();
+            this.sendHeartbeat();
+            return;
+        }
+        // La suscripción del navegador puede pertenecer a otra cuenta o registro
+        // revocado: no se toca hasta que el usuario la active explícitamente.
+        if (stored)
+            this.clearStored();
+        this.currentDeviceId.set(null);
+        this.currentStatus.set(null);
+    }
+    startHeartbeat() {
+        this.stopHeartbeat();
+        const interval = Math.max(15_000, this.config()?.heartbeatIntervalMs ?? 60_000);
+        this.heartbeatTimer = setInterval(() => {
+            if (document.visibilityState === "visible" && navigator.onLine !== false) {
+                this.sendHeartbeat();
+            }
+        }, interval);
+    }
+    stopHeartbeat() {
+        if (this.heartbeatTimer != null) {
+            clearInterval(this.heartbeatTimer);
+            this.heartbeatTimer = null;
+        }
+    }
+    sendHeartbeat() {
+        const id = this.currentDeviceId();
+        if (id == null)
+            return;
+        this.push.heartbeat(id).subscribe({
+            next: (response) => {
+                if (id !== this.currentDeviceId())
+                    return;
+                this.currentStatus.set(response.device.status);
+                const updated = response.device;
+                this.devices.update((list) => list.map((device) => (device.id === updated.id ? updated : device)));
+            },
+            error: (error) => {
+                if (error?.status === 404 || error?.status === 410)
+                    void this.handleRevoked(id);
+            },
+        });
+    }
+    async handleRevoked(revokedId) {
+        if (revokedId !== this.currentDeviceId())
+            return;
+        this.stopHeartbeat();
+        this.clearStored();
+        this.currentDeviceId.set(null);
+        this.currentStatus.set(null);
+        await this.client.unsubscribe();
+        await this.refreshMine();
+        if (this.visible()) {
+            this.notifications.info("Notificaciones desactivadas", "Este dispositivo ya no está registrado. Puedes activarlas de nuevo cuando quieras.");
+        }
+    }
+    async refreshMine() {
+        try {
+            const response = await firstValueFrom(this.push.listMine());
+            this.devices.set(response.devices);
+        }
+        catch {
+            // El estado propio se refresca en el próximo evento.
+        }
+    }
+    saveStored(value) {
+        try {
+            localStorage.setItem(STORAGE_KEY$1, JSON.stringify(value));
+        }
+        catch {
+            // Sin almacenamiento local el heartbeat se resuelve al reabrir la app.
+        }
+    }
+    clearStored() {
+        try {
+            localStorage.removeItem(STORAGE_KEY$1);
+        }
+        catch {
+            // ignore
+        }
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "21.2.27", ngImport: i0, type: PushDeviceSessionService, deps: [], target: i0.ɵɵFactoryTarget.Injectable });
+    static ɵprov = i0.ɵɵngDeclareInjectable({ minVersion: "12.0.0", version: "21.2.27", ngImport: i0, type: PushDeviceSessionService, providedIn: "root" });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "21.2.27", ngImport: i0, type: PushDeviceSessionService, decorators: [{
+            type: Injectable,
+            args: [{ providedIn: "root" }]
+        }] });
+
 class BackendStatusTagComponent {
     endpoint = inject(BackendEndpointService);
     compact = input(false, ...(ngDevMode ? [{ debugName: "compact" }] : /* istanbul ignore next */ []));
@@ -3746,6 +4274,8 @@ class ApplicationShellComponent {
     limits = inject(LimitsService);
     api = inject(ApiService);
     silent = SILENT_AUTH_CONTEXT;
+    pushSession = inject(PushDeviceSessionService);
+    destroyRef = inject(DestroyRef);
     product = inject(FOUNDATION_CONFIG).product;
     navItems = input.required(...(ngDevMode ? [{ debugName: "navItems" }] : /* istanbul ignore next */ []));
     mobilePaths = input([], ...(ngDevMode ? [{ debugName: "mobilePaths" }] : /* istanbul ignore next */ []));
@@ -3759,6 +4289,16 @@ class ApplicationShellComponent {
     workspaceLabel = input("PLATAFORMA", ...(ngDevMode ? [{ debugName: "workspaceLabel" }] : /* istanbul ignore next */ []));
     sidebarOpen = signal(false, ...(ngDevMode ? [{ debugName: "sidebarOpen" }] : /* istanbul ignore next */ []));
     currentUrl = toSignal(this.router.events.pipe(filter((event) => event instanceof NavigationEnd), map((event) => event.urlAfterRedirects)), { initialValue: this.router.url });
+    ngOnInit() {
+        this.destroyRef.onDestroy(() => this.pushSession.stop());
+        void this.pushSession.start();
+    }
+    onVisibilityChange() {
+        this.pushSession.onVisibilityChange();
+    }
+    onOnline() {
+        this.pushSession.onOnline();
+    }
     user = this.store.user;
     company = this.store.company;
     today = new Date();
@@ -3816,7 +4356,7 @@ class ApplicationShellComponent {
             .subscribe({ error: () => undefined });
     }
     static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "21.2.27", ngImport: i0, type: ApplicationShellComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
-    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "21.2.27", type: ApplicationShellComponent, isStandalone: true, selector: "app-application-shell", inputs: { navItems: { classPropertyName: "navItems", publicName: "navItems", isSignal: true, isRequired: true, transformFunction: null }, mobilePaths: { classPropertyName: "mobilePaths", publicName: "mobilePaths", isSignal: true, isRequired: false, transformFunction: null }, showAlerts: { classPropertyName: "showAlerts", publicName: "showAlerts", isSignal: true, isRequired: false, transformFunction: null }, alertCount: { classPropertyName: "alertCount", publicName: "alertCount", isSignal: true, isRequired: false, transformFunction: null }, dashboardPath: { classPropertyName: "dashboardPath", publicName: "dashboardPath", isSignal: true, isRequired: false, transformFunction: null }, alertsPath: { classPropertyName: "alertsPath", publicName: "alertsPath", isSignal: true, isRequired: false, transformFunction: null }, profilePath: { classPropertyName: "profilePath", publicName: "profilePath", isSignal: true, isRequired: false, transformFunction: null }, reportPath: { classPropertyName: "reportPath", publicName: "reportPath", isSignal: true, isRequired: false, transformFunction: null }, showBarcodeTools: { classPropertyName: "showBarcodeTools", publicName: "showBarcodeTools", isSignal: true, isRequired: false, transformFunction: null }, workspaceLabel: { classPropertyName: "workspaceLabel", publicName: "workspaceLabel", isSignal: true, isRequired: false, transformFunction: null } }, host: { listeners: { "document:keydown.escape": "closeSidebarWithEscape()" } }, ngImport: i0, template: "<div class=\"app-shell\">\n  <a class=\"skip-link\" href=\"#main-content\">Saltar al contenido</a>\n  @if (sidebarOpen()) {\n    <button\n      class=\"sidebar-backdrop\"\n      aria-label=\"Cerrar men\u00FA\"\n      (click)=\"closeSidebar()\"\n    ></button>\n  }\n\n  <aside\n    id=\"app-sidebar\"\n    class=\"sidebar\"\n    aria-label=\"Navegaci\u00F3n principal\"\n    [class.sidebar--open]=\"sidebarOpen()\"\n  >\n    <a [routerLink]=\"dashboardPath()\" class=\"brand\" (click)=\"closeSidebar()\">\n      <span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span>\n      <span class=\"brand-copy\"\n        ><strong>{{ company()?.name || \"nemkit\" }}</strong><small>{{ workspaceLabel() }}</small></span\n      >\n    </a>\n\n    <div class=\"workspace-label\">ESPACIO DE TRABAJO</div>\n    <nav class=\"side-nav\" aria-label=\"Men\u00FA de la aplicaci\u00F3n\">\n      @for (item of navItems(); track item.path) {\n        <a\n          [routerLink]=\"item.path\"\n          routerLinkActive=\"nav-link--active\"\n          ariaCurrentWhenActive=\"page\"\n          [routerLinkActiveOptions]=\"{ exact: item.path === dashboardPath() }\"\n          class=\"nav-link\"\n          (click)=\"closeSidebar()\"\n        >\n          <i [class]=\"item.icon\"></i><span>{{ item.label }}</span>\n          @if (showAlerts() && item.path.endsWith(\"/alerts\") && alertCount()) {\n            <span class=\"nav-count\">{{ alertCount() > 99 ? \"99+\" : alertCount() }}</span>\n          }\n        </a>\n      }\n    </nav>\n\n    <div class=\"sidebar-bottom\">\n      <a\n        [routerLink]=\"effectiveReportPath()\"\n        routerLinkActive=\"report-link--active\"\n        class=\"report-link\"\n        aria-label=\"Reportar un problema\"\n        (click)=\"closeSidebar()\"\n      >\n        <i class=\"pi pi-flag\"></i><span>Reportar un problema</span>\n      </a>\n      <div class=\"user-row\">\n        <a\n          [routerLink]=\"profilePath()\"\n          class=\"user-profile-link\"\n          aria-label=\"Ver y editar mi perfil\"\n          (click)=\"closeSidebar()\"\n        >\n          <span class=\"avatar\">{{\n            (user()?.fullName || user()?.email || \"U\").slice(0, 1).toUpperCase()\n          }}</span>\n          <span class=\"user-copy\"\n            ><strong>{{ user()?.fullName || \"Mi cuenta\" }}</strong\n            ><small>Mi perfil \u00B7 {{ user()?.email }}</small></span\n          >\n        </a>\n        <button\n          class=\"icon-button logout-button\"\n          title=\"Cerrar sesi\u00F3n\"\n          aria-label=\"Cerrar sesi\u00F3n\"\n          (click)=\"logout()\"\n        >\n          <i class=\"pi pi-sign-out\"></i>\n        </button>\n      </div>\n      <app-backend-status-tag />\n    </div>\n  </aside>\n\n  <main class=\"main-area\" id=\"main-content\" tabindex=\"-1\">\n    <header class=\"topbar\">\n      <button\n        class=\"icon-button mobile-menu\"\n        [attr.aria-label]=\"sidebarOpen() ? 'Cerrar men\u00FA' : 'Abrir men\u00FA'\"\n        [attr.aria-expanded]=\"sidebarOpen()\"\n        aria-controls=\"app-sidebar\"\n        (click)=\"toggleSidebar()\"\n      >\n        <i class=\"pi pi-bars\"></i>\n      </button>\n      <div class=\"breadcrumb\">\n        <span>{{ workspaceLabel() }}</span><i class=\"pi pi-angle-right\"></i\n        ><strong>{{ currentPage() }}</strong>\n        <span class=\"role-context-badge\" [attr.aria-label]=\"'Rol activo: ' + currentRoleLabel()\">{{ currentRoleLabel() }}</span>\n      </div>\n      <div class=\"topbar-actions\">\n        @if (showBarcodeTools()) {\n          <app-barcode-status />\n        }\n        <span class=\"today-label\"\n          ><i class=\"pi pi-calendar\"></i>\n          {{ today | date: \"EEEE, d MMMM\" }}</span\n        >\n        @if (showAlerts()) {\n          <a [routerLink]=\"alertsPath()\" class=\"alert-bell\" [attr.aria-label]=\"alertCount() ? alertCount() + ' alertas de stock' : 'Alertas de stock'\" title=\"Alertas de stock\">\n            <i class=\"pi pi-bell\"></i>\n            @if (alertCount()) { <span>{{ alertCount() > 99 ? \"99+\" : alertCount() }}</span> }\n          </a>\n        }\n        <a\n          [routerLink]=\"profilePath()\"\n          class=\"topbar-avatar\"\n          title=\"Mi perfil\"\n          aria-label=\"Ver y editar mi perfil\"\n        >\n          {{\n            (user()?.fullName || user()?.email || \"U\").slice(0, 1).toUpperCase()\n          }}\n        </a>\n      </div>\n    </header>\n    @if (showBarcodeTools()) {\n      <app-barcode-discovery-banner />\n    }\n    <section class=\"page-content\"><router-outlet /></section>\n    <footer class=\"page-footer\">\n      <span>\u00A9 2026 Nemkit</span\n      ><span>Gesti\u00F3n clara. Decisiones seguras.</span>\n    </footer>\n  </main>\n\n  @if (showBarcodeTools()) {\n    <app-barcode-overlays />\n  }\n\n  <nav class=\"mobile-tab-bar\" [style.--mobile-nav-count]=\"mobileNavItems().length\" aria-label=\"Navegaci\u00F3n principal\">\n    @for (item of mobileNavItems(); track item.path) {\n      <a\n        [routerLink]=\"item.path\"\n        routerLinkActive=\"mobile-tab--active\"\n        ariaCurrentWhenActive=\"page\"\n        [routerLinkActiveOptions]=\"{ exact: item.path === dashboardPath() }\"\n        [attr.aria-label]=\"item.label\"\n        (click)=\"closeSidebar()\"\n      >\n        <i [class]=\"item.icon\" aria-hidden=\"true\"></i>\n        <span>{{ item.label }}</span>\n      </a>\n    }\n  </nav>\n</div>\n", dependencies: [{ kind: "ngmodule", type: CommonModule }, { kind: "directive", type: RouterOutlet, selector: "router-outlet", inputs: ["name", "routerOutletData"], outputs: ["activate", "deactivate", "attach", "detach"], exportAs: ["outlet"] }, { kind: "directive", type: RouterLink, selector: "[routerLink]", inputs: ["target", "queryParams", "fragment", "queryParamsHandling", "state", "info", "relativeTo", "preserveFragment", "skipLocationChange", "replaceUrl", "routerLink"] }, { kind: "directive", type: RouterLinkActive, selector: "[routerLinkActive]", inputs: ["routerLinkActiveOptions", "ariaCurrentWhenActive", "routerLinkActive"], outputs: ["isActiveChange"], exportAs: ["routerLinkActive"] }, { kind: "component", type: BackendStatusTagComponent, selector: "app-backend-status-tag", inputs: ["compact"] }, { kind: "component", type: BarcodeStatusComponent, selector: "app-barcode-status" }, { kind: "component", type: BarcodeOverlaysComponent, selector: "app-barcode-overlays" }, { kind: "component", type: BarcodeDiscoveryBannerComponent, selector: "app-barcode-discovery-banner" }, { kind: "pipe", type: i1$2.DatePipe, name: "date" }], changeDetection: i0.ChangeDetectionStrategy.OnPush });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "21.2.27", type: ApplicationShellComponent, isStandalone: true, selector: "app-application-shell", inputs: { navItems: { classPropertyName: "navItems", publicName: "navItems", isSignal: true, isRequired: true, transformFunction: null }, mobilePaths: { classPropertyName: "mobilePaths", publicName: "mobilePaths", isSignal: true, isRequired: false, transformFunction: null }, showAlerts: { classPropertyName: "showAlerts", publicName: "showAlerts", isSignal: true, isRequired: false, transformFunction: null }, alertCount: { classPropertyName: "alertCount", publicName: "alertCount", isSignal: true, isRequired: false, transformFunction: null }, dashboardPath: { classPropertyName: "dashboardPath", publicName: "dashboardPath", isSignal: true, isRequired: false, transformFunction: null }, alertsPath: { classPropertyName: "alertsPath", publicName: "alertsPath", isSignal: true, isRequired: false, transformFunction: null }, profilePath: { classPropertyName: "profilePath", publicName: "profilePath", isSignal: true, isRequired: false, transformFunction: null }, reportPath: { classPropertyName: "reportPath", publicName: "reportPath", isSignal: true, isRequired: false, transformFunction: null }, showBarcodeTools: { classPropertyName: "showBarcodeTools", publicName: "showBarcodeTools", isSignal: true, isRequired: false, transformFunction: null }, workspaceLabel: { classPropertyName: "workspaceLabel", publicName: "workspaceLabel", isSignal: true, isRequired: false, transformFunction: null } }, host: { listeners: { "document:visibilitychange": "onVisibilityChange()", "window:online": "onOnline()", "document:keydown.escape": "closeSidebarWithEscape()" } }, ngImport: i0, template: "<div class=\"app-shell\">\n  <a class=\"skip-link\" href=\"#main-content\">Saltar al contenido</a>\n  @if (sidebarOpen()) {\n    <button\n      class=\"sidebar-backdrop\"\n      aria-label=\"Cerrar men\u00FA\"\n      (click)=\"closeSidebar()\"\n    ></button>\n  }\n\n  <aside\n    id=\"app-sidebar\"\n    class=\"sidebar\"\n    aria-label=\"Navegaci\u00F3n principal\"\n    [class.sidebar--open]=\"sidebarOpen()\"\n  >\n    <a [routerLink]=\"dashboardPath()\" class=\"brand\" (click)=\"closeSidebar()\">\n      <span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span>\n      <span class=\"brand-copy\"\n        ><strong>{{ company()?.name || \"nemkit\" }}</strong><small>{{ workspaceLabel() }}</small></span\n      >\n    </a>\n\n    <div class=\"workspace-label\">ESPACIO DE TRABAJO</div>\n    <nav class=\"side-nav\" aria-label=\"Men\u00FA de la aplicaci\u00F3n\">\n      @for (item of navItems(); track item.path) {\n        <a\n          [routerLink]=\"item.path\"\n          routerLinkActive=\"nav-link--active\"\n          ariaCurrentWhenActive=\"page\"\n          [routerLinkActiveOptions]=\"{ exact: item.path === dashboardPath() }\"\n          class=\"nav-link\"\n          (click)=\"closeSidebar()\"\n        >\n          <i [class]=\"item.icon\"></i><span>{{ item.label }}</span>\n          @if (showAlerts() && item.path.endsWith(\"/alerts\") && alertCount()) {\n            <span class=\"nav-count\">{{ alertCount() > 99 ? \"99+\" : alertCount() }}</span>\n          }\n        </a>\n      }\n    </nav>\n\n    <div class=\"sidebar-bottom\">\n      <a\n        [routerLink]=\"effectiveReportPath()\"\n        routerLinkActive=\"report-link--active\"\n        class=\"report-link\"\n        aria-label=\"Reportar un problema\"\n        (click)=\"closeSidebar()\"\n      >\n        <i class=\"pi pi-flag\"></i><span>Reportar un problema</span>\n      </a>\n      <div class=\"user-row\">\n        <a\n          [routerLink]=\"profilePath()\"\n          class=\"user-profile-link\"\n          aria-label=\"Ver y editar mi perfil\"\n          (click)=\"closeSidebar()\"\n        >\n          <span class=\"avatar\">{{\n            (user()?.fullName || user()?.email || \"U\").slice(0, 1).toUpperCase()\n          }}</span>\n          <span class=\"user-copy\"\n            ><strong>{{ user()?.fullName || \"Mi cuenta\" }}</strong\n            ><small>Mi perfil \u00B7 {{ user()?.email }}</small></span\n          >\n        </a>\n        <button\n          class=\"icon-button logout-button\"\n          title=\"Cerrar sesi\u00F3n\"\n          aria-label=\"Cerrar sesi\u00F3n\"\n          (click)=\"logout()\"\n        >\n          <i class=\"pi pi-sign-out\"></i>\n        </button>\n      </div>\n      <app-backend-status-tag />\n    </div>\n  </aside>\n\n  <main class=\"main-area\" id=\"main-content\" tabindex=\"-1\">\n    <header class=\"topbar\">\n      <button\n        class=\"icon-button mobile-menu\"\n        [attr.aria-label]=\"sidebarOpen() ? 'Cerrar men\u00FA' : 'Abrir men\u00FA'\"\n        [attr.aria-expanded]=\"sidebarOpen()\"\n        aria-controls=\"app-sidebar\"\n        (click)=\"toggleSidebar()\"\n      >\n        <i class=\"pi pi-bars\"></i>\n      </button>\n      <div class=\"breadcrumb\">\n        <span>{{ workspaceLabel() }}</span><i class=\"pi pi-angle-right\"></i\n        ><strong>{{ currentPage() }}</strong>\n        <span class=\"role-context-badge\" [attr.aria-label]=\"'Rol activo: ' + currentRoleLabel()\">{{ currentRoleLabel() }}</span>\n      </div>\n      <div class=\"topbar-actions\">\n        @if (showBarcodeTools()) {\n          <app-barcode-status />\n        }\n        <span class=\"today-label\"\n          ><i class=\"pi pi-calendar\"></i>\n          {{ today | date: \"EEEE, d MMMM\" }}</span\n        >\n        @if (showAlerts()) {\n          <a [routerLink]=\"alertsPath()\" class=\"alert-bell\" [attr.aria-label]=\"alertCount() ? alertCount() + ' alertas de stock' : 'Alertas de stock'\" title=\"Alertas de stock\">\n            <i class=\"pi pi-bell\"></i>\n            @if (alertCount()) { <span>{{ alertCount() > 99 ? \"99+\" : alertCount() }}</span> }\n          </a>\n        }\n        <a\n          [routerLink]=\"profilePath()\"\n          class=\"topbar-avatar\"\n          title=\"Mi perfil\"\n          aria-label=\"Ver y editar mi perfil\"\n        >\n          {{\n            (user()?.fullName || user()?.email || \"U\").slice(0, 1).toUpperCase()\n          }}\n        </a>\n      </div>\n    </header>\n    @if (showBarcodeTools()) {\n      <app-barcode-discovery-banner />\n    }\n    <section class=\"page-content\"><router-outlet /></section>\n    <footer class=\"page-footer\">\n      <span>\u00A9 2026 Nemkit</span\n      ><span>Gesti\u00F3n clara. Decisiones seguras.</span>\n    </footer>\n  </main>\n\n  @if (showBarcodeTools()) {\n    <app-barcode-overlays />\n  }\n\n  <nav class=\"mobile-tab-bar\" [style.--mobile-nav-count]=\"mobileNavItems().length\" aria-label=\"Navegaci\u00F3n principal\">\n    @for (item of mobileNavItems(); track item.path) {\n      <a\n        [routerLink]=\"item.path\"\n        routerLinkActive=\"mobile-tab--active\"\n        ariaCurrentWhenActive=\"page\"\n        [routerLinkActiveOptions]=\"{ exact: item.path === dashboardPath() }\"\n        [attr.aria-label]=\"item.label\"\n        (click)=\"closeSidebar()\"\n      >\n        <i [class]=\"item.icon\" aria-hidden=\"true\"></i>\n        <span>{{ item.label }}</span>\n      </a>\n    }\n  </nav>\n</div>\n", dependencies: [{ kind: "ngmodule", type: CommonModule }, { kind: "directive", type: RouterOutlet, selector: "router-outlet", inputs: ["name", "routerOutletData"], outputs: ["activate", "deactivate", "attach", "detach"], exportAs: ["outlet"] }, { kind: "directive", type: RouterLink, selector: "[routerLink]", inputs: ["target", "queryParams", "fragment", "queryParamsHandling", "state", "info", "relativeTo", "preserveFragment", "skipLocationChange", "replaceUrl", "routerLink"] }, { kind: "directive", type: RouterLinkActive, selector: "[routerLinkActive]", inputs: ["routerLinkActiveOptions", "ariaCurrentWhenActive", "routerLinkActive"], outputs: ["isActiveChange"], exportAs: ["routerLinkActive"] }, { kind: "component", type: BackendStatusTagComponent, selector: "app-backend-status-tag", inputs: ["compact"] }, { kind: "component", type: BarcodeStatusComponent, selector: "app-barcode-status" }, { kind: "component", type: BarcodeOverlaysComponent, selector: "app-barcode-overlays" }, { kind: "component", type: BarcodeDiscoveryBannerComponent, selector: "app-barcode-discovery-banner" }, { kind: "pipe", type: i1$2.DatePipe, name: "date" }], changeDetection: i0.ChangeDetectionStrategy.OnPush });
 }
 i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "21.2.27", ngImport: i0, type: ApplicationShellComponent, decorators: [{
             type: Component,
@@ -3830,7 +4370,13 @@ i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "21.2.27", ngImpo
                         BarcodeOverlaysComponent,
                         BarcodeDiscoveryBannerComponent,
                     ], changeDetection: ChangeDetectionStrategy.OnPush, template: "<div class=\"app-shell\">\n  <a class=\"skip-link\" href=\"#main-content\">Saltar al contenido</a>\n  @if (sidebarOpen()) {\n    <button\n      class=\"sidebar-backdrop\"\n      aria-label=\"Cerrar men\u00FA\"\n      (click)=\"closeSidebar()\"\n    ></button>\n  }\n\n  <aside\n    id=\"app-sidebar\"\n    class=\"sidebar\"\n    aria-label=\"Navegaci\u00F3n principal\"\n    [class.sidebar--open]=\"sidebarOpen()\"\n  >\n    <a [routerLink]=\"dashboardPath()\" class=\"brand\" (click)=\"closeSidebar()\">\n      <span class=\"brand-mark\">\n        <img\n          [src]=\"product.brandMark\"\n          alt=\"\"\n          aria-hidden=\"true\"\n        />\n      </span>\n      <span class=\"brand-copy\"\n        ><strong>{{ company()?.name || \"nemkit\" }}</strong><small>{{ workspaceLabel() }}</small></span\n      >\n    </a>\n\n    <div class=\"workspace-label\">ESPACIO DE TRABAJO</div>\n    <nav class=\"side-nav\" aria-label=\"Men\u00FA de la aplicaci\u00F3n\">\n      @for (item of navItems(); track item.path) {\n        <a\n          [routerLink]=\"item.path\"\n          routerLinkActive=\"nav-link--active\"\n          ariaCurrentWhenActive=\"page\"\n          [routerLinkActiveOptions]=\"{ exact: item.path === dashboardPath() }\"\n          class=\"nav-link\"\n          (click)=\"closeSidebar()\"\n        >\n          <i [class]=\"item.icon\"></i><span>{{ item.label }}</span>\n          @if (showAlerts() && item.path.endsWith(\"/alerts\") && alertCount()) {\n            <span class=\"nav-count\">{{ alertCount() > 99 ? \"99+\" : alertCount() }}</span>\n          }\n        </a>\n      }\n    </nav>\n\n    <div class=\"sidebar-bottom\">\n      <a\n        [routerLink]=\"effectiveReportPath()\"\n        routerLinkActive=\"report-link--active\"\n        class=\"report-link\"\n        aria-label=\"Reportar un problema\"\n        (click)=\"closeSidebar()\"\n      >\n        <i class=\"pi pi-flag\"></i><span>Reportar un problema</span>\n      </a>\n      <div class=\"user-row\">\n        <a\n          [routerLink]=\"profilePath()\"\n          class=\"user-profile-link\"\n          aria-label=\"Ver y editar mi perfil\"\n          (click)=\"closeSidebar()\"\n        >\n          <span class=\"avatar\">{{\n            (user()?.fullName || user()?.email || \"U\").slice(0, 1).toUpperCase()\n          }}</span>\n          <span class=\"user-copy\"\n            ><strong>{{ user()?.fullName || \"Mi cuenta\" }}</strong\n            ><small>Mi perfil \u00B7 {{ user()?.email }}</small></span\n          >\n        </a>\n        <button\n          class=\"icon-button logout-button\"\n          title=\"Cerrar sesi\u00F3n\"\n          aria-label=\"Cerrar sesi\u00F3n\"\n          (click)=\"logout()\"\n        >\n          <i class=\"pi pi-sign-out\"></i>\n        </button>\n      </div>\n      <app-backend-status-tag />\n    </div>\n  </aside>\n\n  <main class=\"main-area\" id=\"main-content\" tabindex=\"-1\">\n    <header class=\"topbar\">\n      <button\n        class=\"icon-button mobile-menu\"\n        [attr.aria-label]=\"sidebarOpen() ? 'Cerrar men\u00FA' : 'Abrir men\u00FA'\"\n        [attr.aria-expanded]=\"sidebarOpen()\"\n        aria-controls=\"app-sidebar\"\n        (click)=\"toggleSidebar()\"\n      >\n        <i class=\"pi pi-bars\"></i>\n      </button>\n      <div class=\"breadcrumb\">\n        <span>{{ workspaceLabel() }}</span><i class=\"pi pi-angle-right\"></i\n        ><strong>{{ currentPage() }}</strong>\n        <span class=\"role-context-badge\" [attr.aria-label]=\"'Rol activo: ' + currentRoleLabel()\">{{ currentRoleLabel() }}</span>\n      </div>\n      <div class=\"topbar-actions\">\n        @if (showBarcodeTools()) {\n          <app-barcode-status />\n        }\n        <span class=\"today-label\"\n          ><i class=\"pi pi-calendar\"></i>\n          {{ today | date: \"EEEE, d MMMM\" }}</span\n        >\n        @if (showAlerts()) {\n          <a [routerLink]=\"alertsPath()\" class=\"alert-bell\" [attr.aria-label]=\"alertCount() ? alertCount() + ' alertas de stock' : 'Alertas de stock'\" title=\"Alertas de stock\">\n            <i class=\"pi pi-bell\"></i>\n            @if (alertCount()) { <span>{{ alertCount() > 99 ? \"99+\" : alertCount() }}</span> }\n          </a>\n        }\n        <a\n          [routerLink]=\"profilePath()\"\n          class=\"topbar-avatar\"\n          title=\"Mi perfil\"\n          aria-label=\"Ver y editar mi perfil\"\n        >\n          {{\n            (user()?.fullName || user()?.email || \"U\").slice(0, 1).toUpperCase()\n          }}\n        </a>\n      </div>\n    </header>\n    @if (showBarcodeTools()) {\n      <app-barcode-discovery-banner />\n    }\n    <section class=\"page-content\"><router-outlet /></section>\n    <footer class=\"page-footer\">\n      <span>\u00A9 2026 Nemkit</span\n      ><span>Gesti\u00F3n clara. Decisiones seguras.</span>\n    </footer>\n  </main>\n\n  @if (showBarcodeTools()) {\n    <app-barcode-overlays />\n  }\n\n  <nav class=\"mobile-tab-bar\" [style.--mobile-nav-count]=\"mobileNavItems().length\" aria-label=\"Navegaci\u00F3n principal\">\n    @for (item of mobileNavItems(); track item.path) {\n      <a\n        [routerLink]=\"item.path\"\n        routerLinkActive=\"mobile-tab--active\"\n        ariaCurrentWhenActive=\"page\"\n        [routerLinkActiveOptions]=\"{ exact: item.path === dashboardPath() }\"\n        [attr.aria-label]=\"item.label\"\n        (click)=\"closeSidebar()\"\n      >\n        <i [class]=\"item.icon\" aria-hidden=\"true\"></i>\n        <span>{{ item.label }}</span>\n      </a>\n    }\n  </nav>\n</div>\n" }]
-        }], propDecorators: { navItems: [{ type: i0.Input, args: [{ isSignal: true, alias: "navItems", required: true }] }], mobilePaths: [{ type: i0.Input, args: [{ isSignal: true, alias: "mobilePaths", required: false }] }], showAlerts: [{ type: i0.Input, args: [{ isSignal: true, alias: "showAlerts", required: false }] }], alertCount: [{ type: i0.Input, args: [{ isSignal: true, alias: "alertCount", required: false }] }], dashboardPath: [{ type: i0.Input, args: [{ isSignal: true, alias: "dashboardPath", required: false }] }], alertsPath: [{ type: i0.Input, args: [{ isSignal: true, alias: "alertsPath", required: false }] }], profilePath: [{ type: i0.Input, args: [{ isSignal: true, alias: "profilePath", required: false }] }], reportPath: [{ type: i0.Input, args: [{ isSignal: true, alias: "reportPath", required: false }] }], showBarcodeTools: [{ type: i0.Input, args: [{ isSignal: true, alias: "showBarcodeTools", required: false }] }], workspaceLabel: [{ type: i0.Input, args: [{ isSignal: true, alias: "workspaceLabel", required: false }] }], closeSidebarWithEscape: [{
+        }], propDecorators: { navItems: [{ type: i0.Input, args: [{ isSignal: true, alias: "navItems", required: true }] }], mobilePaths: [{ type: i0.Input, args: [{ isSignal: true, alias: "mobilePaths", required: false }] }], showAlerts: [{ type: i0.Input, args: [{ isSignal: true, alias: "showAlerts", required: false }] }], alertCount: [{ type: i0.Input, args: [{ isSignal: true, alias: "alertCount", required: false }] }], dashboardPath: [{ type: i0.Input, args: [{ isSignal: true, alias: "dashboardPath", required: false }] }], alertsPath: [{ type: i0.Input, args: [{ isSignal: true, alias: "alertsPath", required: false }] }], profilePath: [{ type: i0.Input, args: [{ isSignal: true, alias: "profilePath", required: false }] }], reportPath: [{ type: i0.Input, args: [{ isSignal: true, alias: "reportPath", required: false }] }], showBarcodeTools: [{ type: i0.Input, args: [{ isSignal: true, alias: "showBarcodeTools", required: false }] }], workspaceLabel: [{ type: i0.Input, args: [{ isSignal: true, alias: "workspaceLabel", required: false }] }], onVisibilityChange: [{
+                type: HostListener,
+                args: ["document:visibilitychange"]
+            }], onOnline: [{
+                type: HostListener,
+                args: ["window:online"]
+            }], closeSidebarWithEscape: [{
                 type: HostListener,
                 args: ["document:keydown.escape"]
             }] } });
@@ -3868,14 +4414,15 @@ class SuperadminShellComponent {
         { path: "/superadmin/companies", label: "Empresas", icon: "pi pi-building" },
         { path: "/superadmin/payments", label: "Pagos", icon: "pi pi-credit-card" },
         { path: "/superadmin/feedback-inbox", label: "Reportes de usuarios", icon: "pi pi-inbox" },
+        { path: "/superadmin/push", label: "Notificaciones push", icon: "pi pi-bell" },
         { path: "/superadmin/security", label: "Seguridad de acceso", icon: "pi pi-shield" },
     ];
     static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "21.2.27", ngImport: i0, type: SuperadminShellComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
-    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "14.0.0", version: "21.2.27", type: SuperadminShellComponent, isStandalone: true, selector: "app-superadmin-shell", ngImport: i0, template: "<app-application-shell\n    [navItems]=\"navItems\"\n    [dashboardPath]=\"'/superadmin/dashboard'\"\n    [profilePath]=\"'/superadmin/profile'\"\n    [reportPath]=\"'/superadmin/feedback'\"\n    [showAlerts]=\"false\"\n    [showBarcodeTools]=\"false\"\n    [mobilePaths]=\"['/superadmin/dashboard', '/superadmin/users', '/superadmin/employees', '/superadmin/companies', '/superadmin/payments', '/superadmin/feedback-inbox', '/superadmin/security']\"\n    workspaceLabel=\"PLATAFORMA\"\n  />\n", dependencies: [{ kind: "component", type: ApplicationShellComponent, selector: "app-application-shell", inputs: ["navItems", "mobilePaths", "showAlerts", "alertCount", "dashboardPath", "alertsPath", "profilePath", "reportPath", "showBarcodeTools", "workspaceLabel"] }], changeDetection: i0.ChangeDetectionStrategy.OnPush });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "14.0.0", version: "21.2.27", type: SuperadminShellComponent, isStandalone: true, selector: "app-superadmin-shell", ngImport: i0, template: "<app-application-shell\n    [navItems]=\"navItems\"\n    [dashboardPath]=\"'/superadmin/dashboard'\"\n    [profilePath]=\"'/superadmin/profile'\"\n    [reportPath]=\"'/superadmin/feedback'\"\n    [showAlerts]=\"false\"\n    [showBarcodeTools]=\"false\"\n    [mobilePaths]=\"['/superadmin/dashboard', '/superadmin/users', '/superadmin/employees', '/superadmin/companies', '/superadmin/payments', '/superadmin/feedback-inbox', '/superadmin/push', '/superadmin/security']\"\n    workspaceLabel=\"PLATAFORMA\"\n  />\n", dependencies: [{ kind: "component", type: ApplicationShellComponent, selector: "app-application-shell", inputs: ["navItems", "mobilePaths", "showAlerts", "alertCount", "dashboardPath", "alertsPath", "profilePath", "reportPath", "showBarcodeTools", "workspaceLabel"] }], changeDetection: i0.ChangeDetectionStrategy.OnPush });
 }
 i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "21.2.27", ngImport: i0, type: SuperadminShellComponent, decorators: [{
             type: Component,
-            args: [{ selector: "app-superadmin-shell", standalone: true, changeDetection: ChangeDetectionStrategy.OnPush, imports: [ApplicationShellComponent], template: "<app-application-shell\n    [navItems]=\"navItems\"\n    [dashboardPath]=\"'/superadmin/dashboard'\"\n    [profilePath]=\"'/superadmin/profile'\"\n    [reportPath]=\"'/superadmin/feedback'\"\n    [showAlerts]=\"false\"\n    [showBarcodeTools]=\"false\"\n    [mobilePaths]=\"['/superadmin/dashboard', '/superadmin/users', '/superadmin/employees', '/superadmin/companies', '/superadmin/payments', '/superadmin/feedback-inbox', '/superadmin/security']\"\n    workspaceLabel=\"PLATAFORMA\"\n  />\n" }]
+            args: [{ selector: "app-superadmin-shell", standalone: true, changeDetection: ChangeDetectionStrategy.OnPush, imports: [ApplicationShellComponent], template: "<app-application-shell\n    [navItems]=\"navItems\"\n    [dashboardPath]=\"'/superadmin/dashboard'\"\n    [profilePath]=\"'/superadmin/profile'\"\n    [reportPath]=\"'/superadmin/feedback'\"\n    [showAlerts]=\"false\"\n    [showBarcodeTools]=\"false\"\n    [mobilePaths]=\"['/superadmin/dashboard', '/superadmin/users', '/superadmin/employees', '/superadmin/companies', '/superadmin/payments', '/superadmin/feedback-inbox', '/superadmin/push', '/superadmin/security']\"\n    workspaceLabel=\"PLATAFORMA\"\n  />\n" }]
         }] });
 
 const foundationProfileRoutes = [
@@ -3923,6 +4470,10 @@ const platformRoutes = [
             {
                 path: "feedback-inbox",
                 loadComponent: () => Promise.resolve().then(function () { return feedbackInbox_component; }).then((m) => m.FeedbackInboxComponent),
+            },
+            {
+                path: "push",
+                loadComponent: () => Promise.resolve().then(function () { return superadminPush_component; }).then((m) => m.SuperadminPushComponent),
             },
             {
                 path: "security",
@@ -6348,6 +6899,421 @@ var superadminSecurity_component = /*#__PURE__*/Object.freeze({
     SuperadminSecurityComponent: SuperadminSecurityComponent
 });
 
+class PushNotificationsCardComponent {
+    state = inject(PushDeviceSessionService);
+    isCurrent(device) {
+        return device.id === this.state.currentDeviceId();
+    }
+    platformIcon(platform) {
+        if (platform === "android" || platform === "ios")
+            return "pi pi-mobile";
+        if (platform === "desktop")
+            return "pi pi-desktop";
+        return "pi pi-tablet";
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "21.2.27", ngImport: i0, type: PushNotificationsCardComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "21.2.27", type: PushNotificationsCardComponent, isStandalone: true, selector: "app-push-notifications-card", ngImport: i0, template: "@if (state.visible()) {\n  <section class=\"panel push-card\" aria-labelledby=\"push-card-title\">\n    <div class=\"section-heading\">\n      <div>\n        <p class=\"eyebrow\">NOTIFICACIONES</p>\n        <h3 id=\"push-card-title\">Avisos push</h3>\n        <p>Recibe novedades de tu cuenta directo en este dispositivo.</p>\n      </div>\n      <span class=\"section-mark section-mark--gold\">\n        <i class=\"pi pi-bell\" aria-hidden=\"true\"></i>\n      </span>\n    </div>\n\n    <div class=\"push-toggle-row\">\n      <span class=\"push-status-icon\" [class.push-status-icon--on]=\"state.activeHere()\">\n        <i class=\"pi pi-bell\" aria-hidden=\"true\"></i>\n      </span>\n      <div class=\"push-status-copy\">\n        <strong>{{ state.statusTitle() }}</strong>\n        <small>{{ state.statusDetail() }}</small>\n        @if (state.permissionDenied()) {\n          <small class=\"push-warning\">\n            El navegador tiene bloqueadas las notificaciones para este sitio. Habil\u00EDtalas desde la configuraci\u00F3n del sitio.\n          </small>\n        }\n      </div>\n      @if (state.activeHere()) {\n        <button\n          class=\"button button-secondary\"\n          type=\"button\"\n          [disabled]=\"state.busy()\"\n          (click)=\"state.deactivateCurrent()\"\n        >\n          <i class=\"pi pi-bell-slash\" aria-hidden=\"true\"></i>\n          Desactivar\n        </button>\n      } @else {\n        <button\n          class=\"button button-primary\"\n          type=\"button\"\n          [disabled]=\"state.busy()\"\n          (click)=\"state.activate()\"\n        >\n          <i [class]=\"state.busy() ? 'pi pi-spin pi-spinner' : 'pi pi-bell'\" aria-hidden=\"true\"></i>\n          {{ state.busy() ? \"Activando\u2026\" : \"Activar\" }}\n        </button>\n      }\n    </div>\n\n    @if (state.devices().length) {\n      <div class=\"push-device-list\">\n        <p class=\"push-list-title\">Dispositivos de tu cuenta</p>\n        @for (device of state.devices(); track device.id) {\n          <div class=\"push-device-row\">\n            <span class=\"push-device-icon\">\n              <i [class]=\"platformIcon(device.platform)\" aria-hidden=\"true\"></i>\n            </span>\n            <div class=\"push-device-copy\">\n              <strong>\n                {{ device.label || \"Dispositivo\" }}\n                @if (isCurrent(device)) {\n                  <span class=\"push-current-tag\">Este dispositivo</span>\n                }\n              </strong>\n              <small>\n                @if (device.accountName || device.accountEmail) {\n                  {{ device.accountName || device.accountEmail }} \u00B7\n                }\n                {{\n                  device.lastHeartbeatAt\n                    ? \"\u00DAltima se\u00F1al \" + (device.lastHeartbeatAt | date: \"d MMM, HH:mm\")\n                    : \"Sin se\u00F1al a\u00FAn\"\n                }}\n              </small>\n            </div>\n            <span\n              class=\"push-status-pill\"\n              [class.push-status-pill--online]=\"device.status === 'online'\"\n              [class.push-status-pill--offline]=\"device.status === 'offline'\"\n              [class.push-status-pill--invalid]=\"device.status === 'invalid'\"\n            >\n              {{\n                device.status === \"online\"\n                  ? \"En l\u00EDnea\"\n                  : device.status === \"offline\"\n                    ? \"Sin conexi\u00F3n\"\n                    : \"Inv\u00E1lido\"\n              }}\n            </span>\n            <button\n              class=\"icon-button\"\n              type=\"button\"\n              [attr.aria-label]=\"'Eliminar ' + (device.label || 'dispositivo')\"\n              title=\"Eliminar dispositivo\"\n              (click)=\"state.removeDevice(device)\"\n            >\n              <i class=\"pi pi-trash\" aria-hidden=\"true\"></i>\n            </button>\n          </div>\n        }\n      </div>\n    }\n  </section>\n}\n", styles: [".push-card{padding:19px 21px}.push-toggle-row{display:flex;align-items:center;gap:11px;margin-top:17px;padding:12px;border:1px solid rgba(30,42,36,.27);border-radius:12px;background:var(--nk-panel-2, #0d1310)}.push-status-icon{display:grid;width:36px;height:36px;flex:0 0 auto;place-items:center;border-radius:10px;color:var(--nk-body, #a6b3ab);background:#5fa98c21;font-size:13px}.push-status-icon--on{color:var(--nk-accent-text, #7fe0b4);background:var(--nk-accent-soft, rgba(95, 169, 140, .2))}.push-status-copy{display:flex;min-width:0;flex:1;flex-direction:column;gap:4px}.push-status-copy strong{color:var(--nk-text, #dce5df);font-size:10px;font-weight:650}.push-status-copy small{color:var(--nk-body, #a6b3ab);font-size:9px;line-height:1.45}.push-status-copy .push-warning{color:var(--deploy-warning, #f2c46b)}.push-toggle-row .button{min-height:40px;flex:0 0 auto;padding:0 12px;font-size:9px;white-space:nowrap}.push-toggle-row .button i{font-size:9px}.push-device-list{display:grid;gap:8px;margin-top:15px;padding-top:14px;border-top:1px solid rgba(30,42,36,.28)}.push-list-title{margin:0 0 2px;color:var(--nk-body, #a6b3ab);font-size:8px;font-weight:700;letter-spacing:.6px;text-transform:uppercase}.push-device-row{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid rgba(30,42,36,.27);border-radius:10px;background:var(--nk-panel-2, #0d1310)}.push-device-icon{display:grid;width:32px;height:32px;flex:0 0 auto;place-items:center;border-radius:9px;color:var(--nk-body, #a6b3ab);background:#5fa98c21;font-size:11px}.push-device-copy{display:flex;min-width:0;flex:1;flex-direction:column;gap:3px}.push-device-copy strong{display:flex;flex-wrap:wrap;align-items:center;gap:6px;overflow:hidden;color:var(--nk-text, #dce5df);font-size:9px;font-weight:650;text-overflow:ellipsis;white-space:nowrap}.push-device-copy small{overflow:hidden;color:var(--nk-body, #a6b3ab);font-size:8px;text-overflow:ellipsis;white-space:nowrap}.push-current-tag{padding:3px 6px;border-radius:99px;color:var(--nk-accent-text, #7fe0b4);background:var(--nk-accent-soft, rgba(95, 169, 140, .2));font-size:7px;font-weight:700;white-space:nowrap}.push-status-pill{display:inline-flex;flex:0 0 auto;align-items:center;padding:4px 8px;border-radius:99px;font-size:8px;font-weight:650;white-space:nowrap}.push-status-pill--online{color:#5fd39b;background:#5fa98c26}.push-status-pill--offline{color:#f2c46b;background:#f59e0b1f}.push-status-pill--invalid{color:#f08a7e;background:#ef444424}.push-device-row .icon-button{width:36px;height:36px;min-width:36px;flex:0 0 auto}@media(max-width:760px){.push-card{padding:17px 16px}.push-toggle-row{flex-wrap:wrap}.push-toggle-row .button{width:100%;min-height:44px;justify-content:center}.push-device-row{flex-wrap:wrap}.push-device-copy{flex-basis:calc(100% - 42px)}.push-status-pill{margin-left:42px}.push-device-row .icon-button{width:44px;height:44px;margin-left:auto}}@media(prefers-reduced-motion:reduce){.push-toggle-row,.push-device-row{transition:none}}\n"], dependencies: [{ kind: "pipe", type: DatePipe, name: "date" }], changeDetection: i0.ChangeDetectionStrategy.OnPush });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "21.2.27", ngImport: i0, type: PushNotificationsCardComponent, decorators: [{
+            type: Component,
+            args: [{ selector: "app-push-notifications-card", standalone: true, imports: [DatePipe], changeDetection: ChangeDetectionStrategy.OnPush, template: "@if (state.visible()) {\n  <section class=\"panel push-card\" aria-labelledby=\"push-card-title\">\n    <div class=\"section-heading\">\n      <div>\n        <p class=\"eyebrow\">NOTIFICACIONES</p>\n        <h3 id=\"push-card-title\">Avisos push</h3>\n        <p>Recibe novedades de tu cuenta directo en este dispositivo.</p>\n      </div>\n      <span class=\"section-mark section-mark--gold\">\n        <i class=\"pi pi-bell\" aria-hidden=\"true\"></i>\n      </span>\n    </div>\n\n    <div class=\"push-toggle-row\">\n      <span class=\"push-status-icon\" [class.push-status-icon--on]=\"state.activeHere()\">\n        <i class=\"pi pi-bell\" aria-hidden=\"true\"></i>\n      </span>\n      <div class=\"push-status-copy\">\n        <strong>{{ state.statusTitle() }}</strong>\n        <small>{{ state.statusDetail() }}</small>\n        @if (state.permissionDenied()) {\n          <small class=\"push-warning\">\n            El navegador tiene bloqueadas las notificaciones para este sitio. Habil\u00EDtalas desde la configuraci\u00F3n del sitio.\n          </small>\n        }\n      </div>\n      @if (state.activeHere()) {\n        <button\n          class=\"button button-secondary\"\n          type=\"button\"\n          [disabled]=\"state.busy()\"\n          (click)=\"state.deactivateCurrent()\"\n        >\n          <i class=\"pi pi-bell-slash\" aria-hidden=\"true\"></i>\n          Desactivar\n        </button>\n      } @else {\n        <button\n          class=\"button button-primary\"\n          type=\"button\"\n          [disabled]=\"state.busy()\"\n          (click)=\"state.activate()\"\n        >\n          <i [class]=\"state.busy() ? 'pi pi-spin pi-spinner' : 'pi pi-bell'\" aria-hidden=\"true\"></i>\n          {{ state.busy() ? \"Activando\u2026\" : \"Activar\" }}\n        </button>\n      }\n    </div>\n\n    @if (state.devices().length) {\n      <div class=\"push-device-list\">\n        <p class=\"push-list-title\">Dispositivos de tu cuenta</p>\n        @for (device of state.devices(); track device.id) {\n          <div class=\"push-device-row\">\n            <span class=\"push-device-icon\">\n              <i [class]=\"platformIcon(device.platform)\" aria-hidden=\"true\"></i>\n            </span>\n            <div class=\"push-device-copy\">\n              <strong>\n                {{ device.label || \"Dispositivo\" }}\n                @if (isCurrent(device)) {\n                  <span class=\"push-current-tag\">Este dispositivo</span>\n                }\n              </strong>\n              <small>\n                @if (device.accountName || device.accountEmail) {\n                  {{ device.accountName || device.accountEmail }} \u00B7\n                }\n                {{\n                  device.lastHeartbeatAt\n                    ? \"\u00DAltima se\u00F1al \" + (device.lastHeartbeatAt | date: \"d MMM, HH:mm\")\n                    : \"Sin se\u00F1al a\u00FAn\"\n                }}\n              </small>\n            </div>\n            <span\n              class=\"push-status-pill\"\n              [class.push-status-pill--online]=\"device.status === 'online'\"\n              [class.push-status-pill--offline]=\"device.status === 'offline'\"\n              [class.push-status-pill--invalid]=\"device.status === 'invalid'\"\n            >\n              {{\n                device.status === \"online\"\n                  ? \"En l\u00EDnea\"\n                  : device.status === \"offline\"\n                    ? \"Sin conexi\u00F3n\"\n                    : \"Inv\u00E1lido\"\n              }}\n            </span>\n            <button\n              class=\"icon-button\"\n              type=\"button\"\n              [attr.aria-label]=\"'Eliminar ' + (device.label || 'dispositivo')\"\n              title=\"Eliminar dispositivo\"\n              (click)=\"state.removeDevice(device)\"\n            >\n              <i class=\"pi pi-trash\" aria-hidden=\"true\"></i>\n            </button>\n          </div>\n        }\n      </div>\n    }\n  </section>\n}\n", styles: [".push-card{padding:19px 21px}.push-toggle-row{display:flex;align-items:center;gap:11px;margin-top:17px;padding:12px;border:1px solid rgba(30,42,36,.27);border-radius:12px;background:var(--nk-panel-2, #0d1310)}.push-status-icon{display:grid;width:36px;height:36px;flex:0 0 auto;place-items:center;border-radius:10px;color:var(--nk-body, #a6b3ab);background:#5fa98c21;font-size:13px}.push-status-icon--on{color:var(--nk-accent-text, #7fe0b4);background:var(--nk-accent-soft, rgba(95, 169, 140, .2))}.push-status-copy{display:flex;min-width:0;flex:1;flex-direction:column;gap:4px}.push-status-copy strong{color:var(--nk-text, #dce5df);font-size:10px;font-weight:650}.push-status-copy small{color:var(--nk-body, #a6b3ab);font-size:9px;line-height:1.45}.push-status-copy .push-warning{color:var(--deploy-warning, #f2c46b)}.push-toggle-row .button{min-height:40px;flex:0 0 auto;padding:0 12px;font-size:9px;white-space:nowrap}.push-toggle-row .button i{font-size:9px}.push-device-list{display:grid;gap:8px;margin-top:15px;padding-top:14px;border-top:1px solid rgba(30,42,36,.28)}.push-list-title{margin:0 0 2px;color:var(--nk-body, #a6b3ab);font-size:8px;font-weight:700;letter-spacing:.6px;text-transform:uppercase}.push-device-row{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid rgba(30,42,36,.27);border-radius:10px;background:var(--nk-panel-2, #0d1310)}.push-device-icon{display:grid;width:32px;height:32px;flex:0 0 auto;place-items:center;border-radius:9px;color:var(--nk-body, #a6b3ab);background:#5fa98c21;font-size:11px}.push-device-copy{display:flex;min-width:0;flex:1;flex-direction:column;gap:3px}.push-device-copy strong{display:flex;flex-wrap:wrap;align-items:center;gap:6px;overflow:hidden;color:var(--nk-text, #dce5df);font-size:9px;font-weight:650;text-overflow:ellipsis;white-space:nowrap}.push-device-copy small{overflow:hidden;color:var(--nk-body, #a6b3ab);font-size:8px;text-overflow:ellipsis;white-space:nowrap}.push-current-tag{padding:3px 6px;border-radius:99px;color:var(--nk-accent-text, #7fe0b4);background:var(--nk-accent-soft, rgba(95, 169, 140, .2));font-size:7px;font-weight:700;white-space:nowrap}.push-status-pill{display:inline-flex;flex:0 0 auto;align-items:center;padding:4px 8px;border-radius:99px;font-size:8px;font-weight:650;white-space:nowrap}.push-status-pill--online{color:#5fd39b;background:#5fa98c26}.push-status-pill--offline{color:#f2c46b;background:#f59e0b1f}.push-status-pill--invalid{color:#f08a7e;background:#ef444424}.push-device-row .icon-button{width:36px;height:36px;min-width:36px;flex:0 0 auto}@media(max-width:760px){.push-card{padding:17px 16px}.push-toggle-row{flex-wrap:wrap}.push-toggle-row .button{width:100%;min-height:44px;justify-content:center}.push-device-row{flex-wrap:wrap}.push-device-copy{flex-basis:calc(100% - 42px)}.push-status-pill{margin-left:42px}.push-device-row .icon-button{width:44px;height:44px;margin-left:auto}}@media(prefers-reduced-motion:reduce){.push-toggle-row,.push-device-row{transition:none}}\n"] }]
+        }] });
+
+const EMPTY_SUMMARY = {
+    total: 0,
+    online: 0,
+    offline: 0,
+    invalid: 0,
+    enabled: false,
+    onlineThresholdMs: 180000,
+};
+class SuperadminPushComponent {
+    push = inject(PushService);
+    notifications = inject(NotificationService);
+    confirm = inject(ConfirmService);
+    pageSize = DEFAULT_PAGE_SIZE;
+    campaignPageSize = DEFAULT_PAGE_SIZE;
+    devices = signal([], ...(ngDevMode ? [{ debugName: "devices" }] : /* istanbul ignore next */ []));
+    summary = signal(EMPTY_SUMMARY, ...(ngDevMode ? [{ debugName: "summary" }] : /* istanbul ignore next */ []));
+    loading = signal(true, ...(ngDevMode ? [{ debugName: "loading" }] : /* istanbul ignore next */ []));
+    page = signal(1, ...(ngDevMode ? [{ debugName: "page" }] : /* istanbul ignore next */ []));
+    pageCount = signal(1, ...(ngDevMode ? [{ debugName: "pageCount" }] : /* istanbul ignore next */ []));
+    total = signal(0, ...(ngDevMode ? [{ debugName: "total" }] : /* istanbul ignore next */ []));
+    search = "";
+    statusFilter = "all";
+    accountTypeFilter = "all";
+    platformFilter = "all";
+    selected = signal(new Set(), ...(ngDevMode ? [{ debugName: "selected" }] : /* istanbul ignore next */ []));
+    campaigns = signal([], ...(ngDevMode ? [{ debugName: "campaigns" }] : /* istanbul ignore next */ []));
+    campaignsLoading = signal(true, ...(ngDevMode ? [{ debugName: "campaignsLoading" }] : /* istanbul ignore next */ []));
+    campaignsPage = signal(1, ...(ngDevMode ? [{ debugName: "campaignsPage" }] : /* istanbul ignore next */ []));
+    campaignsPageCount = signal(1, ...(ngDevMode ? [{ debugName: "campaignsPageCount" }] : /* istanbul ignore next */ []));
+    campaignsTotal = signal(0, ...(ngDevMode ? [{ debugName: "campaignsTotal" }] : /* istanbul ignore next */ []));
+    sendDialog = signal(null, ...(ngDevMode ? [{ debugName: "sendDialog" }] : /* istanbul ignore next */ []));
+    sending = signal(false, ...(ngDevMode ? [{ debugName: "sending" }] : /* istanbul ignore next */ []));
+    sendTitle = "";
+    sendBody = "";
+    sendUrl = "";
+    sendTag = "";
+    campaignDetail = signal(null, ...(ngDevMode ? [{ debugName: "campaignDetail" }] : /* istanbul ignore next */ []));
+    campaignDetailLoading = signal(false, ...(ngDevMode ? [{ debugName: "campaignDetailLoading" }] : /* istanbul ignore next */ []));
+    selectedCount = computed(() => this.selected().size, ...(ngDevMode ? [{ debugName: "selectedCount" }] : /* istanbul ignore next */ []));
+    selectableDevices = computed(() => this.devices().filter((device) => device.canReceivePush), ...(ngDevMode ? [{ debugName: "selectableDevices" }] : /* istanbul ignore next */ []));
+    allSelected = computed(() => {
+        const selectable = this.selectableDevices();
+        const selected = this.selected();
+        return selectable.length > 0 && selectable.every((device) => selected.has(device.id));
+    }, ...(ngDevMode ? [{ debugName: "allSelected" }] : /* istanbul ignore next */ []));
+    deliverableCount = computed(() => Math.max(0, this.summary().total - this.summary().invalid), ...(ngDevMode ? [{ debugName: "deliverableCount" }] : /* istanbul ignore next */ []));
+    canSendAll = computed(() => this.summary().enabled && this.deliverableCount() > 0, ...(ngDevMode ? [{ debugName: "canSendAll" }] : /* istanbul ignore next */ []));
+    onlineWindowMinutes = computed(() => Math.max(1, Math.round(this.summary().onlineThresholdMs / 60000)), ...(ngDevMode ? [{ debugName: "onlineWindowMinutes" }] : /* istanbul ignore next */ []));
+    ngOnInit() {
+        this.loadDevices();
+        this.loadCampaigns();
+    }
+    onEscape() {
+        if (this.campaignDetail()) {
+            this.campaignDetail.set(null);
+            return;
+        }
+        if (this.sendDialog() && !this.sending())
+            this.closeSendDialog();
+    }
+    loadDevices() {
+        this.loading.set(true);
+        this.push
+            .listDevices({
+            page: this.page(),
+            limit: this.pageSize,
+            search: this.search.trim() || undefined,
+            status: this.statusFilter === "all" ? undefined : this.statusFilter,
+            accountType: this.accountTypeFilter === "all" ? undefined : this.accountTypeFilter,
+            platform: this.platformFilter === "all" ? undefined : this.platformFilter,
+        })
+            .subscribe({
+            next: (response) => {
+                const totalPages = Math.max(1, response.pagination?.totalPages ?? 1);
+                if (this.page() > totalPages) {
+                    this.page.set(totalPages);
+                    this.loadDevices();
+                    return;
+                }
+                this.devices.set(response.data ?? []);
+                this.summary.set(response.summary ?? EMPTY_SUMMARY);
+                this.total.set(response.pagination?.total ?? 0);
+                this.pageCount.set(totalPages);
+                this.pruneSelection();
+                this.loading.set(false);
+            },
+            error: () => this.loading.set(false),
+        });
+    }
+    applyFilters() {
+        this.page.set(1);
+        this.selected.set(new Set());
+        this.loadDevices();
+    }
+    reload() {
+        this.loadDevices();
+        this.loadCampaigns();
+    }
+    goToPage(next) {
+        if (next < 1 || next > this.pageCount())
+            return;
+        this.page.set(next);
+        this.selected.set(new Set());
+        this.loadDevices();
+    }
+    isSelected(id) {
+        return this.selected().has(id);
+    }
+    toggleSelect(id, checked) {
+        const next = new Set(this.selected());
+        if (checked)
+            next.add(id);
+        else
+            next.delete(id);
+        this.selected.set(next);
+    }
+    toggleSelectAll(checked) {
+        const next = new Set(this.selected());
+        for (const device of this.selectableDevices()) {
+            if (checked)
+                next.add(device.id);
+            else
+                next.delete(device.id);
+        }
+        this.selected.set(next);
+    }
+    openSendAll() {
+        if (!this.canSendAll())
+            return;
+        this.openSendDialog({
+            target: "all",
+            deviceIds: [],
+            label: `${this.deliverableCount()} dispositivo(s) activo(s)`,
+        });
+    }
+    openSendSelected() {
+        const ids = [...this.selected()];
+        if (!ids.length)
+            return;
+        this.openSendDialog({
+            target: "devices",
+            deviceIds: ids,
+            label: `${ids.length} dispositivo(s) seleccionado(s)`,
+        });
+    }
+    openSendToDevice(device) {
+        if (!device.canReceivePush)
+            return;
+        this.openSendDialog({
+            target: "devices",
+            deviceIds: [device.id],
+            label: device.label || device.accountEmail || `Dispositivo #${device.id}`,
+        });
+    }
+    closeSendDialog() {
+        this.sendDialog.set(null);
+    }
+    async submitSend() {
+        const dialog = this.sendDialog();
+        if (!dialog || this.sending())
+            return;
+        const title = this.sendTitle.trim();
+        const body = this.sendBody.trim();
+        const url = this.sendUrl.trim();
+        const tag = this.sendTag.trim();
+        if (!title || title.length > 120) {
+            this.notifications.warn("Título inválido", "Escribe un título de entre 1 y 120 caracteres.");
+            return;
+        }
+        if (!body || body.length > 500) {
+            this.notifications.warn("Mensaje inválido", "Escribe un mensaje de entre 1 y 500 caracteres.");
+            return;
+        }
+        if (url && !url.startsWith("/")) {
+            let valid = false;
+            try {
+                const parsed = new URL(url);
+                valid = parsed.protocol === "https:";
+            }
+            catch {
+                valid = false;
+            }
+            if (!valid) {
+                this.notifications.warn("URL inválida", "Usa una ruta interna (/...) o una URL https válida.");
+                return;
+            }
+        }
+        if (tag && !/^[A-Za-z0-9_-]{1,64}$/.test(tag)) {
+            this.notifications.warn("Etiqueta inválida", "Solo letras, números, guiones y guiones bajos (máx. 64).");
+            return;
+        }
+        if (dialog.target === "all") {
+            const confirmed = await this.confirm.ask({
+                title: "Enviar a todos los dispositivos",
+                message: `Se enviará la notificación a ${this.deliverableCount()} dispositivo(s) activo(s). Los que estén sin conexión la recibirán cuando vuelvan.`,
+                confirmLabel: "Enviar ahora",
+                cancelLabel: "Cancelar",
+                severity: "info",
+            });
+            if (!confirmed)
+                return;
+        }
+        this.sending.set(true);
+        try {
+            const result = await firstValueFrom(this.push.send({
+                target: dialog.target,
+                ...(dialog.target === "devices" ? { deviceIds: dialog.deviceIds } : {}),
+                title,
+                body,
+                ...(url ? { url } : {}),
+                ...(tag ? { tag } : {}),
+            }));
+            this.sendDialog.set(null);
+            this.resetSendForm();
+            this.selected.set(new Set());
+            const { sent, failed, invalid } = result.results;
+            this.notifications.success("Notificación enviada", `${sent} entregada(s) · ${failed} fallida(s) · ${invalid} inválida(s).`);
+            this.loadDevices();
+            this.loadCampaigns(1);
+        }
+        catch {
+            // El interceptor global muestra el error.
+        }
+        finally {
+            this.sending.set(false);
+        }
+    }
+    async removeDevice(device) {
+        const confirmed = await this.confirm.ask({
+            title: "Eliminar dispositivo",
+            message: `${device.label || "El dispositivo"} (${device.accountEmail || device.accountName || "cuenta"}) dejará de recibir notificaciones. Podrá volver a activarse desde el perfil.`,
+            confirmLabel: "Eliminar",
+            cancelLabel: "Cancelar",
+            severity: "danger",
+        });
+        if (!confirmed)
+            return;
+        try {
+            await firstValueFrom(this.push.removeDevice(device.id));
+            this.removeFromSelection(device.id);
+            this.notifications.success("Dispositivo eliminado");
+            this.loadDevices();
+        }
+        catch {
+            // El interceptor global muestra el error.
+        }
+    }
+    async removeSelected() {
+        const ids = [...this.selected()];
+        if (!ids.length)
+            return;
+        const confirmed = await this.confirm.ask({
+            title: "Eliminar dispositivos seleccionados",
+            message: `Se eliminarán ${ids.length} dispositivo(s). Dejarán de recibir notificaciones hasta que vuelvan a activarlas desde su perfil.`,
+            confirmLabel: "Eliminar",
+            cancelLabel: "Cancelar",
+            severity: "danger",
+        });
+        if (!confirmed)
+            return;
+        try {
+            const results = await Promise.allSettled(ids.map((id) => firstValueFrom(this.push.removeDevice(id))));
+            const failed = results.filter((result) => result.status === "rejected").length;
+            const removed = results.length - failed;
+            this.selected.set(new Set());
+            if (failed) {
+                this.notifications.warn("Eliminación parcial", `${removed} dispositivo(s) eliminado(s) y ${failed} con error.`);
+            }
+            else {
+                this.notifications.success(`${removed} dispositivo(s) eliminado(s)`);
+            }
+            this.loadDevices();
+        }
+        catch {
+            // El interceptor global muestra el error.
+        }
+    }
+    loadCampaigns(page = this.campaignsPage()) {
+        this.campaignsLoading.set(true);
+        this.push
+            .listCampaigns({ page, limit: this.campaignPageSize })
+            .subscribe({
+            next: (response) => {
+                const totalPages = Math.max(1, response.pagination?.totalPages ?? 1);
+                if (page > totalPages) {
+                    this.campaignsPage.set(totalPages);
+                    this.loadCampaigns(totalPages);
+                    return;
+                }
+                this.campaignsPage.set(page);
+                this.campaigns.set(response.data ?? []);
+                this.campaignsTotal.set(response.pagination?.total ?? 0);
+                this.campaignsPageCount.set(totalPages);
+                this.campaignsLoading.set(false);
+            },
+            error: () => this.campaignsLoading.set(false),
+        });
+    }
+    goToCampaignPage(next) {
+        if (next < 1 || next > this.campaignsPageCount())
+            return;
+        this.loadCampaigns(next);
+    }
+    openCampaignDetail(campaign) {
+        this.campaignDetailLoading.set(true);
+        this.campaignDetail.set(null);
+        this.push.getCampaign(campaign.id).subscribe({
+            next: (detail) => {
+                this.campaignDetail.set(detail);
+                this.campaignDetailLoading.set(false);
+            },
+            error: () => this.campaignDetailLoading.set(false),
+        });
+    }
+    closeCampaignDetail() {
+        this.campaignDetail.set(null);
+        this.campaignDetailLoading.set(false);
+    }
+    accountTypeLabel(accountType) {
+        return accountType === "employee" ? "Empleado" : "Titular / admin";
+    }
+    platformLabel(platform) {
+        switch (platform) {
+            case "android":
+                return "Android";
+            case "ios":
+                return "iOS";
+            case "desktop":
+                return "Escritorio";
+            default:
+                return "Otro";
+        }
+    }
+    platformIcon(platform) {
+        if (platform === "android" || platform === "ios")
+            return "pi pi-mobile";
+        if (platform === "desktop")
+            return "pi pi-desktop";
+        return "pi pi-tablet";
+    }
+    statusLabel(status) {
+        if (status === "online")
+            return "En línea";
+        if (status === "offline")
+            return "Sin conexión";
+        return "Inválido";
+    }
+    deliveryStatusLabel(status) {
+        if (status === "sent")
+            return "Entregado";
+        if (status === "failed")
+            return "Fallido";
+        return "Inválido";
+    }
+    openSendDialog(state) {
+        this.resetSendForm();
+        this.sendDialog.set(state);
+    }
+    resetSendForm() {
+        this.sendTitle = "";
+        this.sendBody = "";
+        this.sendUrl = "";
+        this.sendTag = "";
+    }
+    removeFromSelection(id) {
+        if (!this.selected().has(id))
+            return;
+        const next = new Set(this.selected());
+        next.delete(id);
+        this.selected.set(next);
+    }
+    pruneSelection() {
+        if (!this.selected().size)
+            return;
+        const validIds = new Set(this.devices().filter((d) => d.canReceivePush).map((d) => d.id));
+        const next = new Set([...this.selected()].filter((id) => validIds.has(id)));
+        if (next.size !== this.selected().size)
+            this.selected.set(next);
+    }
+    static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "21.2.27", ngImport: i0, type: SuperadminPushComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "21.2.27", type: SuperadminPushComponent, isStandalone: true, selector: "app-superadmin-push", host: { listeners: { "document:keydown.escape": "onEscape()" } }, ngImport: i0, template: "<div class=\"page-heading\">\n  <div>\n    <p class=\"eyebrow\">PLATAFORMA</p>\n    <h1>Notificaciones push</h1>\n    <p class=\"heading-subtitle\">\n      Dispositivos registrados y env\u00EDo de avisos a cuentas de empresa y empleados.\n    </p>\n  </div>\n  <button class=\"button button-secondary\" type=\"button\" (click)=\"reload()\">\n    <i class=\"pi pi-refresh\" aria-hidden=\"true\"></i>\n    Actualizar\n  </button>\n</div>\n\n@if (!summary().enabled) {\n  <section class=\"panel push-alert\" role=\"status\">\n    <span class=\"push-alert-icon\"><i class=\"pi pi-exclamation-triangle\" aria-hidden=\"true\"></i></span>\n    <div>\n      <strong>Web Push no est\u00E1 configurado en este servidor</strong>\n      <p>\n        Faltan las claves VAPID del entorno. Los dispositivos existentes se pueden consultar y\n        eliminar, pero el registro y el env\u00EDo est\u00E1n deshabilitados.\n      </p>\n    </div>\n  </section>\n}\n\n<section class=\"push-summary-grid\" aria-label=\"Resumen de dispositivos push\">\n  <article class=\"panel push-summary-card\">\n    <span class=\"push-summary-icon\"><i class=\"pi pi-mobile\" aria-hidden=\"true\"></i></span>\n    <div>\n      <small>Registrados</small>\n      <strong>{{ summary().total }}</strong>\n      <p>Dispositivos visibles en el listado.</p>\n    </div>\n  </article>\n  <article class=\"panel push-summary-card push-summary-card--online\">\n    <span class=\"push-summary-icon\"><i class=\"pi pi-wifi\" aria-hidden=\"true\"></i></span>\n    <div>\n      <small>En l\u00EDnea</small>\n      <strong>{{ summary().online }}</strong>\n      <p>Se\u00F1al en los \u00FAltimos {{ onlineWindowMinutes() }} min.</p>\n    </div>\n  </article>\n  <article class=\"panel push-summary-card push-summary-card--offline\">\n    <span class=\"push-summary-icon\"><i class=\"pi pi-clock\" aria-hidden=\"true\"></i></span>\n    <div>\n      <small>Sin conexi\u00F3n</small>\n      <strong>{{ summary().offline }}</strong>\n      <p>Pueden recibir push igual.</p>\n    </div>\n  </article>\n  <article class=\"panel push-summary-card push-summary-card--invalid\">\n    <span class=\"push-summary-icon\"><i class=\"pi pi-ban\" aria-hidden=\"true\"></i></span>\n    <div>\n      <small>Inv\u00E1lidos</small>\n      <strong>{{ summary().invalid }}</strong>\n      <p>Revocados o expirados (404/410).</p>\n    </div>\n  </article>\n</section>\n\n<section class=\"panel\">\n  <div class=\"filter-bar\">\n    <div class=\"filter-title\">\n      <span class=\"panel-icon\"><i class=\"pi pi-bell\" aria-hidden=\"true\"></i></span>\n      <strong>Dispositivos</strong>\n      <span class=\"filter-count\">{{ total() }}</span>\n    </div>\n    <div class=\"feedback-filters\">\n      <input\n        [(ngModel)]=\"search\"\n        name=\"search\"\n        (keyup.enter)=\"applyFilters()\"\n        placeholder=\"Buscar dispositivo, cuenta o correo\"\n        aria-label=\"Buscar dispositivos push\"\n        maxlength=\"100\"\n      />\n      <select\n        [(ngModel)]=\"statusFilter\"\n        name=\"status\"\n        (ngModelChange)=\"applyFilters()\"\n        aria-label=\"Filtrar por estado\"\n      >\n        <option value=\"all\">Todos los estados</option>\n        <option value=\"online\">En l\u00EDnea</option>\n        <option value=\"offline\">Sin conexi\u00F3n</option>\n        <option value=\"invalid\">Inv\u00E1lidos</option>\n      </select>\n      <select\n        [(ngModel)]=\"accountTypeFilter\"\n        name=\"accountType\"\n        (ngModelChange)=\"applyFilters()\"\n        aria-label=\"Filtrar por tipo de cuenta\"\n      >\n        <option value=\"all\">Todas las cuentas</option>\n        <option value=\"user\">Titulares / admin</option>\n        <option value=\"employee\">Empleados</option>\n      </select>\n      <select\n        [(ngModel)]=\"platformFilter\"\n        name=\"platform\"\n        (ngModelChange)=\"applyFilters()\"\n        aria-label=\"Filtrar por plataforma\"\n      >\n        <option value=\"all\">Todas las plataformas</option>\n        <option value=\"desktop\">Escritorio</option>\n        <option value=\"android\">Android</option>\n        <option value=\"ios\">iOS</option>\n        <option value=\"other\">Otro</option>\n      </select>\n      <button class=\"button button-secondary button-small\" type=\"button\" (click)=\"applyFilters()\">\n        <i class=\"pi pi-search\" aria-hidden=\"true\"></i>\n        Buscar\n      </button>\n    </div>\n  </div>\n\n  <div class=\"push-toolbar\">\n    <span class=\"push-toolbar-info\">\n      <i class=\"pi pi-check-square\" aria-hidden=\"true\"></i>\n      {{ selectedCount() }} seleccionado(s)\n    </span>\n    <div class=\"push-toolbar-actions\">\n      <button\n        class=\"button button-secondary button-small\"\n        type=\"button\"\n        [disabled]=\"!selectedCount() || !summary().enabled\"\n        (click)=\"openSendSelected()\"\n      >\n        <i class=\"pi pi-send\" aria-hidden=\"true\"></i>\n        Enviar a seleccionados\n      </button>\n      <button\n        class=\"button button-primary button-small\"\n        type=\"button\"\n        [disabled]=\"!canSendAll()\"\n        (click)=\"openSendAll()\"\n      >\n        <i class=\"pi pi-megaphone\" aria-hidden=\"true\"></i>\n        Enviar a todos\n      </button>\n      <button\n        class=\"button button-danger button-small\"\n        type=\"button\"\n        [disabled]=\"!selectedCount()\"\n        (click)=\"removeSelected()\"\n      >\n        <i class=\"pi pi-trash\" aria-hidden=\"true\"></i>\n        Eliminar seleccionados\n      </button>\n    </div>\n  </div>\n\n  @if (loading()) {\n    <div class=\"loading-panel\" role=\"status\">\n      <i class=\"pi pi-spin pi-spinner\" aria-hidden=\"true\"></i>\n      <span>Cargando dispositivos\u2026</span>\n    </div>\n  } @else if (devices().length) {\n    <div class=\"table-scroll\">\n      <table class=\"inventory-table\">\n        <thead>\n          <tr>\n            <th scope=\"col\" class=\"push-check-cell\">\n              <input\n                type=\"checkbox\"\n                [checked]=\"allSelected()\"\n                [disabled]=\"!selectableDevices().length\"\n                (change)=\"toggleSelectAll($any($event.target).checked)\"\n                aria-label=\"Seleccionar dispositivos de esta p\u00E1gina\"\n              />\n            </th>\n            <th scope=\"col\">DISPOSITIVO</th>\n            <th scope=\"col\">CUENTA</th>\n            <th scope=\"col\">ESTADO</th>\n            <th scope=\"col\">\u00DALTIMA SE\u00D1AL</th>\n            <th scope=\"col\">\u00DALTIMO ENV\u00CDO</th>\n            <th scope=\"col\">ACCIONES</th>\n          </tr>\n        </thead>\n        <tbody>\n          @for (device of devices(); track device.id) {\n            <tr [class.push-row--selected]=\"isSelected(device.id)\">\n              <td class=\"push-check-cell\" data-label=\"Seleccionar\">\n                <input\n                  type=\"checkbox\"\n                  [checked]=\"isSelected(device.id)\"\n                  [disabled]=\"!device.canReceivePush\"\n                  (change)=\"toggleSelect(device.id, $any($event.target).checked)\"\n                  [attr.aria-label]=\"'Seleccionar ' + (device.label || 'dispositivo')\"\n                />\n              </td>\n              <td data-label=\"Dispositivo\">\n                <div class=\"push-device-cell\">\n                  <span class=\"push-device-glyph\">\n                    <i [class]=\"platformIcon(device.platform)\" aria-hidden=\"true\"></i>\n                  </span>\n                  <div>\n                    <strong>{{ device.label || \"Sin nombre\" }}</strong>\n                    <small class=\"table-subtext\">\n                      {{ platformLabel(device.platform) }} \u00B7 #{{ device.id }}\n                    </small>\n                    @if (device.userAgent) {\n                      <small class=\"table-subtext push-ua\" [title]=\"device.userAgent\">\n                        {{ device.userAgent }}\n                      </small>\n                    }\n                  </div>\n                </div>\n              </td>\n              <td data-label=\"Cuenta\">\n                <strong>{{ device.accountName || \"Sin nombre\" }}</strong>\n                <span class=\"table-subtext\">{{ device.accountEmail || \"Sin correo\" }}</span>\n                <span class=\"push-account-tag\">{{ accountTypeLabel(device.accountType) }}</span>\n              </td>\n              <td data-label=\"Estado\">\n                <span\n                  class=\"push-pill\"\n                  [class.push-pill--online]=\"device.status === 'online'\"\n                  [class.push-pill--offline]=\"device.status === 'offline'\"\n                  [class.push-pill--invalid]=\"device.status === 'invalid'\"\n                >\n                  <i class=\"push-dot\" aria-hidden=\"true\"></i>\n                  {{ statusLabel(device.status) }}\n                </span>\n                @if (device.revokedReason) {\n                  <span class=\"table-subtext\">{{ device.revokedReason }}</span>\n                }\n              </td>\n              <td data-label=\"\u00DAltima se\u00F1al\">\n                {{ device.lastHeartbeatAt ? (device.lastHeartbeatAt | date: \"d MMM y, HH:mm\") : \"Nunca\" }}\n              </td>\n              <td data-label=\"\u00DAltimo env\u00EDo\">\n                @if (device.lastPushAt) {\n                  {{ device.lastPushAt | date: \"d MMM y, HH:mm\" }}\n                  <span class=\"table-subtext\">{{ device.lastPushStatus || \"\u2014\" }}</span>\n                } @else {\n                  Nunca\n                }\n              </td>\n              <td data-label=\"Acciones\" class=\"row-actions-cell\">\n                <div class=\"row-actions\">\n                  <button\n                    class=\"icon-button\"\n                    type=\"button\"\n                    [disabled]=\"!device.canReceivePush || !summary().enabled\"\n                    (click)=\"openSendToDevice(device)\"\n                    title=\"Enviar notificaci\u00F3n\"\n                    [attr.aria-label]=\"'Enviar notificaci\u00F3n a ' + (device.label || 'dispositivo')\"\n                  >\n                    <i class=\"pi pi-send\" aria-hidden=\"true\"></i>\n                  </button>\n                  <button\n                    class=\"icon-button\"\n                    type=\"button\"\n                    (click)=\"removeDevice(device)\"\n                    title=\"Eliminar dispositivo\"\n                    [attr.aria-label]=\"'Eliminar ' + (device.label || 'dispositivo')\"\n                  >\n                    <i class=\"pi pi-trash\" aria-hidden=\"true\"></i>\n                  </button>\n                </div>\n              </td>\n            </tr>\n          }\n        </tbody>\n      </table>\n    </div>\n    <app-pagination\n      [page]=\"page()\"\n      [pageSize]=\"pageSize\"\n      [totalItems]=\"total()\"\n      itemLabel=\"dispositivos\"\n      (pageChange)=\"goToPage($event)\"\n    />\n  } @else {\n    <div class=\"empty-state\">\n      <span class=\"empty-icon\"><i class=\"pi pi-bell\" aria-hidden=\"true\"></i></span>\n      <strong>Sin dispositivos</strong>\n      <p>\n        Cuando los usuarios activen las notificaciones desde su perfil aparecer\u00E1n aqu\u00ED con su estado\n        de conexi\u00F3n.\n      </p>\n    </div>\n  }\n</section>\n\n<section class=\"panel push-campaigns\">\n  <div class=\"filter-bar\">\n    <div class=\"filter-title\">\n      <span class=\"panel-icon\"><i class=\"pi pi-history\" aria-hidden=\"true\"></i></span>\n      <strong>Historial de env\u00EDos</strong>\n      <span class=\"filter-count\">{{ campaignsTotal() }}</span>\n    </div>\n    <button class=\"button button-secondary button-small\" type=\"button\" (click)=\"loadCampaigns()\">\n      <i class=\"pi pi-refresh\" aria-hidden=\"true\"></i>\n      Actualizar\n    </button>\n  </div>\n\n  @if (campaignsLoading()) {\n    <div class=\"loading-panel\" role=\"status\">\n      <i class=\"pi pi-spin pi-spinner\" aria-hidden=\"true\"></i>\n      <span>Cargando env\u00EDos\u2026</span>\n    </div>\n  } @else if (campaigns().length) {\n    <div class=\"table-scroll\">\n      <table class=\"inventory-table\">\n        <thead>\n          <tr>\n            <th scope=\"col\">FECHA</th>\n            <th scope=\"col\">T\u00CDTULO</th>\n            <th scope=\"col\">DESTINO</th>\n            <th scope=\"col\">RESULTADO</th>\n            <th scope=\"col\">ACCIONES</th>\n          </tr>\n        </thead>\n        <tbody>\n          @for (campaign of campaigns(); track campaign.id) {\n            <tr>\n              <td data-label=\"Fecha\">\n                {{ campaign.createdAt ? (campaign.createdAt | date: \"d MMM y, HH:mm\") : \"\u2014\" }}\n              </td>\n              <td data-label=\"T\u00EDtulo\">\n                <strong>{{ campaign.title }}</strong>\n                <span class=\"table-subtext\">{{ campaign.body }}</span>\n              </td>\n              <td data-label=\"Destino\">\n                {{ campaign.targetType === \"all\" ? \"Todos\" : \"Selecci\u00F3n\" }}\n                <span class=\"table-subtext\">{{ campaign.total }} dispositivo(s)</span>\n              </td>\n              <td data-label=\"Resultado\">\n                <div class=\"push-result-chips\">\n                  <span class=\"push-pill push-pill--online\">{{ campaign.sent }} enviados</span>\n                  @if (campaign.failed) {\n                    <span class=\"push-pill push-pill--offline\">{{ campaign.failed }} fallidos</span>\n                  }\n                  @if (campaign.invalid) {\n                    <span class=\"push-pill push-pill--invalid\">{{ campaign.invalid }} inv\u00E1lidos</span>\n                  }\n                </div>\n              </td>\n              <td data-label=\"Acciones\">\n                <button\n                  class=\"icon-button\"\n                  type=\"button\"\n                  (click)=\"openCampaignDetail(campaign)\"\n                  title=\"Ver detalle\"\n                  [attr.aria-label]=\"'Ver detalle del env\u00EDo ' + campaign.title\"\n                >\n                  <i class=\"pi pi-eye\" aria-hidden=\"true\"></i>\n                </button>\n              </td>\n            </tr>\n          }\n        </tbody>\n      </table>\n    </div>\n    <app-pagination\n      [page]=\"campaignsPage()\"\n      [pageSize]=\"campaignPageSize\"\n      [totalItems]=\"campaignsTotal()\"\n      itemLabel=\"env\u00EDos\"\n      (pageChange)=\"goToCampaignPage($event)\"\n    />\n  } @else {\n    <div class=\"empty-state empty-state--compact\">\n      <span class=\"empty-icon\"><i class=\"pi pi-history\" aria-hidden=\"true\"></i></span>\n      <strong>Sin env\u00EDos todav\u00EDa</strong>\n      <p>Los avisos que env\u00EDes desde este panel quedar\u00E1n registrados aqu\u00ED con su resultado.</p>\n    </div>\n  }\n</section>\n\n@if (sendDialog(); as dialog) {\n  <div class=\"dialog-backdrop\" (click)=\"!sending() && closeSendDialog()\">\n    <section\n      class=\"form-dialog\"\n      role=\"dialog\"\n      aria-modal=\"true\"\n      aria-labelledby=\"push-send-title\"\n      (click)=\"$event.stopPropagation()\"\n    >\n      <div class=\"dialog-heading\">\n        <div>\n          <p class=\"eyebrow\">NUEVO AVISO</p>\n          <h2 id=\"push-send-title\">Enviar notificaci\u00F3n push</h2>\n          <p class=\"heading-subtitle\">Destino: {{ dialog.label }}</p>\n        </div>\n        <button\n          class=\"icon-button\"\n          type=\"button\"\n          [disabled]=\"sending()\"\n          (click)=\"closeSendDialog()\"\n          aria-label=\"Cerrar\"\n        >\n          <i class=\"pi pi-times\" aria-hidden=\"true\"></i>\n        </button>\n      </div>\n      <form class=\"dialog-form\" (ngSubmit)=\"submitSend()\">\n        <label class=\"form-field\">\n          <span>T\u00EDtulo <b>*</b></span>\n          <input\n            [(ngModel)]=\"sendTitle\"\n            name=\"title\"\n            maxlength=\"120\"\n            required\n            [disabled]=\"sending()\"\n            placeholder=\"Ej. Nuevo pedido confirmado\"\n          />\n        </label>\n        <label class=\"form-field profile-field-spaced\">\n          <span>Mensaje <b>*</b></span>\n          <textarea\n            [(ngModel)]=\"sendBody\"\n            name=\"body\"\n            rows=\"3\"\n            maxlength=\"500\"\n            required\n            [disabled]=\"sending()\"\n            placeholder=\"Escribe el contenido del aviso\"\n          ></textarea>\n        </label>\n        <label class=\"form-field profile-field-spaced\">\n          <span>URL al tocar (opcional)</span>\n          <input\n            [(ngModel)]=\"sendUrl\"\n            name=\"url\"\n            maxlength=\"500\"\n            [disabled]=\"sending()\"\n            placeholder=\"/admin/pedidos o https://...\"\n          />\n        </label>\n        <label class=\"form-field profile-field-spaced\">\n          <span>Etiqueta (opcional)</span>\n          <input\n            [(ngModel)]=\"sendTag\"\n            name=\"tag\"\n            maxlength=\"64\"\n            [disabled]=\"sending()\"\n            placeholder=\"pedidos\"\n          />\n        </label>\n        <p class=\"push-dialog-hint\">\n          Las URL externas deben usar https. Los dispositivos sin conexi\u00F3n recibir\u00E1n el aviso cuando\n          vuelvan a estar disponibles.\n        </p>\n        <div class=\"dialog-actions\">\n          <button\n            type=\"button\"\n            class=\"button button-secondary\"\n            [disabled]=\"sending()\"\n            (click)=\"closeSendDialog()\"\n          >\n            Cancelar\n          </button>\n          <button class=\"button button-primary\" [disabled]=\"sending()\">\n            <i [class]=\"sending() ? 'pi pi-spin pi-spinner' : 'pi pi-send'\" aria-hidden=\"true\"></i>\n            {{ sending() ? \"Enviando\u2026\" : \"Enviar notificaci\u00F3n\" }}\n          </button>\n        </div>\n      </form>\n    </section>\n  </div>\n}\n\n@if (campaignDetailLoading()) {\n  <div class=\"dialog-backdrop\" (click)=\"closeCampaignDetail()\">\n    <section\n      class=\"form-dialog form-dialog--narrow\"\n      role=\"dialog\"\n      aria-modal=\"true\"\n      aria-label=\"Cargando detalle del env\u00EDo\"\n      (click)=\"$event.stopPropagation()\"\n    >\n      <div class=\"loading-panel\" role=\"status\">\n        <i class=\"pi pi-spin pi-spinner\" aria-hidden=\"true\"></i>\n        <span>Cargando detalle\u2026</span>\n      </div>\n    </section>\n  </div>\n}\n\n@if (campaignDetail(); as detail) {\n  <div class=\"dialog-backdrop\" (click)=\"closeCampaignDetail()\">\n    <section\n      class=\"form-dialog push-detail-dialog\"\n      role=\"dialog\"\n      aria-modal=\"true\"\n      aria-labelledby=\"push-campaign-title\"\n      (click)=\"$event.stopPropagation()\"\n    >\n      <div class=\"dialog-heading\">\n        <div>\n          <p class=\"eyebrow\">CAMPA\u00D1A #{{ detail.id }}</p>\n          <h2 id=\"push-campaign-title\">{{ detail.title }}</h2>\n        </div>\n        <button class=\"icon-button\" type=\"button\" (click)=\"closeCampaignDetail()\" aria-label=\"Cerrar\">\n          <i class=\"pi pi-times\" aria-hidden=\"true\"></i>\n        </button>\n      </div>\n      <div class=\"push-detail-body\">\n        <p class=\"push-detail-message\">{{ detail.body }}</p>\n        <div class=\"push-detail-meta\">\n          <span><i class=\"pi pi-calendar\" aria-hidden=\"true\"></i> {{ detail.createdAt | date: \"d MMM y, HH:mm\" }}</span>\n          <span><i class=\"pi pi-link\" aria-hidden=\"true\"></i> {{ detail.url || \"/\" }}</span>\n          @if (detail.tag) {\n            <span><i class=\"pi pi-tag\" aria-hidden=\"true\"></i> {{ detail.tag }}</span>\n          }\n          <span>\n            <i class=\"pi pi-filter\" aria-hidden=\"true\"></i>\n            {{ detail.targetType === \"all\" ? \"Todos los dispositivos\" : \"Selecci\u00F3n de dispositivos\" }}\n          </span>\n        </div>\n        <div class=\"push-detail-stats\">\n          <span><small>Total</small><strong>{{ detail.total }}</strong></span>\n          <span><small>Enviados</small><strong>{{ detail.sent }}</strong></span>\n          <span><small>Fallidos</small><strong>{{ detail.failed }}</strong></span>\n          <span><small>Inv\u00E1lidos</small><strong>{{ detail.invalid }}</strong></span>\n        </div>\n        <div class=\"table-scroll push-deliveries-table\">\n          <table class=\"inventory-table\">\n            <thead>\n              <tr>\n                <th scope=\"col\">DISPOSITIVO</th>\n                <th scope=\"col\">CUENTA</th>\n                <th scope=\"col\">ESTADO</th>\n                <th scope=\"col\">DETALLE</th>\n              </tr>\n            </thead>\n            <tbody>\n              @for (delivery of detail.deliveries; track delivery.id) {\n                <tr>\n                  <td data-label=\"Dispositivo\">\n                    {{ delivery.deviceLabel || (\"#\" + delivery.deviceId) }}\n                  </td>\n                  <td data-label=\"Cuenta\">\n                    {{ delivery.accountName || delivery.accountEmail || (\"#\" + delivery.accountId) }}\n                    @if (delivery.accountEmail && delivery.accountName) {\n                      <span class=\"table-subtext\">{{ delivery.accountEmail }}</span>\n                    }\n                  </td>\n                  <td data-label=\"Estado\">\n                    <span\n                      class=\"push-pill\"\n                      [class.push-pill--online]=\"delivery.status === 'sent'\"\n                      [class.push-pill--offline]=\"delivery.status === 'failed'\"\n                      [class.push-pill--invalid]=\"delivery.status === 'invalid'\"\n                    >\n                      <i class=\"push-dot\" aria-hidden=\"true\"></i>\n                      {{ deliveryStatusLabel(delivery.status) }}\n                    </span>\n                  </td>\n                  <td data-label=\"Detalle\">\n                    {{\n                      delivery.errorCode\n                        ? delivery.errorCode + (delivery.errorMessage ? \" \u00B7 \" + delivery.errorMessage : \"\")\n                        : \"Entrega confirmada\"\n                    }}\n                  </td>\n                </tr>\n              } @empty {\n                <tr>\n                  <td colspan=\"4\">Sin entregas registradas</td>\n                </tr>\n              }\n            </tbody>\n          </table>\n        </div>\n      </div>\n    </section>\n  </div>\n}\n", styles: [".push-alert{display:flex;align-items:flex-start;gap:12px;margin-bottom:15px;padding:14px 17px;border-color:color-mix(in srgb,var(--deploy-warning, #f2c46b) 35%,transparent);background:color-mix(in srgb,var(--deploy-warning, #f2c46b) 8%,var(--nk-panel, #0d1310))}.push-alert-icon{display:grid;width:34px;height:34px;flex:0 0 auto;place-items:center;border-radius:10px;color:var(--deploy-warning, #f2c46b);background:color-mix(in srgb,var(--deploy-warning, #f2c46b) 15%,transparent);font-size:14px}.push-alert strong{color:var(--nk-text, #dce5df);font-size:12px}.push-alert p{margin:4px 0 0;color:var(--nk-body, #a6b3ab);font-size:10px;line-height:1.55}.push-summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:15px}.push-summary-card{display:flex;align-items:flex-start;gap:11px;padding:15px 16px}.push-summary-icon{display:grid;width:36px;height:36px;flex:0 0 auto;place-items:center;border-radius:11px;color:var(--nk-body, #a6b3ab);background:#5fa98c21;font-size:14px}.push-summary-card small{display:block;color:var(--nk-body, #a6b3ab);font-size:9px;font-weight:650;letter-spacing:.4px;text-transform:uppercase}.push-summary-card strong{display:block;margin-top:2px;color:var(--nk-text, #dce5df);font-size:24px;font-weight:700;letter-spacing:-.6px;line-height:1.1}.push-summary-card p{margin:4px 0 0;color:var(--nk-body, #a6b3ab);font-size:9px;line-height:1.4}.push-summary-card--online .push-summary-icon{color:#5fd39b;background:#5fa98c29}.push-summary-card--offline .push-summary-icon{color:#f2c46b;background:#f59e0b1f}.push-summary-card--invalid .push-summary-icon{color:#f08a7e;background:#ef444424}.push-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:9px;padding:10px 17px;border-bottom:1px solid rgba(30,42,36,.28);background:var(--nk-panel-2, #0d1310)}.push-toolbar-info{display:inline-flex;align-items:center;gap:6px;color:var(--nk-body, #a6b3ab);font-size:10px;font-weight:600}.push-toolbar-info i{font-size:10px}.push-toolbar-actions{display:flex;flex-wrap:wrap;gap:7px}.push-toolbar-actions .button:disabled{cursor:not-allowed;opacity:.45}.push-check-cell{width:34px;padding-right:4px}.push-check-cell input[type=checkbox]{width:16px;height:16px;cursor:pointer}.push-check-cell input[type=checkbox]:disabled{cursor:not-allowed;opacity:.45}.push-row--selected{background:#5fa98c12}.push-device-cell{display:flex;align-items:center;gap:9px;min-width:170px}.push-device-glyph{display:grid;width:30px;height:30px;flex:0 0 auto;place-items:center;border-radius:9px;color:var(--nk-body, #a6b3ab);background:#5fa98c21;font-size:11px}.push-ua{max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.push-account-tag{display:inline-flex;margin-top:5px;padding:3px 7px;border-radius:99px;color:#7fa8ff;background:#3b82f624;font-size:8px;font-weight:650;white-space:nowrap}.push-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:99px;font-size:9px;font-weight:650;white-space:nowrap}.push-dot{width:6px;height:6px;border-radius:50%;background:currentColor}.push-pill--online{color:#5fd39b;background:#5fa98c24}.push-pill--offline{color:#f2c46b;background:#f59e0b1f}.push-pill--invalid{color:#f08a7e;background:#ef444424}.push-campaigns{margin-top:15px}.push-result-chips{display:flex;flex-wrap:wrap;gap:5px}.push-dialog-hint{margin:12px 0 0;color:var(--nk-body, #a6b3ab);font-size:9px;line-height:1.5}.push-detail-dialog{width:min(100%,760px)}.push-detail-body{padding:16px 20px 20px}.push-detail-message{margin:0;padding:12px;border:1px solid rgba(30,42,36,.28);border-radius:10px;color:var(--nk-text, #dce5df);background:var(--nk-panel-2, #0d1310);font-size:11px;line-height:1.55;white-space:pre-wrap}.push-detail-meta{display:flex;flex-wrap:wrap;gap:7px 14px;margin-top:12px;color:var(--nk-body, #a6b3ab);font-size:9px}.push-detail-meta i{margin-right:4px;font-size:9px}.push-detail-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:13px}.push-detail-stats>span{display:flex;flex-direction:column;gap:3px;padding:10px;border:1px solid rgba(30,42,36,.28);border-radius:10px;background:var(--nk-panel-2, #0d1310)}.push-detail-stats small{color:var(--nk-body, #a6b3ab);font-size:8px;text-transform:uppercase;letter-spacing:.4px}.push-detail-stats strong{color:var(--nk-text, #dce5df);font-size:16px;font-weight:700}.push-deliveries-table{margin-top:14px;border:1px solid rgba(30,42,36,.28);border-radius:10px}.push-deliveries-table .inventory-table td{font-size:9px}@media(max-width:980px){.push-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:760px){.push-summary-grid{gap:9px}.push-summary-card{padding:12px}.push-summary-card strong{font-size:21px}.push-toolbar{padding:11px 16px}.push-toolbar-info{flex-basis:100%;font-size:12px}.push-toolbar-actions{width:100%}.push-toolbar-actions .button{min-height:44px;flex:1 1 100%;justify-content:center;font-size:12px}.inventory-table .push-check-cell:before{display:none}.inventory-table .push-check-cell{width:auto;padding:9px 0}.inventory-table .push-check-cell input[type=checkbox]{width:20px;height:20px}.push-ua{max-width:100%}.push-detail-body{padding:14px 16px calc(18px + env(safe-area-inset-bottom))}.push-detail-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.push-deliveries-table{border:0}}@media(prefers-reduced-motion:reduce){.push-toolbar,.push-summary-card{transition:none}}\n"], dependencies: [{ kind: "ngmodule", type: FormsModule }, { kind: "directive", type: i1.ɵNgNoValidate, selector: "form:not([ngNoForm]):not([ngNativeValidate])" }, { kind: "directive", type: i1.NgSelectOption, selector: "option", inputs: ["ngValue", "value"] }, { kind: "directive", type: i1.ɵNgSelectMultipleOption, selector: "option", inputs: ["ngValue", "value"] }, { kind: "directive", type: i1.DefaultValueAccessor, selector: "input:not([type=checkbox])[formControlName],textarea[formControlName],input:not([type=checkbox])[formControl],textarea[formControl],input:not([type=checkbox])[ngModel],textarea[ngModel],[ngDefaultControl]" }, { kind: "directive", type: i1.SelectControlValueAccessor, selector: "select:not([multiple])[formControlName],select:not([multiple])[formControl],select:not([multiple])[ngModel]", inputs: ["compareWith"] }, { kind: "directive", type: i1.NgControlStatus, selector: "[formControlName],[ngModel],[formControl]" }, { kind: "directive", type: i1.NgControlStatusGroup, selector: "[formGroupName],[formArrayName],[ngModelGroup],[formGroup],[formArray],form:not([ngNoForm]),[ngForm]" }, { kind: "directive", type: i1.RequiredValidator, selector: ":not([type=checkbox])[required][formControlName],:not([type=checkbox])[required][formControl],:not([type=checkbox])[required][ngModel]", inputs: ["required"] }, { kind: "directive", type: i1.MaxLengthValidator, selector: "[maxlength][formControlName],[maxlength][formControl],[maxlength][ngModel]", inputs: ["maxlength"] }, { kind: "directive", type: i1.NgModel, selector: "[ngModel]:not([formControlName]):not([formControl])", inputs: ["name", "disabled", "ngModel", "ngModelOptions"], outputs: ["ngModelChange"], exportAs: ["ngModel"] }, { kind: "directive", type: i1.NgForm, selector: "form:not([ngNoForm]):not([formGroup]):not([formArray]),ng-form,[ngForm]", inputs: ["ngFormOptions"], outputs: ["ngSubmit"], exportAs: ["ngForm"] }, { kind: "component", type: PaginationComponent, selector: "app-pagination", inputs: ["page", "pageSize", "totalItems", "itemLabel"], outputs: ["pageChange"] }, { kind: "pipe", type: DatePipe, name: "date" }], changeDetection: i0.ChangeDetectionStrategy.OnPush });
+}
+i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "21.2.27", ngImport: i0, type: SuperadminPushComponent, decorators: [{
+            type: Component,
+            args: [{ selector: "app-superadmin-push", standalone: true, imports: [DatePipe, FormsModule, PaginationComponent], changeDetection: ChangeDetectionStrategy.OnPush, template: "<div class=\"page-heading\">\n  <div>\n    <p class=\"eyebrow\">PLATAFORMA</p>\n    <h1>Notificaciones push</h1>\n    <p class=\"heading-subtitle\">\n      Dispositivos registrados y env\u00EDo de avisos a cuentas de empresa y empleados.\n    </p>\n  </div>\n  <button class=\"button button-secondary\" type=\"button\" (click)=\"reload()\">\n    <i class=\"pi pi-refresh\" aria-hidden=\"true\"></i>\n    Actualizar\n  </button>\n</div>\n\n@if (!summary().enabled) {\n  <section class=\"panel push-alert\" role=\"status\">\n    <span class=\"push-alert-icon\"><i class=\"pi pi-exclamation-triangle\" aria-hidden=\"true\"></i></span>\n    <div>\n      <strong>Web Push no est\u00E1 configurado en este servidor</strong>\n      <p>\n        Faltan las claves VAPID del entorno. Los dispositivos existentes se pueden consultar y\n        eliminar, pero el registro y el env\u00EDo est\u00E1n deshabilitados.\n      </p>\n    </div>\n  </section>\n}\n\n<section class=\"push-summary-grid\" aria-label=\"Resumen de dispositivos push\">\n  <article class=\"panel push-summary-card\">\n    <span class=\"push-summary-icon\"><i class=\"pi pi-mobile\" aria-hidden=\"true\"></i></span>\n    <div>\n      <small>Registrados</small>\n      <strong>{{ summary().total }}</strong>\n      <p>Dispositivos visibles en el listado.</p>\n    </div>\n  </article>\n  <article class=\"panel push-summary-card push-summary-card--online\">\n    <span class=\"push-summary-icon\"><i class=\"pi pi-wifi\" aria-hidden=\"true\"></i></span>\n    <div>\n      <small>En l\u00EDnea</small>\n      <strong>{{ summary().online }}</strong>\n      <p>Se\u00F1al en los \u00FAltimos {{ onlineWindowMinutes() }} min.</p>\n    </div>\n  </article>\n  <article class=\"panel push-summary-card push-summary-card--offline\">\n    <span class=\"push-summary-icon\"><i class=\"pi pi-clock\" aria-hidden=\"true\"></i></span>\n    <div>\n      <small>Sin conexi\u00F3n</small>\n      <strong>{{ summary().offline }}</strong>\n      <p>Pueden recibir push igual.</p>\n    </div>\n  </article>\n  <article class=\"panel push-summary-card push-summary-card--invalid\">\n    <span class=\"push-summary-icon\"><i class=\"pi pi-ban\" aria-hidden=\"true\"></i></span>\n    <div>\n      <small>Inv\u00E1lidos</small>\n      <strong>{{ summary().invalid }}</strong>\n      <p>Revocados o expirados (404/410).</p>\n    </div>\n  </article>\n</section>\n\n<section class=\"panel\">\n  <div class=\"filter-bar\">\n    <div class=\"filter-title\">\n      <span class=\"panel-icon\"><i class=\"pi pi-bell\" aria-hidden=\"true\"></i></span>\n      <strong>Dispositivos</strong>\n      <span class=\"filter-count\">{{ total() }}</span>\n    </div>\n    <div class=\"feedback-filters\">\n      <input\n        [(ngModel)]=\"search\"\n        name=\"search\"\n        (keyup.enter)=\"applyFilters()\"\n        placeholder=\"Buscar dispositivo, cuenta o correo\"\n        aria-label=\"Buscar dispositivos push\"\n        maxlength=\"100\"\n      />\n      <select\n        [(ngModel)]=\"statusFilter\"\n        name=\"status\"\n        (ngModelChange)=\"applyFilters()\"\n        aria-label=\"Filtrar por estado\"\n      >\n        <option value=\"all\">Todos los estados</option>\n        <option value=\"online\">En l\u00EDnea</option>\n        <option value=\"offline\">Sin conexi\u00F3n</option>\n        <option value=\"invalid\">Inv\u00E1lidos</option>\n      </select>\n      <select\n        [(ngModel)]=\"accountTypeFilter\"\n        name=\"accountType\"\n        (ngModelChange)=\"applyFilters()\"\n        aria-label=\"Filtrar por tipo de cuenta\"\n      >\n        <option value=\"all\">Todas las cuentas</option>\n        <option value=\"user\">Titulares / admin</option>\n        <option value=\"employee\">Empleados</option>\n      </select>\n      <select\n        [(ngModel)]=\"platformFilter\"\n        name=\"platform\"\n        (ngModelChange)=\"applyFilters()\"\n        aria-label=\"Filtrar por plataforma\"\n      >\n        <option value=\"all\">Todas las plataformas</option>\n        <option value=\"desktop\">Escritorio</option>\n        <option value=\"android\">Android</option>\n        <option value=\"ios\">iOS</option>\n        <option value=\"other\">Otro</option>\n      </select>\n      <button class=\"button button-secondary button-small\" type=\"button\" (click)=\"applyFilters()\">\n        <i class=\"pi pi-search\" aria-hidden=\"true\"></i>\n        Buscar\n      </button>\n    </div>\n  </div>\n\n  <div class=\"push-toolbar\">\n    <span class=\"push-toolbar-info\">\n      <i class=\"pi pi-check-square\" aria-hidden=\"true\"></i>\n      {{ selectedCount() }} seleccionado(s)\n    </span>\n    <div class=\"push-toolbar-actions\">\n      <button\n        class=\"button button-secondary button-small\"\n        type=\"button\"\n        [disabled]=\"!selectedCount() || !summary().enabled\"\n        (click)=\"openSendSelected()\"\n      >\n        <i class=\"pi pi-send\" aria-hidden=\"true\"></i>\n        Enviar a seleccionados\n      </button>\n      <button\n        class=\"button button-primary button-small\"\n        type=\"button\"\n        [disabled]=\"!canSendAll()\"\n        (click)=\"openSendAll()\"\n      >\n        <i class=\"pi pi-megaphone\" aria-hidden=\"true\"></i>\n        Enviar a todos\n      </button>\n      <button\n        class=\"button button-danger button-small\"\n        type=\"button\"\n        [disabled]=\"!selectedCount()\"\n        (click)=\"removeSelected()\"\n      >\n        <i class=\"pi pi-trash\" aria-hidden=\"true\"></i>\n        Eliminar seleccionados\n      </button>\n    </div>\n  </div>\n\n  @if (loading()) {\n    <div class=\"loading-panel\" role=\"status\">\n      <i class=\"pi pi-spin pi-spinner\" aria-hidden=\"true\"></i>\n      <span>Cargando dispositivos\u2026</span>\n    </div>\n  } @else if (devices().length) {\n    <div class=\"table-scroll\">\n      <table class=\"inventory-table\">\n        <thead>\n          <tr>\n            <th scope=\"col\" class=\"push-check-cell\">\n              <input\n                type=\"checkbox\"\n                [checked]=\"allSelected()\"\n                [disabled]=\"!selectableDevices().length\"\n                (change)=\"toggleSelectAll($any($event.target).checked)\"\n                aria-label=\"Seleccionar dispositivos de esta p\u00E1gina\"\n              />\n            </th>\n            <th scope=\"col\">DISPOSITIVO</th>\n            <th scope=\"col\">CUENTA</th>\n            <th scope=\"col\">ESTADO</th>\n            <th scope=\"col\">\u00DALTIMA SE\u00D1AL</th>\n            <th scope=\"col\">\u00DALTIMO ENV\u00CDO</th>\n            <th scope=\"col\">ACCIONES</th>\n          </tr>\n        </thead>\n        <tbody>\n          @for (device of devices(); track device.id) {\n            <tr [class.push-row--selected]=\"isSelected(device.id)\">\n              <td class=\"push-check-cell\" data-label=\"Seleccionar\">\n                <input\n                  type=\"checkbox\"\n                  [checked]=\"isSelected(device.id)\"\n                  [disabled]=\"!device.canReceivePush\"\n                  (change)=\"toggleSelect(device.id, $any($event.target).checked)\"\n                  [attr.aria-label]=\"'Seleccionar ' + (device.label || 'dispositivo')\"\n                />\n              </td>\n              <td data-label=\"Dispositivo\">\n                <div class=\"push-device-cell\">\n                  <span class=\"push-device-glyph\">\n                    <i [class]=\"platformIcon(device.platform)\" aria-hidden=\"true\"></i>\n                  </span>\n                  <div>\n                    <strong>{{ device.label || \"Sin nombre\" }}</strong>\n                    <small class=\"table-subtext\">\n                      {{ platformLabel(device.platform) }} \u00B7 #{{ device.id }}\n                    </small>\n                    @if (device.userAgent) {\n                      <small class=\"table-subtext push-ua\" [title]=\"device.userAgent\">\n                        {{ device.userAgent }}\n                      </small>\n                    }\n                  </div>\n                </div>\n              </td>\n              <td data-label=\"Cuenta\">\n                <strong>{{ device.accountName || \"Sin nombre\" }}</strong>\n                <span class=\"table-subtext\">{{ device.accountEmail || \"Sin correo\" }}</span>\n                <span class=\"push-account-tag\">{{ accountTypeLabel(device.accountType) }}</span>\n              </td>\n              <td data-label=\"Estado\">\n                <span\n                  class=\"push-pill\"\n                  [class.push-pill--online]=\"device.status === 'online'\"\n                  [class.push-pill--offline]=\"device.status === 'offline'\"\n                  [class.push-pill--invalid]=\"device.status === 'invalid'\"\n                >\n                  <i class=\"push-dot\" aria-hidden=\"true\"></i>\n                  {{ statusLabel(device.status) }}\n                </span>\n                @if (device.revokedReason) {\n                  <span class=\"table-subtext\">{{ device.revokedReason }}</span>\n                }\n              </td>\n              <td data-label=\"\u00DAltima se\u00F1al\">\n                {{ device.lastHeartbeatAt ? (device.lastHeartbeatAt | date: \"d MMM y, HH:mm\") : \"Nunca\" }}\n              </td>\n              <td data-label=\"\u00DAltimo env\u00EDo\">\n                @if (device.lastPushAt) {\n                  {{ device.lastPushAt | date: \"d MMM y, HH:mm\" }}\n                  <span class=\"table-subtext\">{{ device.lastPushStatus || \"\u2014\" }}</span>\n                } @else {\n                  Nunca\n                }\n              </td>\n              <td data-label=\"Acciones\" class=\"row-actions-cell\">\n                <div class=\"row-actions\">\n                  <button\n                    class=\"icon-button\"\n                    type=\"button\"\n                    [disabled]=\"!device.canReceivePush || !summary().enabled\"\n                    (click)=\"openSendToDevice(device)\"\n                    title=\"Enviar notificaci\u00F3n\"\n                    [attr.aria-label]=\"'Enviar notificaci\u00F3n a ' + (device.label || 'dispositivo')\"\n                  >\n                    <i class=\"pi pi-send\" aria-hidden=\"true\"></i>\n                  </button>\n                  <button\n                    class=\"icon-button\"\n                    type=\"button\"\n                    (click)=\"removeDevice(device)\"\n                    title=\"Eliminar dispositivo\"\n                    [attr.aria-label]=\"'Eliminar ' + (device.label || 'dispositivo')\"\n                  >\n                    <i class=\"pi pi-trash\" aria-hidden=\"true\"></i>\n                  </button>\n                </div>\n              </td>\n            </tr>\n          }\n        </tbody>\n      </table>\n    </div>\n    <app-pagination\n      [page]=\"page()\"\n      [pageSize]=\"pageSize\"\n      [totalItems]=\"total()\"\n      itemLabel=\"dispositivos\"\n      (pageChange)=\"goToPage($event)\"\n    />\n  } @else {\n    <div class=\"empty-state\">\n      <span class=\"empty-icon\"><i class=\"pi pi-bell\" aria-hidden=\"true\"></i></span>\n      <strong>Sin dispositivos</strong>\n      <p>\n        Cuando los usuarios activen las notificaciones desde su perfil aparecer\u00E1n aqu\u00ED con su estado\n        de conexi\u00F3n.\n      </p>\n    </div>\n  }\n</section>\n\n<section class=\"panel push-campaigns\">\n  <div class=\"filter-bar\">\n    <div class=\"filter-title\">\n      <span class=\"panel-icon\"><i class=\"pi pi-history\" aria-hidden=\"true\"></i></span>\n      <strong>Historial de env\u00EDos</strong>\n      <span class=\"filter-count\">{{ campaignsTotal() }}</span>\n    </div>\n    <button class=\"button button-secondary button-small\" type=\"button\" (click)=\"loadCampaigns()\">\n      <i class=\"pi pi-refresh\" aria-hidden=\"true\"></i>\n      Actualizar\n    </button>\n  </div>\n\n  @if (campaignsLoading()) {\n    <div class=\"loading-panel\" role=\"status\">\n      <i class=\"pi pi-spin pi-spinner\" aria-hidden=\"true\"></i>\n      <span>Cargando env\u00EDos\u2026</span>\n    </div>\n  } @else if (campaigns().length) {\n    <div class=\"table-scroll\">\n      <table class=\"inventory-table\">\n        <thead>\n          <tr>\n            <th scope=\"col\">FECHA</th>\n            <th scope=\"col\">T\u00CDTULO</th>\n            <th scope=\"col\">DESTINO</th>\n            <th scope=\"col\">RESULTADO</th>\n            <th scope=\"col\">ACCIONES</th>\n          </tr>\n        </thead>\n        <tbody>\n          @for (campaign of campaigns(); track campaign.id) {\n            <tr>\n              <td data-label=\"Fecha\">\n                {{ campaign.createdAt ? (campaign.createdAt | date: \"d MMM y, HH:mm\") : \"\u2014\" }}\n              </td>\n              <td data-label=\"T\u00EDtulo\">\n                <strong>{{ campaign.title }}</strong>\n                <span class=\"table-subtext\">{{ campaign.body }}</span>\n              </td>\n              <td data-label=\"Destino\">\n                {{ campaign.targetType === \"all\" ? \"Todos\" : \"Selecci\u00F3n\" }}\n                <span class=\"table-subtext\">{{ campaign.total }} dispositivo(s)</span>\n              </td>\n              <td data-label=\"Resultado\">\n                <div class=\"push-result-chips\">\n                  <span class=\"push-pill push-pill--online\">{{ campaign.sent }} enviados</span>\n                  @if (campaign.failed) {\n                    <span class=\"push-pill push-pill--offline\">{{ campaign.failed }} fallidos</span>\n                  }\n                  @if (campaign.invalid) {\n                    <span class=\"push-pill push-pill--invalid\">{{ campaign.invalid }} inv\u00E1lidos</span>\n                  }\n                </div>\n              </td>\n              <td data-label=\"Acciones\">\n                <button\n                  class=\"icon-button\"\n                  type=\"button\"\n                  (click)=\"openCampaignDetail(campaign)\"\n                  title=\"Ver detalle\"\n                  [attr.aria-label]=\"'Ver detalle del env\u00EDo ' + campaign.title\"\n                >\n                  <i class=\"pi pi-eye\" aria-hidden=\"true\"></i>\n                </button>\n              </td>\n            </tr>\n          }\n        </tbody>\n      </table>\n    </div>\n    <app-pagination\n      [page]=\"campaignsPage()\"\n      [pageSize]=\"campaignPageSize\"\n      [totalItems]=\"campaignsTotal()\"\n      itemLabel=\"env\u00EDos\"\n      (pageChange)=\"goToCampaignPage($event)\"\n    />\n  } @else {\n    <div class=\"empty-state empty-state--compact\">\n      <span class=\"empty-icon\"><i class=\"pi pi-history\" aria-hidden=\"true\"></i></span>\n      <strong>Sin env\u00EDos todav\u00EDa</strong>\n      <p>Los avisos que env\u00EDes desde este panel quedar\u00E1n registrados aqu\u00ED con su resultado.</p>\n    </div>\n  }\n</section>\n\n@if (sendDialog(); as dialog) {\n  <div class=\"dialog-backdrop\" (click)=\"!sending() && closeSendDialog()\">\n    <section\n      class=\"form-dialog\"\n      role=\"dialog\"\n      aria-modal=\"true\"\n      aria-labelledby=\"push-send-title\"\n      (click)=\"$event.stopPropagation()\"\n    >\n      <div class=\"dialog-heading\">\n        <div>\n          <p class=\"eyebrow\">NUEVO AVISO</p>\n          <h2 id=\"push-send-title\">Enviar notificaci\u00F3n push</h2>\n          <p class=\"heading-subtitle\">Destino: {{ dialog.label }}</p>\n        </div>\n        <button\n          class=\"icon-button\"\n          type=\"button\"\n          [disabled]=\"sending()\"\n          (click)=\"closeSendDialog()\"\n          aria-label=\"Cerrar\"\n        >\n          <i class=\"pi pi-times\" aria-hidden=\"true\"></i>\n        </button>\n      </div>\n      <form class=\"dialog-form\" (ngSubmit)=\"submitSend()\">\n        <label class=\"form-field\">\n          <span>T\u00EDtulo <b>*</b></span>\n          <input\n            [(ngModel)]=\"sendTitle\"\n            name=\"title\"\n            maxlength=\"120\"\n            required\n            [disabled]=\"sending()\"\n            placeholder=\"Ej. Nuevo pedido confirmado\"\n          />\n        </label>\n        <label class=\"form-field profile-field-spaced\">\n          <span>Mensaje <b>*</b></span>\n          <textarea\n            [(ngModel)]=\"sendBody\"\n            name=\"body\"\n            rows=\"3\"\n            maxlength=\"500\"\n            required\n            [disabled]=\"sending()\"\n            placeholder=\"Escribe el contenido del aviso\"\n          ></textarea>\n        </label>\n        <label class=\"form-field profile-field-spaced\">\n          <span>URL al tocar (opcional)</span>\n          <input\n            [(ngModel)]=\"sendUrl\"\n            name=\"url\"\n            maxlength=\"500\"\n            [disabled]=\"sending()\"\n            placeholder=\"/admin/pedidos o https://...\"\n          />\n        </label>\n        <label class=\"form-field profile-field-spaced\">\n          <span>Etiqueta (opcional)</span>\n          <input\n            [(ngModel)]=\"sendTag\"\n            name=\"tag\"\n            maxlength=\"64\"\n            [disabled]=\"sending()\"\n            placeholder=\"pedidos\"\n          />\n        </label>\n        <p class=\"push-dialog-hint\">\n          Las URL externas deben usar https. Los dispositivos sin conexi\u00F3n recibir\u00E1n el aviso cuando\n          vuelvan a estar disponibles.\n        </p>\n        <div class=\"dialog-actions\">\n          <button\n            type=\"button\"\n            class=\"button button-secondary\"\n            [disabled]=\"sending()\"\n            (click)=\"closeSendDialog()\"\n          >\n            Cancelar\n          </button>\n          <button class=\"button button-primary\" [disabled]=\"sending()\">\n            <i [class]=\"sending() ? 'pi pi-spin pi-spinner' : 'pi pi-send'\" aria-hidden=\"true\"></i>\n            {{ sending() ? \"Enviando\u2026\" : \"Enviar notificaci\u00F3n\" }}\n          </button>\n        </div>\n      </form>\n    </section>\n  </div>\n}\n\n@if (campaignDetailLoading()) {\n  <div class=\"dialog-backdrop\" (click)=\"closeCampaignDetail()\">\n    <section\n      class=\"form-dialog form-dialog--narrow\"\n      role=\"dialog\"\n      aria-modal=\"true\"\n      aria-label=\"Cargando detalle del env\u00EDo\"\n      (click)=\"$event.stopPropagation()\"\n    >\n      <div class=\"loading-panel\" role=\"status\">\n        <i class=\"pi pi-spin pi-spinner\" aria-hidden=\"true\"></i>\n        <span>Cargando detalle\u2026</span>\n      </div>\n    </section>\n  </div>\n}\n\n@if (campaignDetail(); as detail) {\n  <div class=\"dialog-backdrop\" (click)=\"closeCampaignDetail()\">\n    <section\n      class=\"form-dialog push-detail-dialog\"\n      role=\"dialog\"\n      aria-modal=\"true\"\n      aria-labelledby=\"push-campaign-title\"\n      (click)=\"$event.stopPropagation()\"\n    >\n      <div class=\"dialog-heading\">\n        <div>\n          <p class=\"eyebrow\">CAMPA\u00D1A #{{ detail.id }}</p>\n          <h2 id=\"push-campaign-title\">{{ detail.title }}</h2>\n        </div>\n        <button class=\"icon-button\" type=\"button\" (click)=\"closeCampaignDetail()\" aria-label=\"Cerrar\">\n          <i class=\"pi pi-times\" aria-hidden=\"true\"></i>\n        </button>\n      </div>\n      <div class=\"push-detail-body\">\n        <p class=\"push-detail-message\">{{ detail.body }}</p>\n        <div class=\"push-detail-meta\">\n          <span><i class=\"pi pi-calendar\" aria-hidden=\"true\"></i> {{ detail.createdAt | date: \"d MMM y, HH:mm\" }}</span>\n          <span><i class=\"pi pi-link\" aria-hidden=\"true\"></i> {{ detail.url || \"/\" }}</span>\n          @if (detail.tag) {\n            <span><i class=\"pi pi-tag\" aria-hidden=\"true\"></i> {{ detail.tag }}</span>\n          }\n          <span>\n            <i class=\"pi pi-filter\" aria-hidden=\"true\"></i>\n            {{ detail.targetType === \"all\" ? \"Todos los dispositivos\" : \"Selecci\u00F3n de dispositivos\" }}\n          </span>\n        </div>\n        <div class=\"push-detail-stats\">\n          <span><small>Total</small><strong>{{ detail.total }}</strong></span>\n          <span><small>Enviados</small><strong>{{ detail.sent }}</strong></span>\n          <span><small>Fallidos</small><strong>{{ detail.failed }}</strong></span>\n          <span><small>Inv\u00E1lidos</small><strong>{{ detail.invalid }}</strong></span>\n        </div>\n        <div class=\"table-scroll push-deliveries-table\">\n          <table class=\"inventory-table\">\n            <thead>\n              <tr>\n                <th scope=\"col\">DISPOSITIVO</th>\n                <th scope=\"col\">CUENTA</th>\n                <th scope=\"col\">ESTADO</th>\n                <th scope=\"col\">DETALLE</th>\n              </tr>\n            </thead>\n            <tbody>\n              @for (delivery of detail.deliveries; track delivery.id) {\n                <tr>\n                  <td data-label=\"Dispositivo\">\n                    {{ delivery.deviceLabel || (\"#\" + delivery.deviceId) }}\n                  </td>\n                  <td data-label=\"Cuenta\">\n                    {{ delivery.accountName || delivery.accountEmail || (\"#\" + delivery.accountId) }}\n                    @if (delivery.accountEmail && delivery.accountName) {\n                      <span class=\"table-subtext\">{{ delivery.accountEmail }}</span>\n                    }\n                  </td>\n                  <td data-label=\"Estado\">\n                    <span\n                      class=\"push-pill\"\n                      [class.push-pill--online]=\"delivery.status === 'sent'\"\n                      [class.push-pill--offline]=\"delivery.status === 'failed'\"\n                      [class.push-pill--invalid]=\"delivery.status === 'invalid'\"\n                    >\n                      <i class=\"push-dot\" aria-hidden=\"true\"></i>\n                      {{ deliveryStatusLabel(delivery.status) }}\n                    </span>\n                  </td>\n                  <td data-label=\"Detalle\">\n                    {{\n                      delivery.errorCode\n                        ? delivery.errorCode + (delivery.errorMessage ? \" \u00B7 \" + delivery.errorMessage : \"\")\n                        : \"Entrega confirmada\"\n                    }}\n                  </td>\n                </tr>\n              } @empty {\n                <tr>\n                  <td colspan=\"4\">Sin entregas registradas</td>\n                </tr>\n              }\n            </tbody>\n          </table>\n        </div>\n      </div>\n    </section>\n  </div>\n}\n", styles: [".push-alert{display:flex;align-items:flex-start;gap:12px;margin-bottom:15px;padding:14px 17px;border-color:color-mix(in srgb,var(--deploy-warning, #f2c46b) 35%,transparent);background:color-mix(in srgb,var(--deploy-warning, #f2c46b) 8%,var(--nk-panel, #0d1310))}.push-alert-icon{display:grid;width:34px;height:34px;flex:0 0 auto;place-items:center;border-radius:10px;color:var(--deploy-warning, #f2c46b);background:color-mix(in srgb,var(--deploy-warning, #f2c46b) 15%,transparent);font-size:14px}.push-alert strong{color:var(--nk-text, #dce5df);font-size:12px}.push-alert p{margin:4px 0 0;color:var(--nk-body, #a6b3ab);font-size:10px;line-height:1.55}.push-summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:15px}.push-summary-card{display:flex;align-items:flex-start;gap:11px;padding:15px 16px}.push-summary-icon{display:grid;width:36px;height:36px;flex:0 0 auto;place-items:center;border-radius:11px;color:var(--nk-body, #a6b3ab);background:#5fa98c21;font-size:14px}.push-summary-card small{display:block;color:var(--nk-body, #a6b3ab);font-size:9px;font-weight:650;letter-spacing:.4px;text-transform:uppercase}.push-summary-card strong{display:block;margin-top:2px;color:var(--nk-text, #dce5df);font-size:24px;font-weight:700;letter-spacing:-.6px;line-height:1.1}.push-summary-card p{margin:4px 0 0;color:var(--nk-body, #a6b3ab);font-size:9px;line-height:1.4}.push-summary-card--online .push-summary-icon{color:#5fd39b;background:#5fa98c29}.push-summary-card--offline .push-summary-icon{color:#f2c46b;background:#f59e0b1f}.push-summary-card--invalid .push-summary-icon{color:#f08a7e;background:#ef444424}.push-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:9px;padding:10px 17px;border-bottom:1px solid rgba(30,42,36,.28);background:var(--nk-panel-2, #0d1310)}.push-toolbar-info{display:inline-flex;align-items:center;gap:6px;color:var(--nk-body, #a6b3ab);font-size:10px;font-weight:600}.push-toolbar-info i{font-size:10px}.push-toolbar-actions{display:flex;flex-wrap:wrap;gap:7px}.push-toolbar-actions .button:disabled{cursor:not-allowed;opacity:.45}.push-check-cell{width:34px;padding-right:4px}.push-check-cell input[type=checkbox]{width:16px;height:16px;cursor:pointer}.push-check-cell input[type=checkbox]:disabled{cursor:not-allowed;opacity:.45}.push-row--selected{background:#5fa98c12}.push-device-cell{display:flex;align-items:center;gap:9px;min-width:170px}.push-device-glyph{display:grid;width:30px;height:30px;flex:0 0 auto;place-items:center;border-radius:9px;color:var(--nk-body, #a6b3ab);background:#5fa98c21;font-size:11px}.push-ua{max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.push-account-tag{display:inline-flex;margin-top:5px;padding:3px 7px;border-radius:99px;color:#7fa8ff;background:#3b82f624;font-size:8px;font-weight:650;white-space:nowrap}.push-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:99px;font-size:9px;font-weight:650;white-space:nowrap}.push-dot{width:6px;height:6px;border-radius:50%;background:currentColor}.push-pill--online{color:#5fd39b;background:#5fa98c24}.push-pill--offline{color:#f2c46b;background:#f59e0b1f}.push-pill--invalid{color:#f08a7e;background:#ef444424}.push-campaigns{margin-top:15px}.push-result-chips{display:flex;flex-wrap:wrap;gap:5px}.push-dialog-hint{margin:12px 0 0;color:var(--nk-body, #a6b3ab);font-size:9px;line-height:1.5}.push-detail-dialog{width:min(100%,760px)}.push-detail-body{padding:16px 20px 20px}.push-detail-message{margin:0;padding:12px;border:1px solid rgba(30,42,36,.28);border-radius:10px;color:var(--nk-text, #dce5df);background:var(--nk-panel-2, #0d1310);font-size:11px;line-height:1.55;white-space:pre-wrap}.push-detail-meta{display:flex;flex-wrap:wrap;gap:7px 14px;margin-top:12px;color:var(--nk-body, #a6b3ab);font-size:9px}.push-detail-meta i{margin-right:4px;font-size:9px}.push-detail-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:13px}.push-detail-stats>span{display:flex;flex-direction:column;gap:3px;padding:10px;border:1px solid rgba(30,42,36,.28);border-radius:10px;background:var(--nk-panel-2, #0d1310)}.push-detail-stats small{color:var(--nk-body, #a6b3ab);font-size:8px;text-transform:uppercase;letter-spacing:.4px}.push-detail-stats strong{color:var(--nk-text, #dce5df);font-size:16px;font-weight:700}.push-deliveries-table{margin-top:14px;border:1px solid rgba(30,42,36,.28);border-radius:10px}.push-deliveries-table .inventory-table td{font-size:9px}@media(max-width:980px){.push-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:760px){.push-summary-grid{gap:9px}.push-summary-card{padding:12px}.push-summary-card strong{font-size:21px}.push-toolbar{padding:11px 16px}.push-toolbar-info{flex-basis:100%;font-size:12px}.push-toolbar-actions{width:100%}.push-toolbar-actions .button{min-height:44px;flex:1 1 100%;justify-content:center;font-size:12px}.inventory-table .push-check-cell:before{display:none}.inventory-table .push-check-cell{width:auto;padding:9px 0}.inventory-table .push-check-cell input[type=checkbox]{width:20px;height:20px}.push-ua{max-width:100%}.push-detail-body{padding:14px 16px calc(18px + env(safe-area-inset-bottom))}.push-detail-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.push-deliveries-table{border:0}}@media(prefers-reduced-motion:reduce){.push-toolbar,.push-summary-card{transition:none}}\n"] }]
+        }], propDecorators: { onEscape: [{
+                type: HostListener,
+                args: ["document:keydown.escape"]
+            }] } });
+
+var superadminPush_component = /*#__PURE__*/Object.freeze({
+    __proto__: null,
+    SuperadminPushComponent: SuperadminPushComponent
+});
+
 const MAX_LOGO_BYTES = 200 * 1024;
 const ALLOWED_LOGO_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
 function emptyForm() {
@@ -6937,7 +7903,7 @@ class ProfileComponent {
         this.passwordDialogVisible.set(false);
     }
     static ɵfac = i0.ɵɵngDeclareFactory({ minVersion: "12.0.0", version: "21.2.27", ngImport: i0, type: ProfileComponent, deps: [], target: i0.ɵɵFactoryTarget.Component });
-    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "21.2.27", type: ProfileComponent, isStandalone: true, selector: "app-profile", ngImport: i0, template: "<div class=\"page-heading\">\n  <div>\n    <p class=\"eyebrow\">TU ESPACIO</p>\n    <h1>Mi perfil</h1>\n    <p class=\"heading-subtitle\">\n      Administra tus datos personales y la seguridad de tu cuenta.\n    </p>\n  </div>\n</div>\n\n@if (loading()) {\n  <div class=\"loading-panel panel\">\n    <i class=\"pi pi-spin pi-spinner\"></i>\n    <span>Cargando perfil\u2026</span>\n  </div>\n} @else {\n  @if (profile(); as user) {\n    <div class=\"profile-grid\">\n      <div class=\"profile-main-column\">\n        <nav class=\"profile-tabs\" role=\"tablist\" aria-label=\"Secciones del perfil\">\n          @for (tab of tabs(); track tab.id; let i = $index) {\n            <button\n              class=\"profile-tab\"\n              type=\"button\"\n              role=\"tab\"\n              [id]=\"'profile-tab-' + tab.id\"\n              [attr.aria-selected]=\"activeTab() === tab.id\"\n              [attr.aria-controls]=\"'profile-panel-' + tab.id\"\n              [attr.tabindex]=\"activeTab() === tab.id ? 0 : -1\"\n              [class.profile-tab--active]=\"activeTab() === tab.id\"\n              (click)=\"selectTab(tab.id)\"\n              (keydown)=\"onTabKeydown($event, i)\"\n            >\n              <i [class]=\"tab.icon\" aria-hidden=\"true\"></i>\n              {{ tab.label }}\n            </button>\n          }\n        </nav>\n\n        <div\n          class=\"profile-tab-panel\"\n          role=\"tabpanel\"\n          id=\"profile-panel-personal\"\n          aria-labelledby=\"profile-tab-personal\"\n          [hidden]=\"activeTab() !== 'personal'\"\n        >\n          <app-profile-identity-card\n            [user]=\"user\"\n            [saving]=\"savingProfile()\"\n            (save)=\"saveProfile($event)\"\n          />\n        </div>\n\n        @if (showBusinessSettings) {\n          <div\n            class=\"profile-tab-panel\"\n            role=\"tabpanel\"\n            id=\"profile-panel-business\"\n            aria-labelledby=\"profile-tab-business\"\n            [hidden]=\"activeTab() !== 'business'\"\n          >\n            <app-business-profile-section\n              [companyName]=\"user.companyName ?? ''\"\n              [logoUrl]=\"user.logoUrl ?? ''\"\n              [whatsapp]=\"user.whatsapp ?? ''\"\n              [phone]=\"user.phone ?? ''\"\n              [documentType]=\"user.documentType ?? 'CC'\"\n              [documentNumber]=\"user.documentNumber ?? ''\"\n              [nitVerificationDigit]=\"user.nitVerificationDigit ?? ''\"\n              [fiscalAddress]=\"user.fiscalAddress ?? ''\"\n              [fiscalCity]=\"user.fiscalCity ?? ''\"\n              [fiscalDepartment]=\"user.fiscalDepartment ?? ''\"\n              [taxRegime]=\"user.taxRegime ?? ''\"\n              [invoiceResolutionNumber]=\"user.invoiceResolutionNumber ?? ''\"\n              [invoiceResolutionDate]=\"user.invoiceResolutionDate ?? ''\"\n              [invoicePrefix]=\"user.invoicePrefix ?? ''\"\n              [invoiceRangeFrom]=\"user.invoiceRangeFrom ?? ''\"\n              [invoiceRangeTo]=\"user.invoiceRangeTo ?? ''\"\n              [invoiceResolutionValidFrom]=\"user.invoiceResolutionValidFrom ?? ''\"\n              [invoiceResolutionValidUntil]=\"user.invoiceResolutionValidUntil ?? ''\"\n              [saving]=\"savingBusinessProfile()\"\n              (saveChanges)=\"saveBusinessProfile($event)\"\n            />\n          </div>\n        }\n\n        @if (showPlanSection) {\n          <div\n            class=\"profile-tab-panel\"\n            role=\"tabpanel\"\n            id=\"profile-panel-plan\"\n            aria-labelledby=\"profile-tab-plan\"\n            [hidden]=\"activeTab() !== 'plan'\"\n          >\n            <app-profile-plan-card />\n          </div>\n        }\n\n        @if (showPaymentsSection) {\n          <div\n            class=\"profile-tab-panel\"\n            role=\"tabpanel\"\n            id=\"profile-panel-payments\"\n            aria-labelledby=\"profile-tab-payments\"\n            [hidden]=\"activeTab() !== 'payments'\"\n          >\n            <app-profile-payments-card />\n          </div>\n        }\n\n        <div\n          class=\"profile-tab-panel\"\n          role=\"tabpanel\"\n          id=\"profile-panel-security\"\n          aria-labelledby=\"profile-tab-security\"\n          [hidden]=\"activeTab() !== 'security'\"\n        >\n          <app-profile-security-card\n            [security]=\"user.security\"\n            (changePassword)=\"openPasswordDialog()\"\n          />\n          <app-legal-consent-card />\n        </div>\n      </div>\n\n      <aside class=\"profile-side-column\">\n        <app-profile-account-card [user]=\"user\" />\n\n        <section class=\"profile-note\">\n          <span><i class=\"pi pi-sparkles\"></i></span>\n          <div>\n            <strong>Todo en un solo lugar</strong>\n            <p>Tu perfil identifica tus movimientos y cambios de inventario.</p>\n          </div>\n        </section>\n      </aside>\n    </div>\n  } @else {\n    <section class=\"panel\">\n      <div class=\"empty-state\">\n        <span class=\"empty-icon\"><i class=\"pi pi-user\"></i></span>\n        <strong>No pudimos cargar tu perfil</strong>\n        <p>Comprueba la conexi\u00F3n e int\u00E9ntalo de nuevo.</p>\n        <button class=\"button button-primary button-small\" (click)=\"loadProfile()\">\n          Intentar de nuevo\n        </button>\n      </div>\n    </section>\n  }\n}\n\n@if (passwordDialogVisible()) {\n  <app-profile-password-dialog\n    [saving]=\"savingPassword()\"\n    (submitChange)=\"changePassword($event)\"\n    (close)=\"closePasswordDialog()\"\n  />\n}\n", dependencies: [{ kind: "component", type: BusinessProfileSectionComponent, selector: "app-business-profile-section", inputs: ["companyName", "logoUrl", "whatsapp", "phone", "documentType", "documentNumber", "nitVerificationDigit", "fiscalAddress", "fiscalCity", "fiscalDepartment", "taxRegime", "invoiceResolutionNumber", "invoiceResolutionDate", "invoicePrefix", "invoiceRangeFrom", "invoiceRangeTo", "invoiceResolutionValidFrom", "invoiceResolutionValidUntil", "saving"], outputs: ["saveChanges"] }, { kind: "component", type: LegalConsentCardComponent, selector: "app-legal-consent-card" }, { kind: "component", type: ProfileAccountCardComponent, selector: "app-profile-account-card", inputs: ["user"] }, { kind: "component", type: ProfileIdentityCardComponent, selector: "app-profile-identity-card", inputs: ["user", "saving"], outputs: ["save"] }, { kind: "component", type: ProfilePasswordDialogComponent, selector: "app-profile-password-dialog", inputs: ["saving"], outputs: ["submitChange", "close"] }, { kind: "component", type: ProfilePlanCardComponent, selector: "app-profile-plan-card" }, { kind: "component", type: ProfilePaymentsCardComponent, selector: "app-profile-payments-card" }, { kind: "component", type: ProfileSecurityCardComponent, selector: "app-profile-security-card", inputs: ["security"], outputs: ["changePassword"] }], changeDetection: i0.ChangeDetectionStrategy.OnPush });
+    static ɵcmp = i0.ɵɵngDeclareComponent({ minVersion: "17.0.0", version: "21.2.27", type: ProfileComponent, isStandalone: true, selector: "app-profile", ngImport: i0, template: "<div class=\"page-heading\">\n  <div>\n    <p class=\"eyebrow\">TU ESPACIO</p>\n    <h1>Mi perfil</h1>\n    <p class=\"heading-subtitle\">\n      Administra tus datos personales y la seguridad de tu cuenta.\n    </p>\n  </div>\n</div>\n\n@if (loading()) {\n  <div class=\"loading-panel panel\">\n    <i class=\"pi pi-spin pi-spinner\"></i>\n    <span>Cargando perfil\u2026</span>\n  </div>\n} @else {\n  @if (profile(); as user) {\n    <div class=\"profile-grid\">\n      <div class=\"profile-main-column\">\n        <nav class=\"profile-tabs\" role=\"tablist\" aria-label=\"Secciones del perfil\">\n          @for (tab of tabs(); track tab.id; let i = $index) {\n            <button\n              class=\"profile-tab\"\n              type=\"button\"\n              role=\"tab\"\n              [id]=\"'profile-tab-' + tab.id\"\n              [attr.aria-selected]=\"activeTab() === tab.id\"\n              [attr.aria-controls]=\"'profile-panel-' + tab.id\"\n              [attr.tabindex]=\"activeTab() === tab.id ? 0 : -1\"\n              [class.profile-tab--active]=\"activeTab() === tab.id\"\n              (click)=\"selectTab(tab.id)\"\n              (keydown)=\"onTabKeydown($event, i)\"\n            >\n              <i [class]=\"tab.icon\" aria-hidden=\"true\"></i>\n              {{ tab.label }}\n            </button>\n          }\n        </nav>\n\n        <div\n          class=\"profile-tab-panel\"\n          role=\"tabpanel\"\n          id=\"profile-panel-personal\"\n          aria-labelledby=\"profile-tab-personal\"\n          [hidden]=\"activeTab() !== 'personal'\"\n        >\n          <app-profile-identity-card\n            [user]=\"user\"\n            [saving]=\"savingProfile()\"\n            (save)=\"saveProfile($event)\"\n          />\n        </div>\n\n        @if (showBusinessSettings) {\n          <div\n            class=\"profile-tab-panel\"\n            role=\"tabpanel\"\n            id=\"profile-panel-business\"\n            aria-labelledby=\"profile-tab-business\"\n            [hidden]=\"activeTab() !== 'business'\"\n          >\n            <app-business-profile-section\n              [companyName]=\"user.companyName ?? ''\"\n              [logoUrl]=\"user.logoUrl ?? ''\"\n              [whatsapp]=\"user.whatsapp ?? ''\"\n              [phone]=\"user.phone ?? ''\"\n              [documentType]=\"user.documentType ?? 'CC'\"\n              [documentNumber]=\"user.documentNumber ?? ''\"\n              [nitVerificationDigit]=\"user.nitVerificationDigit ?? ''\"\n              [fiscalAddress]=\"user.fiscalAddress ?? ''\"\n              [fiscalCity]=\"user.fiscalCity ?? ''\"\n              [fiscalDepartment]=\"user.fiscalDepartment ?? ''\"\n              [taxRegime]=\"user.taxRegime ?? ''\"\n              [invoiceResolutionNumber]=\"user.invoiceResolutionNumber ?? ''\"\n              [invoiceResolutionDate]=\"user.invoiceResolutionDate ?? ''\"\n              [invoicePrefix]=\"user.invoicePrefix ?? ''\"\n              [invoiceRangeFrom]=\"user.invoiceRangeFrom ?? ''\"\n              [invoiceRangeTo]=\"user.invoiceRangeTo ?? ''\"\n              [invoiceResolutionValidFrom]=\"user.invoiceResolutionValidFrom ?? ''\"\n              [invoiceResolutionValidUntil]=\"user.invoiceResolutionValidUntil ?? ''\"\n              [saving]=\"savingBusinessProfile()\"\n              (saveChanges)=\"saveBusinessProfile($event)\"\n            />\n          </div>\n        }\n\n        @if (showPlanSection) {\n          <div\n            class=\"profile-tab-panel\"\n            role=\"tabpanel\"\n            id=\"profile-panel-plan\"\n            aria-labelledby=\"profile-tab-plan\"\n            [hidden]=\"activeTab() !== 'plan'\"\n          >\n            <app-profile-plan-card />\n          </div>\n        }\n\n        @if (showPaymentsSection) {\n          <div\n            class=\"profile-tab-panel\"\n            role=\"tabpanel\"\n            id=\"profile-panel-payments\"\n            aria-labelledby=\"profile-tab-payments\"\n            [hidden]=\"activeTab() !== 'payments'\"\n          >\n            <app-profile-payments-card />\n          </div>\n        }\n\n        <div\n          class=\"profile-tab-panel\"\n          role=\"tabpanel\"\n          id=\"profile-panel-security\"\n          aria-labelledby=\"profile-tab-security\"\n          [hidden]=\"activeTab() !== 'security'\"\n        >\n          <app-profile-security-card\n            [security]=\"user.security\"\n            (changePassword)=\"openPasswordDialog()\"\n          />\n          <app-push-notifications-card />\n          <app-legal-consent-card />\n        </div>\n      </div>\n\n      <aside class=\"profile-side-column\">\n        <app-profile-account-card [user]=\"user\" />\n\n        <section class=\"profile-note\">\n          <span><i class=\"pi pi-sparkles\"></i></span>\n          <div>\n            <strong>Todo en un solo lugar</strong>\n            <p>Tu perfil identifica tus movimientos y cambios de inventario.</p>\n          </div>\n        </section>\n      </aside>\n    </div>\n  } @else {\n    <section class=\"panel\">\n      <div class=\"empty-state\">\n        <span class=\"empty-icon\"><i class=\"pi pi-user\"></i></span>\n        <strong>No pudimos cargar tu perfil</strong>\n        <p>Comprueba la conexi\u00F3n e int\u00E9ntalo de nuevo.</p>\n        <button class=\"button button-primary button-small\" (click)=\"loadProfile()\">\n          Intentar de nuevo\n        </button>\n      </div>\n    </section>\n  }\n}\n\n@if (passwordDialogVisible()) {\n  <app-profile-password-dialog\n    [saving]=\"savingPassword()\"\n    (submitChange)=\"changePassword($event)\"\n    (close)=\"closePasswordDialog()\"\n  />\n}\n", dependencies: [{ kind: "component", type: BusinessProfileSectionComponent, selector: "app-business-profile-section", inputs: ["companyName", "logoUrl", "whatsapp", "phone", "documentType", "documentNumber", "nitVerificationDigit", "fiscalAddress", "fiscalCity", "fiscalDepartment", "taxRegime", "invoiceResolutionNumber", "invoiceResolutionDate", "invoicePrefix", "invoiceRangeFrom", "invoiceRangeTo", "invoiceResolutionValidFrom", "invoiceResolutionValidUntil", "saving"], outputs: ["saveChanges"] }, { kind: "component", type: LegalConsentCardComponent, selector: "app-legal-consent-card" }, { kind: "component", type: ProfileAccountCardComponent, selector: "app-profile-account-card", inputs: ["user"] }, { kind: "component", type: ProfileIdentityCardComponent, selector: "app-profile-identity-card", inputs: ["user", "saving"], outputs: ["save"] }, { kind: "component", type: ProfilePasswordDialogComponent, selector: "app-profile-password-dialog", inputs: ["saving"], outputs: ["submitChange", "close"] }, { kind: "component", type: ProfilePlanCardComponent, selector: "app-profile-plan-card" }, { kind: "component", type: ProfilePaymentsCardComponent, selector: "app-profile-payments-card" }, { kind: "component", type: ProfileSecurityCardComponent, selector: "app-profile-security-card", inputs: ["security"], outputs: ["changePassword"] }, { kind: "component", type: PushNotificationsCardComponent, selector: "app-push-notifications-card" }], changeDetection: i0.ChangeDetectionStrategy.OnPush });
 }
 i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "21.2.27", ngImport: i0, type: ProfileComponent, decorators: [{
             type: Component,
@@ -6949,8 +7915,9 @@ i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "21.2.27", ngImpo
                         ProfilePasswordDialogComponent,
                         ProfilePlanCardComponent,
                         ProfilePaymentsCardComponent,
-                        ProfileSecurityCardComponent
-                    ], changeDetection: ChangeDetectionStrategy.OnPush, template: "<div class=\"page-heading\">\n  <div>\n    <p class=\"eyebrow\">TU ESPACIO</p>\n    <h1>Mi perfil</h1>\n    <p class=\"heading-subtitle\">\n      Administra tus datos personales y la seguridad de tu cuenta.\n    </p>\n  </div>\n</div>\n\n@if (loading()) {\n  <div class=\"loading-panel panel\">\n    <i class=\"pi pi-spin pi-spinner\"></i>\n    <span>Cargando perfil\u2026</span>\n  </div>\n} @else {\n  @if (profile(); as user) {\n    <div class=\"profile-grid\">\n      <div class=\"profile-main-column\">\n        <nav class=\"profile-tabs\" role=\"tablist\" aria-label=\"Secciones del perfil\">\n          @for (tab of tabs(); track tab.id; let i = $index) {\n            <button\n              class=\"profile-tab\"\n              type=\"button\"\n              role=\"tab\"\n              [id]=\"'profile-tab-' + tab.id\"\n              [attr.aria-selected]=\"activeTab() === tab.id\"\n              [attr.aria-controls]=\"'profile-panel-' + tab.id\"\n              [attr.tabindex]=\"activeTab() === tab.id ? 0 : -1\"\n              [class.profile-tab--active]=\"activeTab() === tab.id\"\n              (click)=\"selectTab(tab.id)\"\n              (keydown)=\"onTabKeydown($event, i)\"\n            >\n              <i [class]=\"tab.icon\" aria-hidden=\"true\"></i>\n              {{ tab.label }}\n            </button>\n          }\n        </nav>\n\n        <div\n          class=\"profile-tab-panel\"\n          role=\"tabpanel\"\n          id=\"profile-panel-personal\"\n          aria-labelledby=\"profile-tab-personal\"\n          [hidden]=\"activeTab() !== 'personal'\"\n        >\n          <app-profile-identity-card\n            [user]=\"user\"\n            [saving]=\"savingProfile()\"\n            (save)=\"saveProfile($event)\"\n          />\n        </div>\n\n        @if (showBusinessSettings) {\n          <div\n            class=\"profile-tab-panel\"\n            role=\"tabpanel\"\n            id=\"profile-panel-business\"\n            aria-labelledby=\"profile-tab-business\"\n            [hidden]=\"activeTab() !== 'business'\"\n          >\n            <app-business-profile-section\n              [companyName]=\"user.companyName ?? ''\"\n              [logoUrl]=\"user.logoUrl ?? ''\"\n              [whatsapp]=\"user.whatsapp ?? ''\"\n              [phone]=\"user.phone ?? ''\"\n              [documentType]=\"user.documentType ?? 'CC'\"\n              [documentNumber]=\"user.documentNumber ?? ''\"\n              [nitVerificationDigit]=\"user.nitVerificationDigit ?? ''\"\n              [fiscalAddress]=\"user.fiscalAddress ?? ''\"\n              [fiscalCity]=\"user.fiscalCity ?? ''\"\n              [fiscalDepartment]=\"user.fiscalDepartment ?? ''\"\n              [taxRegime]=\"user.taxRegime ?? ''\"\n              [invoiceResolutionNumber]=\"user.invoiceResolutionNumber ?? ''\"\n              [invoiceResolutionDate]=\"user.invoiceResolutionDate ?? ''\"\n              [invoicePrefix]=\"user.invoicePrefix ?? ''\"\n              [invoiceRangeFrom]=\"user.invoiceRangeFrom ?? ''\"\n              [invoiceRangeTo]=\"user.invoiceRangeTo ?? ''\"\n              [invoiceResolutionValidFrom]=\"user.invoiceResolutionValidFrom ?? ''\"\n              [invoiceResolutionValidUntil]=\"user.invoiceResolutionValidUntil ?? ''\"\n              [saving]=\"savingBusinessProfile()\"\n              (saveChanges)=\"saveBusinessProfile($event)\"\n            />\n          </div>\n        }\n\n        @if (showPlanSection) {\n          <div\n            class=\"profile-tab-panel\"\n            role=\"tabpanel\"\n            id=\"profile-panel-plan\"\n            aria-labelledby=\"profile-tab-plan\"\n            [hidden]=\"activeTab() !== 'plan'\"\n          >\n            <app-profile-plan-card />\n          </div>\n        }\n\n        @if (showPaymentsSection) {\n          <div\n            class=\"profile-tab-panel\"\n            role=\"tabpanel\"\n            id=\"profile-panel-payments\"\n            aria-labelledby=\"profile-tab-payments\"\n            [hidden]=\"activeTab() !== 'payments'\"\n          >\n            <app-profile-payments-card />\n          </div>\n        }\n\n        <div\n          class=\"profile-tab-panel\"\n          role=\"tabpanel\"\n          id=\"profile-panel-security\"\n          aria-labelledby=\"profile-tab-security\"\n          [hidden]=\"activeTab() !== 'security'\"\n        >\n          <app-profile-security-card\n            [security]=\"user.security\"\n            (changePassword)=\"openPasswordDialog()\"\n          />\n          <app-legal-consent-card />\n        </div>\n      </div>\n\n      <aside class=\"profile-side-column\">\n        <app-profile-account-card [user]=\"user\" />\n\n        <section class=\"profile-note\">\n          <span><i class=\"pi pi-sparkles\"></i></span>\n          <div>\n            <strong>Todo en un solo lugar</strong>\n            <p>Tu perfil identifica tus movimientos y cambios de inventario.</p>\n          </div>\n        </section>\n      </aside>\n    </div>\n  } @else {\n    <section class=\"panel\">\n      <div class=\"empty-state\">\n        <span class=\"empty-icon\"><i class=\"pi pi-user\"></i></span>\n        <strong>No pudimos cargar tu perfil</strong>\n        <p>Comprueba la conexi\u00F3n e int\u00E9ntalo de nuevo.</p>\n        <button class=\"button button-primary button-small\" (click)=\"loadProfile()\">\n          Intentar de nuevo\n        </button>\n      </div>\n    </section>\n  }\n}\n\n@if (passwordDialogVisible()) {\n  <app-profile-password-dialog\n    [saving]=\"savingPassword()\"\n    (submitChange)=\"changePassword($event)\"\n    (close)=\"closePasswordDialog()\"\n  />\n}\n" }]
+                        ProfileSecurityCardComponent,
+                        PushNotificationsCardComponent
+                    ], changeDetection: ChangeDetectionStrategy.OnPush, template: "<div class=\"page-heading\">\n  <div>\n    <p class=\"eyebrow\">TU ESPACIO</p>\n    <h1>Mi perfil</h1>\n    <p class=\"heading-subtitle\">\n      Administra tus datos personales y la seguridad de tu cuenta.\n    </p>\n  </div>\n</div>\n\n@if (loading()) {\n  <div class=\"loading-panel panel\">\n    <i class=\"pi pi-spin pi-spinner\"></i>\n    <span>Cargando perfil\u2026</span>\n  </div>\n} @else {\n  @if (profile(); as user) {\n    <div class=\"profile-grid\">\n      <div class=\"profile-main-column\">\n        <nav class=\"profile-tabs\" role=\"tablist\" aria-label=\"Secciones del perfil\">\n          @for (tab of tabs(); track tab.id; let i = $index) {\n            <button\n              class=\"profile-tab\"\n              type=\"button\"\n              role=\"tab\"\n              [id]=\"'profile-tab-' + tab.id\"\n              [attr.aria-selected]=\"activeTab() === tab.id\"\n              [attr.aria-controls]=\"'profile-panel-' + tab.id\"\n              [attr.tabindex]=\"activeTab() === tab.id ? 0 : -1\"\n              [class.profile-tab--active]=\"activeTab() === tab.id\"\n              (click)=\"selectTab(tab.id)\"\n              (keydown)=\"onTabKeydown($event, i)\"\n            >\n              <i [class]=\"tab.icon\" aria-hidden=\"true\"></i>\n              {{ tab.label }}\n            </button>\n          }\n        </nav>\n\n        <div\n          class=\"profile-tab-panel\"\n          role=\"tabpanel\"\n          id=\"profile-panel-personal\"\n          aria-labelledby=\"profile-tab-personal\"\n          [hidden]=\"activeTab() !== 'personal'\"\n        >\n          <app-profile-identity-card\n            [user]=\"user\"\n            [saving]=\"savingProfile()\"\n            (save)=\"saveProfile($event)\"\n          />\n        </div>\n\n        @if (showBusinessSettings) {\n          <div\n            class=\"profile-tab-panel\"\n            role=\"tabpanel\"\n            id=\"profile-panel-business\"\n            aria-labelledby=\"profile-tab-business\"\n            [hidden]=\"activeTab() !== 'business'\"\n          >\n            <app-business-profile-section\n              [companyName]=\"user.companyName ?? ''\"\n              [logoUrl]=\"user.logoUrl ?? ''\"\n              [whatsapp]=\"user.whatsapp ?? ''\"\n              [phone]=\"user.phone ?? ''\"\n              [documentType]=\"user.documentType ?? 'CC'\"\n              [documentNumber]=\"user.documentNumber ?? ''\"\n              [nitVerificationDigit]=\"user.nitVerificationDigit ?? ''\"\n              [fiscalAddress]=\"user.fiscalAddress ?? ''\"\n              [fiscalCity]=\"user.fiscalCity ?? ''\"\n              [fiscalDepartment]=\"user.fiscalDepartment ?? ''\"\n              [taxRegime]=\"user.taxRegime ?? ''\"\n              [invoiceResolutionNumber]=\"user.invoiceResolutionNumber ?? ''\"\n              [invoiceResolutionDate]=\"user.invoiceResolutionDate ?? ''\"\n              [invoicePrefix]=\"user.invoicePrefix ?? ''\"\n              [invoiceRangeFrom]=\"user.invoiceRangeFrom ?? ''\"\n              [invoiceRangeTo]=\"user.invoiceRangeTo ?? ''\"\n              [invoiceResolutionValidFrom]=\"user.invoiceResolutionValidFrom ?? ''\"\n              [invoiceResolutionValidUntil]=\"user.invoiceResolutionValidUntil ?? ''\"\n              [saving]=\"savingBusinessProfile()\"\n              (saveChanges)=\"saveBusinessProfile($event)\"\n            />\n          </div>\n        }\n\n        @if (showPlanSection) {\n          <div\n            class=\"profile-tab-panel\"\n            role=\"tabpanel\"\n            id=\"profile-panel-plan\"\n            aria-labelledby=\"profile-tab-plan\"\n            [hidden]=\"activeTab() !== 'plan'\"\n          >\n            <app-profile-plan-card />\n          </div>\n        }\n\n        @if (showPaymentsSection) {\n          <div\n            class=\"profile-tab-panel\"\n            role=\"tabpanel\"\n            id=\"profile-panel-payments\"\n            aria-labelledby=\"profile-tab-payments\"\n            [hidden]=\"activeTab() !== 'payments'\"\n          >\n            <app-profile-payments-card />\n          </div>\n        }\n\n        <div\n          class=\"profile-tab-panel\"\n          role=\"tabpanel\"\n          id=\"profile-panel-security\"\n          aria-labelledby=\"profile-tab-security\"\n          [hidden]=\"activeTab() !== 'security'\"\n        >\n          <app-profile-security-card\n            [security]=\"user.security\"\n            (changePassword)=\"openPasswordDialog()\"\n          />\n          <app-push-notifications-card />\n          <app-legal-consent-card />\n        </div>\n      </div>\n\n      <aside class=\"profile-side-column\">\n        <app-profile-account-card [user]=\"user\" />\n\n        <section class=\"profile-note\">\n          <span><i class=\"pi pi-sparkles\"></i></span>\n          <div>\n            <strong>Todo en un solo lugar</strong>\n            <p>Tu perfil identifica tus movimientos y cambios de inventario.</p>\n          </div>\n        </section>\n      </aside>\n    </div>\n  } @else {\n    <section class=\"panel\">\n      <div class=\"empty-state\">\n        <span class=\"empty-icon\"><i class=\"pi pi-user\"></i></span>\n        <strong>No pudimos cargar tu perfil</strong>\n        <p>Comprueba la conexi\u00F3n e int\u00E9ntalo de nuevo.</p>\n        <button class=\"button button-primary button-small\" (click)=\"loadProfile()\">\n          Intentar de nuevo\n        </button>\n      </div>\n    </section>\n  }\n}\n\n@if (passwordDialogVisible()) {\n  <app-profile-password-dialog\n    [saving]=\"savingPassword()\"\n    (submitChange)=\"changePassword($event)\"\n    (close)=\"closePasswordDialog()\"\n  />\n}\n" }]
         }] });
 
 var profile_component = /*#__PURE__*/Object.freeze({
@@ -7614,5 +8581,5 @@ const foundationCashWithdrawalsRoutes = [
  * Generated bundle index. Do not edit.
  */
 
-export { ApiService, ApplicationShellComponent, AuthStore, BARCODE_CAMERA_FORMATS, BARCODE_SENSITIVITIES, BackendEndpointService, BackendStatusTagComponent, BarcodeCameraBarComponent, BarcodeCameraService, BarcodeConfigDialogComponent, BarcodeConfigService, BarcodeDiscoveryBannerComponent, BarcodeDispatcherService, BarcodeOverlaysComponent, BarcodeScanToolsComponent, BarcodeScannerService, BarcodeStatusComponent, BarcodeToolsService, BillingService, BusinessProfileSectionComponent, CANCEL_REASONS, CASH_WITHDRAWAL_METHODS, CASH_WITHDRAWAL_REASONS, CancelOrderDialogComponent, CashWithdrawalsPageComponent, CashWithdrawalsService, ConfirmDialogComponent, ConfirmService, ContactsOverviewPageComponent, ContactsPageComponent, ContactsService, ContentLoaderComponent, CustomersPageComponent, DEFAULT_PAGE_SIZE, EMPTY_SCAN, EmployeeLoginComponent, EndpointBalancer, FAILOVER_ATTEMPTED, FOUNDATION_CONFIG, FOUNDATION_PRODUCT_PRESETS, FeedbackComponent, FeedbackInboxComponent, LegalConsentCardComponent, LegalDocumentComponent, LegalService, LimitsService, LoadingBarComponent, LoadingService, LoginComponent, NEMKIT_PRIMARY_PALETTES, NotificationService, PROBES_TO_RETURN, PaginationComponent, PlanLimitBannerComponent, PlatformSecurityService, PlatformService, ProfileComponent, RegisterComponent, RoleHomeService, SILENT_AUTH_CONTEXT, SKIP_AUTH, SKIP_ERROR_TOAST, SKIP_LOADING, SecurityAuditComponent, SecurityBlockedEmailsComponent, SecurityBlockedIpsComponent, SecurityCountriesComponent, SecurityExceptionsComponent, SecuritySummaryComponent, SuperadminCompaniesComponent, SuperadminCompanyDetailComponent, SuperadminDashboardComponent, SuperadminEmployeesComponent, SuperadminPaymentsComponent, SuperadminSecurityComponent, SuperadminShellComponent, SuperadminUserDetailComponent, SuperadminUsersComponent, SuppliersPageComponent, ToastComponent, TurnstileWidgetComponent, VerifyEmailComponent, authGuard, authInterceptor, cancelReasonLabel, createFoundationAuthRoutes, createFoundationLegalRoutes, createNemkitPreset, errorInterceptor, failoverInterceptor, formatCurrency, formatDuration, formatDurationShort, formatLegalDate, foundationAuthRoutes, foundationCashWithdrawalsRoutes, foundationContactsRoutes, foundationFeedbackRoutes, foundationLegalRoutes, foundationProfileRoutes, homeForRoles, loadingInterceptor, nextScan, platformRoutes, primaryRole, primengSpanish, provideFoundationHttp, provideFoundationLocale, provideFoundationWeb, provideNemkitPrimeNG, roleGuard, rootRedirectGuard, shouldRetryOnOtherNode, superadminGuard };
+export { ApiService, ApplicationShellComponent, AuthStore, BARCODE_CAMERA_FORMATS, BARCODE_SENSITIVITIES, BackendEndpointService, BackendStatusTagComponent, BarcodeCameraBarComponent, BarcodeCameraService, BarcodeConfigDialogComponent, BarcodeConfigService, BarcodeDiscoveryBannerComponent, BarcodeDispatcherService, BarcodeOverlaysComponent, BarcodeScanToolsComponent, BarcodeScannerService, BarcodeStatusComponent, BarcodeToolsService, BillingService, BusinessProfileSectionComponent, CANCEL_REASONS, CASH_WITHDRAWAL_METHODS, CASH_WITHDRAWAL_REASONS, CancelOrderDialogComponent, CashWithdrawalsPageComponent, CashWithdrawalsService, ConfirmDialogComponent, ConfirmService, ContactsOverviewPageComponent, ContactsPageComponent, ContactsService, ContentLoaderComponent, CustomersPageComponent, DEFAULT_PAGE_SIZE, EMPTY_SCAN, EmployeeLoginComponent, EndpointBalancer, FAILOVER_ATTEMPTED, FOUNDATION_CONFIG, FOUNDATION_PRODUCT_PRESETS, FeedbackComponent, FeedbackInboxComponent, LegalConsentCardComponent, LegalDocumentComponent, LegalService, LimitsService, LoadingBarComponent, LoadingService, LoginComponent, NEMKIT_PRIMARY_PALETTES, NotificationService, PROBES_TO_RETURN, PaginationComponent, PlanLimitBannerComponent, PlatformSecurityService, PlatformService, ProfileComponent, PushClientError, PushClientService, PushDeviceSessionService, PushNotificationsCardComponent, PushService, RegisterComponent, RoleHomeService, SILENT_AUTH_CONTEXT, SKIP_AUTH, SKIP_ERROR_TOAST, SKIP_LOADING, SecurityAuditComponent, SecurityBlockedEmailsComponent, SecurityBlockedIpsComponent, SecurityCountriesComponent, SecurityExceptionsComponent, SecuritySummaryComponent, SuperadminCompaniesComponent, SuperadminCompanyDetailComponent, SuperadminDashboardComponent, SuperadminEmployeesComponent, SuperadminPaymentsComponent, SuperadminPushComponent, SuperadminSecurityComponent, SuperadminShellComponent, SuperadminUserDetailComponent, SuperadminUsersComponent, SuppliersPageComponent, ToastComponent, TurnstileWidgetComponent, VerifyEmailComponent, authGuard, authInterceptor, cancelReasonLabel, createFoundationAuthRoutes, createFoundationLegalRoutes, createNemkitPreset, detectDeviceLabel, detectPushPlatform, errorInterceptor, failoverInterceptor, formatCurrency, formatDuration, formatDurationShort, formatLegalDate, foundationAuthRoutes, foundationCashWithdrawalsRoutes, foundationContactsRoutes, foundationFeedbackRoutes, foundationLegalRoutes, foundationProfileRoutes, homeForRoles, loadingInterceptor, nextScan, platformRoutes, primaryRole, primengSpanish, provideFoundationHttp, provideFoundationLocale, provideFoundationWeb, provideNemkitPrimeNG, roleGuard, rootRedirectGuard, shouldRetryOnOtherNode, superadminGuard };
 //# sourceMappingURL=nemkit-foundation-web.mjs.map

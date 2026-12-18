@@ -2,7 +2,9 @@ import { CommonModule } from "@angular/common";
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   HostListener,
+  OnInit,
   computed,
   inject,
   input,
@@ -22,6 +24,7 @@ import { SILENT_AUTH_CONTEXT } from "../../core/http/http-context.tokens";
 import { AuthStore } from "../../core/store/auth.store";
 import { FOUNDATION_CONFIG } from "../../config/foundation.config";
 import { LimitsService } from "../../core/services/limits.service";
+import { PushDeviceSessionService } from "../push/push-session.service";
 import { BackendStatusTagComponent } from "../../shared/components/backend-status-tag/backend-status-tag.component";
 import { BarcodeStatusComponent } from "../../shared/barcode/barcode-status/barcode-status.component";
 import { BarcodeOverlaysComponent } from "../../shared/barcode/barcode-overlays/barcode-overlays.component";
@@ -49,12 +52,14 @@ export interface AppNavItem {
   templateUrl: "./application-shell.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ApplicationShellComponent {
+export class ApplicationShellComponent implements OnInit {
   private readonly store = inject(AuthStore);
   private readonly router = inject(Router);
   private readonly limits = inject(LimitsService);
   private readonly api = inject(ApiService);
   private readonly silent = SILENT_AUTH_CONTEXT;
+  private readonly pushSession = inject(PushDeviceSessionService);
+  private readonly destroyRef = inject(DestroyRef);
   readonly product = inject(FOUNDATION_CONFIG).product;
 
   readonly navItems = input.required<AppNavItem[]>();
@@ -76,6 +81,21 @@ export class ApplicationShellComponent {
     ),
     { initialValue: this.router.url },
   );
+
+  ngOnInit(): void {
+    this.destroyRef.onDestroy(() => this.pushSession.stop());
+    void this.pushSession.start();
+  }
+
+  @HostListener("document:visibilitychange")
+  onVisibilityChange(): void {
+    this.pushSession.onVisibilityChange();
+  }
+
+  @HostListener("window:online")
+  onOnline(): void {
+    this.pushSession.onOnline();
+  }
 
   readonly user = this.store.user;
   readonly company = this.store.company;
