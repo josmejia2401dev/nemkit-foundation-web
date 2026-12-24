@@ -53,6 +53,7 @@ export class ProfileComponent implements OnInit {
   savingBusinessProfile = signal(false);
   passwordDialogVisible = signal(false);
   savingPassword = signal(false);
+  passwordError = signal<string | null>(null);
   activeTab = signal<ProfileTabId>("personal");
 
   readonly tabs = computed<ProfileTab[]>(() => {
@@ -249,24 +250,51 @@ export class ProfileComponent implements OnInit {
   }
 
   openPasswordDialog(): void {
+    this.passwordError.set(null);
     this.passwordDialogVisible.set(true);
   }
 
-  changePassword({ currentPassword, newPassword }: PasswordChange): void {
+  changePassword({ currentPassword, newPassword, turnstileToken }: PasswordChange): void {
+    this.passwordError.set(null);
     this.savingPassword.set(true);
     this.api
-      .put(`${this.base}/password`, { currentPassword, newPassword })
+      .put(`${this.base}/password`, {
+        currentPassword,
+        newPassword,
+        ...(turnstileToken ? { turnstileToken } : {}),
+      })
       .subscribe({
         next: () => {
           this.savingPassword.set(false);
           this.passwordDialogVisible.set(false);
+          this.passwordError.set(null);
           this.notifications.success("Contraseña actualizada");
         },
-        error: () => this.savingPassword.set(false),
+        error: (err) => {
+          this.savingPassword.set(false);
+          const code = err?.error?.code;
+          if (code === "CAPTCHA_REQUIRED" || code === "CAPTCHA_FAILED") {
+            this.passwordError.set(
+              "No pudimos verificar que eres humano. Completa el captcha e inténtalo de nuevo.",
+            );
+            return;
+          }
+          if (code === "TOO_MANY_REQUESTS" || err?.status === 429) {
+            this.passwordError.set(
+              "Demasiadas solicitudes. Espera unos minutos e inténtalo de nuevo.",
+            );
+            return;
+          }
+          this.passwordError.set(
+            err?.error?.message ?? "No pudimos actualizar la contraseña. Inténtalo de nuevo.",
+          );
+        },
       });
   }
 
   closePasswordDialog(): void {
+    if (this.savingPassword()) return;
     this.passwordDialogVisible.set(false);
+    this.passwordError.set(null);
   }
 }

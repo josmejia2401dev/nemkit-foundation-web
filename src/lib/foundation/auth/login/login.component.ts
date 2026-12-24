@@ -78,9 +78,9 @@ export class LoginComponent {
           this.store.setSession(
             res.data.user,
             res.data.accessToken,
-            res.data.refreshToken,
             res.data.company,
             "company",
+            res.data?.csrfToken,
           );
           this.router.navigateByUrl(this.roleHome.homeForRoles(res.data.user?.roles));
         },

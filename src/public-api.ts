@@ -3,6 +3,7 @@ export * from "./lib/config/foundation.config";
 export * from "./lib/config/foundation.providers";
 
 // Core: guards, endpoint, interceptores, servicios y sesión.
+export * from "./lib/core/auth/password-policy";
 export * from "./lib/core/guards/role-home";
 export * from "./lib/core/guards/role.guard";
 export * from "./lib/core/guards/root-redirect.guard";
@@ -19,6 +20,7 @@ export * from "./lib/core/services/confirm.service";
 export * from "./lib/core/services/limits.service";
 export * from "./lib/core/services/loading.service";
 export * from "./lib/core/services/notification.service";
+export * from "./lib/core/services/session-restore.service";
 export * from "./lib/core/store/auth.store";
 export * from "./lib/core/ui/primeng-es";
 

@@ -17,6 +17,7 @@ import { errorInterceptor } from "../core/interceptors/error.interceptor";
 import { failoverInterceptor } from "../core/interceptors/failover.interceptor";
 import { loadingInterceptor } from "../core/interceptors/loading.interceptor";
 import { BackendEndpointService } from "../core/services/backend-endpoint.service";
+import { SessionRestoreService } from "../core/services/session-restore.service";
 import { primengSpanish } from "../core/ui/primeng-es";
 
 /** Paletas PrimeNG por acento de producto. */
@@ -111,6 +112,9 @@ export function provideFoundationHttp(): EnvironmentProviders {
       ]),
     ),
     provideAppInitializer(() => inject(BackendEndpointService).initialize()),
+    // Después de resolver el nodo activo se restaura la sesión con la cookie
+    // HttpOnly. El refresh es una ruta pública del interceptor, sin deadlock.
+    provideAppInitializer(() => inject(SessionRestoreService).restore()),
   ]);
 }
 

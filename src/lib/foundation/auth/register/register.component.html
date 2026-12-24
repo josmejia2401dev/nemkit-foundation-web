@@ -117,7 +117,7 @@
           inputId="password"
           [(ngModel)]="password"
           name="password"
-          placeholder="Al menos 6 caracteres"
+          placeholder="Mínimo 10 caracteres"
           autocomplete="new-password"
           [toggleMask]="true"
           [feedback]="false"
@@ -125,8 +125,29 @@
           styleClass="auth-password"
           inputStyleClass="auth-password-input"
           required
-          [minlength]="6"
         />
+        <div class="password-strength" aria-live="polite">
+          <div
+            class="password-strength-meter"
+            [class.password-strength--weak]="strength().score === 1"
+            [class.password-strength--medium]="strength().score === 2"
+            [class.password-strength--strong]="strength().score === 3"
+          ><span></span></div>
+          <span class="password-strength-label">{{ strength().label }}</span>
+        </div>
+        <p class="password-hint">
+          Mínimo 10 caracteres, con al menos una letra y un número.
+        </p>
+        <ul class="password-rule-list">
+          <li [class.password-rule-ok]="password.length >= passwordMinLength">
+            <i class="pi pi-check" aria-hidden="true"></i>
+            Al menos 10 caracteres
+          </li>
+          <li [class.password-rule-ok]="hasLetterAndNumber()">
+            <i class="pi pi-check" aria-hidden="true"></i>
+            Al menos una letra y un número
+          </li>
+        </ul>
         @if (security.turnstileSiteKey) {
           <!-- El reto de Turnstile se ejecuta al enviar el formulario, no al
                entrar a la página: solo se consume cuando hay intención real. -->

@@ -6,10 +6,9 @@ import {
 } from "@angular/common/http";
 import { inject } from "@angular/core";
 import {
-  BehaviorSubject,
   Observable,
+  Subject,
   catchError,
-  filter,
   switchMap,
   take,
   throwError,
@@ -18,7 +17,7 @@ import { AuthStore } from "../store/auth.store";
 import { ApiService } from "../services/api.service";
 import { Router } from "@angular/router";
 import { FOUNDATION_CONFIG } from "../../config/foundation.config";
-import { SKIP_AUTH } from "../http/http-context.tokens";
+import { SILENT_AUTH_CONTEXT, SKIP_AUTH } from "../http/http-context.tokens";
 
 const PUBLIC_PATHS = [
   "/foundation/auth/users/login",
@@ -37,8 +36,10 @@ const PUBLIC_PATHS = [
   "/foundation/legal/documents",
 ];
 
+const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
 let isRefreshing = false;
-const refreshSubject = new BehaviorSubject<string | null>(null);
+const refreshSubject = new Subject<string | null>();
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const store = inject(AuthStore);
@@ -52,45 +53,54 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   )
     return next(req);
 
+  const preparedReq = addCsrfToken(req, store);
   const token = store.accessToken();
+
   if (!token) {
-    const loginPath = store.loginPath();
-    store.clear();
-    router.navigateByUrl(loginPath);
-    return throwError(() => new Error("No token"));
+    // Tras recargar la página solo hay usuario/sesión guardados: se intenta
+    // restaurar el access token con la cookie HttpOnly antes de expulsar.
+    if (!store.hasStoredSession()) {
+      const loginPath = store.loginPath();
+      store.clear();
+      router.navigateByUrl(loginPath);
+      return throwError(() => new Error("No token"));
+    }
+    if (isRefreshing) return waitForRefresh(preparedReq, next);
+    return doRefresh(preparedReq, next, api, store, router);
   }
 
   // Si ya hay un refresh en curso, esperar
-  if (isRefreshing) {
-    return refreshSubject.pipe(
-      filter((t) => t !== null),
-      take(1),
-      switchMap((freshToken) => next(addToken(req, freshToken!))),
-    );
-  }
+  if (isRefreshing) return waitForRefresh(preparedReq, next);
 
   // Refresh proactivo si el token está por expirar
   if (store.isTokenExpiringSoon(config.runtime.tokenRefreshThresholdMs)) {
-    return doRefresh(req, next, api, store, router);
+    return doRefresh(preparedReq, next, api, store, router);
   }
 
   // Token válido
-  return next(addToken(req, token)).pipe(
+  return next(addToken(preparedReq, token)).pipe(
     catchError((err: HttpErrorResponse) => {
       if (err.status === 401) {
-        if (isRefreshing) {
-          return refreshSubject.pipe(
-            filter((t) => t !== null),
-            take(1),
-            switchMap((freshToken) => next(addToken(req, freshToken!))),
-          );
-        }
-        return doRefresh(req, next, api, store, router);
+        if (isRefreshing) return waitForRefresh(preparedReq, next);
+        return doRefresh(preparedReq, next, api, store, router);
       }
       return throwError(() => err);
     }),
   );
 };
+
+function waitForRefresh(
+  req: HttpRequest<unknown>,
+  next: HttpHandlerFn,
+): Observable<any> {
+  return refreshSubject.pipe(
+    take(1),
+    switchMap((freshToken) => {
+      if (!freshToken) return throwError(() => new Error("Refresh failed"));
+      return next(addToken(req, freshToken));
+    }),
+  );
+}
 
 function doRefresh(
   req: HttpRequest<unknown>,
@@ -100,7 +110,6 @@ function doRefresh(
   router: Router,
 ): Observable<any> {
   isRefreshing = true;
-  refreshSubject.next(null);
 
   // El empleado refresca contra su propio endpoint.
   const refreshUrl = store.sessionType() === "employee"
@@ -108,24 +117,50 @@ function doRefresh(
     : "/foundation/auth/users/refresh";
 
   return api
-    .post<any>(refreshUrl, { refreshToken: store.refreshToken() })
+    .post<any>(
+      refreshUrl,
+      {},
+      SILENT_AUTH_CONTEXT,
+      { headers: { "X-CSRF-Token": store.csrfToken() } },
+    )
     .pipe(
+      catchError((err) => failRefresh(store, router, err)),
       switchMap((res) => {
+        const freshToken = res?.data?.accessToken;
+        if (!freshToken) {
+          return failRefresh(store, router, new Error("No access token"));
+        }
         isRefreshing = false;
-        const freshToken = res.data.accessToken;
-        store.updateTokens(res.data.accessToken, res.data.refreshToken);
+        store.setCsrfToken(res?.data?.csrfToken);
+        store.updateTokens(freshToken);
         refreshSubject.next(freshToken);
         return next(addToken(req, freshToken));
       }),
-      catchError((err) => {
-        isRefreshing = false;
-        refreshSubject.next(null);
-        const loginPath = store.loginPath();
-        store.clear();
-        router.navigateByUrl(loginPath);
-        return throwError(() => err);
-      }),
     );
+}
+
+function failRefresh(
+  store: AuthStore,
+  router: Router,
+  error: unknown,
+): Observable<never> {
+  isRefreshing = false;
+  const loginPath = store.loginPath();
+  store.clear();
+  refreshSubject.next(null);
+  router.navigateByUrl(loginPath);
+  return throwError(() => error);
+}
+
+function addCsrfToken(
+  req: HttpRequest<unknown>,
+  store: AuthStore,
+): HttpRequest<unknown> {
+  if (!MUTATING_METHODS.has(req.method.toUpperCase())) return req;
+  if (req.headers.has("X-CSRF-Token")) return req;
+  const csrf = store.csrfToken();
+  if (!csrf) return req;
+  return req.clone({ setHeaders: { "X-CSRF-Token": csrf } });
 }
 
 function addToken(

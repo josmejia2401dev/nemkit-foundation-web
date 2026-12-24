@@ -14,11 +14,11 @@
 .feedback-sent p { color: #DCE5DF; margin: 0 0 8px; }
 .feedback-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .feedback-filters input, .feedback-filters select { min-width: 150px; padding: 8px 10px; font-size: 13px; }
-.feedback-tag { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 99px; font-size: 11px; font-weight: 650; white-space: nowrap; }
+.feedback-tag { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 99px; font-size: 12px; font-weight: 650; white-space: nowrap; }
 .feedback-tag--bug { color: #F08A7E; background: rgba(239, 68, 68, .14); }
 .feedback-tag--suggestion { color: #F2C46B; background: rgba(245, 158, 11, .12); }
 .feedback-tag--other { color: #7FA8FF; background: rgba(59, 130, 246, .14); }
-.feedback-status { display: inline-flex; align-items: center; padding: 4px 9px; border-radius: 99px; font-size: 11px; font-weight: 650; }
+.feedback-status { display: inline-flex; align-items: center; padding: 4px 9px; border-radius: 99px; font-size: 12px; font-weight: 650; }
 .feedback-status--open { color: #F2C46B; background: rgba(245, 158, 11, .12); }
 .feedback-status--reviewed { color: #7FA8FF; background: rgba(59, 130, 246, .14); }
 .feedback-status--resolved { color: #5FD39B; background: #0D1310; }
@@ -31,11 +31,11 @@
 
 /* ── Espacio de plataforma (super admin) ─────────────────────────────── */
 .role-chips { display: inline-flex; flex-wrap: wrap; gap: 4px; }
-.role-chip { display: inline-flex; padding: 2px 8px; border-radius: 99px; background: rgba(59, 130, 246, .14); color: #7FA8FF; font-size: 10px; font-weight: 650; }
+.role-chip { display: inline-flex; padding: 2px 8px; border-radius: 99px; background: rgba(59, 130, 246, .14); color: #7FA8FF; font-size: 12px; font-weight: 650; }
 .detail-panel { padding: 20px; }
 .detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
 .detail-grid > div { display: flex; flex-direction: column; gap: 3px; }
-.detail-grid small { color: #A6B3AB; font-size: 11px; text-transform: uppercase; letter-spacing: .03em; }
+.detail-grid small { color: #A6B3AB; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }
 .detail-grid strong, .detail-grid a { font-size: 14px; color: #F3F6F4; }
 .log-meta { color: #DCE5DF; font-size: 12px; margin: 10px 0; }
 .log-viewer { max-height: 60vh; overflow: auto; border: 1px solid rgba(30, 42, 36, 0.32); border-radius: 10px; background: #0A0F0C; padding: 10px; font-family: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace; font-size: 12px; }

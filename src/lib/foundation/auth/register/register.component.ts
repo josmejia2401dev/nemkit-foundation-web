@@ -12,6 +12,12 @@ import { FOUNDATION_CONFIG } from "../../../config/foundation.config";
 import { SILENT_AUTH_CONTEXT } from "../../../core/http/http-context.tokens";
 import { TurnstileWidgetComponent } from "../../../shared/security/turnstile/turnstile-widget.component";
 import { LegalService, LegalVersions } from "../../legal/legal.service";
+import {
+  PASSWORD_MIN_LENGTH,
+  PasswordStrength,
+  passwordStrength,
+  validatePassword,
+} from "../../../core/auth/password-policy";
 
 @Component({
   selector: "app-register",
@@ -50,6 +56,8 @@ export class RegisterComponent implements OnInit {
   error = signal<string | null>(null);
   loading = signal(false);
 
+  readonly passwordMinLength = PASSWORD_MIN_LENGTH;
+
   /** Versiones publicadas que el usuario está aceptando. */
   readonly legalVersions = signal<LegalVersions | null>(null);
   acceptedTerms = false;
@@ -75,6 +83,14 @@ export class RegisterComponent implements OnInit {
     return Boolean(this.security?.turnstileSiteKey);
   }
 
+  strength(): PasswordStrength {
+    return passwordStrength(this.password);
+  }
+
+  hasLetterAndNumber(): boolean {
+    return /[A-Za-zÀ-ÿ]/.test(this.password) && /\d/.test(this.password);
+  }
+
   async onSubmit(form: NgForm): Promise<void> {
     this.error.set(null);
     if (!this.acceptedTerms) {
@@ -90,6 +106,14 @@ export class RegisterComponent implements OnInit {
       this.error.set(
         "Revisa los datos: hay campos obligatorios incompletos o con formato inválido.",
       );
+      return;
+    }
+    const policyError = validatePassword(this.password, {
+      email: this.email,
+      fullName: this.fullName,
+    });
+    if (policyError) {
+      this.error.set(policyError);
       return;
     }
 
@@ -129,8 +153,9 @@ export class RegisterComponent implements OnInit {
             this.store.setSession(
               response.data?.user,
               response.data?.accessToken,
-              response.data?.refreshToken,
               response.data?.company,
+              "company",
+              response.data?.csrfToken,
             );
             this.router.navigateByUrl(
               this.roleHome.homeForRoles(response.data?.user?.roles),

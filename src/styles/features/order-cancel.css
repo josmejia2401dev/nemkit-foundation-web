@@ -8,5 +8,5 @@
 .cancel-reason { text-align: left; padding: 11px 14px; border: 1px solid rgba(30, 42, 36, 0.34); border-radius: 10px; background: #0D1310; color: #DCE5DF; font-size: 13px; font-weight: 600; cursor: pointer; transition: border-color .15s ease, background .15s ease; }
 .cancel-reason:hover { border-color: rgba(242, 196, 107, .32); }
 .cancel-reason--active { border-color: rgba(239, 68, 68, .32); background: rgba(239, 68, 68, .14); color: #F08A7E; }
-.button-link-danger { display: inline-flex; align-items: center; gap: 5px; padding: 0 4px; border: 0; background: transparent; color: #F08A7E; font-size: 11px; font-weight: 600; cursor: pointer; }
+.button-link-danger { display: inline-flex; align-items: center; gap: 5px; padding: 0 4px; border: 0; background: transparent; color: #F08A7E; font-size: 12px; font-weight: 600; cursor: pointer; }
 .button-link-danger:hover { color: #F08A7E; text-decoration: underline; }

@@ -59,7 +59,7 @@
 
 .legal-brand-copy small {
   color: var(--deploy-text-muted);
-  font-size: 7px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 1.4px;
 }
@@ -78,7 +78,7 @@
   padding: 7px 14px;
   border-radius: 99px;
   color: var(--deploy-text-secondary);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   text-decoration: none;
   transition: color var(--deploy-transition), background var(--deploy-transition);
@@ -119,7 +119,7 @@
   flex-wrap: wrap;
   gap: 8px 18px;
   color: var(--deploy-text-secondary);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .legal-meta span {
@@ -150,7 +150,7 @@
   color: var(--deploy-text);
   background: var(--deploy-primary);
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
   text-decoration: none;
   cursor: pointer;
@@ -213,7 +213,7 @@
 .legal-toc-title {
   margin: 0 0 10px;
   color: var(--deploy-text-muted);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 750;
   letter-spacing: 1.3px;
   text-transform: uppercase;
@@ -302,7 +302,7 @@
 .legal-fineprint {
   margin: 10px 0 18px;
   color: var(--deploy-text-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .legal-counterpart {
@@ -399,7 +399,7 @@
   border-radius: 10px;
   color: var(--deploy-text-muted);
   background: var(--deploy-surface-0);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .legal-consent-versions strong {
@@ -417,7 +417,7 @@
   border-radius: 10px;
   color: #E4C899;
   background: rgba(224, 177, 95, 0.07);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.6;
 }
 
@@ -446,7 +446,7 @@
 
 .legal-consent-toggle small {
   color: var(--deploy-text-secondary);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
 }
 
@@ -467,7 +467,7 @@
 
 .legal-consent-links a {
   color: var(--deploy-accent);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   text-decoration: none;
 }
@@ -536,8 +536,7 @@
 
   .legal-consent-footer .button {
     justify-content: center;
-  }
-}
+  }}
 
 @media print {
   .legal-topbar,
@@ -571,5 +570,4 @@
 
   .legal-section {
     break-inside: avoid;
-  }
-}
+  }}

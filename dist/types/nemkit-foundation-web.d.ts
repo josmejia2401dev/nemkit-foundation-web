@@ -227,6 +227,29 @@ declare function provideFoundationLocale(): {
     useValue: string;
 };
 
+/**
+ * Política de contraseñas compartida con el backend (`nemkit`).
+ *
+ * Reglas: mínimo 10 caracteres, al menos una letra y un número, sin derivarse
+ * del correo o del nombre del usuario y fuera de una lista corta de comunes.
+ */
+declare const PASSWORD_MIN_LENGTH = 10;
+declare const PASSWORD_MAX_LENGTH = 128;
+type PasswordStrengthScore = 0 | 1 | 2 | 3;
+type PasswordStrengthLabel = "Débil" | "Media" | "Fuerte" | "";
+interface PasswordStrength {
+    score: PasswordStrengthScore;
+    label: PasswordStrengthLabel;
+}
+interface PasswordContext {
+    email?: string | null;
+    fullName?: string | null;
+}
+/** Devuelve el primer problema de la contraseña o `null` si es válida. */
+declare function validatePassword(password: string, context?: PasswordContext): string | null;
+/** Medidor visual simple: longitud y variedad de caracteres. */
+declare function passwordStrength(password: string): PasswordStrength;
+
 /** Rol efectivo (el de mayor prioridad que tenga el usuario). */
 declare function primaryRole(roles: string[] | undefined | null, rolePriority: string[]): string | null;
 /** Ruta home del usuario según su rol principal. `/login` si no hay rol. */
@@ -304,6 +327,9 @@ interface PaginatedResponse<T> {
         pagination?: PaginationMeta;
     };
 }
+interface ApiRequestOptions {
+    headers?: Record<string, string>;
+}
 declare class ApiService {
     private http;
     private endpoint;
@@ -311,10 +337,10 @@ declare class ApiService {
     private get base();
     get<T>(path: string, params?: Record<string, unknown>, context?: HttpContext): Observable<ApiResponse<T>>;
     list<T>(path: string, params?: Record<string, unknown>): Observable<PaginatedResponse<T>>;
-    post<T>(path: string, body: unknown, context?: HttpContext): Observable<ApiResponse<T>>;
-    put<T>(path: string, body: unknown, context?: HttpContext): Observable<ApiResponse<T>>;
-    patch<T>(path: string, body: unknown, context?: HttpContext): Observable<ApiResponse<T>>;
-    delete<T>(path: string, context?: HttpContext): Observable<ApiResponse<T>>;
+    post<T>(path: string, body: unknown, context?: HttpContext, options?: ApiRequestOptions): Observable<ApiResponse<T>>;
+    put<T>(path: string, body: unknown, context?: HttpContext, options?: ApiRequestOptions): Observable<ApiResponse<T>>;
+    patch<T>(path: string, body: unknown, context?: HttpContext, options?: ApiRequestOptions): Observable<ApiResponse<T>>;
+    delete<T>(path: string, context?: HttpContext, options?: ApiRequestOptions): Observable<ApiResponse<T>>;
     private toParams;
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<ApiService, never>;
     static ɵprov: _angular_core.ɵɵInjectableDeclaration<ApiService>;
@@ -505,6 +531,19 @@ declare class NotificationService {
     static ɵprov: _angular_core.ɵɵInjectableDeclaration<NotificationService>;
 }
 
+/**
+ * Restaura el access token en memoria al recargar la aplicación usando la
+ * cookie HttpOnly `nk_refresh` (y su CSRF `nk_csrf`). No persiste tokens.
+ */
+declare class SessionRestoreService {
+    private readonly http;
+    private readonly endpoint;
+    private readonly store;
+    restore(): Promise<void>;
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<SessionRestoreService, never>;
+    static ɵprov: _angular_core.ɵɵInjectableDeclaration<SessionRestoreService>;
+}
+
 interface CompanyInfo {
     id: number;
     name: string;
@@ -533,22 +572,35 @@ declare class AuthStore {
     private userSignal;
     private companySignal;
     private tokenSignal;
-    private refreshSignal;
     private sessionTypeSignal;
+    private storedSessionSignal;
+    private csrfSignal;
     user: _angular_core.Signal<any>;
     company: _angular_core.Signal<CompanyInfo | null>;
     accessToken: _angular_core.Signal<string | null>;
-    refreshToken: _angular_core.Signal<string | null>;
     sessionType: _angular_core.Signal<SessionType>;
     isLoggedIn: _angular_core.Signal<boolean>;
-    setSession(user: any, access: string, refresh: string, company?: CompanyInfo | null, sessionType?: SessionType): void;
-    updateTokens(access: string, refresh: string): void;
+    /** Indica si hay usuario y tipo de sesión guardados para restaurar al recargar. */
+    hasStoredSession: _angular_core.Signal<boolean>;
+    setSession(user: any, access: string, company?: CompanyInfo | null, sessionType?: SessionType, csrfToken?: string | null): void;
+    updateTokens(access: string): void;
+    /** Fija o limpia el access token en memoria (bootstrap de sesión). */
+    setAccessToken(access: string | null): void;
+    /** Persiste el token CSRF emitido en el body del login/refresh. */
+    setCsrfToken(token: string | null | undefined): void;
+    /**
+     * Token CSRF para el header `X-CSRF-Token`. Prefiere el valor recibido en el
+     * body (funciona cross-origin); si no existe, cae a la cookie legible.
+     */
+    csrfToken(): string;
     updateUser(user: any): void;
     updateCompany(company: CompanyInfo): void;
     clear(): void;
     /** Ruta de login a la que volver según el tipo de sesión. */
     loginPath(): string;
     isTokenExpiringSoon(thresholdMs: number): boolean;
+    private readSessionType;
+    private readStorage;
     private load;
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<AuthStore, never>;
     static ɵprov: _angular_core.ɵɵInjectableDeclaration<AuthStore>;
@@ -934,6 +986,7 @@ declare class RegisterComponent implements OnInit {
     turnstileToken: _angular_core.WritableSignal<string>;
     error: _angular_core.WritableSignal<string | null>;
     loading: _angular_core.WritableSignal<boolean>;
+    readonly passwordMinLength = 10;
     /** Versiones publicadas que el usuario está aceptando. */
     readonly legalVersions: _angular_core.WritableSignal<LegalVersions | null>;
     acceptedTerms: boolean;
@@ -946,6 +999,8 @@ declare class RegisterComponent implements OnInit {
      */
     private loadLegalVersions;
     get captchaRequired(): boolean;
+    strength(): PasswordStrength;
+    hasLetterAndNumber(): boolean;
     onSubmit(form: NgForm): Promise<void>;
     /**
      * Obtiene el token de Turnstile. En modo `execute` el widget no resuelve el
@@ -2511,6 +2566,7 @@ interface ProfileIdentityChanges {
 interface PasswordChange {
     currentPassword: string;
     newPassword: string;
+    turnstileToken?: string;
 }
 
 type ProfileTabId = "personal" | "business" | "plan" | "payments" | "security";
@@ -2530,6 +2586,7 @@ declare class ProfileComponent implements OnInit {
     savingBusinessProfile: _angular_core.WritableSignal<boolean>;
     passwordDialogVisible: _angular_core.WritableSignal<boolean>;
     savingPassword: _angular_core.WritableSignal<boolean>;
+    passwordError: _angular_core.WritableSignal<string | null>;
     activeTab: _angular_core.WritableSignal<ProfileTabId>;
     readonly tabs: _angular_core.Signal<ProfileTab[]>;
     /** Base del endpoint de perfil según el tipo de sesión (empresa o empleado). */
@@ -2547,7 +2604,7 @@ declare class ProfileComponent implements OnInit {
     selectTab(tab: ProfileTabId): void;
     onTabKeydown(event: KeyboardEvent, index: number): void;
     openPasswordDialog(): void;
-    changePassword({ currentPassword, newPassword }: PasswordChange): void;
+    changePassword({ currentPassword, newPassword, turnstileToken }: PasswordChange): void;
     closePasswordDialog(): void;
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<ProfileComponent, never>;
     static ɵcmp: _angular_core.ɵɵComponentDeclaration<ProfileComponent, "app-profile", never, {}, {}, never, never, true, never>;
@@ -2701,8 +2758,8 @@ declare class BackendStatusTagComponent {
     private endpoint;
     compact: _angular_core.InputSignal<boolean>;
     status: _angular_core.WritableSignal<_nemkit_foundation_web.EndpointStatus>;
-    label: _angular_core.Signal<"Sin conexión" | "…" | "Verificando API" | "Secundario" | "Servidor secundario" | "Principal" | "Servidor principal" | "Despertando" | "Despertando servidor">;
-    severity: _angular_core.Signal<"danger" | "warn" | "success" | "secondary">;
+    label: _angular_core.Signal<"…" | "Verificando API" | "Secundario" | "Servidor secundario" | "Principal" | "Servidor principal" | "Despertando" | "Despertando servidor" | "Sin conexión">;
+    severity: _angular_core.Signal<"success" | "warn" | "danger" | "secondary">;
     icon: _angular_core.Signal<"pi pi-spin pi-spinner" | "pi pi-check-circle" | "pi pi-clock" | "pi pi-times-circle">;
     tooltip: _angular_core.Signal<"Comprobando conexión con la API" | "El servidor secundario está arrancando; el primer request puede tardar hasta 1 minuto" | "No se pudo conectar con ningún servidor. Revisa la red e inténtalo de nuevo" | "Servidor secundario en uso" | "Servidor principal en uso">;
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<BackendStatusTagComponent, never>;
@@ -3020,5 +3077,6 @@ declare class CashWithdrawalsPageComponent implements OnInit {
 /** Ruta relativa para montar los retiros de caja en cualquier producto. */
 declare const foundationCashWithdrawalsRoutes: Routes;
 
-export { ApiService, ApplicationShellComponent, AuthStore, BARCODE_CAMERA_FORMATS, BARCODE_SENSITIVITIES, BackendEndpointService, BackendStatusTagComponent, BarcodeCameraBarComponent, BarcodeCameraService, BarcodeConfigDialogComponent, BarcodeConfigService, BarcodeDiscoveryBannerComponent, BarcodeDispatcherService, BarcodeOverlaysComponent, BarcodeScanToolsComponent, BarcodeScannerService, BarcodeStatusComponent, BarcodeToolsService, BillingService, BusinessProfileSectionComponent, CANCEL_REASONS, CASH_WITHDRAWAL_METHODS, CASH_WITHDRAWAL_REASONS, CancelOrderDialogComponent, CashWithdrawalsPageComponent, CashWithdrawalsService, ConfirmDialogComponent, ConfirmService, ContactsOverviewPageComponent, ContactsPageComponent, ContactsService, ContentLoaderComponent, CustomersPageComponent, DEFAULT_PAGE_SIZE, EMPTY_SCAN, EmployeeLoginComponent, EndpointBalancer, FAILOVER_ATTEMPTED, FOUNDATION_CONFIG, FOUNDATION_PRODUCT_PRESETS, FeedbackComponent, FeedbackInboxComponent, LegalConsentCardComponent, LegalDocumentComponent, LegalService, LimitsService, LoadingBarComponent, LoadingService, LoginComponent, NEMKIT_PRIMARY_PALETTES, NotificationService, PROBES_TO_RETURN, PaginationComponent, PlanLimitBannerComponent, PlatformSecurityService, PlatformService, ProfileComponent, PushActivationBannerComponent, PushClientError, PushClientService, PushDeviceSessionService, PushInboxService, PushNotificationDetailDialogComponent, PushNotificationsBellComponent, PushNotificationsCardComponent, PushService, RegisterComponent, RoleHomeService, SILENT_AUTH_CONTEXT, SKIP_AUTH, SKIP_ERROR_TOAST, SKIP_LOADING, SecurityAuditComponent, SecurityBlockedEmailsComponent, SecurityBlockedIpsComponent, SecurityCountriesComponent, SecurityExceptionsComponent, SecuritySummaryComponent, SuperadminCompaniesComponent, SuperadminCompanyDetailComponent, SuperadminDashboardComponent, SuperadminEmployeesComponent, SuperadminPaymentsComponent, SuperadminPushComponent, SuperadminSecurityComponent, SuperadminShellComponent, SuperadminUserDetailComponent, SuperadminUsersComponent, SuppliersPageComponent, ToastComponent, TurnstileWidgetComponent, VerifyEmailComponent, authGuard, authInterceptor, cancelReasonLabel, createFoundationAuthRoutes, createFoundationLegalRoutes, createNemkitPreset, detectDeviceLabel, detectPushPlatform, errorInterceptor, failoverInterceptor, formatCurrency, formatDuration, formatDurationShort, formatLegalDate, foundationAuthRoutes, foundationCashWithdrawalsRoutes, foundationContactsRoutes, foundationFeedbackRoutes, foundationLegalRoutes, foundationProfileRoutes, homeForRoles, loadingInterceptor, nextScan, platformRoutes, primaryRole, primengSpanish, provideFoundationHttp, provideFoundationLocale, provideFoundationWeb, provideNemkitPrimeNG, roleGuard, rootRedirectGuard, shouldRetryOnOtherNode, superadminGuard };
-export type { ApiEndpointConfig, ApiResponse, AppNavItem, AttemptBlockInput, AttemptStats, AuditEventType, BalancerOptions, BarcodeConfig, BarcodeScan, BarcodeScanHandler, BarcodeScanSource, BarcodeScannerState, BarcodeSensitivity, BarcodeTerminator, BlockStatus, BlockedEmail, BlockedEmailKind, BlockedEntryInput, BlockedIp, BlockedIpKind, BulkBlockResult, BusinessProfileChanges, CameraStop, CancelOrderResult, CancelReason, CashWithdrawal, CashWithdrawalFilters, CashWithdrawalMethod, CashWithdrawalPayload, CashWithdrawalReason, CashWithdrawalSummary, CompanyInfo, ConfirmOptions, Contact, ContactInput, ContactKind, ContactStatus, CountryBulkResult, CountryCatalogItem, CountryInput, CountryRule, EndpointProbe, EndpointSnapshot, EndpointStatus, ExceptionInput, ExceptionKind, FoundationAuthPageCopy, FoundationAuthRouteOptions, FoundationConfig, FoundationProductId, FoundationProductInput, FoundationProductPreset, FoundationRegisterCopy, FoundationRuntimeConfig, FoundationSecurityConfig, FoundationWebOptions, LegalConsent, LegalConsentEntry, LegalDocument, LegalDocumentSummary, LegalDocumentType, LegalDocumentsResponse, LegalSection, LegalVersions, LimitKey, LimitPeriod, LimitStatus, LimitUsage, NemkitAccent, Notification, PaginatedResponse, PaginationMeta, PaymentInstructions, PaymentQuery, PaymentRecord, PaymentStatus, PlanCatalogEntry, PlanInfo, PlatformCompany, PlatformCompanyDetail, PlatformEmployee, PlatformEmployeeRoleSummary, PlatformOverview, PlatformUser, ProbeClassification, ProbeResult, PushAccountType, PushCampaign, PushCampaignDetail, PushClientErrorCode, PushConfig, PushDelivery, PushDeliveryStatus, PushDevice, PushDeviceListResponse, PushDeviceStatus, PushHeartbeatResponse, PushInboxItem, PushInboxResponse, PushMarkReadResponse, PushMineResponse, PushPlatform, PushRegisterResponse, PushRegistrationPayload, PushSendPayload, PushSendResponse, PushSummary, RegistrationDecision, ReviewStatus, ScanRequest, SecurityAudit, SecurityException, SecuritySummary, SessionType };
+export { ApiService, ApplicationShellComponent, AuthStore, BARCODE_CAMERA_FORMATS, BARCODE_SENSITIVITIES, BackendEndpointService, BackendStatusTagComponent, BarcodeCameraBarComponent, BarcodeCameraService, BarcodeConfigDialogComponent, BarcodeConfigService, BarcodeDiscoveryBannerComponent, BarcodeDispatcherService, BarcodeOverlaysComponent, BarcodeScanToolsComponent, BarcodeScannerService, BarcodeStatusComponent, BarcodeToolsService, BillingService, BusinessProfileSectionComponent, CANCEL_REASONS, CASH_WITHDRAWAL_METHODS, CASH_WITHDRAWAL_REASONS, CancelOrderDialogComponent, CashWithdrawalsPageComponent, CashWithdrawalsService, ConfirmDialogComponent, ConfirmService, ContactsOverviewPageComponent, ContactsPageComponent, ContactsService, ContentLoaderComponent, CustomersPageComponent, DEFAULT_PAGE_SIZE, EMPTY_SCAN, EmployeeLoginComponent, EndpointBalancer, FAILOVER_ATTEMPTED, FOUNDATION_CONFIG, FOUNDATION_PRODUCT_PRESETS, FeedbackComponent, FeedbackInboxComponent, LegalConsentCardComponent, LegalDocumentComponent, LegalService, LimitsService, LoadingBarComponent, LoadingService, LoginComponent, NEMKIT_PRIMARY_PALETTES, NotificationService, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, PROBES_TO_RETURN, PaginationComponent, PlanLimitBannerComponent, PlatformSecurityService, PlatformService, ProfileComponent, PushActivationBannerComponent, PushClientError, PushClientService, PushDeviceSessionService, PushInboxService, PushNotificationDetailDialogComponent, PushNotificationsBellComponent, PushNotificationsCardComponent, PushService, RegisterComponent, RoleHomeService, SILENT_AUTH_CONTEXT, SKIP_AUTH, SKIP_ERROR_TOAST, SKIP_LOADING, SecurityAuditComponent, SecurityBlockedEmailsComponent, SecurityBlockedIpsComponent, SecurityCountriesComponent, SecurityExceptionsComponent, SecuritySummaryComponent, SessionRestoreService, SuperadminCompaniesComponent, SuperadminCompanyDetailComponent, SuperadminDashboardComponent, SuperadminEmployeesComponent, SuperadminPaymentsComponent, SuperadminPushComponent, SuperadminSecurityComponent, SuperadminShellComponent, SuperadminUserDetailComponent, SuperadminUsersComponent, SuppliersPageComponent, ToastComponent, TurnstileWidgetComponent, VerifyEmailComponent, authGuard, authInterceptor, cancelReasonLabel, createFoundationAuthRoutes, createFoundationLegalRoutes, createNemkitPreset, detectDeviceLabel, detectPushPlatform, errorInterceptor, failoverInterceptor, formatCurrency, formatDuration, formatDurationShort, formatLegalDate, foundationAuthRoutes, foundationCashWithdrawalsRoutes, foundationContactsRoutes, foundationFeedbackRoutes, foundationLegalRoutes, foundationProfileRoutes, homeForRoles, loadingInterceptor, nextScan, passwordStrength, platformRoutes, primaryRole, primengSpanish, provideFoundationHttp, provideFoundationLocale, provideFoundationWeb, provideNemkitPrimeNG, roleGuard, rootRedirectGuard, shouldRetryOnOtherNode, superadminGuard, validatePassword };
+export type { ApiEndpointConfig, ApiRequestOptions, ApiResponse, AppNavItem, AttemptBlockInput, AttemptStats, AuditEventType, BalancerOptions, BarcodeConfig, BarcodeScan, BarcodeScanHandler, BarcodeScanSource, BarcodeScannerState, BarcodeSensitivity, BarcodeTerminator, BlockStatus, BlockedEmail, BlockedEmailKind, BlockedEntryInput, BlockedIp, BlockedIpKind, BulkBlockResult, BusinessProfileChanges, CameraStop, CancelOrderResult, CancelReason, CashWithdrawal, CashWithdrawalFilters, CashWithdrawalMethod, CashWithdrawalPayload, CashWithdrawalReason, CashWithdrawalSummary, CompanyInfo, ConfirmOptions, Contact, ContactInput, ContactKind, ContactStatus, CountryBulkResult, CountryCatalogItem, CountryInput, CountryRule, EndpointProbe, EndpointSnapshot, EndpointStatus, ExceptionInput, ExceptionKind, FoundationAuthPageCopy, FoundationAuthRouteOptions, FoundationConfig, FoundationProductId, FoundationProductInput, FoundationProductPreset, FoundationRegisterCopy, FoundationRuntimeConfig, FoundationSecurityConfig, FoundationWebOptions, LegalConsent, LegalConsentEntry, LegalDocument, LegalDocumentSummary, LegalDocumentType, LegalDocumentsResponse, LegalSection, LegalVersions, LimitKey, LimitPeriod, LimitStatus, LimitUsage, NemkitAccent, Notification, PaginatedResponse, PaginationMeta, PasswordContext, PasswordStrength, PasswordStrengthLabel, PasswordStrengthScore, PaymentInstructions, PaymentQuery, PaymentRecord, PaymentStatus, PlanCatalogEntry, PlanInfo, PlatformCompany, PlatformCompanyDetail, PlatformEmployee, PlatformEmployeeRoleSummary, PlatformOverview, PlatformUser, ProbeClassification, ProbeResult, PushAccountType, PushCampaign, PushCampaignDetail, PushClientErrorCode, PushConfig, PushDelivery, PushDeliveryStatus, PushDevice, PushDeviceListResponse, PushDeviceStatus, PushHeartbeatResponse, PushInboxItem, PushInboxResponse, PushMarkReadResponse, PushMineResponse, PushPlatform, PushRegisterResponse, PushRegistrationPayload, PushSendPayload, PushSendResponse, PushSummary, RegistrationDecision, ReviewStatus, ScanRequest, SecurityAudit, SecurityException, SecuritySummary, SessionType };
+//# sourceMappingURL=nemkit-foundation-web.d.ts.map

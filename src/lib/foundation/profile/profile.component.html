@@ -153,6 +153,7 @@
 @if (passwordDialogVisible()) {
   <app-profile-password-dialog
     [saving]="savingPassword()"
+    [error]="passwordError()"
     (submitChange)="changePassword($event)"
     (close)="closePasswordDialog()"
   />

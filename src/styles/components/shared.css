@@ -50,7 +50,7 @@
   vertical-align: middle;
 }
 .inventory-table tbody tr:hover { background: var(--deploy-surface-2); }
-.table-subtext { display: block; margin-top: 3px; color: var(--deploy-text-muted); font-size: 8px; }
+.table-subtext { display: block; margin-top: 3px; color: var(--deploy-text-muted); font-size: 12px; }
 
 /* Filtros */
 .filter-bar {
@@ -61,7 +61,7 @@
   border-bottom: 1px solid rgba(30, 42, 36, 0.28);
 }
 .filter-title { display: flex; align-items: center; gap: 9px; margin-right: auto; }
-.filter-title strong { color: #DCE5DF; font-size: 11px; }
+.filter-title strong { color: #DCE5DF; font-size: 12px; }
 .filter-count {
   display: grid;
   min-width: 22px;
@@ -115,4 +115,4 @@
   line-height: 1.5;
 }
 .form-hint i { margin-top: 1px; color: var(--deploy-text-muted); }
-.field-hint-inline { color: var(--deploy-text-secondary); font-weight: 500; font-size: 9px; }
+.field-hint-inline { color: var(--deploy-text-secondary); font-weight: 500; font-size: 12px; }

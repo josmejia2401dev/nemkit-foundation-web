@@ -53,7 +53,7 @@
 .filter-field > span:first-child:not(:has(input)),
 .security-field > span:first-child:not(:has(input)) {
   color: var(--nk-body);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.2px;
   line-height: 1.35;
@@ -158,5 +158,4 @@ input[type="range"] {
   select,
   textarea {
     transition: none;
-  }
-}
+  }}

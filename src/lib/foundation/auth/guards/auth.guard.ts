@@ -5,6 +5,6 @@ import { AuthStore } from '../../../core/store/auth.store';
 export const authGuard: CanActivateFn = () => {
   const store = inject(AuthStore);
   const router = inject(Router);
-  if (!store.isLoggedIn()) { router.navigate(['/login']); return false; }
+  if (!store.isLoggedIn()) { router.navigateByUrl(store.loginPath()); return false; }
   return true;
 };

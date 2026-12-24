@@ -67,7 +67,7 @@
 
   .page-heading { align-items: center; gap: 12px; }
   .page-heading h1 { font-size: 28px; }
-  .eyebrow { font-size: 10px; }
+  .eyebrow { font-size: 12px; }
   .heading-subtitle { max-width: 34ch; font-size: 13px; }
   .page-heading > .button { min-height: 44px; padding: 0 13px; font-size: 12px; }
   .button { min-height: 44px; font-size: 14px; }
@@ -75,7 +75,7 @@
   .icon-button { width: 44px; height: 44px; border-radius: 11px; }
 
   .stat-card { min-height: 148px; padding: 14px; }
-  .stat-note { max-width: 12ch; font-size: 11px; }
+  .stat-note { max-width: 12ch; font-size: 12px; }
   .stat-value { font-size: 26px; }
   .stat-value--money { font-size: clamp(18px, 5vw, 22px); }
   .stat-label { font-size: 13px; }
@@ -83,12 +83,12 @@
   .panel-heading { padding: 17px 16px 13px; }
   .panel-heading h2, .quick-actions h2 { font-size: 17px; }
   .movement-copy strong, .top-product-copy strong { font-size: 13px; }
-  .movement-copy small, .movement-row time, .top-product-copy small { font-size: 11px; }
+  .movement-copy small, .movement-row time, .top-product-copy small { font-size: 12px; }
   .sold-count strong { font-size: 15px; }
-  .sold-count small { font-size: 11px; }
+  .sold-count small { font-size: 12px; }
   .quick-action { min-height: 48px; padding: 8px; }
   .quick-action strong { font-size: 12px; }
-  .quick-action small { font-size: 11px; }
+  .quick-action small { font-size: 12px; }
 
   .filter-bar { gap: 8px; padding: 12px; }
   .search-box { min-width: 100%; min-height: 46px; flex-basis: 100%; }
@@ -152,15 +152,15 @@
   }
   .product-cell { min-width: 0; }
   .product-cell strong { max-width: none; font-size: 15px; }
-  .product-cell small, .table-subtext { font-size: 11px; }
+  .product-cell small, .table-subtext { font-size: 12px; }
   .sku-code { font-size: 12px; }
-  .status-pill, .movement-type-pill { font-size: 11px; }
+  .status-pill, .movement-type-pill { font-size: 12px; }
   .row-actions { gap: 6px; }
   .row-actions .icon-button { border: 1px solid rgba(30, 42, 36, 0.30); background: rgba(95, 169, 140, .13); }
   .movement-products { align-items: flex-start; font-size: 13px; }
   .movement-products b { font-size: 12px; }
-  .notes-cell { max-width: none; text-align: left !important; }
-  .table-footer { flex-direction: column; gap: 4px; padding: 12px 16px; font-size: 11px; }
+  .notes-cell { max-width: none; text-align: left; }
+  .table-footer { flex-direction: column; gap: 4px; padding: 12px 16px; font-size: 12px; }
   .table-pagination-actions { width: 100%; justify-content: space-between; }
   .product-picker-search { flex-direction: column; }
   .product-picker-search .button { min-height: 40px; }
@@ -170,11 +170,11 @@
   .category-card { min-height: 175px; padding: 18px; }
   .category-intro strong { font-size: 14px; }
   .category-intro p { font-size: 12px; line-height: 1.45; }
-  .category-decoration { font-size: 10px; }
-  .profile-verified { font-size: 10px; }
-  .security-detail small, .account-detail small { font-size: 11px; }
+  .category-decoration { font-size: 12px; }
+  .profile-verified { font-size: 12px; }
+  .security-detail small, .account-detail small { font-size: 12px; }
   .security-detail strong, .account-detail strong { font-size: 13px; }
-  .role-pill { font-size: 11px; }
+  .role-pill { font-size: 12px; }
 
   .dialog-backdrop { align-items: flex-end; padding: 0; }
   .form-dialog, .form-dialog--narrow, .movement-dialog {
@@ -220,8 +220,8 @@
   .auth-form-wrap h2 { font-size: 29px; }
   .auth-form { gap: 12px; }
   .field-label { font-size: 13px; }
-  .input-wrap input, .input-wrap select, .auth-password-input { min-height: 48px; font-size: 16px !important; }
-  .auth-legal { bottom: calc(18px + env(safe-area-inset-bottom)); font-size: 11px; }
+  .auth-page .input-wrap input, .auth-page .input-wrap select, .input-wrap input, .input-wrap select, .auth-password .p-password-input, .auth-password-input { min-height: 48px; font-size: 16px; }
+  .auth-legal { bottom: calc(18px + env(safe-area-inset-bottom)); font-size: 12px; }
 }
 
 @media (max-width: 420px) {
@@ -230,9 +230,9 @@
   .page-heading > .button { width: 44px; min-width: 44px; padding: 0; font-size: 0; }
   .page-heading > .button i { font-size: 15px; }
   .stat-card { min-height: 140px; padding: 12px; }
-  .stat-note { max-width: 10ch; font-size: 10px; }
+  .stat-note { max-width: 10ch; font-size: 12px; }
   .mobile-tab-bar { padding-right: 4px; padding-left: 4px; }
-  .mobile-tab-bar a { font-size: 11px; }
+  .mobile-tab-bar a { font-size: 12px; }
   .movement-banner { gap: 11px; }
   .movement-banner h2 { font-size: 14px; }
 }

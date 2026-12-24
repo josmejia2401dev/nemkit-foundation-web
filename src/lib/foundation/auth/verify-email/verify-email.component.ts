@@ -65,13 +65,13 @@ export class VerifyEmailComponent implements OnDestroy {
         next: (response) => {
           this.loading.set(false);
           const data = response.data ?? {};
-          if (data.accessToken && data.refreshToken) {
+          if (data.accessToken) {
             this.store.setSession(
               data.user,
               data.accessToken,
-              data.refreshToken,
               data.company,
               "company",
+              data?.csrfToken,
             );
             this.router.navigateByUrl(this.roleHome.homeForRoles(data.user?.roles));
             return;

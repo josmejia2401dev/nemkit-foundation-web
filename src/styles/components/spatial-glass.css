@@ -113,7 +113,7 @@
   border-radius: var(--radius-pill);
   color: var(--nk-body);
   background: transparent;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
   text-decoration: none;
   cursor: pointer;
@@ -165,8 +165,7 @@
   .spatial-dock,
   .spatial-rail {
     background: var(--nk-panel);
-  }
-}
+  }}
 
 @media (max-width: 760px) {
   .spatial-window {
@@ -180,13 +179,11 @@
 
   .spatial-dock__item {
     padding: 0 10px;
-  }
-}
+  }}
 
 @media (prefers-reduced-motion: reduce) {
   .spatial-card,
   .spatial-dock__item,
   .spatial-rail__item {
     transition-duration: 0.01ms;
-  }
-}
+  }}
