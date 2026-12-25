@@ -118,6 +118,7 @@
         <button class="icon-button" type="button" aria-label="Cerrar" (click)="closeDialog()"><i class="pi pi-times"></i></button>
       </header>
       <div class="security-dialog__body">
+        <form #countryFormEl="ngForm" (ngSubmit)="save(countryFormEl, $event)" novalidate>
         @if (dialogError()) { <p class="security-error" role="alert">{{ dialogError() }}</p> }
         <div class="security-form">
           @if (!editing()) {
@@ -131,7 +132,7 @@
             @if (form.mode === "single") {
               <label class="security-field security-field--wide">
                 <span>Código ISO (2 letras) <b>*</b></span>
-                <input [(ngModel)]="form.code" name="countryCode" list="country-catalog" maxlength="2" placeholder="CO" autocomplete="off" />
+                <input [(ngModel)]="form.code" name="countryCode" list="country-catalog" maxlength="2" placeholder="CO" autocomplete="off" [required]="form.mode === 'single'" />
                 <datalist id="country-catalog">
                   @for (item of catalog(); track item.code) {
                     <option [value]="item.code">{{ item.name }}{{ item.configured ? " · ya configurado" : "" }}</option>
@@ -142,14 +143,14 @@
             } @else {
               <label class="security-field security-field--wide">
                 <span>Códigos separados por coma o espacio <b>*</b></span>
-                <textarea [(ngModel)]="form.codes" name="countryCodes" maxlength="2000" placeholder="CO, US, MX"></textarea>
+                <textarea [(ngModel)]="form.codes" name="countryCodes" maxlength="2000" placeholder="CO, US, MX" [required]="form.mode === 'bulk'"></textarea>
                 <small>Se ignoran los códigos repetidos o inexistentes. Los países ya permitidos se actualizan.</small>
               </label>
             }
           }
           <label class="security-field">
             <span>Estado <b>*</b></span>
-            <select [(ngModel)]="form.status" name="countryFormStatus">
+            <select [(ngModel)]="form.status" name="countryFormStatus" required>
               <option value="active">Permitido</option>
               <option value="inactive">Inactivo</option>
             </select>
@@ -161,11 +162,12 @@
         </div>
         <div class="security-dialog__actions">
           <button class="button button-secondary" type="button" (click)="closeDialog()" [disabled]="saving()">Cancelar</button>
-          <button class="button button-primary" type="button" (click)="save()" [disabled]="saving()">
+          <button class="button button-primary" type="submit" [disabled]="saving()">
             <i class="pi" [class.pi-spin]="saving()" [class.pi-spinner]="saving()" [class.pi-check]="!saving()"></i>
             {{ saving() ? "Guardando…" : "Guardar" }}
           </button>
         </div>
+        </form>
       </div>
     </section>
   </div>

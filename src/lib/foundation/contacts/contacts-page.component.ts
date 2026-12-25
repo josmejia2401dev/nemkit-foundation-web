@@ -1,6 +1,6 @@
 
 import { ChangeDetectionStrategy, Component, OnInit, inject, input, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
 import { DialogModule } from 'primeng/dialog';
 import { ConfirmService } from '../../core/services/confirm.service';
 import { NotificationService } from '../../core/services/notification.service';
@@ -109,7 +109,11 @@ export class ContactsPageComponent implements OnInit {
     this.dialogOpen.set(true);
   }
 
-  save(): void {
+  save(form: NgForm, _event?: Event): void {
+    if (form.invalid) {
+      form.control.markAllAsTouched();
+      return;
+    }
     if (this.form.name.trim().length < 2) {
       this.notifications.warn('Revisa el nombre', 'Escribe al menos dos caracteres.');
       return;

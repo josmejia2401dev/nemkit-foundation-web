@@ -1,6 +1,6 @@
 
 import { ChangeDetectionStrategy, Component, input, output, signal } from "@angular/core";
-import { FormsModule } from "@angular/forms";
+import { FormsModule, NgForm } from "@angular/forms";
 import { CANCEL_REASONS, CancelReason } from "../../cancel-reasons";
 
 export interface CancelOrderResult {
@@ -36,9 +36,19 @@ export class CancelOrderDialogComponent {
     return true;
   }
 
-  submit(): void {
+  submit(form: NgForm, _event?: Event): void {
+    if (form.invalid) {
+      form.control.markAllAsTouched();
+      return;
+    }
     const r = this.reason();
-    if (!r || !this.canConfirm()) return;
+    if (!r || !this.canConfirm()) {
+      if (r === "other") {
+        form.control.get("note")?.setErrors({ required: true });
+        form.control.markAllAsTouched();
+      }
+      return;
+    }
     this.confirm.emit({ reason: r, note: this.note().trim() });
   }
 }

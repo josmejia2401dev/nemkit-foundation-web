@@ -1,6 +1,6 @@
 
 import { Component, ChangeDetectionStrategy, OnInit, inject, signal } from "@angular/core";
-import { FormsModule } from "@angular/forms";
+import { FormsModule, NgForm } from "@angular/forms";
 import { firstValueFrom } from "rxjs";
 import { NotificationService } from "../../../../core/services/notification.service";
 import { DEFAULT_PAGE_SIZE, PaginationComponent } from "../../../../shared/components/pagination/pagination.component";
@@ -238,7 +238,11 @@ export class SecurityBlockedIpsComponent implements OnInit {
     return { items, values, errors };
   }
 
-  save(): void {
+  save(form: NgForm, _event?: Event): void {
+    if (form.invalid) {
+      form.control.markAllAsTouched();
+      return;
+    }
     if (!this.form.value.trim()) {
       this.dialogError.set("La IP o el rango CIDR es obligatorio.");
       return;

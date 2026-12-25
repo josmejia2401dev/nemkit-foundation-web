@@ -39,6 +39,10 @@
 .input-wrap input::placeholder { color: var(--nk-muted, #8F9E95); opacity: 1; }
 .auth-password { width: 100%; }.auth-password .p-password-input, .auth-password-input { width: 100%; min-height: 44px; height: 44px; border-color: var(--nk-line-strong, #2A3A32); border-radius: 9px; font-size: 14px; }
 .auth-password .p-password-input:focus { border-color: var(--nk-accent-text, #5FA98C); box-shadow: 0 0 0 3px color-mix(in srgb, var(--nk-accent-text, #5FA98C) 28%, transparent); }
+.input-wrap:has(.ng-invalid.ng-touched) { border-color: var(--deploy-error, #F08A7E); }
+.input-wrap:has(.ng-invalid.ng-touched):focus-within { border-color: var(--deploy-error, #F08A7E); box-shadow: 0 0 0 3px color-mix(in srgb, var(--deploy-error, #F08A7E) 28%, transparent); }
+.auth-password.ng-invalid.ng-touched .p-password-input { border-color: var(--deploy-error, #F08A7E); }
+.auth-password.ng-invalid.ng-touched .p-password-input:focus { border-color: var(--deploy-error, #F08A7E); box-shadow: 0 0 0 3px color-mix(in srgb, var(--deploy-error, #F08A7E) 28%, transparent); }
 .auth-password .p-icon-field { width: 100%; }
 .auth-submit { width: 100%; margin-top: 13px; }
 .auth-submit.p-button { min-height: 44px; justify-content: center; border-color: color-mix(in srgb, var(--deploy-accent, #5FA98C) 40%, transparent); border-radius: 9px; background: var(--deploy-primary, #276650); font-size: 14px; font-weight: 650; box-shadow: 0 7px 14px color-mix(in srgb, var(--deploy-primary, #276650) 35%, transparent); }

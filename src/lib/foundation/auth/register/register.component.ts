@@ -93,6 +93,9 @@ export class RegisterComponent implements OnInit {
 
   async onSubmit(form: NgForm): Promise<void> {
     this.error.set(null);
+    if (form.invalid) {
+      form.control.markAllAsTouched();
+    }
     if (!this.acceptedTerms) {
       this.error.set(
         "Debes aceptar los Términos y Condiciones y la Política de Tratamiento de Datos Personales para continuar.",
@@ -102,7 +105,6 @@ export class RegisterComponent implements OnInit {
     // No se consume la verificación si faltan datos: el reto solo corre con un
     // formulario válido y la intención explícita de registrarse.
     if (form.invalid) {
-      form.control.markAllAsTouched();
       this.error.set(
         "Revisa los datos: hay campos obligatorios incompletos o con formato inválido.",
       );

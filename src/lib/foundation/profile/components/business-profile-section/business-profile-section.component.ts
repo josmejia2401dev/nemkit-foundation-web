@@ -6,7 +6,7 @@ import {
   output,
   signal,
 } from "@angular/core";
-import { FormsModule } from "@angular/forms";
+import { FormsModule, NgForm } from "@angular/forms";
 
 export interface BusinessProfileChanges {
   companyName: string;
@@ -157,7 +157,11 @@ export class BusinessProfileSectionComponent {
     this.logoError.set("");
   }
 
-  submit(): void {
+  submit(ngForm: NgForm, _event?: Event): void {
+    if (ngForm.invalid) {
+      ngForm.control.markAllAsTouched();
+      return;
+    }
     const form = this.form();
     const clean = (value: string) => String(value ?? "").trim();
     this.saveChanges.emit({

@@ -15,7 +15,7 @@
       <button class="button button-secondary" (click)="reset()"><i class="pi pi-plus"></i> Enviar otro</button>
     </div>
   } @else {
-    <form (ngSubmit)="submit()" class="dialog-form">
+    <form #feedbackForm="ngForm" (ngSubmit)="submit(feedbackForm, $event)" class="dialog-form" novalidate>
       <label class="form-field">
         <span>Tipo de reporte</span>
         <div class="feedback-types">

@@ -1,6 +1,6 @@
 import { Location } from "@angular/common";
 import { ChangeDetectionStrategy, Component, ViewChild, inject, signal } from "@angular/core";
-import { FormsModule } from "@angular/forms";
+import { FormsModule, NgForm } from "@angular/forms";
 import { ActivatedRoute, RouterLink } from "@angular/router";
 import { ButtonModule } from "primeng/button";
 import { InputTextModule } from "primeng/inputtext";
@@ -76,8 +76,12 @@ export class ResetPasswordComponent {
     return /[A-Za-zÀ-ÿ]/.test(this.newPassword) && /\d/.test(this.newPassword);
   }
 
-  async submit(): Promise<void> {
+  async submit(form: NgForm, _event?: Event): Promise<void> {
     this.error.set(null);
+    if (form.invalid) {
+      form.control.markAllAsTouched();
+      return;
+    }
 
     if (!this.token.trim()) {
       this.error.set("Abre el enlace del correo o pega el código que recibiste.");

@@ -8,7 +8,7 @@
     <span class="section-mark"><i class="pi pi-shop" aria-hidden="true"></i></span>
   </div>
 
-  <form class="profile-form" (ngSubmit)="submit()">
+  <form #businessForm="ngForm" class="profile-form" (ngSubmit)="submit(businessForm, $event)" novalidate>
     <div class="profile-logo-row">
       <span class="profile-logo-preview">
         @if (logo()) {

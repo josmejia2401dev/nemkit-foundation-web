@@ -1,6 +1,6 @@
 
 import { ChangeDetectionStrategy, Component, inject, signal } from "@angular/core";
-import { FormsModule } from "@angular/forms";
+import { FormsModule, NgForm } from "@angular/forms";
 import { ApiService } from "../../core/services/api.service";
 import { NotificationService } from "../../core/services/notification.service";
 
@@ -33,7 +33,11 @@ export class FeedbackComponent {
   saving = signal(false);
   sent = signal(false);
 
-  submit(): void {
+  submit(form: NgForm, _event?: Event): void {
+    if (form.invalid) {
+      form.control.markAllAsTouched();
+      return;
+    }
     const title = this.title.trim();
     const description = this.description.trim();
     if (title.length < 3) {

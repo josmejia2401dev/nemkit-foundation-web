@@ -108,18 +108,19 @@
         <button class="icon-button" type="button" aria-label="Cerrar" (click)="closeDialog()"><i class="pi pi-times"></i></button>
       </header>
       <div class="security-dialog__body">
+        <form #blockedEmailForm="ngForm" (ngSubmit)="save(blockedEmailForm, $event)" novalidate>
         @if (dialogError()) { <p class="security-error" role="alert">{{ dialogError() }}</p> }
         <div class="security-form">
           <label class="security-field">
             <span>Tipo <b>*</b></span>
-            <select [(ngModel)]="form.kind" name="blockedEmailKind">
+            <select [(ngModel)]="form.kind" name="blockedEmailKind" required>
               <option value="domain">Dominio completo</option>
               <option value="email">Correo exacto</option>
             </select>
           </label>
           <label class="security-field">
             <span>Motivo <b>*</b></span>
-            <select [(ngModel)]="form.reason" name="blockedEmailReason">
+            <select [(ngModel)]="form.reason" name="blockedEmailReason" required>
               @for (reason of blockReasons; track reason.value) {
                 <option [value]="reason.value">{{ reason.label }}</option>
               }
@@ -127,7 +128,7 @@
           </label>
           <label class="security-field security-field--wide">
             <span>{{ form.kind === "email" ? "Correo" : "Dominio" }} <b>*</b></span>
-            <input [(ngModel)]="form.value" name="blockedEmailValue" [placeholder]="form.kind === 'email' ? 'usuario@dominio.com' : 'dominio.com'" maxlength="254" autocomplete="off" />
+            <input [(ngModel)]="form.value" name="blockedEmailValue" [placeholder]="form.kind === 'email' ? 'usuario@dominio.com' : 'dominio.com'" maxlength="254" autocomplete="off" required />
             <small>Se normaliza a minúsculas. Un dominio bloquea todos sus correos.</small>
           </label>
           <label class="security-field security-field--wide">
@@ -137,11 +138,12 @@
         </div>
         <div class="security-dialog__actions">
           <button class="button button-secondary" type="button" (click)="closeDialog()" [disabled]="saving()">Cancelar</button>
-          <button class="button button-primary" type="button" (click)="save()" [disabled]="saving()">
+          <button class="button button-primary" type="submit" [disabled]="saving()">
             <i class="pi" [class.pi-spin]="saving()" [class.pi-spinner]="saving()" [class.pi-plus]="!saving()"></i>
             {{ saving() ? "Guardando…" : "Bloquear" }}
           </button>
         </div>
+        </form>
       </div>
     </section>
   </div>

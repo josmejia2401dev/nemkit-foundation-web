@@ -1,6 +1,6 @@
 
 import { Component, ChangeDetectionStrategy, OnInit, inject, signal } from "@angular/core";
-import { FormsModule } from "@angular/forms";
+import { FormsModule, NgForm } from "@angular/forms";
 import { Observable } from "rxjs";
 import { NotificationService } from "../../../../core/services/notification.service";
 import { DEFAULT_PAGE_SIZE, PaginationComponent } from "../../../../shared/components/pagination/pagination.component";
@@ -121,7 +121,11 @@ export class SecurityExceptionsComponent implements OnInit {
     this.dialogOpen.set(false);
   }
 
-  save(): void {
+  save(form: NgForm, _event?: Event): void {
+    if (form.invalid) {
+      form.control.markAllAsTouched();
+      return;
+    }
     if (!this.form.value.trim()) {
       this.dialogError.set("El valor es obligatorio.");
       return;

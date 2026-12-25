@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output, signal } from "@angular/core";
-import { FormsModule } from "@angular/forms";
+import { FormsModule, NgForm } from "@angular/forms";
 
 /**
  * Confirmación de limpieza manual de intentos. Exige escribir PURGAR para
@@ -33,8 +33,16 @@ export class SecurityAuditPurgeDialogComponent {
     return this.mode() === "older";
   }
 
-  submit(): void {
-    if (!this.canConfirm()) return;
+  submit(form: NgForm, _event?: Event): void {
+    if (form.invalid) {
+      form.control.markAllAsTouched();
+      return;
+    }
+    if (!this.canConfirm()) {
+      form.control.get("purgeConfirmation")?.setErrors({ pattern: true });
+      form.control.markAllAsTouched();
+      return;
+    }
     this.confirm.emit(this.modeIsOlder() ? this.olderDays : undefined);
   }
 }

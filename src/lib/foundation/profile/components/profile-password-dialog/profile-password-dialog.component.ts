@@ -13,7 +13,7 @@ import {
   output,
   signal,
 } from "@angular/core";
-import { FormsModule } from "@angular/forms";
+import { FormsModule, NgForm } from "@angular/forms";
 import { FOUNDATION_CONFIG } from "../../../../config/foundation.config";
 import {
   PASSWORD_MIN_LENGTH,
@@ -139,9 +139,13 @@ export class ProfilePasswordDialogComponent implements AfterViewInit, OnDestroy 
     return /[A-Za-zÀ-ÿ]/.test(this.newPassword) && /\d/.test(this.newPassword);
   }
 
-  submit(): void {
+  submit(form: NgForm, _event?: Event): void {
     if (this.saving()) return;
     this.localError.set(null);
+    if (form.invalid) {
+      form.control.markAllAsTouched();
+      return;
+    }
     if (!this.currentPassword || !this.newPassword || !this.confirmPassword) {
       this.localError.set("Completa todos los campos obligatorios.");
       return;

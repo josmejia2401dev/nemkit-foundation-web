@@ -103,11 +103,12 @@
         <button class="icon-button" type="button" aria-label="Cerrar" (click)="closeDialog()"><i class="pi pi-times"></i></button>
       </header>
       <div class="security-dialog__body">
+        <form #exceptionFormEl="ngForm" (ngSubmit)="save(exceptionFormEl, $event)" novalidate>
         @if (dialogError()) { <p class="security-error" role="alert">{{ dialogError() }}</p> }
         <div class="security-form">
           <label class="security-field">
             <span>Tipo <b>*</b></span>
-            <select [(ngModel)]="form.kind" name="exceptionFormKind">
+            <select [(ngModel)]="form.kind" name="exceptionFormKind" required>
               @for (item of kinds; track item) {
                 <option [value]="item">{{ kindLabels[item] }}</option>
               }
@@ -115,14 +116,14 @@
           </label>
           <label class="security-field">
             <span>Estado <b>*</b></span>
-            <select [(ngModel)]="form.status" name="exceptionFormStatus" [disabled]="!editing()">
+            <select [(ngModel)]="form.status" name="exceptionFormStatus" [disabled]="!editing()" required>
               <option value="active">Activa</option>
               <option value="inactive">Inactiva</option>
             </select>
           </label>
           <label class="security-field security-field--wide">
             <span>Valor <b>*</b></span>
-            <input [(ngModel)]="form.value" name="exceptionValue" [placeholder]="placeholder()" maxlength="254" autocomplete="off" />
+            <input [(ngModel)]="form.value" name="exceptionValue" [placeholder]="placeholder()" maxlength="254" autocomplete="off" required />
           </label>
           <label class="security-field security-field--wide">
             <span>Notas</span>
@@ -131,11 +132,12 @@
         </div>
         <div class="security-dialog__actions">
           <button class="button button-secondary" type="button" (click)="closeDialog()" [disabled]="saving()">Cancelar</button>
-          <button class="button button-primary" type="button" (click)="save()" [disabled]="saving()">
+          <button class="button button-primary" type="submit" [disabled]="saving()">
             <i class="pi" [class.pi-spin]="saving()" [class.pi-spinner]="saving()" [class.pi-check]="!saving()"></i>
             {{ saving() ? "Guardando…" : "Guardar" }}
           </button>
         </div>
+        </form>
       </div>
     </section>
   </div>

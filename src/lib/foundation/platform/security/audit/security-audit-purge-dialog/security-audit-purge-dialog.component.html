@@ -20,6 +20,7 @@
       <button class="icon-button" type="button" aria-label="Cerrar" (click)="close.emit()" [disabled]="saving()"><i class="pi pi-times"></i></button>
     </header>
     <div class="security-dialog__body">
+      <form #purgeForm="ngForm" (ngSubmit)="submit(purgeForm, $event)" novalidate>
       @if (error()) { <p class="security-error" role="alert">{{ error() }}</p> }
       <p class="security-purge-note">
         <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
@@ -28,21 +29,22 @@
       @if (modeIsOlder()) {
         <label class="security-field security-field--wide">
           <span>Eliminar intentos con más de (días)</span>
-          <input type="number" min="1" max="3650" step="1" [(ngModel)]="olderDays" name="purgeOlderDays" />
+          <input type="number" min="1" max="3650" step="1" [(ngModel)]="olderDays" name="purgeOlderDays" [required]="modeIsOlder()" />
           <small>Rango permitido: 1 a 3650 días.</small>
         </label>
       }
       <label class="security-field security-field--wide">
         <span>Escribe <b>PURGAR</b> para confirmar</span>
-        <input [(ngModel)]="confirmation" name="purgeConfirmation" autocomplete="off" placeholder="PURGAR" />
+        <input [(ngModel)]="confirmation" name="purgeConfirmation" autocomplete="off" placeholder="PURGAR" required />
       </label>
       <div class="security-dialog__actions">
         <button class="button button-secondary" type="button" (click)="close.emit()" [disabled]="saving()">Cancelar</button>
-        <button class="button button-primary" type="button" (click)="submit()" [disabled]="saving() || !canConfirm()">
+        <button class="button button-primary" type="submit" [disabled]="saving()">
           <i class="pi" [class.pi-spin]="saving()" [class.pi-spinner]="saving()" [class.pi-trash]="!saving()"></i>
           {{ saving() ? "Eliminando…" : "Eliminar" }}
         </button>
       </div>
+      </form>
     </div>
   </section>
 </div>

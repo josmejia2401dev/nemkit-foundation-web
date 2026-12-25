@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, ViewChild, inject, signal } from "@angular/core";
-import { FormsModule } from "@angular/forms";
+import { FormsModule, NgForm } from "@angular/forms";
 import { Router, RouterLink } from "@angular/router";
 import { ButtonModule } from "primeng/button";
 import { InputTextModule } from "primeng/inputtext";
@@ -49,8 +49,12 @@ export class EmployeeLoginComponent {
     return Boolean(this.security?.turnstileSiteKey);
   }
 
-  async onSubmit(): Promise<void> {
+  async onSubmit(form: NgForm, _event?: Event): Promise<void> {
     this.error.set(null);
+    if (form.invalid) {
+      form.control.markAllAsTouched();
+      return;
+    }
     this.loading.set(true);
 
     const turnstileToken = await this.resolveTurnstileToken();

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from "@angular/core";
-import { FormsModule } from "@angular/forms";
+import { FormsModule, NgForm } from "@angular/forms";
 import { SecurityAudit } from "../../security.service";
 import { BLOCK_REASONS } from "../../security.labels";
 
@@ -41,7 +41,11 @@ export class SecurityAuditBlockDialogComponent {
     return item.emailDomain || item.email.split("@")[1] || "";
   }
 
-  submit(): void {
+  submit(form: NgForm, _event?: Event): void {
+    if (form.invalid) {
+      form.control.markAllAsTouched();
+      return;
+    }
     const value = this.value();
     if (!value) return;
     this.submitBlock.emit({

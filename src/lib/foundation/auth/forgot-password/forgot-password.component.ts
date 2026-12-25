@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, ViewChild, inject, signal } from "@angular/core";
-import { FormsModule } from "@angular/forms";
+import { FormsModule, NgForm } from "@angular/forms";
 import { ActivatedRoute, RouterLink } from "@angular/router";
 import { ButtonModule } from "primeng/button";
 import { InputTextModule } from "primeng/inputtext";
@@ -54,8 +54,12 @@ export class ForgotPasswordComponent {
     return Boolean(this.security?.turnstileSiteKey);
   }
 
-  async submit(): Promise<void> {
+  async submit(form: NgForm, _event?: Event): Promise<void> {
     this.error.set(null);
+    if (form.invalid) {
+      form.control.markAllAsTouched();
+      return;
+    }
     const email = this.email.trim();
     if (!email) {
       this.error.set("Escribe el correo de tu cuenta.");

@@ -58,7 +58,7 @@
       @if (error()) {
         <p-message severity="error" [text]="error()!" class="auth-message" />
       }
-      <form (ngSubmit)="onSubmit()" class="auth-form">
+      <form #loginForm="ngForm" (ngSubmit)="onSubmit(loginForm, $event)" class="auth-form" novalidate>
         <label class="field-label" for="email">Correo electrónico <b>*</b></label>
         <span class="input-wrap"
           ><i class="pi pi-envelope"></i

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, input, output } from "@angular/core";
-import { FormsModule } from "@angular/forms";
+import { FormsModule, NgForm } from "@angular/forms";
 import { NotificationService } from "../../../../core/services/notification.service";
 import { UserProfile } from "../../profile.models";
 
@@ -28,7 +28,11 @@ export class ProfileIdentityCardComponent implements OnInit {
     this.fullName = this.user().fullName;
   }
 
-  submit(): void {
+  submit(form: NgForm, _event?: Event): void {
+    if (form.invalid) {
+      form.control.markAllAsTouched();
+      return;
+    }
     const fullName = this.fullName.trim();
     if (fullName.length < 2) {
       this.notifications.warn("Revisa tus datos", "Escribe un nombre completo válido.");

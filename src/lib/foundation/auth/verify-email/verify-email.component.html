@@ -60,7 +60,7 @@
         <p-message severity="error" [text]="error()!" class="auth-message" />
       }
 
-      <form (ngSubmit)="submit()" class="auth-form">
+      <form #verifyForm="ngForm" (ngSubmit)="submit(verifyForm, $event)" class="auth-form" novalidate>
         <label class="field-label" for="code">Código de verificación <b>*</b></label>
         <span class="input-wrap"
           ><i class="pi pi-key"></i

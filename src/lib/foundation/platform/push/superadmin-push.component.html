@@ -409,7 +409,7 @@
           <i class="pi pi-times" aria-hidden="true"></i>
         </button>
       </div>
-      <form class="dialog-form" (ngSubmit)="submitSend()">
+      <form #pushForm="ngForm" (ngSubmit)="submitSend(pushForm, $event)" class="dialog-form" novalidate>
         <label class="form-field">
           <span>Título <b>*</b></span>
           <input

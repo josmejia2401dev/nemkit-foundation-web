@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, inject, signal } from "@angular/core";
-import { FormsModule } from "@angular/forms";
+import { FormsModule, NgForm } from "@angular/forms";
 import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 import { ButtonModule } from "primeng/button";
 import { InputTextModule } from "primeng/inputtext";
@@ -43,9 +43,13 @@ export class VerifyEmailComponent implements OnDestroy {
     if (this.timer) clearInterval(this.timer);
   }
 
-  submit(): void {
+  submit(form: NgForm, _event?: Event): void {
     this.error.set(null);
     this.notice.set(null);
+    if (form.invalid) {
+      form.control.markAllAsTouched();
+      return;
+    }
     if (!this.email) {
       this.error.set("No encontramos el correo de la cuenta. Vuelve a registrarte.");
       return;

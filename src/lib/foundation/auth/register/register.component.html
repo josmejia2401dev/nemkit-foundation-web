@@ -53,7 +53,7 @@
       @if (error()) {
         <p-message severity="error" [text]="error()!" class="auth-message" />
       }
-      <form #registerForm="ngForm" (ngSubmit)="onSubmit(registerForm)" class="auth-form">
+      <form #registerForm="ngForm" (ngSubmit)="onSubmit(registerForm)" class="auth-form" novalidate>
         <label class="field-label" for="fullName">Nombre completo <b>*</b></label>
         <span class="input-wrap"
           ><i class="pi pi-user"></i

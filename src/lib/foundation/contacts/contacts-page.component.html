@@ -90,18 +90,20 @@
 </section>
 
 <p-dialog [visible]="dialogOpen()" (visibleChange)="dialogOpen.set($event)" [modal]="true" [style]="{ width: 'min(96vw, 620px)' }" [header]="editingId() ? 'Editar ' + singular : 'Nuevo ' + singular">
+  <form #contactForm="ngForm" (ngSubmit)="save(contactForm, $event)" novalidate>
   <div class="contact-form">
-    <label class="form-field form-field--wide"><span>Nombre completo *</span><input [(ngModel)]="form.name" name="name" maxlength="120" /></label>
-    <label class="form-field"><span>Documento *</span><input [(ngModel)]="form.documentNumber" name="documentNumber" maxlength="40" /></label>
-    <label class="form-field"><span>Teléfono{{ kind() === 'customers' ? ' *' : '' }}</span><input [(ngModel)]="form.phone" name="phone" maxlength="20" /></label>
+    <label class="form-field form-field--wide"><span>Nombre completo <b>*</b></span><input [(ngModel)]="form.name" name="name" maxlength="120" required /></label>
+    <label class="form-field"><span>Documento <b>*</b></span><input [(ngModel)]="form.documentNumber" name="documentNumber" maxlength="40" required /></label>
+    <label class="form-field"><span>Teléfono@if (kind() === 'customers') { <b>*</b> }</span><input [(ngModel)]="form.phone" name="phone" maxlength="20" [required]="kind() === 'customers'" /></label>
     <label class="form-field"><span>Correo</span><input [(ngModel)]="form.email" name="email" type="email" maxlength="254" /></label>
     <label class="form-field form-field--wide"><span>Dirección</span><input [(ngModel)]="form.address" name="address" maxlength="300" /></label>
   </div>
   <div class="dialog-actions">
     <button class="button button-secondary" type="button" (click)="dialogOpen.set(false)">Cancelar</button>
-    <button class="button button-primary" type="button" [disabled]="saving()" (click)="save()">
+    <button class="button button-primary" type="submit" [disabled]="saving()">
       <i class="pi" [class.pi-spin]="saving()" [class.pi-spinner]="saving()" [class.pi-check]="!saving()"></i>
       {{ saving() ? 'Guardando…' : 'Guardar' }}
     </button>
   </div>
+  </form>
 </p-dialog>

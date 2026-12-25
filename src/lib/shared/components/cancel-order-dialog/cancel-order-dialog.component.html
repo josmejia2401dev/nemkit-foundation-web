@@ -5,6 +5,7 @@
       <button class="icon-button" (click)="cancel.emit()" aria-label="Cerrar"><i class="pi pi-times"></i></button>
     </div>
     <div class="dialog-form">
+      <form #cancelForm="ngForm" (ngSubmit)="submit(cancelForm, $event)" novalidate>
       <p class="cancel-hint">Selecciona el motivo de la cancelación. El pedido saldrá de la cola y se repondrá el stock.</p>
       <div class="cancel-reasons">
         @for (r of reasons; track r.value) {
@@ -16,7 +17,7 @@
       @if (reason() === "other") {
         <label class="form-field">
           <span>Describe el motivo <b>*</b></span>
-          <input [ngModel]="note()" (ngModelChange)="note.set($event)" name="note" maxlength="300" placeholder="Ej. Falla en la cocina" />
+          <input [ngModel]="note()" (ngModelChange)="note.set($event)" name="note" maxlength="300" placeholder="Ej. Falla en la cocina" [required]="reason() === 'other'" />
         </label>
       } @else {
         <label class="form-field">
@@ -25,9 +26,10 @@
         </label>
       }
       <div class="dialog-actions">
-        <button class="button button-secondary" (click)="cancel.emit()">Volver</button>
-        <button class="button button-danger" [disabled]="!canConfirm()" (click)="submit()"><i class="pi pi-ban"></i> Cancelar pedido</button>
+        <button class="button button-secondary" type="button" (click)="cancel.emit()">Volver</button>
+        <button class="button button-danger" type="submit" [disabled]="!reason()"><i class="pi pi-ban"></i> Cancelar pedido</button>
       </div>
+      </form>
     </div>
   </section>
 </div>

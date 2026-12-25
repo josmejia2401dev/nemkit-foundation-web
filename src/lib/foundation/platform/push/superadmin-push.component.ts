@@ -8,7 +8,7 @@ import {
   signal,
 } from "@angular/core";
 import { DatePipe } from "@angular/common";
-import { FormsModule } from "@angular/forms";
+import { FormsModule, NgForm } from "@angular/forms";
 import { firstValueFrom } from "rxjs";
 import {
   DEFAULT_PAGE_SIZE,
@@ -212,9 +212,13 @@ export class SuperadminPushComponent implements OnInit {
     this.sendDialog.set(null);
   }
 
-  async submitSend(): Promise<void> {
+  async submitSend(form: NgForm, _event?: Event): Promise<void> {
     const dialog = this.sendDialog();
     if (!dialog || this.sending()) return;
+    if (form.invalid) {
+      form.control.markAllAsTouched();
+      return;
+    }
 
     const title = this.sendTitle.trim();
     const body = this.sendBody.trim();
