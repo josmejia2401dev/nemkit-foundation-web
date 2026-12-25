@@ -228,7 +228,7 @@
   gap: 8px;
   margin-top: 18px;
   padding-top: 14px;
-  border-top: 1px solid rgba(30, 42, 36, 0.32);
+  border-top: 1px solid var(--deploy-border);
 }
 
 .security-form {
@@ -297,7 +297,7 @@
 .security-tag--active,
 .security-tag--allowed {
   color: var(--nk-accent-text);
-  background: rgba(95, 169, 140, 0.13);
+  background: var(--nk-accent-soft, rgba(95, 169, 140, 0.14));
 }
 
 .security-tag--inactive,
@@ -409,9 +409,9 @@
   gap: 10px;
   margin: 0 0 12px;
   padding: 9px 12px;
-  border: 1px solid rgba(95, 169, 140, 0.28);
+  border: 1px solid color-mix(in srgb, var(--nk-accent) 36%, transparent);
   border-radius: 10px;
-  background: rgba(95, 169, 140, 0.08);
+  background: var(--nk-accent-soft, rgba(95, 169, 140, 0.14));
 }
 
 .security-bulk-bar strong {
@@ -429,7 +429,7 @@
   align-items: flex-start;
   gap: 11px;
   padding: 13px 16px;
-  border-top: 1px solid rgba(30, 42, 36, 0.32);
+  border-top: 1px solid var(--deploy-border);
   cursor: pointer;
 }
 
@@ -486,7 +486,7 @@
   flex-direction: column;
   gap: 3px;
   padding: 11px 13px;
-  border: 1px solid rgba(30, 42, 36, 0.45);
+  border: 1px solid var(--deploy-border);
   border-radius: 11px;
   background: var(--nk-panel);
 }
@@ -656,9 +656,9 @@
 .security-import-format {
   margin-top: 12px;
   overflow: hidden;
-  border: 1px solid rgba(30, 42, 36, 0.34);
+  border: 1px solid var(--deploy-border);
   border-radius: 10px;
-  background: rgba(13, 19, 16, 0.45);
+  background: rgba(0, 0, 0, 0.45);
 }
 
 .security-import-format__head {

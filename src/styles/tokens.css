@@ -1,63 +1,74 @@
 /* ═══════════════════════════════════════════════════
-   NEMKIT DEPLOY — Design System
-   Base oscura transversal · acento petróleo de Inventory
+   NEMKIT — Design System
+   Base oscura cálida con superficies de cristal.
+   Cada producto aporta su acento en styles/accents/*.
    ═══════════════════════════════════════════════════ */
 
 :root {
   color-scheme: dark;
 
-  /* Surface layers (panel → deep) */
-  --deploy-surface-0: #0D1310;
-  --deploy-surface-1: #0A0F0C;
-  --deploy-surface-2: #111A15;
-  --deploy-surface-3: #16211B;
-  --deploy-surface-4: #1E2A24;
+  /* Surface layers (warm neutral glass stack) */
+  --deploy-surface-0: #262320;
+  --deploy-surface-1: #1a1817;
+  --deploy-surface-2: #24211e;
+  --deploy-surface-3: #2d2925;
+  --deploy-surface-4: #38332e;
 
-  /* Primary palette */
+  /* Primary palette (default: verde Nemkit; el producto puede sobreescribir) */
   --deploy-primary: #276650;
   --deploy-primary-hover: #327A60;
-  --deploy-primary-subtle: rgba(95, 169, 140, 0.12);
-  --deploy-primary-glow: rgba(39, 102, 80, 0.38);
+  --deploy-primary-subtle: rgba(95, 169, 140, 0.14);
+  --deploy-primary-glow: rgba(39, 102, 80, 0.42);
 
   /* Accent (tinte legible sobre fondo oscuro) */
   --deploy-accent: #5FA98C;
   --deploy-accent-hover: #7FBFA6;
-  --deploy-accent-subtle: rgba(95, 169, 140, 0.12);
+  --deploy-accent-subtle: rgba(95, 169, 140, 0.14);
 
   /* Semantic */
-  --deploy-success: #5FD39B;
-  --deploy-warning: #F2C46B;
-  --deploy-error: #F08A7E;
-  --deploy-info: #7FA8FF;
+  --deploy-success: #6FDC98;
+  --deploy-warning: #F3C55A;
+  --deploy-error: #FF8F86;
+  --deploy-info: #8FB8FF;
 
   /* Text */
-  --deploy-text: #F3F6F4;
-  --deploy-text-secondary: #A6B3AB;
-  /* Texto atenuado con contraste AA (>= 5.3:1) incluso sobre --deploy-surface-4. */
-  --deploy-text-muted: #8F9E95;
+  --deploy-text: #F5F5F7;
+  --deploy-text-secondary: #B2B2BA;
+  /* Texto atenuado con contraste AA sobre las superficies oscuras. */
+  --deploy-text-muted: #93939D;
 
   /* Borders */
-  --deploy-border: #1E2A24;
-  --deploy-border-hover: #2A3A32;
+  --deploy-border: rgba(255, 255, 255, 0.10);
+  --deploy-border-hover: rgba(255, 255, 255, 0.20);
 
   /* Backgrounds */
-  --deploy-bg: #070A08;
-  --deploy-bg-card: #0D1310;
+  --deploy-bg: #1D1B19;
+  --deploy-bg-card: rgba(255, 255, 255, 0.075);
 
   /* Shadows */
   --deploy-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.40);
-  --deploy-shadow-sm: 0 4px 18px rgba(0, 0, 0, 0.45);
-  --deploy-shadow-md: 0 12px 28px rgba(0, 0, 0, 0.55);
-  --deploy-shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.60);
-  --deploy-shadow-xl: 0 30px 60px rgba(0, 0, 0, 0.65);
+  --deploy-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28), 0 18px 40px -24px rgba(0, 0, 0, 0.70);
+  --deploy-shadow-md: 0 2px 10px rgba(0, 0, 0, 0.34), 0 28px 60px -28px rgba(0, 0, 0, 0.80);
+  --deploy-shadow-lg: 0 2px 8px rgba(0, 0, 0, 0.35), 0 40px 90px -30px rgba(0, 0, 0, 0.85);
+  --deploy-shadow-xl: 0 4px 12px rgba(0, 0, 0, 0.40), 0 48px 110px -32px rgba(0, 0, 0, 0.90);
 
   /* Radius */
-  --deploy-radius-sm: 8px;
-  --deploy-radius: 12px;
-  --deploy-radius-lg: 16px;
-  --deploy-radius-xl: 20px;
+  --deploy-radius-sm: 11px;
+  --deploy-radius: 16px;
+  --deploy-radius-lg: 22px;
+  --deploy-radius-xl: 28px;
 
   /* Transitions */
-  --deploy-transition: 150ms cubic-bezier(0.4, 0, 0.2, 1);
-  --deploy-transition-slow: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  --deploy-transition: 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  --deploy-transition-slow: 320ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Tints de acento (tokens Hovira-like para tarjetas KPI) */
+  --nk-tile-accent: #3563EA;
+  --nk-tile-accent-ink: #FFFFFF;
+  --nk-tile-green: #63CC87;
+  --nk-tile-green-ink: #0B2415;
+  --nk-tile-coral: #F39A7C;
+  --nk-tile-coral-ink: #3B150A;
+  --nk-tile-amber: #F3C35C;
+  --nk-tile-amber-ink: #33230A;
 }

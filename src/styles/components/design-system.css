@@ -3,37 +3,37 @@
    ═══════════════════════════════════════════════════ */
 
 .deploy-card {
-  background: var(--deploy-bg-card);
-  border-radius: var(--deploy-radius);
-  border: 1px solid var(--deploy-border);
-  box-shadow: var(--deploy-shadow-sm);
-  transition: box-shadow var(--deploy-transition), border-color var(--deploy-transition), transform var(--deploy-transition);
+  background: var(--glass-card, rgba(255, 255, 255, 0.075));
+  border-radius: var(--deploy-radius-lg, 22px);
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--deploy-border), var(--deploy-shadow-sm);
+  transition: box-shadow var(--deploy-transition), background var(--deploy-transition), transform var(--deploy-transition);
 }
 
 .deploy-card-hover:hover {
-  box-shadow: var(--deploy-shadow-md);
-  border-color: var(--deploy-border-hover);
-  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.11);
+  box-shadow: inset 0 0 0 1px var(--glass-border), var(--deploy-shadow-md);
+  transform: translateY(-2px);
 }
 
 .deploy-card-glass {
-  background: rgba(13, 19, 16, 0.80);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--deploy-border);
-  border-radius: var(--deploy-radius);
-  box-shadow: var(--deploy-shadow-sm);
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 0;
+  border-radius: var(--deploy-radius-lg, 22px);
+  box-shadow: inset 0 0 0 1px var(--glass-border), var(--deploy-shadow-sm);
 }
 
 /* Stat cards with gradient accent */
 .deploy-stat-card {
   position: relative;
   overflow: hidden;
-  background: var(--deploy-bg-card);
-  border-radius: var(--deploy-radius);
-  border: 1px solid var(--deploy-border);
-  box-shadow: var(--deploy-shadow-sm);
-  padding: 1.25rem 1.5rem;
+  background: var(--glass-card, rgba(255, 255, 255, 0.075));
+  border-radius: var(--deploy-radius-lg, 22px);
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--deploy-border);
+  padding: 1.15rem 1.25rem;
   transition: box-shadow var(--deploy-transition), transform var(--deploy-transition);
 }
 
@@ -70,24 +70,23 @@
 }
 
 .deploy-table thead tr {
-  background: var(--deploy-surface-1);
+  background: transparent;
 }
 
 .deploy-table th {
-  padding: 0.75rem 1rem;
+  padding: 0.7rem 1rem;
   font-weight: 600;
-  font-size: 0.6875rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
   color: var(--deploy-text-muted);
   border-bottom: 1px solid var(--deploy-border);
   text-align: left;
 }
 
 .deploy-table td {
-  padding: 0.75rem 1rem;
+  padding: 0.8rem 1rem;
   border-bottom: 1px solid var(--deploy-border);
-  color: var(--deploy-text-secondary);
+  color: var(--deploy-text);
   transition: background var(--deploy-transition);
 }
 
@@ -125,7 +124,7 @@
 
 .deploy-badge--stopped,
 .deploy-badge--exited {
-  background: rgba(30, 42, 36, 0.20);
+  background: var(--deploy-border);
   color: #F08A7E;
 }
 
@@ -135,12 +134,12 @@
 }
 
 .deploy-badge--offline {
-  background: rgba(30, 42, 36, 0.20);
+  background: var(--deploy-border);
   color: #F08A7E;
 }
 
 .deploy-badge--unknown {
-  background: rgba(30, 42, 36, 0.25);
+  background: var(--deploy-border);
   color: #7FA8FF;
 }
 
@@ -166,23 +165,24 @@
 
 /* PrimeNG overrides */
 .p-button {
-  border-radius: var(--deploy-radius-sm) !important;
+  border-radius: 999px !important;
   transition: all var(--deploy-transition) !important;
-  font-weight: 500 !important;
+  font-weight: 600 !important;
   font-size: 0.8125rem !important;
 }
 
 .p-button-primary,
 .p-button.p-button-primary {
-  background: var(--deploy-primary) !important;
-  border-color: var(--deploy-primary) !important;
+  background: var(--nk-accent) !important;
+  border-color: var(--nk-accent) !important;
+  box-shadow: 0 10px 22px -12px var(--nk-glow) !important;
 }
 
 .p-button-primary:hover,
 .p-button.p-button-primary:hover {
-  background: var(--deploy-primary-hover) !important;
-  border-color: var(--deploy-primary-hover) !important;
-  box-shadow: 0 4px 12px var(--deploy-primary-glow) !important;
+  background: var(--nk-accent-hover) !important;
+  border-color: var(--nk-accent-hover) !important;
+  box-shadow: 0 12px 26px -12px var(--nk-glow) !important;
   transform: translateY(-1px);
 }
 
@@ -197,7 +197,7 @@
 }
 
 .deploy-actions .p-button {
-  border-radius: 6px !important;
+  border-radius: 50% !important;
   width: 30px !important;
   height: 30px !important;
 }
@@ -212,10 +212,12 @@
    ═══════════════════════════════════════════════════ */
 
 .p-inputtext {
-  border-color: var(--nk-line-strong, #2A3A32) !important;
-  border-radius: 9px !important;
+  border-color: var(--nk-line-strong, rgba(255, 255, 255, 0.20)) !important;
+  border-radius: 11px !important;
+  background: var(--glass-well, rgba(0, 0, 0, 0.24)) !important;
+  color: var(--nk-text, #F5F5F7) !important;
   transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease !important;
-  font-size: 0.8125rem !important;
+  font-size: 0.875rem !important;
 }
 
 .p-inputtext:hover {
@@ -224,7 +226,7 @@
 
 .p-inputtext:focus {
   border-color: var(--nk-accent-text, #5FA98C) !important;
-  box-shadow: 0 0 0 3px var(--nk-glow, rgba(39, 102, 80, 0.38)) !important;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--nk-accent) 24%, transparent) !important;
 }
 
 /* ═══════════════════════════════════════════════════
@@ -239,9 +241,9 @@
   align-items: center;
   justify-content: center;
   padding: 22px;
-  background: rgba(4, 10, 7, 0.62);
-  -webkit-backdrop-filter: blur(5px);
-  backdrop-filter: blur(5px);
+  background: rgba(8, 8, 10, 0.55);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 
 .form-dialog {
@@ -249,11 +251,11 @@
   max-height: min(90vh, 850px);
   overflow-y: auto;
   overscroll-behavior: contain;
-  border: 1px solid var(--nk-line);
-  border-radius: 17px;
-  background: var(--nk-panel);
-  box-shadow: var(--deploy-shadow-xl);
-  animation: dialog-enter 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  border: 0;
+  border-radius: 28px;
+  background: var(--deploy-surface-3);
+  box-shadow: inset 0 0 0 1px var(--glass-border), var(--deploy-shadow-xl);
+  animation: dialog-enter 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .form-dialog--narrow { width: min(100%, 480px); }
@@ -300,16 +302,16 @@
    ═══════════════════════════════════════════════════ */
 
 .p-dialog {
-  border-radius: var(--deploy-radius-lg) !important;
-  box-shadow: var(--deploy-shadow-xl) !important;
-  border: 1px solid var(--deploy-border) !important;
+  border-radius: var(--deploy-radius-xl) !important;
+  box-shadow: inset 0 0 0 1px var(--glass-border), var(--deploy-shadow-xl) !important;
+  border: 0 !important;
   overflow: hidden;
 }
 
 .p-dialog .p-dialog-header {
   padding: 1.25rem 1.5rem !important;
   border-bottom: 1px solid var(--deploy-border) !important;
-  background: var(--deploy-surface-1) !important;
+  background: transparent !important;
 }
 
 .p-dialog .p-dialog-title {
@@ -324,7 +326,7 @@
 .p-dialog .p-dialog-footer {
   padding: 1rem 1.5rem !important;
   border-top: 1px solid var(--deploy-border) !important;
-  background: var(--deploy-surface-1) !important;
+  background: transparent !important;
   display: flex;
   justify-content: flex-end;
   gap: 0.5rem;
@@ -332,8 +334,8 @@
 
 /* Danger dialog variant */
 .deploy-dialog--danger .p-dialog-header {
-  background: rgba(30, 42, 36, 0.14) !important;
-  border-bottom-color: rgba(239, 68, 68, 0.20) !important;
+  background: rgba(255, 143, 134, 0.08) !important;
+  border-bottom-color: rgba(255, 143, 134, 0.24) !important;
 }
 
 .deploy-dialog--danger .p-dialog-title {
@@ -415,7 +417,7 @@
   border: 1px solid color-mix(in srgb, var(--deploy-error, #F08A7E) 38%, transparent);
   border-radius: 10px;
   color: var(--deploy-error, #F08A7E);
-  background: color-mix(in srgb, var(--deploy-error, #F08A7E) 10%, var(--nk-panel, #0D1310));
+  background: color-mix(in srgb, var(--deploy-error, #F08A7E) 10%, var(--nk-panel, rgba(0, 0, 0, 0.22)));
   font-size: 13px;
   line-height: 1.45;
 }

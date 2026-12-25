@@ -1,16 +1,93 @@
-.page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 28px; }
-.eyebrow { margin: 0 0 8px; color: #A6B3AB; font-size: 12px; font-weight: 750; letter-spacing: 1.45px; }
-.page-heading h1 { margin: 0; color: #F3F6F4; font-size: clamp(28px, 3vw, 36px); font-weight: 650; letter-spacing: -1.5px; line-height: 1.12; }
-.heading-spark { color: #5FA98C; font-size: 24px; vertical-align: 4px; }
-.heading-subtitle { margin: 9px 0 0; color: #A6B3AB; font-size: 12px; }
-.button { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; gap: 8px; padding: 0 16px; border: 1px solid transparent; border-radius: 9px; font-size: 12px; font-weight: 650; transition: transform .15s, box-shadow .15s, background .15s; }
-.button:hover:not(:disabled) { transform: translateY(-1px); }
-.button:disabled { opacity: .55; cursor: not-allowed; box-shadow: none; }
-.button-primary { color: #F3F6F4; background: #276650; box-shadow: 0 5px 12px rgba(39, 102, 80, 0.31); }
-.button-primary:hover:not(:disabled) { background: #327A60; box-shadow: 0 7px 16px rgba(39, 102, 80, 0.37); }
-.button-secondary { border-color: rgba(30, 42, 36, 0.33); color: #DCE5DF; background: #0D1310; }
-.button-secondary:hover:not(:disabled) { background: #111A15; }
-.button-small { min-height: 34px; padding: 0 13px; font-size: 12px; }
-.icon-button { display: inline-grid; width: 32px; height: 32px; flex: 0 0 auto; place-items: center; border: 0; border-radius: 8px; color: #A6B3AB; background: transparent; transition: color .15s, background .15s; }
-.icon-button:hover { color: #5FA98C; background: rgba(95, 169, 140, .13); }
-.icon-button--danger:hover { color: #F08A7E; background: rgba(239, 68, 68, .14); }
+.page-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 26px;
+  padding: 4px 4px 0;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: var(--nk-muted, #93939D);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.page-heading h1 {
+  margin: 0;
+  color: var(--nk-text, #F5F5F7);
+  font-size: clamp(28px, 2.8vw, 38px);
+  font-weight: 600;
+  letter-spacing: -0.9px;
+  line-height: 1.04;
+}
+
+.heading-spark { color: var(--nk-accent-text, #5FA98C); font-size: 24px; vertical-align: 4px; }
+
+.heading-subtitle {
+  max-width: 720px;
+  margin: 8px 0 0;
+  color: var(--nk-body, #B2B2BA);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+/* Botones en píldora con borde interior de cristal */
+.button {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  color: var(--nk-text, #F5F5F7);
+  background: rgba(255, 255, 255, 0.11);
+  box-shadow: inset 0 0 0 1px var(--deploy-border, rgba(255, 255, 255, 0.10));
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: background var(--deploy-transition), box-shadow var(--deploy-transition), color var(--deploy-transition), transform var(--deploy-transition);
+}
+
+.button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.18); }
+.button:active:not(:disabled) { transform: translateY(1px); }
+.button:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; }
+
+.button-primary {
+  color: var(--nk-on-accent, #fff);
+  background: var(--nk-accent, #3563EA);
+  box-shadow: 0 10px 22px -12px var(--nk-glow, rgba(53, 99, 234, 0.9));
+}
+
+.button-primary:hover:not(:disabled) {
+  background: var(--nk-accent-hover, #4973EC);
+  box-shadow: 0 12px 26px -12px var(--nk-glow, rgba(53, 99, 234, 0.9));
+}
+
+.button-secondary {
+  color: var(--nk-text, #F5F5F7);
+  background: rgba(255, 255, 255, 0.075);
+  box-shadow: inset 0 0 0 1px var(--glass-border, rgba(255, 255, 255, 0.16));
+}
+
+.button-secondary:hover:not(:disabled) { background: rgba(255, 255, 255, 0.14); }
+.button-small { min-height: 34px; padding: 0 14px; font-size: 12.5px; }
+
+.icon-button {
+  display: inline-grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: var(--nk-body, #B2B2BA);
+  background: rgba(255, 255, 255, 0.075);
+  transition: color var(--deploy-transition), background var(--deploy-transition);
+}
+
+.icon-button:hover { color: var(--nk-text, #F5F5F7); background: rgba(255, 255, 255, 0.16); }
+.icon-button--danger:hover { color: var(--deploy-error, #FF8F86); background: rgba(255, 143, 134, 0.16); }
