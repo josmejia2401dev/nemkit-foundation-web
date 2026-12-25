@@ -62,7 +62,7 @@
   --deploy-transition: 160ms cubic-bezier(0.22, 1, 0.36, 1);
   --deploy-transition-slow: 320ms cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* Tints de acento (tokens Hovira-like para tarjetas KPI) */
+  /* Tints de acento (tokens base para tarjetas KPI) */
   --nk-tile-accent: #3563EA;
   --nk-tile-accent-ink: #FFFFFF;
   --nk-tile-green: #63CC87;

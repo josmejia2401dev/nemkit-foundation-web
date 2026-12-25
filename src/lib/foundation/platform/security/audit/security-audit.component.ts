@@ -49,7 +49,14 @@ export class SecurityAuditComponent implements OnInit {
   readonly reasonOptions = REASON_OPTIONS;
   readonly eventOptions = [
     { value: "", label: "Todos los eventos" },
-    ...Object.entries(AUDIT_EVENT_LABELS).map(([value, label]) => ({ value, label: value === "registration" ? "Registros" : "Inicios de sesión" })),
+    ...Object.entries(AUDIT_EVENT_LABELS).map(([value]) => ({
+      value,
+      label: {
+        registration: "Registros",
+        login: "Inicios de sesión",
+        password_reset: "Recuperación de contraseña",
+      }[value] ?? value,
+    })),
   ];
 
   private service = inject(PlatformSecurityService);

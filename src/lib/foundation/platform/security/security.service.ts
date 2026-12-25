@@ -9,7 +9,7 @@ export type BlockedIpKind = "ip" | "cidr";
 export type BlockStatus = "active" | "inactive";
 export type RegistrationDecision = "allowed" | "rejected" | "blocked";
 export type ReviewStatus = "pending" | "reviewed" | "dismissed";
-export type AuditEventType = "registration" | "login";
+export type AuditEventType = "registration" | "login" | "password_reset";
 export type ExceptionKind = "email" | "domain" | "ip" | "cidr";
 
 export interface SecuritySummary {

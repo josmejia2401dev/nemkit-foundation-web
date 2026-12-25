@@ -3,6 +3,7 @@ import { AuditEventType, RegistrationDecision, ReviewStatus } from "./security.s
 export const AUDIT_EVENT_LABELS: Record<AuditEventType, string> = {
   registration: "Registro",
   login: "Inicio de sesión",
+  password_reset: "Recuperación de contraseña",
 };
 
 export const DECISION_LABELS: Record<RegistrationDecision, string> = {
@@ -36,6 +37,7 @@ export const REASON_LABELS: Record<string, string> = {
   CAPTCHA_FAILED: "Captcha inválido",
   REGISTRATION_FAILED: "Fallo al registrar",
   LOGIN_FAILED: "Inicio de sesión fallido",
+  PASSWORD_RESET_FAILED: "Fallo en recuperación de contraseña",
 };
 
 export const BLOCK_REASONS = [
@@ -54,7 +56,11 @@ export function eventLabel(eventType: string | null | undefined): string {
 export function reasonLabel(code: string, eventType?: AuditEventType | null): string {
   if (eventType === "login") {
     if (code === "OK") return "Inicio de sesión permitido";
-    if (code === "REGISTRATION_FAILED") return "Inicio de sesión fallido";
+    if (code === "REGISTRATION_FAILED" || code === "LOGIN_FAILED") return "Inicio de sesión fallido";
+  }
+  if (eventType === "password_reset") {
+    if (code === "OK") return "Recuperación permitida";
+    if (code === "REGISTRATION_FAILED" || code === "PASSWORD_RESET_FAILED") return "Recuperación fallida";
   }
   if (eventType === "registration" && code === "OK") return "Registro permitido";
   return REASON_LABELS[code] ?? code;
