@@ -84,15 +84,21 @@ export class ResetPasswordComponent {
     }
 
     if (!this.token.trim()) {
+      form.control.get("token")?.setErrors({ required: true });
+      form.control.markAllAsTouched();
       this.error.set("Abre el enlace del correo o pega el código que recibiste.");
       return;
     }
     const policyError = validatePassword(this.newPassword);
     if (policyError) {
+      form.control.get("newPassword")?.setErrors({ policy: true });
+      form.control.markAllAsTouched();
       this.error.set(policyError);
       return;
     }
     if (this.newPassword !== this.confirmPassword) {
+      form.control.get("confirmPassword")?.setErrors({ mismatch: true });
+      form.control.markAllAsTouched();
       this.error.set("Las contraseñas no coinciden.");
       return;
     }

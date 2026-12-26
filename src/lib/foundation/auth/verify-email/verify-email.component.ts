@@ -55,6 +55,8 @@ export class VerifyEmailComponent implements OnDestroy {
       return;
     }
     if (!/^\d{4,8}$/.test(this.code.trim())) {
+      form.control.get("code")?.setErrors({ pattern: true });
+      form.control.markAllAsTouched();
       this.error.set("Escribe el código de 6 dígitos que enviamos a tu correo.");
       return;
     }

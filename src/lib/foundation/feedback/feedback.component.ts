@@ -41,10 +41,14 @@ export class FeedbackComponent {
     const title = this.title.trim();
     const description = this.description.trim();
     if (title.length < 3) {
+      form.control.get("title")?.setErrors({ minlength: true });
+      form.control.markAllAsTouched();
       this.notifications.warn("Falta el título", "Escribe un título breve (mínimo 3 caracteres).");
       return;
     }
     if (description.length < 3) {
+      form.control.get("description")?.setErrors({ minlength: true });
+      form.control.markAllAsTouched();
       this.notifications.warn("Falta la descripción", "Cuéntanos qué pasó o qué sugieres.");
       return;
     }

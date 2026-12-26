@@ -62,10 +62,14 @@ export class ForgotPasswordComponent {
     }
     const email = this.email.trim();
     if (!email) {
+      form.control.get("email")?.setErrors({ required: true });
+      form.control.markAllAsTouched();
       this.error.set("Escribe el correo de tu cuenta.");
       return;
     }
     if (email.length > 254 || !EMAIL_PATTERN.test(email)) {
+      form.control.get("email")?.setErrors({ email: true });
+      form.control.markAllAsTouched();
       this.error.set("Escribe un correo electrónico válido.");
       return;
     }

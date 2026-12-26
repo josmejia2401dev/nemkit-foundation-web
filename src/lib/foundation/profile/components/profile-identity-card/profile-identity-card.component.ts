@@ -35,6 +35,8 @@ export class ProfileIdentityCardComponent implements OnInit {
     }
     const fullName = this.fullName.trim();
     if (fullName.length < 2) {
+      form.control.get("fullName")?.setErrors({ minlength: true });
+      form.control.markAllAsTouched();
       this.notifications.warn("Revisa tus datos", "Escribe un nombre completo válido.");
       return;
     }

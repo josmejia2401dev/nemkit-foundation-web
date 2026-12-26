@@ -115,10 +115,14 @@ export class ContactsPageComponent implements OnInit {
       return;
     }
     if (this.form.name.trim().length < 2) {
+      form.control.get('name')?.setErrors({ minlength: true });
+      form.control.markAllAsTouched();
       this.notifications.warn('Revisa el nombre', 'Escribe al menos dos caracteres.');
       return;
     }
     if (this.kind() === 'customers' && (this.form.phone?.trim().length ?? 0) < 7) {
+      form.control.get('phone')?.setErrors({ minlength: true });
+      form.control.markAllAsTouched();
       this.notifications.warn('Revisa el celular', 'El teléfono es obligatorio para clientes.');
       return;
     }

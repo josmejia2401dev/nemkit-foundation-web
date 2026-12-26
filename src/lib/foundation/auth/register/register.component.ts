@@ -97,6 +97,8 @@ export class RegisterComponent implements OnInit {
       form.control.markAllAsTouched();
     }
     if (!this.acceptedTerms) {
+      form.control.get("acceptedTerms")?.setErrors({ required: true });
+      form.control.markAllAsTouched();
       this.error.set(
         "Debes aceptar los Términos y Condiciones y la Política de Tratamiento de Datos Personales para continuar.",
       );
@@ -115,6 +117,8 @@ export class RegisterComponent implements OnInit {
       fullName: this.fullName,
     });
     if (policyError) {
+      form.control.get("password")?.setErrors({ policy: true });
+      form.control.markAllAsTouched();
       this.error.set(policyError);
       return;
     }

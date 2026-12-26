@@ -39,7 +39,15 @@ export class SecurityAuditPurgeDialogComponent {
       return;
     }
     if (!this.canConfirm()) {
-      form.control.get("purgeConfirmation")?.setErrors({ pattern: true });
+      const daysInvalid =
+        this.modeIsOlder() &&
+        !(Number.isInteger(this.olderDays) && this.olderDays >= 1 && this.olderDays <= 3650);
+      if (daysInvalid) {
+        form.control.get("purgeOlderDays")?.setErrors({ pattern: true });
+      }
+      if (this.confirmation().trim().toUpperCase() !== "PURGAR") {
+        form.control.get("purgeConfirmation")?.setErrors({ pattern: true });
+      }
       form.control.markAllAsTouched();
       return;
     }

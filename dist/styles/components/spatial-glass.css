@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════
    Spatial Glass (adaptación Angular del skill spatial-glass-dashboard)
-   Solo para dashboards y capas de navegación; nunca detrás de tablas densas.
+   Ventana, tarjetas y controles flotantes con cristal cálido.
    Base oscura Nemkit, sin fondo fotográfico ni dependencias React.
    ═══════════════════════════════════════════════════ */
 
@@ -8,20 +8,16 @@
   position: relative;
   overflow: hidden;
   padding: clamp(16px, 2vw, 26px);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-xl);
-  background:
-    radial-gradient(900px 420px at 85% -10%, var(--nk-accent-soft), transparent 60%),
-    var(--glass-bg);
-  box-shadow: var(--glass-shadow);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.15);
-  backdrop-filter: blur(var(--glass-blur)) saturate(1.15);
+  border: 0;
+  border-radius: 30px;
+  background: var(--glass-bg);
+  box-shadow: inset 0 0 0 1px var(--glass-border), var(--glass-shadow);
 }
 
 .spatial-window::before {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, var(--glass-highlight), transparent 22%);
+  background: linear-gradient(180deg, var(--glass-highlight), transparent 24%);
   content: "";
   pointer-events: none;
 }
@@ -34,27 +30,28 @@
 .spatial-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: var(--space-3);
+  gap: 14px;
 }
 
 .spatial-card {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-4);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-md);
-  background: var(--glass-bg);
+  gap: 6px;
+  padding: 18px 20px;
+  border: 0;
+  border-radius: var(--deploy-radius-lg, 22px);
+  background: var(--glass-card, rgba(255, 255, 255, 0.075));
+  box-shadow: inset 0 0 0 1px var(--deploy-border, rgba(255, 255, 255, 0.10));
   color: var(--nk-text);
   text-decoration: none;
-  transition: transform var(--deploy-transition), border-color var(--deploy-transition), background var(--deploy-transition);
+  transition: transform var(--deploy-transition), background var(--deploy-transition), box-shadow var(--deploy-transition);
 }
 
 .spatial-card:hover {
   transform: translateY(-2px);
-  border-color: var(--nk-accent-text);
-  background: var(--glass-bg-strong);
+  background: rgba(255, 255, 255, 0.11);
+  box-shadow: inset 0 0 0 1px var(--glass-border);
 }
 
 .spatial-card__icon {
@@ -63,21 +60,23 @@
   height: 38px;
   align-items: center;
   justify-content: center;
-  margin-bottom: var(--space-1);
-  border-radius: var(--radius-sm);
+  margin-bottom: 4px;
+  border-radius: 50%;
   color: var(--nk-accent-text);
   background: var(--nk-accent-soft);
   font-size: 17px;
 }
 
 .spatial-card strong {
-  font-size: 26px;
+  font-size: 28px;
   line-height: 1;
+  letter-spacing: -0.02em;
 }
 
 .spatial-card > span:last-child {
-  color: var(--nk-body);
-  font-size: 12px;
+  color: inherit;
+  opacity: .82;
+  font-size: 12.5px;
 }
 
 /* Dock inferior flotante (4 vistas principales) */
@@ -88,15 +87,15 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-1);
+  gap: 4px;
   width: fit-content;
   max-width: calc(100% - 24px);
-  margin: var(--space-4) auto 0;
-  padding: 6px;
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-pill);
-  background: var(--glass-bg-strong);
-  box-shadow: var(--glass-shadow);
+  margin: 18px auto 0;
+  padding: 7px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(30, 30, 33, 0.90);
+  box-shadow: inset 0 0 0 1px var(--glass-border), var(--glass-shadow);
   -webkit-backdrop-filter: blur(var(--glass-blur));
   backdrop-filter: blur(var(--glass-blur));
 }
@@ -104,39 +103,44 @@
 .spatial-dock__item {
   display: inline-flex;
   min-width: 44px;
-  min-height: 44px;
+  min-height: 46px;
   align-items: center;
   justify-content: center;
-  gap: var(--space-1);
-  padding: 0 12px;
+  gap: 7px;
+  padding: 0 18px;
   border: 0;
-  border-radius: var(--radius-pill);
+  border-radius: 999px;
   color: var(--nk-body);
   background: transparent;
-  font-size: 12px;
-  font-weight: 650;
+  font-size: 13px;
+  font-weight: 600;
   text-decoration: none;
   cursor: pointer;
   transition: color var(--deploy-transition), background var(--deploy-transition);
 }
 
-.spatial-dock__item:hover,
+.spatial-dock__item:hover {
+  color: var(--nk-text);
+  background: rgba(255, 255, 255, 0.07);
+}
+
 .spatial-dock__item--active {
-  color: var(--nk-accent-text);
-  background: var(--nk-accent-soft);
+  color: var(--nk-text);
+  background: rgba(255, 255, 255, 0.11);
+  box-shadow: inset 0 0 0 1px var(--glass-border);
 }
 
 /* Rail lateral compacto (vistas secundarias) */
 .spatial-rail {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: 6px;
   width: fit-content;
-  padding: 6px;
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-pill);
+  padding: 7px;
+  border: 0;
+  border-radius: 999px;
   background: var(--glass-bg);
-  box-shadow: var(--glass-shadow);
+  box-shadow: inset 0 0 0 1px var(--glass-border), var(--glass-shadow);
   -webkit-backdrop-filter: blur(var(--glass-blur));
   backdrop-filter: blur(var(--glass-blur));
 }
@@ -154,36 +158,23 @@
   transition: color var(--deploy-transition), background var(--deploy-transition);
 }
 
-.spatial-rail__item:hover,
-.spatial-rail__item--active {
-  color: var(--nk-accent-text);
-  background: var(--nk-accent-soft);
-}
+.spatial-rail__item:hover { color: var(--nk-text); background: rgba(255, 255, 255, 0.10); }
+.spatial-rail__item--active { color: var(--nk-on-accent, #fff); background: var(--nk-accent); }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .spatial-window,
   .spatial-dock,
-  .spatial-rail {
-    background: var(--nk-panel);
-  }}
+  .spatial-rail { background: var(--nk-panel); }
+}
 
 @media (max-width: 760px) {
-  .spatial-window {
-    padding: var(--space-3);
-    border-radius: var(--radius-lg);
-  }
-
-  .spatial-dock {
-    bottom: calc(6px + env(safe-area-inset-bottom));
-  }
-
-  .spatial-dock__item {
-    padding: 0 10px;
-  }}
+  .spatial-window { padding: 14px; border-radius: 26px; }
+  .spatial-dock { bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .spatial-dock__item { padding: 0 14px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .spatial-card,
   .spatial-dock__item,
-  .spatial-rail__item {
-    transition-duration: 0.01ms;
-  }}
+  .spatial-rail__item { transition-duration: 0.01ms; }
+}

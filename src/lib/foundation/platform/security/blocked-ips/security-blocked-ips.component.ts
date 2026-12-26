@@ -244,6 +244,8 @@ export class SecurityBlockedIpsComponent implements OnInit {
       return;
     }
     if (!this.form.value.trim()) {
+      form.control.get("blockedIpValue")?.setErrors({ required: true });
+      form.control.markAllAsTouched();
       this.dialogError.set("La IP o el rango CIDR es obligatorio.");
       return;
     }

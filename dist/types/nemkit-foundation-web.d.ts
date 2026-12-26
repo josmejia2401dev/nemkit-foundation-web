@@ -882,7 +882,7 @@ declare class LoginComponent {
     error: _angular_core.WritableSignal<string | null>;
     loading: _angular_core.WritableSignal<boolean>;
     get captchaRequired(): boolean;
-    onSubmit(): Promise<void>;
+    onSubmit(form: NgForm, _event?: Event): Promise<void>;
     /** Ejecuta el reto de Turnstile solo cuando el usuario envía el formulario. */
     private resolveTurnstileToken;
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<LoginComponent, never>;
@@ -1029,7 +1029,7 @@ declare class VerifyEmailComponent implements OnDestroy {
     cooldown: _angular_core.WritableSignal<number>;
     private timer;
     ngOnDestroy(): void;
-    submit(): void;
+    submit(form: NgForm, _event?: Event): void;
     resend(): void;
     private startCooldown;
     private messageFor;
@@ -1053,7 +1053,7 @@ declare class EmployeeLoginComponent {
     error: _angular_core.WritableSignal<string | null>;
     loading: _angular_core.WritableSignal<boolean>;
     get captchaRequired(): boolean;
-    onSubmit(): Promise<void>;
+    onSubmit(form: NgForm, _event?: Event): Promise<void>;
     /** Ejecuta el reto de Turnstile solo cuando el usuario envía el formulario. */
     private resolveTurnstileToken;
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<EmployeeLoginComponent, never>;
@@ -1078,7 +1078,7 @@ declare class FeedbackComponent {
     description: string;
     saving: _angular_core.WritableSignal<boolean>;
     sent: _angular_core.WritableSignal<boolean>;
-    submit(): void;
+    submit(form: NgForm, _event?: Event): void;
     reset(): void;
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<FeedbackComponent, never>;
     static ɵcmp: _angular_core.ɵɵComponentDeclaration<FeedbackComponent, "app-feedback", never, {}, {}, never, never, true, never>;
@@ -1483,7 +1483,7 @@ type BlockedIpKind = "ip" | "cidr";
 type BlockStatus = "active" | "inactive";
 type RegistrationDecision = "allowed" | "rejected" | "blocked";
 type ReviewStatus = "pending" | "reviewed" | "dismissed";
-type AuditEventType = "registration" | "login";
+type AuditEventType = "registration" | "login" | "password_reset";
 type ExceptionKind = "email" | "domain" | "ip" | "cidr";
 interface SecuritySummary {
     today: {
@@ -1893,7 +1893,7 @@ declare class SecurityCountriesComponent implements OnInit {
     onImportParsed(payload: unknown): void;
     confirmImport(): Promise<void>;
     private prepareImport;
-    save(): void;
+    save(form: NgForm, _event?: Event): void;
     runBulk(operation: CountryOperation): void;
     toggleStatus(item: CountryRule): void;
     remove(item: CountryRule): void;
@@ -1948,7 +1948,7 @@ declare class SecurityBlockedEmailsComponent implements OnInit {
     onImportParsed(payload: unknown): void;
     confirmImport(): Promise<void>;
     private prepareImport;
-    save(): void;
+    save(form: NgForm, _event?: Event): void;
     toggleStatus(item: BlockedEmail): void;
     remove(item: BlockedEmail): void;
     private emptyForm;
@@ -2003,7 +2003,7 @@ declare class SecurityBlockedIpsComponent implements OnInit {
     onImportParsed(payload: unknown): void;
     confirmImport(): Promise<void>;
     private prepareImport;
-    save(): void;
+    save(form: NgForm, _event?: Event): void;
     toggleStatus(item: BlockedIp): void;
     remove(item: BlockedIp): void;
     private emptyForm;
@@ -2043,7 +2043,7 @@ declare class SecurityExceptionsComponent implements OnInit {
     openCreate(): void;
     openEdit(item: SecurityException): void;
     closeDialog(): void;
-    save(): void;
+    save(form: NgForm, _event?: Event): void;
     toggleStatus(item: SecurityException): void;
     remove(item: SecurityException): void;
     placeholder(): string;
@@ -2445,7 +2445,7 @@ declare class SuperadminPushComponent implements OnInit {
     openSendSelected(): void;
     openSendToDevice(device: PushDevice): void;
     closeSendDialog(): void;
-    submitSend(): Promise<void>;
+    submitSend(form: NgForm, _event?: Event): Promise<void>;
     removeDevice(device: PushDevice): Promise<void>;
     removeSelected(): Promise<void>;
     loadCampaigns(page?: number): void;
@@ -2519,7 +2519,7 @@ declare class BusinessProfileSectionComponent {
     setField(field: keyof BusinessProfileForm, value: string): void;
     onLogoSelected(event: Event): void;
     removeLogo(): void;
-    submit(): void;
+    submit(ngForm: NgForm, _event?: Event): void;
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<BusinessProfileSectionComponent, never>;
     static ɵcmp: _angular_core.ɵɵComponentDeclaration<BusinessProfileSectionComponent, "app-business-profile-section", never, { "companyName": { "alias": "companyName"; "required": false; "isSignal": true; }; "logoUrl": { "alias": "logoUrl"; "required": false; "isSignal": true; }; "whatsapp": { "alias": "whatsapp"; "required": false; "isSignal": true; }; "phone": { "alias": "phone"; "required": false; "isSignal": true; }; "documentType": { "alias": "documentType"; "required": false; "isSignal": true; }; "documentNumber": { "alias": "documentNumber"; "required": false; "isSignal": true; }; "nitVerificationDigit": { "alias": "nitVerificationDigit"; "required": false; "isSignal": true; }; "fiscalAddress": { "alias": "fiscalAddress"; "required": false; "isSignal": true; }; "fiscalCity": { "alias": "fiscalCity"; "required": false; "isSignal": true; }; "fiscalDepartment": { "alias": "fiscalDepartment"; "required": false; "isSignal": true; }; "taxRegime": { "alias": "taxRegime"; "required": false; "isSignal": true; }; "invoiceResolutionNumber": { "alias": "invoiceResolutionNumber"; "required": false; "isSignal": true; }; "invoiceResolutionDate": { "alias": "invoiceResolutionDate"; "required": false; "isSignal": true; }; "invoicePrefix": { "alias": "invoicePrefix"; "required": false; "isSignal": true; }; "invoiceRangeFrom": { "alias": "invoiceRangeFrom"; "required": false; "isSignal": true; }; "invoiceRangeTo": { "alias": "invoiceRangeTo"; "required": false; "isSignal": true; }; "invoiceResolutionValidFrom": { "alias": "invoiceResolutionValidFrom"; "required": false; "isSignal": true; }; "invoiceResolutionValidUntil": { "alias": "invoiceResolutionValidUntil"; "required": false; "isSignal": true; }; "saving": { "alias": "saving"; "required": false; "isSignal": true; }; }, { "saveChanges": "saveChanges"; }, never, never, true, never>;
 }
@@ -2758,8 +2758,8 @@ declare class BackendStatusTagComponent {
     private endpoint;
     compact: _angular_core.InputSignal<boolean>;
     status: _angular_core.WritableSignal<_nemkit_foundation_web.EndpointStatus>;
-    label: _angular_core.Signal<"…" | "Verificando API" | "Secundario" | "Servidor secundario" | "Principal" | "Servidor principal" | "Despertando" | "Despertando servidor" | "Sin conexión">;
-    severity: _angular_core.Signal<"success" | "warn" | "danger" | "secondary">;
+    label: _angular_core.Signal<"Sin conexión" | "…" | "Verificando API" | "Secundario" | "Servidor secundario" | "Principal" | "Servidor principal" | "Despertando" | "Despertando servidor">;
+    severity: _angular_core.Signal<"danger" | "warn" | "success" | "secondary">;
     icon: _angular_core.Signal<"pi pi-spin pi-spinner" | "pi pi-check-circle" | "pi pi-clock" | "pi pi-times-circle">;
     tooltip: _angular_core.Signal<"Comprobando conexión con la API" | "El servidor secundario está arrancando; el primer request puede tardar hasta 1 minuto" | "No se pudo conectar con ningún servidor. Revisa la red e inténtalo de nuevo" | "Servidor secundario en uso" | "Servidor principal en uso">;
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<BackendStatusTagComponent, never>;
@@ -2794,7 +2794,7 @@ declare class CancelOrderDialogComponent {
     reason: _angular_core.WritableSignal<CancelReason | null>;
     note: _angular_core.WritableSignal<string>;
     canConfirm(): boolean;
-    submit(): void;
+    submit(form: NgForm, _event?: Event): void;
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<CancelOrderDialogComponent, never>;
     static ɵcmp: _angular_core.ɵɵComponentDeclaration<CancelOrderDialogComponent, "app-cancel-order-dialog", never, { "title": { "alias": "title"; "required": false; "isSignal": true; }; }, { "confirm": "confirm"; "cancel": "cancel"; }, never, never, true, never>;
 }
@@ -2929,7 +2929,7 @@ declare class ContactsPageComponent implements OnInit {
     goToPage(page: number): void;
     openCreate(): void;
     openEdit(contact: Contact): void;
-    save(): void;
+    save(form: NgForm, _event?: Event): void;
     toggleStatus(contact: Contact): Promise<void>;
     private emptyForm;
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<ContactsPageComponent, never>;
@@ -3079,4 +3079,3 @@ declare const foundationCashWithdrawalsRoutes: Routes;
 
 export { ApiService, ApplicationShellComponent, AuthStore, BARCODE_CAMERA_FORMATS, BARCODE_SENSITIVITIES, BackendEndpointService, BackendStatusTagComponent, BarcodeCameraBarComponent, BarcodeCameraService, BarcodeConfigDialogComponent, BarcodeConfigService, BarcodeDiscoveryBannerComponent, BarcodeDispatcherService, BarcodeOverlaysComponent, BarcodeScanToolsComponent, BarcodeScannerService, BarcodeStatusComponent, BarcodeToolsService, BillingService, BusinessProfileSectionComponent, CANCEL_REASONS, CASH_WITHDRAWAL_METHODS, CASH_WITHDRAWAL_REASONS, CancelOrderDialogComponent, CashWithdrawalsPageComponent, CashWithdrawalsService, ConfirmDialogComponent, ConfirmService, ContactsOverviewPageComponent, ContactsPageComponent, ContactsService, ContentLoaderComponent, CustomersPageComponent, DEFAULT_PAGE_SIZE, EMPTY_SCAN, EmployeeLoginComponent, EndpointBalancer, FAILOVER_ATTEMPTED, FOUNDATION_CONFIG, FOUNDATION_PRODUCT_PRESETS, FeedbackComponent, FeedbackInboxComponent, LegalConsentCardComponent, LegalDocumentComponent, LegalService, LimitsService, LoadingBarComponent, LoadingService, LoginComponent, NEMKIT_PRIMARY_PALETTES, NotificationService, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, PROBES_TO_RETURN, PaginationComponent, PlanLimitBannerComponent, PlatformSecurityService, PlatformService, ProfileComponent, PushActivationBannerComponent, PushClientError, PushClientService, PushDeviceSessionService, PushInboxService, PushNotificationDetailDialogComponent, PushNotificationsBellComponent, PushNotificationsCardComponent, PushService, RegisterComponent, RoleHomeService, SILENT_AUTH_CONTEXT, SKIP_AUTH, SKIP_ERROR_TOAST, SKIP_LOADING, SecurityAuditComponent, SecurityBlockedEmailsComponent, SecurityBlockedIpsComponent, SecurityCountriesComponent, SecurityExceptionsComponent, SecuritySummaryComponent, SessionRestoreService, SuperadminCompaniesComponent, SuperadminCompanyDetailComponent, SuperadminDashboardComponent, SuperadminEmployeesComponent, SuperadminPaymentsComponent, SuperadminPushComponent, SuperadminSecurityComponent, SuperadminShellComponent, SuperadminUserDetailComponent, SuperadminUsersComponent, SuppliersPageComponent, ToastComponent, TurnstileWidgetComponent, VerifyEmailComponent, authGuard, authInterceptor, cancelReasonLabel, createFoundationAuthRoutes, createFoundationLegalRoutes, createNemkitPreset, detectDeviceLabel, detectPushPlatform, errorInterceptor, failoverInterceptor, formatCurrency, formatDuration, formatDurationShort, formatLegalDate, foundationAuthRoutes, foundationCashWithdrawalsRoutes, foundationContactsRoutes, foundationFeedbackRoutes, foundationLegalRoutes, foundationProfileRoutes, homeForRoles, loadingInterceptor, nextScan, passwordStrength, platformRoutes, primaryRole, primengSpanish, provideFoundationHttp, provideFoundationLocale, provideFoundationWeb, provideNemkitPrimeNG, roleGuard, rootRedirectGuard, shouldRetryOnOtherNode, superadminGuard, validatePassword };
 export type { ApiEndpointConfig, ApiRequestOptions, ApiResponse, AppNavItem, AttemptBlockInput, AttemptStats, AuditEventType, BalancerOptions, BarcodeConfig, BarcodeScan, BarcodeScanHandler, BarcodeScanSource, BarcodeScannerState, BarcodeSensitivity, BarcodeTerminator, BlockStatus, BlockedEmail, BlockedEmailKind, BlockedEntryInput, BlockedIp, BlockedIpKind, BulkBlockResult, BusinessProfileChanges, CameraStop, CancelOrderResult, CancelReason, CashWithdrawal, CashWithdrawalFilters, CashWithdrawalMethod, CashWithdrawalPayload, CashWithdrawalReason, CashWithdrawalSummary, CompanyInfo, ConfirmOptions, Contact, ContactInput, ContactKind, ContactStatus, CountryBulkResult, CountryCatalogItem, CountryInput, CountryRule, EndpointProbe, EndpointSnapshot, EndpointStatus, ExceptionInput, ExceptionKind, FoundationAuthPageCopy, FoundationAuthRouteOptions, FoundationConfig, FoundationProductId, FoundationProductInput, FoundationProductPreset, FoundationRegisterCopy, FoundationRuntimeConfig, FoundationSecurityConfig, FoundationWebOptions, LegalConsent, LegalConsentEntry, LegalDocument, LegalDocumentSummary, LegalDocumentType, LegalDocumentsResponse, LegalSection, LegalVersions, LimitKey, LimitPeriod, LimitStatus, LimitUsage, NemkitAccent, Notification, PaginatedResponse, PaginationMeta, PasswordContext, PasswordStrength, PasswordStrengthLabel, PasswordStrengthScore, PaymentInstructions, PaymentQuery, PaymentRecord, PaymentStatus, PlanCatalogEntry, PlanInfo, PlatformCompany, PlatformCompanyDetail, PlatformEmployee, PlatformEmployeeRoleSummary, PlatformOverview, PlatformUser, ProbeClassification, ProbeResult, PushAccountType, PushCampaign, PushCampaignDetail, PushClientErrorCode, PushConfig, PushDelivery, PushDeliveryStatus, PushDevice, PushDeviceListResponse, PushDeviceStatus, PushHeartbeatResponse, PushInboxItem, PushInboxResponse, PushMarkReadResponse, PushMineResponse, PushPlatform, PushRegisterResponse, PushRegistrationPayload, PushSendPayload, PushSendResponse, PushSummary, RegistrationDecision, ReviewStatus, ScanRequest, SecurityAudit, SecurityException, SecuritySummary, SessionType };
-//# sourceMappingURL=nemkit-foundation-web.d.ts.map

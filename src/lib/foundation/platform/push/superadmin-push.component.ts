@@ -226,10 +226,14 @@ export class SuperadminPushComponent implements OnInit {
     const tag = this.sendTag.trim();
 
     if (!title || title.length > 120) {
+      form.control.get("title")?.setErrors({ required: true });
+      form.control.markAllAsTouched();
       this.notifications.warn("Título inválido", "Escribe un título de entre 1 y 120 caracteres.");
       return;
     }
     if (!body || body.length > 500) {
+      form.control.get("body")?.setErrors({ required: true });
+      form.control.markAllAsTouched();
       this.notifications.warn("Mensaje inválido", "Escribe un mensaje de entre 1 y 500 caracteres.");
       return;
     }
@@ -242,11 +246,15 @@ export class SuperadminPushComponent implements OnInit {
         valid = false;
       }
       if (!valid) {
+        form.control.get("url")?.setErrors({ pattern: true });
+        form.control.markAllAsTouched();
         this.notifications.warn("URL inválida", "Usa una ruta interna (/...) o una URL https válida.");
         return;
       }
     }
     if (tag && !/^[A-Za-z0-9_-]{1,64}$/.test(tag)) {
+      form.control.get("tag")?.setErrors({ pattern: true });
+      form.control.markAllAsTouched();
       this.notifications.warn("Etiqueta inválida", "Solo letras, números, guiones y guiones bajos (máx. 64).");
       return;
     }

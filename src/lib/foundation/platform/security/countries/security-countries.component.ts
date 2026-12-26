@@ -326,6 +326,10 @@ export class SecurityCountriesComponent implements OnInit {
       : [this.form.code.trim()].filter(Boolean);
     if (!codes.length) {
       this.saving.set(false);
+      form.control
+        .get(this.form.mode === "bulk" ? "countryCodes" : "countryCode")
+        ?.setErrors({ required: true });
+      form.control.markAllAsTouched();
       this.dialogError.set("Escribe al menos un código de país (ISO de 2 letras).");
       return;
     }

@@ -127,6 +127,8 @@ export class SecurityExceptionsComponent implements OnInit {
       return;
     }
     if (!this.form.value.trim()) {
+      form.control.get("exceptionValue")?.setErrors({ required: true });
+      form.control.markAllAsTouched();
       this.dialogError.set("El valor es obligatorio.");
       return;
     }

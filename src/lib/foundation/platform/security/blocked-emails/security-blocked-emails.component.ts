@@ -239,6 +239,8 @@ export class SecurityBlockedEmailsComponent implements OnInit {
       return;
     }
     if (!this.form.value.trim()) {
+      form.control.get("blockedEmailValue")?.setErrors({ required: true });
+      form.control.markAllAsTouched();
       this.dialogError.set("El correo o dominio es obligatorio.");
       return;
     }

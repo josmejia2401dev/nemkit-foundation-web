@@ -2,19 +2,8 @@
    Page header
    ═══════════════════════════════════════════════════ */
 
-.deploy-page-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 1.5rem;
-}
-
-.deploy-page-title {
-  font-size: 1.375rem;
-  font-weight: 700;
-  color: var(--deploy-text);
-  letter-spacing: -0.02em;
-}
+.deploy-page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+.deploy-page-title { font-size: 1.5rem; font-weight: 600; color: var(--deploy-text); letter-spacing: -0.03em; }
 
 /* ═══════════════════════════════════════════════════
    Required fields
@@ -33,7 +22,7 @@
 
 /* ═══════════════════════════════════════════════════
    Formularios y campos
-   Bordes siempre visibles, superficies suaves y foco claro.
+   Superficie hundida, borde interior y foco azul con halo.
    Los selectores base tienen especificidad de elemento para ganar al
    reset de Tailwind sin pisar reglas de componente (.input-wrap,
    .search-box, .notify-form, etc.).
@@ -53,9 +42,9 @@
 .filter-field > span:first-child:not(:has(input)),
 .security-field > span:first-child:not(:has(input)) {
   color: var(--nk-body);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
-  letter-spacing: 0.2px;
+  letter-spacing: 0.1px;
   line-height: 1.35;
 }
 
@@ -63,62 +52,67 @@ input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="file"
 select,
 textarea {
   box-sizing: border-box;
-  border: 1px solid var(--nk-line-strong, #2A3A32);
-  border-radius: 9px;
+  border: 0;
+  border-radius: 11px;
   color: var(--nk-text);
-  background-color: var(--nk-panel-2, #111A15);
+  background-color: var(--glass-well, rgba(0, 0, 0, 0.24));
+  box-shadow: inset 0 0 0 1px var(--nk-line-strong, rgba(255, 255, 255, 0.20));
   font-family: inherit;
-  font-size: 12px;
+  font-size: 13.5px;
   line-height: 1.4;
   caret-color: var(--nk-accent-text, #5FA98C);
-  transition:
-    border-color 0.16s ease,
-    background-color 0.16s ease,
-    box-shadow 0.16s ease,
-    color 0.16s ease;
+  transition: box-shadow 0.16s ease, background-color 0.16s ease, color 0.16s ease;
 }
 
 input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="image"], [type="hidden"], [type="button"], [type="submit"], [type="reset"])),
 select {
-  min-height: 38px;
-  padding: 8px 11px;
+  min-height: 44px;
+  padding: 0 14px;
 }
 
 textarea {
-  min-height: 86px;
-  padding: 10px 11px;
+  min-height: 100px;
+  padding: 12px 14px;
   resize: vertical;
 }
 
 select {
-  padding-right: 30px;
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--nk-muted) 50%),
+    linear-gradient(135deg, var(--nk-muted) 50%, transparent 50%);
+  background-position: right 17px center, right 12px center;
+  background-repeat: no-repeat;
+  background-size: 5px 5px;
+  padding-right: 34px;
   cursor: pointer;
 }
 
 select option,
 select optgroup {
   color: var(--nk-text);
-  background-color: var(--nk-panel, #0D1310);
+  background-color: var(--nk-panel, #1a1817);
 }
 
 input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="image"], [type="hidden"], [type="button"], [type="submit"], [type="reset"])):hover:not(:disabled):not(:focus),
 select:hover:not(:disabled):not(:focus),
 textarea:hover:not(:disabled):not(:focus) {
-  border-color: color-mix(in srgb, var(--nk-accent-text, #5FA98C) 32%, var(--nk-line-strong, #2A3A32));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nk-accent-text, #5FA98C) 36%, var(--nk-line-strong, rgba(255, 255, 255, 0.20)));
 }
 
 input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="image"], [type="hidden"], [type="button"], [type="submit"], [type="reset"])):focus,
 select:focus,
 textarea:focus {
   outline: none;
-  border-color: var(--nk-accent-text, #5FA98C);
-  box-shadow: 0 0 0 3px var(--nk-glow, rgba(39, 102, 80, 0.38));
+  box-shadow:
+    inset 0 0 0 1.5px var(--nk-accent-text, #5FA98C),
+    0 0 0 4px color-mix(in srgb, var(--nk-accent, #3563EA) 24%, transparent);
 }
 
 input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="image"], [type="hidden"], [type="button"], [type="submit"], [type="reset"]))::placeholder,
 textarea::placeholder {
-  color: var(--nk-muted, #7D8A82);
-  opacity: 0.9;
+  color: var(--nk-muted, #93939D);
+  opacity: 1;
 }
 
 input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="image"], [type="hidden"], [type="button"], [type="submit"], [type="reset"])):disabled,
@@ -126,13 +120,21 @@ select:disabled,
 textarea:disabled {
   cursor: not-allowed;
   opacity: 0.55;
-  background-color: var(--deploy-surface-1, #0A0F0C);
+  background-color: rgba(0, 0, 0, 0.32);
 }
 
 input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="image"], [type="hidden"], [type="button"], [type="submit"], [type="reset"])).ng-invalid.ng-touched:not(:focus),
 select.ng-invalid.ng-touched:not(:focus),
 textarea.ng-invalid.ng-touched:not(:focus) {
-  border-color: color-mix(in srgb, var(--deploy-error, #F08A7E) 62%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--deploy-error, #FF8F86);
+}
+
+input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="image"], [type="hidden"], [type="button"], [type="submit"], [type="reset"])).ng-invalid.ng-touched:focus,
+select.ng-invalid.ng-touched:focus,
+textarea.ng-invalid.ng-touched:focus {
+  box-shadow:
+    inset 0 0 0 1.5px var(--deploy-error, #FF8F86),
+    0 0 0 4px color-mix(in srgb, var(--deploy-error, #FF8F86) 24%, transparent);
 }
 
 input[type="checkbox"],
@@ -149,13 +151,10 @@ input[type="range"] {
 }
 
 .filter-bar > .form-field input,
-.filter-bar > .form-field select {
-  width: 100%;
-}
+.filter-bar > .form-field select { width: 100%; }
 
 @media (prefers-reduced-motion: reduce) {
   input,
   select,
-  textarea {
-    transition: none;
-  }}
+  textarea { transition: none; }
+}

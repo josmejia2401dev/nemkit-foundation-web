@@ -152,10 +152,14 @@ export class ProfilePasswordDialogComponent implements AfterViewInit, OnDestroy 
     }
     const policyError = validatePassword(this.newPassword);
     if (policyError) {
+      form.control.get("newPassword")?.setErrors({ policy: true });
+      form.control.markAllAsTouched();
       this.localError.set(policyError);
       return;
     }
     if (this.newPassword !== this.confirmPassword) {
+      form.control.get("confirmPassword")?.setErrors({ mismatch: true });
+      form.control.markAllAsTouched();
       this.localError.set("Las contraseñas no coinciden.");
       return;
     }

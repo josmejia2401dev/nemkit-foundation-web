@@ -1,11 +1,12 @@
-/* Nemkit Notify · acento azul sobre la base oscura compartida. */
+/* Nemkit Notify · acento azul sobre la base oscura cálida. */
 :root {
-  --deploy-primary: #2E6FDB;
-  --deploy-primary-hover: #3B7FEA;
-  --deploy-primary-50: rgba(46, 111, 219, 0.16);
-  --deploy-primary-subtle: rgba(127, 168, 255, 0.14);
-  --deploy-primary-glow: rgba(46, 111, 219, 0.38);
-  --deploy-accent: #7FA8FF;
-  --deploy-accent-hover: #A9C4FF;
-  --deploy-accent-subtle: rgba(127, 168, 255, 0.14);
+  --deploy-primary: #3563EA;
+  --deploy-primary-hover: #4973EC;
+  --deploy-primary-50: rgba(53, 99, 234, 0.16);
+  --deploy-primary-subtle: rgba(53, 99, 234, 0.24);
+  --deploy-primary-glow: rgba(53, 99, 234, 0.45);
+  --deploy-accent: #8FADFF;
+  --deploy-accent-hover: #B3C7FF;
+  --deploy-accent-subtle: rgba(53, 99, 234, 0.24);
+  --nk-on-accent: #FFFFFF;
 }
