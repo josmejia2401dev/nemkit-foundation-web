@@ -158,3 +158,29 @@ input[type="range"] {
   select,
   textarea { transition: none; }
 }
+
+/*
+ * Anti-zoom táctil: iOS/iPadOS amplía la página al enfocar un campo con
+ * font-size < 16px. En pantallas pequeñas o con puntero táctil fijamos 16px
+ * en todos los controles; la especificidad alta evita que los overrides de
+ * cada producto vuelvan a bajar el tamaño sin usar !important.
+ */
+@media (max-width: 1024px), (any-pointer: coarse) {
+  :root { --nk-input-font-size: 16px; }
+
+  html body :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="image"]):not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]),
+    select,
+    textarea,
+    .p-inputtext,
+    .p-password-input,
+    .p-select-label,
+    .p-dropdown-label,
+    .p-multiselect-label,
+    .p-autocomplete-input,
+    .p-inputnumber-input,
+    .p-datepicker-input
+  ) {
+    font-size: 16px;
+  }
+}

@@ -217,7 +217,7 @@
   background: var(--glass-well, rgba(0, 0, 0, 0.24)) !important;
   color: var(--nk-text, #F5F5F7) !important;
   transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease !important;
-  font-size: 0.875rem !important;
+  font-size: var(--nk-input-font-size, 0.875rem) !important;
 }
 
 .p-inputtext:hover {
