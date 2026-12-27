@@ -46,7 +46,9 @@
             <th scope="col">EMPRESA</th>
             <th scope="col">DUEÑO</th>
             <th scope="col">CORREO</th>
-            <th scope="col">TIPO</th>
+            @if (businessTypeLabel; as label) {
+              <th scope="col">TIPO</th>
+            }
             <th scope="col">MIEMBROS</th>
             <th scope="col">ACCIONES</th>
           </tr>
@@ -57,11 +59,11 @@
               <td data-label="Empresa"><strong>{{ company.companyName }}</strong></td>
               <td data-label="Dueño">{{ company.ownerName }}</td>
               <td data-label="Correo">{{ company.ownerEmail }}</td>
-              <td data-label="Tipo">
-                <span class="feedback-tag feedback-tag--other">
-                  {{ businessTypeLabel(company.businessType) }}
-                </span>
-              </td>
+              @if (businessTypeLabel; as label) {
+                <td data-label="Tipo">
+                  <span class="feedback-tag feedback-tag--other">{{ label(company.businessType) }}</span>
+                </td>
+              }
               <td data-label="Miembros">{{ company.memberCount }}</td>
               <td data-label="Acciones">
                 <a class="icon-button" [routerLink]="['/superadmin/companies', company.id]" title="Ver detalle" aria-label="Ver detalle de empresa">

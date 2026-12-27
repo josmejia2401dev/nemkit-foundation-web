@@ -33,9 +33,8 @@ export interface FoundationProductPreset {
   /** Icono público usado por las pantallas de autenticación y el shell. */
   brandMark: string;
   accent: "green" | "amber" | "blue";
-  businessType?: "retail" | "restaurant";
-  /** Etiquetas del tipo de negocio específicas del producto (ej. Gym: retail → Gimnasio). */
-  businessTypeLabels?: Record<string, string>;
+  /** Tipo de negocio del producto; null/undefined cuando el producto no maneja tipo (Gym, Notify). */
+  businessType?: "retail" | "restaurant" | null;
   supportsEmailVerification: boolean;
   supportsEmployeeLogin: boolean;
   roleHome: Record<string, string>;

@@ -31,10 +31,12 @@
       </div>
       <div><small>Tipo de cuenta</small><strong>{{ user.accountLabel }}</strong></div>
       <div><small>Empresa</small><strong>{{ user.companyName || "—" }}</strong></div>
-      <div>
-        <small>Tipo de negocio</small>
-        <strong>{{ businessTypeLabel(user.businessType) }}</strong>
-      </div>
+      @if (businessTypeLabel; as label) {
+        <div>
+          <small>Tipo de negocio</small>
+          <strong>{{ label(user.businessType) }}</strong>
+        </div>
+      }
       <div><small>Estado</small><strong>{{ user.recordStatus }}</strong></div>
       <div>
         <small>Último acceso</small>

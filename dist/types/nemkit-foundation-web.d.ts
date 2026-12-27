@@ -121,9 +121,8 @@ interface FoundationProductPreset {
     /** Icono público usado por las pantallas de autenticación y el shell. */
     brandMark: string;
     accent: "green" | "amber" | "blue";
-    businessType?: "retail" | "restaurant";
-    /** Etiquetas del tipo de negocio específicas del producto (ej. Gym: retail → Gimnasio). */
-    businessTypeLabels?: Record<string, string>;
+    /** Tipo de negocio del producto; null/undefined cuando el producto no maneja tipo (Gym, Notify). */
+    businessType?: "retail" | "restaurant" | null;
     supportsEmailVerification: boolean;
     supportsEmployeeLogin: boolean;
     roleHome: Record<string, string>;
@@ -1338,9 +1337,11 @@ declare class SuperadminUsersComponent implements OnInit {
     static ɵcmp: _angular_core.ɵɵComponentDeclaration<SuperadminUsersComponent, "app-superadmin-users", never, {}, {}, never, never, true, never>;
 }
 
+type BusinessTypeLabel = (businessType: string | null | undefined) => string;
+
 declare class SuperadminUserDetailComponent implements OnInit {
     private platform;
-    readonly businessTypeLabel: (businessType: string | null | undefined) => string;
+    readonly businessTypeLabel: BusinessTypeLabel | null;
     private route;
     user: _angular_core.WritableSignal<PlatformUser | null>;
     loading: _angular_core.WritableSignal<boolean>;
@@ -1378,7 +1379,7 @@ declare class SuperadminEmployeesComponent implements OnInit {
 declare class SuperadminCompaniesComponent implements OnInit {
     readonly pageSize = 10;
     private platform;
-    readonly businessTypeLabel: (businessType: string | null | undefined) => string;
+    readonly businessTypeLabel: BusinessTypeLabel | null;
     companies: _angular_core.WritableSignal<PlatformCompany[]>;
     loading: _angular_core.WritableSignal<boolean>;
     page: _angular_core.WritableSignal<number>;
@@ -1395,7 +1396,7 @@ declare class SuperadminCompaniesComponent implements OnInit {
 
 declare class SuperadminCompanyDetailComponent implements OnInit {
     private platform;
-    readonly businessTypeLabel: (businessType: string | null | undefined) => string;
+    readonly businessTypeLabel: BusinessTypeLabel | null;
     private route;
     company: _angular_core.WritableSignal<PlatformCompanyDetail | null>;
     loading: _angular_core.WritableSignal<boolean>;

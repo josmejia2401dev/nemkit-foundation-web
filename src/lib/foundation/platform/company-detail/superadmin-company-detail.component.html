@@ -22,10 +22,12 @@
   <section class="panel detail-panel">
     <div class="detail-grid">
       <div><small>Empresa</small><strong>{{ company.companyName }}</strong></div>
-      <div>
-        <small>Tipo de negocio</small>
-        <strong>{{ businessTypeLabel(company.businessType) }}</strong>
-      </div>
+      @if (businessTypeLabel; as label) {
+        <div>
+          <small>Tipo de negocio</small>
+          <strong>{{ label(company.businessType) }}</strong>
+        </div>
+      }
       <div>
         <small>Dueño</small>
         <a [routerLink]="['/superadmin/users', company.owner.id]">{{ company.owner.fullName }}</a>
