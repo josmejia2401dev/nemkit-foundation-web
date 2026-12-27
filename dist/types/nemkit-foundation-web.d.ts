@@ -122,6 +122,8 @@ interface FoundationProductPreset {
     brandMark: string;
     accent: "green" | "amber" | "blue";
     businessType?: "retail" | "restaurant";
+    /** Etiquetas del tipo de negocio específicas del producto (ej. Gym: retail → Gimnasio). */
+    businessTypeLabels?: Record<string, string>;
     supportsEmailVerification: boolean;
     supportsEmployeeLogin: boolean;
     roleHome: Record<string, string>;
@@ -1338,6 +1340,7 @@ declare class SuperadminUsersComponent implements OnInit {
 
 declare class SuperadminUserDetailComponent implements OnInit {
     private platform;
+    readonly businessTypeLabel: (businessType: string | null | undefined) => string;
     private route;
     user: _angular_core.WritableSignal<PlatformUser | null>;
     loading: _angular_core.WritableSignal<boolean>;
@@ -1375,6 +1378,7 @@ declare class SuperadminEmployeesComponent implements OnInit {
 declare class SuperadminCompaniesComponent implements OnInit {
     readonly pageSize = 10;
     private platform;
+    readonly businessTypeLabel: (businessType: string | null | undefined) => string;
     companies: _angular_core.WritableSignal<PlatformCompany[]>;
     loading: _angular_core.WritableSignal<boolean>;
     page: _angular_core.WritableSignal<number>;
@@ -1391,6 +1395,7 @@ declare class SuperadminCompaniesComponent implements OnInit {
 
 declare class SuperadminCompanyDetailComponent implements OnInit {
     private platform;
+    readonly businessTypeLabel: (businessType: string | null | undefined) => string;
     private route;
     company: _angular_core.WritableSignal<PlatformCompanyDetail | null>;
     loading: _angular_core.WritableSignal<boolean>;

@@ -24,7 +24,7 @@
       <div><small>Empresa</small><strong>{{ company.companyName }}</strong></div>
       <div>
         <small>Tipo de negocio</small>
-        <strong>{{ company.businessType === "restaurant" ? "Restaurante" : "Tienda" }}</strong>
+        <strong>{{ businessTypeLabel(company.businessType) }}</strong>
       </div>
       <div>
         <small>Dueño</small>

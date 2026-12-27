@@ -34,6 +34,8 @@ export interface FoundationProductPreset {
   brandMark: string;
   accent: "green" | "amber" | "blue";
   businessType?: "retail" | "restaurant";
+  /** Etiquetas del tipo de negocio específicas del producto (ej. Gym: retail → Gimnasio). */
+  businessTypeLabels?: Record<string, string>;
   supportsEmailVerification: boolean;
   supportsEmployeeLogin: boolean;
   roleHome: Record<string, string>;

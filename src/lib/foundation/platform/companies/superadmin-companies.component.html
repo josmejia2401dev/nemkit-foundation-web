@@ -59,7 +59,7 @@
               <td data-label="Correo">{{ company.ownerEmail }}</td>
               <td data-label="Tipo">
                 <span class="feedback-tag feedback-tag--other">
-                  {{ company.businessType === "restaurant" ? "Restaurante" : "Tienda" }}
+                  {{ businessTypeLabel(company.businessType) }}
                 </span>
               </td>
               <td data-label="Miembros">{{ company.memberCount }}</td>

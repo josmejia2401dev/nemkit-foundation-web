@@ -2,6 +2,7 @@ import { CommonModule } from "@angular/common";
 import { Component, ChangeDetectionStrategy, inject, OnInit, signal } from "@angular/core";
 import { ActivatedRoute, RouterLink } from "@angular/router";
 import { PlatformService, PlatformUser } from "../platform.service";
+import { injectBusinessTypeLabel } from "../business-type-label";
 
 @Component({
   selector: "app-superadmin-user-detail",
@@ -12,6 +13,7 @@ import { PlatformService, PlatformUser } from "../platform.service";
 })
 export class SuperadminUserDetailComponent implements OnInit {
   private platform = inject(PlatformService);
+  readonly businessTypeLabel = injectBusinessTypeLabel();
   private route = inject(ActivatedRoute);
 
   user = signal<PlatformUser | null>(null);

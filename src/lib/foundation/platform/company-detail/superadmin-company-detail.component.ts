@@ -5,6 +5,7 @@ import {
   PlatformService,
   PlatformCompanyDetail,
 } from "../platform.service";
+import { injectBusinessTypeLabel } from "../business-type-label";
 
 @Component({
   selector: "app-superadmin-company-detail",
@@ -15,6 +16,7 @@ import {
 })
 export class SuperadminCompanyDetailComponent implements OnInit {
   private platform = inject(PlatformService);
+  readonly businessTypeLabel = injectBusinessTypeLabel();
   private route = inject(ActivatedRoute);
 
   company = signal<PlatformCompanyDetail | null>(null);

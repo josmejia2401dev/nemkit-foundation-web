@@ -4,6 +4,7 @@ import { FormsModule } from "@angular/forms";
 import { RouterLink } from "@angular/router";
 import { PlatformService, PlatformCompany } from "../platform.service";
 import { DEFAULT_PAGE_SIZE, PaginationComponent } from "../../../shared/components/pagination/pagination.component";
+import { injectBusinessTypeLabel } from "../business-type-label";
 
 @Component({
   selector: "app-superadmin-companies",
@@ -15,6 +16,7 @@ import { DEFAULT_PAGE_SIZE, PaginationComponent } from "../../../shared/componen
 export class SuperadminCompaniesComponent implements OnInit {
   readonly pageSize = DEFAULT_PAGE_SIZE;
   private platform = inject(PlatformService);
+  readonly businessTypeLabel = injectBusinessTypeLabel();
 
   companies = signal<PlatformCompany[]>([]);
   loading = signal(true);
