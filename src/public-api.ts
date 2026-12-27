@@ -74,7 +74,6 @@ export * from "./lib/foundation/push/push-activation-banner/push-activation-bann
 export * from "./lib/foundation/push/push-notification-detail-dialog/push-notification-detail-dialog.component";
 export * from "./lib/foundation/push/push-notifications-bell/push-notifications-bell.component";
 export * from "./lib/foundation/push/push-notifications-card/push-notifications-card.component";
-export * from "./lib/foundation/platform/push/superadmin-push.component";
 export * from "./lib/foundation/profile/profile.component";
 export * from "./lib/foundation/profile/profile.routes";
 export * from "./lib/foundation/profile/components/business-profile-section/business-profile-section.component";

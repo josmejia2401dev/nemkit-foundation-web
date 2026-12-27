@@ -1,13 +1,12 @@
 import { HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
-import { ApiService, PaginatedResponse } from '../../core/services/api.service';
+import { ApiService } from '../../core/services/api.service';
 import { SKIP_ERROR_TOAST } from '../../core/http/http-context.tokens';
 
 export type PushPlatform = 'android' | 'ios' | 'desktop' | 'other';
 export type PushDeviceStatus = 'online' | 'offline' | 'invalid';
 export type PushAccountType = 'user' | 'employee';
-export type PushDeliveryStatus = 'sent' | 'failed' | 'invalid';
 
 export interface PushConfig {
   enabled: boolean;
@@ -19,6 +18,8 @@ export interface PushConfig {
 
 export interface PushDevice {
   id: number;
+  appId?: string;
+  appName?: string;
   accountType: PushAccountType;
   accountId: number;
   accountName: string;
@@ -45,19 +46,6 @@ export interface PushMineResponse {
   devices: PushDevice[];
   serverTime: string;
   onlineThresholdMs: number;
-}
-
-export interface PushSummary {
-  total: number;
-  online: number;
-  offline: number;
-  invalid: number;
-  enabled: boolean;
-  onlineThresholdMs: number;
-}
-
-export interface PushDeviceListResponse extends PaginatedResponse<PushDevice> {
-  summary: PushSummary;
 }
 
 export interface PushRegistrationPayload {
@@ -105,64 +93,6 @@ export interface PushMarkReadResponse {
   campaignId: number;
   readAt: string;
 }
-
-export interface PushSendPayload {
-  target: 'all' | 'devices';
-  deviceIds?: number[];
-  title: string;
-  body: string;
-  url?: string;
-  tag?: string;
-}
-
-export interface PushCampaign {
-  id: number;
-  title: string;
-  body: string;
-  url: string;
-  tag: string;
-  targetType: 'all' | 'devices';
-  total: number;
-  sent: number;
-  failed: number;
-  invalid: number;
-  createdAt?: string | null;
-  updatedAt?: string | null;
-}
-
-export interface PushDelivery {
-  id: number;
-  campaignId: number;
-  deviceId: number;
-  deviceLabel: string;
-  accountType: PushAccountType;
-  accountId: number;
-  accountName: string;
-  accountEmail: string;
-  status: PushDeliveryStatus;
-  errorCode: string;
-  errorMessage: string;
-  sentAt: string | null;
-  createdAt?: string | null;
-}
-
-export interface PushCampaignDetail extends PushCampaign {
-  deliveries: PushDelivery[];
-}
-
-export interface PushSendResponse {
-  campaign: PushCampaign;
-  results: { total: number; sent: number; failed: number; invalid: number };
-}
-
-const EMPTY_SUMMARY: PushSummary = {
-  total: 0,
-  online: 0,
-  offline: 0,
-  invalid: 0,
-  enabled: false,
-  onlineThresholdMs: 180000,
-};
 
 const SILENT_HTTP = new HttpContext().set(SKIP_ERROR_TOAST, true);
 
@@ -222,40 +152,5 @@ export class PushService {
     return this.api
       .delete(`/foundation/push/inbox/${campaignId}`, SILENT_HTTP)
       .pipe(map((response) => response.data));
-  }
-
-  // ── Endpoints de superadministrador de plataforma ──
-
-  listDevices(params: Record<string, unknown> = {}): Observable<PushDeviceListResponse> {
-    return this.api.list<PushDevice>('/foundation/sys/push/devices', params).pipe(
-      map((response) => ({
-        ...response,
-        summary: (response.metadata as { summary?: PushSummary } | undefined)?.summary ?? EMPTY_SUMMARY,
-      })),
-    );
-  }
-
-  getDevice(id: number): Observable<PushDevice> {
-    return this.api.get<PushDevice>(`/foundation/sys/push/devices/${id}`).pipe(map((r) => r.data));
-  }
-
-  removeDevice(id: number): Observable<unknown> {
-    return this.api.delete(`/foundation/sys/push/devices/${id}`);
-  }
-
-  send(payload: PushSendPayload): Observable<PushSendResponse> {
-    return this.api.post<PushSendResponse>('/foundation/sys/push/send', payload).pipe(map((r) => r.data));
-  }
-
-  listCampaigns(params: Record<string, unknown> = {}): Observable<PaginatedResponse<PushCampaign>> {
-    return this.api.list<PushCampaign>('/foundation/sys/push/campaigns', params);
-  }
-
-  getCampaign(id: number): Observable<PushCampaignDetail> {
-    return this.api.get<PushCampaignDetail>(`/foundation/sys/push/campaigns/${id}`).pipe(map((r) => r.data));
-  }
-
-  removeCampaign(id: number): Observable<unknown> {
-    return this.api.delete(`/foundation/sys/push/campaigns/${id}`).pipe(map((r) => r.data));
   }
 }
