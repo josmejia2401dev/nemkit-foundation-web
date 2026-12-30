@@ -98,6 +98,9 @@ export * from "./lib/shared/utils/currency.util";
 export * from "./lib/shared/utils/time.util";
 export * from "./lib/shared/cancel-reasons";
 export * from "./lib/shared/security/turnstile/turnstile-widget.component";
+export * from "./lib/shared/forms/country-select/country-list";
+export * from "./lib/shared/forms/country-select/country-detection";
+export * from "./lib/shared/forms/country-select/country-select.component";
 
 // Directorio transversal: customers, suppliers y contacts.
 export * from "./lib/foundation/contacts/contacts.service";

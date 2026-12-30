@@ -11,6 +11,10 @@ import { RoleHomeService } from "../../../core/guards/role-home";
 import { FOUNDATION_CONFIG } from "../../../config/foundation.config";
 import { SILENT_AUTH_CONTEXT } from "../../../core/http/http-context.tokens";
 import { TurnstileWidgetComponent } from "../../../shared/security/turnstile/turnstile-widget.component";
+import {
+  detectCountryOptional,
+  telemetryPayload,
+} from "../../../shared/forms/country-select/country-detection";
 
 @Component({
   selector: "app-employee-login",
@@ -39,6 +43,8 @@ export class EmployeeLoginComponent {
 
   @ViewChild(TurnstileWidgetComponent) turnstile?: TurnstileWidgetComponent;
 
+  private readonly telemetryPromise = detectCountryOptional();
+
   email = "";
   password = "";
   turnstileToken = signal("");
@@ -66,12 +72,15 @@ export class EmployeeLoginComponent {
       return;
     }
 
+    const telemetry = telemetryPayload(await this.telemetryPromise.catch(() => null));
+
     this.api
       .post<any>(
         "/foundation/auth/employees/login",
         {
           email: this.email,
           password: this.password,
+          ...telemetry,
           ...(turnstileToken ? { turnstileToken } : {}),
         },
         this.silent,

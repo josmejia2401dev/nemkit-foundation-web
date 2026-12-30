@@ -8,6 +8,10 @@ import { ApiService } from "../../../core/services/api.service";
 import { SILENT_AUTH_CONTEXT } from "../../../core/http/http-context.tokens";
 import { FOUNDATION_CONFIG } from "../../../config/foundation.config";
 import { TurnstileWidgetComponent } from "../../../shared/security/turnstile/turnstile-widget.component";
+import {
+  detectCountryOptional,
+  telemetryPayload,
+} from "../../../shared/forms/country-select/country-detection";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -39,6 +43,8 @@ export class ForgotPasswordComponent {
   readonly security = this.config.security;
 
   @ViewChild(TurnstileWidgetComponent) turnstile?: TurnstileWidgetComponent;
+
+  private readonly telemetryPromise = detectCountryOptional();
 
   readonly employeeMode =
     this.route.snapshot.routeConfig?.path?.startsWith("employee/") ?? false;
@@ -88,11 +94,14 @@ export class ForgotPasswordComponent {
       ? "/foundation/auth/employees/forgot-password"
       : "/foundation/auth/users/forgot-password";
 
+    const telemetry = telemetryPayload(await this.telemetryPromise.catch(() => null));
+
     this.api
       .post(
         endpoint,
         {
           email,
+          ...telemetry,
           ...(turnstileToken ? { turnstileToken } : {}),
         },
         this.silent,

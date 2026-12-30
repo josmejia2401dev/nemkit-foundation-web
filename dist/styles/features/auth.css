@@ -361,7 +361,3 @@
   border: 0;
   background: var(--nk-accent-hover, #4973EC);
 }
-
-/* Atribución del dataset de geolocalización IP (DB-IP Lite, CC BY 4.0). */
-.auth-attribution { display: block; margin-top: 4px; font-size: 11px; }
-.auth-attribution a { color: var(--nk-accent-text, #5FA98C); text-decoration: underline; text-underline-offset: 2px; }

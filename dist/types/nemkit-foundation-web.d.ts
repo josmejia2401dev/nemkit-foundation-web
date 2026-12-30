@@ -877,6 +877,7 @@ declare class LoginComponent {
     readonly product: _nemkit_foundation_web.FoundationProductPreset;
     readonly security: _nemkit_foundation_web.FoundationSecurityConfig;
     turnstile?: TurnstileWidgetComponent;
+    private readonly telemetryPromise;
     email: string;
     password: string;
     turnstileToken: _angular_core.WritableSignal<string>;
@@ -889,6 +890,46 @@ declare class LoginComponent {
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<LoginComponent, never>;
     static ɵcmp: _angular_core.ɵɵComponentDeclaration<LoginComponent, "app-login", never, {}, {}, never, never, true, never>;
 }
+
+type CountrySource = "browser-geolocation" | "browser-locale" | "browser-timezone" | "user-selection" | "client";
+interface CountryDetection {
+    country: string | null;
+    countrySource: CountrySource | null;
+    locale: string | null;
+    timezone: string | null;
+}
+interface CountryCacheEntry {
+    country: string;
+    countrySource: CountrySource;
+    locale: string | null;
+    timezone: string | null;
+    savedAt: number;
+}
+/** Locale principal del navegador (ej. `es-CO`), o null en SSR. */
+declare function getBrowserLocale(): string | null;
+/** Zona horaria IANA del navegador (ej. `America/Bogota`). */
+declare function getBrowserTimezone(): string | null;
+/** País de Sudamérica sugerido por el locale del navegador. */
+declare function detectCountryFromLocale(locale?: string | null): string | null;
+/** País de Sudamérica sugerido por la zona horaria IANA. */
+declare function detectCountryFromTimezone(timezone?: string | null): string | null;
+/** Resuelve país ISO-2 desde coordenadas usando polígonos Natural Earth locales. */
+declare function countryFromCoordinates(latitude: number, longitude: number): string | null;
+declare function readCountryCache(): CountryCacheEntry | null;
+declare function saveCountryCache(detection: CountryDetection): void;
+declare function clearCountryCache(): void;
+/**
+ * Detección para registro: geolocalización (si el usuario acepta) → locale →
+ * timezone. Si no logra país devuelve `country: null` para mostrar el selector.
+ */
+declare function detectCountryForRegistration(timeoutMs?: number): Promise<CountryDetection>;
+/**
+ * Captura opcional para login/recuperación: cache → locale → timezone →
+ * geolocalización solo si el permiso ya estaba concedido (nunca muestra prompt).
+ */
+declare function detectCountryOptional(timeoutMs?: number): Promise<CountryDetection>;
+/** Campos opcionales para incluir en el body de peticiones de autenticación. */
+declare function telemetryPayload(detection: CountryDetection | null): Record<string, string>;
 
 /** Tipos del módulo legal transversal (contenido estático + consentimiento). */
 type LegalDocumentType = "terms" | "privacy";
@@ -984,15 +1025,19 @@ declare class RegisterComponent implements OnInit {
     email: string;
     phone: string;
     password: string;
+    country: string;
+    countrySource: CountrySource | null;
     turnstileToken: _angular_core.WritableSignal<string>;
     error: _angular_core.WritableSignal<string | null>;
     loading: _angular_core.WritableSignal<boolean>;
+    readonly countryRequired: _angular_core.WritableSignal<boolean>;
     readonly passwordMinLength = 10;
     /** Versiones publicadas que el usuario está aceptando. */
     readonly legalVersions: _angular_core.WritableSignal<LegalVersions | null>;
     acceptedTerms: boolean;
     marketingConsent: boolean;
     ngOnInit(): void;
+    onCountryChange(code: string): void;
     /**
      * Las versiones salen del contenido legal empaquetado con el frontend; no se
      * consulta al backend para mostrarlo. Se envían en el registro para que el
@@ -1048,6 +1093,7 @@ declare class EmployeeLoginComponent {
     readonly product: _nemkit_foundation_web.FoundationProductPreset;
     readonly security: _nemkit_foundation_web.FoundationSecurityConfig;
     turnstile?: TurnstileWidgetComponent;
+    private readonly telemetryPromise;
     email: string;
     password: string;
     turnstileToken: _angular_core.WritableSignal<string>;
@@ -2725,6 +2771,29 @@ declare function formatCurrency(value: number | null | undefined): string;
 declare function formatDuration(ms: number): string;
 declare function formatDurationShort(ms: number): string;
 
+interface CountryOption {
+    code: string;
+    name: string;
+}
+/** Países de Sudamérica (ISO 3166-1 alpha-2) para el selector de registro. */
+declare const SOUTH_AMERICA_COUNTRIES: readonly CountryOption[];
+declare const SOUTH_AMERICA_CODES: Set<string>;
+
+/**
+ * Selector accesible de país (Sudamérica) usado en el registro cuando el
+ * navegador no logra detectar el país automáticamente.
+ */
+declare class CountrySelectComponent {
+    readonly value: _angular_core.InputSignal<string | null>;
+    readonly hint: _angular_core.InputSignal<string>;
+    readonly selectId: _angular_core.InputSignal<string>;
+    readonly valueChange: _angular_core.OutputEmitterRef<string>;
+    readonly countries: readonly _nemkit_foundation_web.CountryOption[];
+    onChange(event: Event): void;
+    static ɵfac: _angular_core.ɵɵFactoryDeclaration<CountrySelectComponent, never>;
+    static ɵcmp: _angular_core.ɵɵComponentDeclaration<CountrySelectComponent, "app-country-select", never, { "value": { "alias": "value"; "required": false; "isSignal": true; }; "hint": { "alias": "hint"; "required": false; "isSignal": true; }; "selectId": { "alias": "selectId"; "required": false; "isSignal": true; }; }, { "valueChange": "valueChange"; }, never, never, true, never>;
+}
+
 type ContactKind = 'customers' | 'suppliers' | 'contacts';
 type ContactStatus = 'active' | 'inactive';
 interface Contact {
@@ -2942,5 +3011,5 @@ declare class CashWithdrawalsPageComponent implements OnInit {
 /** Ruta relativa para montar los retiros de caja en cualquier producto. */
 declare const foundationCashWithdrawalsRoutes: Routes;
 
-export { ApiService, ApplicationShellComponent, AuthStore, BARCODE_CAMERA_FORMATS, BARCODE_SENSITIVITIES, BackendEndpointService, BackendStatusTagComponent, BarcodeCameraBarComponent, BarcodeCameraService, BarcodeConfigDialogComponent, BarcodeConfigService, BarcodeDiscoveryBannerComponent, BarcodeDispatcherService, BarcodeOverlaysComponent, BarcodeScanToolsComponent, BarcodeScannerService, BarcodeStatusComponent, BarcodeToolsService, BillingService, BusinessProfileSectionComponent, CANCEL_REASONS, CASH_WITHDRAWAL_METHODS, CASH_WITHDRAWAL_REASONS, CancelOrderDialogComponent, CashWithdrawalsPageComponent, CashWithdrawalsService, ConfirmDialogComponent, ConfirmService, ContactsOverviewPageComponent, ContactsPageComponent, ContactsService, ContentLoaderComponent, CustomersPageComponent, DEFAULT_PAGE_SIZE, EMPTY_SCAN, EmployeeLoginComponent, EndpointBalancer, FAILOVER_ATTEMPTED, FOUNDATION_CONFIG, FOUNDATION_PRODUCT_PRESETS, FeedbackComponent, FeedbackInboxComponent, LegalConsentCardComponent, LegalDocumentComponent, LegalService, LimitsService, LoadingBarComponent, LoadingService, LoginComponent, NEMKIT_PRIMARY_PALETTES, NotificationService, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, PROBES_TO_RETURN, PaginationComponent, PlanLimitBannerComponent, PlatformSecurityService, PlatformService, ProfileComponent, PushActivationBannerComponent, PushClientError, PushClientService, PushDeviceSessionService, PushInboxService, PushNotificationDetailDialogComponent, PushNotificationsBellComponent, PushNotificationsCardComponent, PushService, RegisterComponent, RoleHomeService, SILENT_AUTH_CONTEXT, SKIP_AUTH, SKIP_ERROR_TOAST, SKIP_LOADING, SecurityAuditComponent, SecurityBlockedEmailsComponent, SecurityBlockedIpsComponent, SecurityCountriesComponent, SecurityExceptionsComponent, SecuritySummaryComponent, SessionRestoreService, SuperadminCompaniesComponent, SuperadminCompanyDetailComponent, SuperadminDashboardComponent, SuperadminEmployeesComponent, SuperadminPaymentsComponent, SuperadminSecurityComponent, SuperadminShellComponent, SuperadminUserDetailComponent, SuperadminUsersComponent, SuppliersPageComponent, ToastComponent, TurnstileWidgetComponent, VerifyEmailComponent, authGuard, authInterceptor, cancelReasonLabel, createFoundationAuthRoutes, createFoundationLegalRoutes, createNemkitPreset, detectDeviceLabel, detectPushPlatform, errorInterceptor, failoverInterceptor, formatCurrency, formatDuration, formatDurationShort, formatLegalDate, foundationAuthRoutes, foundationCashWithdrawalsRoutes, foundationContactsRoutes, foundationFeedbackRoutes, foundationLegalRoutes, foundationProfileRoutes, homeForRoles, loadingInterceptor, nextScan, passwordStrength, platformRoutes, primaryRole, primengSpanish, provideFoundationHttp, provideFoundationLocale, provideFoundationWeb, provideNemkitPrimeNG, roleGuard, rootRedirectGuard, shouldRetryOnOtherNode, superadminGuard, validatePassword };
-export type { ApiEndpointConfig, ApiRequestOptions, ApiResponse, AppNavItem, AttemptBlockInput, AttemptStats, AuditEventType, BalancerOptions, BarcodeConfig, BarcodeScan, BarcodeScanHandler, BarcodeScanSource, BarcodeScannerState, BarcodeSensitivity, BarcodeTerminator, BlockStatus, BlockedEmail, BlockedEmailKind, BlockedEntryInput, BlockedIp, BlockedIpKind, BulkBlockResult, BusinessProfileChanges, CameraStop, CancelOrderResult, CancelReason, CashWithdrawal, CashWithdrawalFilters, CashWithdrawalMethod, CashWithdrawalPayload, CashWithdrawalReason, CashWithdrawalSummary, CompanyInfo, ConfirmOptions, Contact, ContactInput, ContactKind, ContactStatus, CountryBulkResult, CountryCatalogItem, CountryInput, CountryRule, EndpointProbe, EndpointSnapshot, EndpointStatus, ExceptionInput, ExceptionKind, FoundationAuthPageCopy, FoundationAuthRouteOptions, FoundationConfig, FoundationProductId, FoundationProductInput, FoundationProductPreset, FoundationRegisterCopy, FoundationRuntimeConfig, FoundationSecurityConfig, FoundationWebOptions, LegalConsent, LegalConsentEntry, LegalDocument, LegalDocumentSummary, LegalDocumentType, LegalDocumentsResponse, LegalSection, LegalVersions, LimitKey, LimitPeriod, LimitStatus, LimitUsage, NemkitAccent, Notification, PaginatedResponse, PaginationMeta, PasswordContext, PasswordStrength, PasswordStrengthLabel, PasswordStrengthScore, PaymentInstructions, PaymentQuery, PaymentRecord, PaymentStatus, PlanCatalogEntry, PlanInfo, PlatformCompany, PlatformCompanyDetail, PlatformEmployee, PlatformEmployeeRoleSummary, PlatformOverview, PlatformUser, ProbeClassification, ProbeResult, PushAccountType, PushClientErrorCode, PushConfig, PushDevice, PushDeviceStatus, PushHeartbeatResponse, PushInboxItem, PushInboxResponse, PushMarkReadResponse, PushMineResponse, PushPlatform, PushRegisterResponse, PushRegistrationPayload, RegistrationDecision, ReviewStatus, ScanRequest, SecurityAudit, SecurityException, SecuritySummary, SessionType };
+export { ApiService, ApplicationShellComponent, AuthStore, BARCODE_CAMERA_FORMATS, BARCODE_SENSITIVITIES, BackendEndpointService, BackendStatusTagComponent, BarcodeCameraBarComponent, BarcodeCameraService, BarcodeConfigDialogComponent, BarcodeConfigService, BarcodeDiscoveryBannerComponent, BarcodeDispatcherService, BarcodeOverlaysComponent, BarcodeScanToolsComponent, BarcodeScannerService, BarcodeStatusComponent, BarcodeToolsService, BillingService, BusinessProfileSectionComponent, CANCEL_REASONS, CASH_WITHDRAWAL_METHODS, CASH_WITHDRAWAL_REASONS, CancelOrderDialogComponent, CashWithdrawalsPageComponent, CashWithdrawalsService, ConfirmDialogComponent, ConfirmService, ContactsOverviewPageComponent, ContactsPageComponent, ContactsService, ContentLoaderComponent, CountrySelectComponent, CustomersPageComponent, DEFAULT_PAGE_SIZE, EMPTY_SCAN, EmployeeLoginComponent, EndpointBalancer, FAILOVER_ATTEMPTED, FOUNDATION_CONFIG, FOUNDATION_PRODUCT_PRESETS, FeedbackComponent, FeedbackInboxComponent, LegalConsentCardComponent, LegalDocumentComponent, LegalService, LimitsService, LoadingBarComponent, LoadingService, LoginComponent, NEMKIT_PRIMARY_PALETTES, NotificationService, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, PROBES_TO_RETURN, PaginationComponent, PlanLimitBannerComponent, PlatformSecurityService, PlatformService, ProfileComponent, PushActivationBannerComponent, PushClientError, PushClientService, PushDeviceSessionService, PushInboxService, PushNotificationDetailDialogComponent, PushNotificationsBellComponent, PushNotificationsCardComponent, PushService, RegisterComponent, RoleHomeService, SILENT_AUTH_CONTEXT, SKIP_AUTH, SKIP_ERROR_TOAST, SKIP_LOADING, SOUTH_AMERICA_CODES, SOUTH_AMERICA_COUNTRIES, SecurityAuditComponent, SecurityBlockedEmailsComponent, SecurityBlockedIpsComponent, SecurityCountriesComponent, SecurityExceptionsComponent, SecuritySummaryComponent, SessionRestoreService, SuperadminCompaniesComponent, SuperadminCompanyDetailComponent, SuperadminDashboardComponent, SuperadminEmployeesComponent, SuperadminPaymentsComponent, SuperadminSecurityComponent, SuperadminShellComponent, SuperadminUserDetailComponent, SuperadminUsersComponent, SuppliersPageComponent, ToastComponent, TurnstileWidgetComponent, VerifyEmailComponent, authGuard, authInterceptor, cancelReasonLabel, clearCountryCache, countryFromCoordinates, createFoundationAuthRoutes, createFoundationLegalRoutes, createNemkitPreset, detectCountryForRegistration, detectCountryFromLocale, detectCountryFromTimezone, detectCountryOptional, detectDeviceLabel, detectPushPlatform, errorInterceptor, failoverInterceptor, formatCurrency, formatDuration, formatDurationShort, formatLegalDate, foundationAuthRoutes, foundationCashWithdrawalsRoutes, foundationContactsRoutes, foundationFeedbackRoutes, foundationLegalRoutes, foundationProfileRoutes, getBrowserLocale, getBrowserTimezone, homeForRoles, loadingInterceptor, nextScan, passwordStrength, platformRoutes, primaryRole, primengSpanish, provideFoundationHttp, provideFoundationLocale, provideFoundationWeb, provideNemkitPrimeNG, readCountryCache, roleGuard, rootRedirectGuard, saveCountryCache, shouldRetryOnOtherNode, superadminGuard, telemetryPayload, validatePassword };
+export type { ApiEndpointConfig, ApiRequestOptions, ApiResponse, AppNavItem, AttemptBlockInput, AttemptStats, AuditEventType, BalancerOptions, BarcodeConfig, BarcodeScan, BarcodeScanHandler, BarcodeScanSource, BarcodeScannerState, BarcodeSensitivity, BarcodeTerminator, BlockStatus, BlockedEmail, BlockedEmailKind, BlockedEntryInput, BlockedIp, BlockedIpKind, BulkBlockResult, BusinessProfileChanges, CameraStop, CancelOrderResult, CancelReason, CashWithdrawal, CashWithdrawalFilters, CashWithdrawalMethod, CashWithdrawalPayload, CashWithdrawalReason, CashWithdrawalSummary, CompanyInfo, ConfirmOptions, Contact, ContactInput, ContactKind, ContactStatus, CountryBulkResult, CountryCacheEntry, CountryCatalogItem, CountryDetection, CountryInput, CountryOption, CountryRule, CountrySource, EndpointProbe, EndpointSnapshot, EndpointStatus, ExceptionInput, ExceptionKind, FoundationAuthPageCopy, FoundationAuthRouteOptions, FoundationConfig, FoundationProductId, FoundationProductInput, FoundationProductPreset, FoundationRegisterCopy, FoundationRuntimeConfig, FoundationSecurityConfig, FoundationWebOptions, LegalConsent, LegalConsentEntry, LegalDocument, LegalDocumentSummary, LegalDocumentType, LegalDocumentsResponse, LegalSection, LegalVersions, LimitKey, LimitPeriod, LimitStatus, LimitUsage, NemkitAccent, Notification, PaginatedResponse, PaginationMeta, PasswordContext, PasswordStrength, PasswordStrengthLabel, PasswordStrengthScore, PaymentInstructions, PaymentQuery, PaymentRecord, PaymentStatus, PlanCatalogEntry, PlanInfo, PlatformCompany, PlatformCompanyDetail, PlatformEmployee, PlatformEmployeeRoleSummary, PlatformOverview, PlatformUser, ProbeClassification, ProbeResult, PushAccountType, PushClientErrorCode, PushConfig, PushDevice, PushDeviceStatus, PushHeartbeatResponse, PushInboxItem, PushInboxResponse, PushMarkReadResponse, PushMineResponse, PushPlatform, PushRegisterResponse, PushRegistrationPayload, RegistrationDecision, ReviewStatus, ScanRequest, SecurityAudit, SecurityException, SecuritySummary, SessionType };

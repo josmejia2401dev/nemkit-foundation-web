@@ -16,6 +16,10 @@ import {
   validatePassword,
 } from "../../../core/auth/password-policy";
 import { TurnstileWidgetComponent } from "../../../shared/security/turnstile/turnstile-widget.component";
+import {
+  detectCountryOptional,
+  telemetryPayload,
+} from "../../../shared/forms/country-select/country-detection";
 
 /**
  * Cambio de contraseña con el token del correo. Acepta el token por
@@ -47,6 +51,8 @@ export class ResetPasswordComponent {
   readonly security = this.config.security;
 
   @ViewChild(TurnstileWidgetComponent) turnstile?: TurnstileWidgetComponent;
+
+  private readonly telemetryPromise = detectCountryOptional();
 
   readonly employeeMode =
     this.route.snapshot.routeConfig?.path?.startsWith("employee/") ?? false;
@@ -117,12 +123,15 @@ export class ResetPasswordComponent {
       ? "/foundation/auth/employees/reset-password"
       : "/foundation/auth/users/reset-password";
 
+    const telemetry = telemetryPayload(await this.telemetryPromise.catch(() => null));
+
     this.api
       .post(
         endpoint,
         {
           token: this.token.trim(),
           newPassword: this.newPassword,
+          ...telemetry,
           ...(turnstileToken ? { turnstileToken } : {}),
         },
         this.silent,

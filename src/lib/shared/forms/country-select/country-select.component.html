@@ -1,0 +1,20 @@
+<label class="field-label" [for]="selectId()">País <b>*</b></label>
+<span class="input-wrap auth-select-wrap">
+  <i class="pi pi-globe" aria-hidden="true"></i>
+  <select
+    [id]="selectId()"
+    [value]="value() ?? ''"
+    (change)="onChange($event)"
+    aria-label="País"
+  >
+    <option value="" disabled>Selecciona tu país</option>
+    @for (country of countries; track country.code) {
+      <option [value]="country.code" [selected]="country.code === value()">
+        {{ country.name }}
+      </option>
+    }
+  </select>
+</span>
+@if (hint()) {
+  <p class="password-hint">{{ hint() }}</p>
+}

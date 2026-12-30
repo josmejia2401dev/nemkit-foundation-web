@@ -11,6 +11,15 @@ import { RoleHomeService } from "../../../core/guards/role-home";
 import { FOUNDATION_CONFIG } from "../../../config/foundation.config";
 import { SILENT_AUTH_CONTEXT } from "../../../core/http/http-context.tokens";
 import { TurnstileWidgetComponent } from "../../../shared/security/turnstile/turnstile-widget.component";
+import { CountrySelectComponent } from "../../../shared/forms/country-select/country-select.component";
+import {
+  CountrySource,
+  detectCountryForRegistration,
+  getBrowserLocale,
+  getBrowserTimezone,
+  readCountryCache,
+  saveCountryCache,
+} from "../../../shared/forms/country-select/country-detection";
 import { LegalService, LegalVersions } from "../../legal/legal.service";
 import {
   PASSWORD_MIN_LENGTH,
@@ -31,6 +40,7 @@ import {
     MessageModule,
     RouterLink,
     TurnstileWidgetComponent,
+    CountrySelectComponent,
   ],
   templateUrl: "./register.component.html",
 })
@@ -52,9 +62,12 @@ export class RegisterComponent implements OnInit {
   email = "";
   phone = "";
   password = "";
+  country = "";
+  countrySource: CountrySource | null = null;
   turnstileToken = signal("");
   error = signal<string | null>(null);
   loading = signal(false);
+  readonly countryRequired = signal(false);
 
   readonly passwordMinLength = PASSWORD_MIN_LENGTH;
 
@@ -65,6 +78,23 @@ export class RegisterComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadLegalVersions();
+    const cached = readCountryCache();
+    if (cached) {
+      this.country = cached.country;
+      this.countrySource = cached.countrySource;
+    }
+  }
+
+  onCountryChange(code: string): void {
+    if (!code) return;
+    this.country = code;
+    this.countrySource = "user-selection";
+    saveCountryCache({
+      country: code,
+      countrySource: "user-selection",
+      locale: getBrowserLocale(),
+      timezone: getBrowserTimezone(),
+    });
   }
 
   /**
@@ -123,6 +153,21 @@ export class RegisterComponent implements OnInit {
       return;
     }
 
+    if (!this.country) {
+      this.loading.set(true);
+      const detection = await detectCountryForRegistration();
+      if (!detection.country) {
+        this.loading.set(false);
+        this.countryRequired.set(true);
+        this.error.set(
+          "No pudimos detectar tu país automáticamente. Selecciónalo para continuar.",
+        );
+        return;
+      }
+      this.country = detection.country;
+      this.countrySource = detection.countrySource ?? "client";
+    }
+
     this.loading.set(true);
 
     const turnstileToken = await this.resolveTurnstileToken();
@@ -135,6 +180,8 @@ export class RegisterComponent implements OnInit {
     }
 
     const legal = this.legalVersions();
+    const locale = getBrowserLocale();
+    const timezone = getBrowserTimezone();
     this.api
       .post<any>("/foundation/auth/users/register", {
         fullName: this.fullName,
@@ -144,6 +191,11 @@ export class RegisterComponent implements OnInit {
         password: this.password,
         acceptedTerms: true,
         marketingConsent: this.marketingConsent,
+        ...(this.country
+          ? { country: this.country, countrySource: this.countrySource ?? "user-selection" }
+          : {}),
+        ...(locale ? { locale } : {}),
+        ...(timezone ? { timezone } : {}),
         ...(legal
           ? { termsVersion: legal.termsVersion, privacyVersion: legal.privacyVersion }
           : {}),
@@ -185,6 +237,21 @@ export class RegisterComponent implements OnInit {
           if (code === "CAPTCHA_REQUIRED" || code === "CAPTCHA_FAILED") {
             this.error.set(
               "No pudimos verificar que eres humano. Completa el captcha e inténtalo de nuevo.",
+            );
+            return;
+          }
+          if (code === "COUNTRY_NOT_ALLOWED") {
+            this.error.set(
+              "El registro no está disponible en tu región.",
+            );
+            return;
+          }
+          if (code === "COUNTRY_UNKNOWN") {
+            this.countryRequired.set(true);
+            this.country = "";
+            this.countrySource = null;
+            this.error.set(
+              "No pudimos identificar tu país. Selecciónalo para continuar.",
             );
             return;
           }
