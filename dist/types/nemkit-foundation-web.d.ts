@@ -324,8 +324,10 @@ interface ApiResponse<T> {
 interface PaginationMeta {
     page: number;
     limit: number;
-    total?: number;
-    totalPages?: number;
+    total: number;
+    totalPages: number;
+    hasNext: boolean;
+    hasPrev: boolean;
 }
 interface PaginatedResponse<T> {
     success: boolean;
@@ -2996,7 +2998,7 @@ declare class CashWithdrawalsPageComponent implements OnInit {
         date: _angular_forms.FormControl<string>;
         reason: _angular_forms.FormControl<"other" | "operating_expense" | "supplier_payment" | "salary_advance" | "owner_withdrawal" | "petty_cash">;
         beneficiary: _angular_forms.FormControl<string>;
-        method: _angular_forms.FormControl<"nequi" | "transfer" | "cash" | "card" | "daviplata">;
+        method: _angular_forms.FormControl<"cash" | "transfer" | "nequi" | "daviplata" | "card">;
         reference: _angular_forms.FormControl<string>;
         notes: _angular_forms.FormControl<string>;
     }>;

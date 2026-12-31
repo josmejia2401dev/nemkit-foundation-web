@@ -1435,7 +1435,14 @@ class ApiService {
             ...response,
             pagination: response.pagination
                 ?? response.metadata?.pagination
-                ?? { page: 1, limit: response.data?.length ?? 0, total: response.data?.length ?? 0, totalPages: 1 },
+                ?? {
+                    page: 1,
+                    limit: response.data?.length ?? 0,
+                    total: response.data?.length ?? 0,
+                    totalPages: 1,
+                    hasNext: false,
+                    hasPrev: false,
+                },
         })));
     }
     post(path, body, context, options) {
@@ -2171,11 +2178,11 @@ function createFoundationAuthRoutes(options = {}) {
         },
         {
             path: "forgot-password",
-            loadComponent: () => import('./nemkit-foundation-web-forgot-password.component-meO4dybE.mjs').then((module) => module.ForgotPasswordComponent),
+            loadComponent: () => import('./nemkit-foundation-web-forgot-password.component-CKUXu-NZ.mjs').then((module) => module.ForgotPasswordComponent),
         },
         {
             path: "reset-password",
-            loadComponent: () => import('./nemkit-foundation-web-reset-password.component-D-gqRact.mjs').then((module) => module.ResetPasswordComponent),
+            loadComponent: () => import('./nemkit-foundation-web-reset-password.component-BWDF_mVd.mjs').then((module) => module.ResetPasswordComponent),
         },
     ];
     if (options.supportsEmailVerification !== false) {
@@ -2190,10 +2197,10 @@ function createFoundationAuthRoutes(options = {}) {
             loadComponent: () => Promise.resolve().then(function () { return employeeLogin_component; }).then((module) => module.EmployeeLoginComponent),
         }, {
             path: "employee/forgot-password",
-            loadComponent: () => import('./nemkit-foundation-web-forgot-password.component-meO4dybE.mjs').then((module) => module.ForgotPasswordComponent),
+            loadComponent: () => import('./nemkit-foundation-web-forgot-password.component-CKUXu-NZ.mjs').then((module) => module.ForgotPasswordComponent),
         }, {
             path: "employee/reset-password",
-            loadComponent: () => import('./nemkit-foundation-web-reset-password.component-D-gqRact.mjs').then((module) => module.ResetPasswordComponent),
+            loadComponent: () => import('./nemkit-foundation-web-reset-password.component-BWDF_mVd.mjs').then((module) => module.ResetPasswordComponent),
         });
     }
     return routes;
@@ -9359,4 +9366,4 @@ const foundationCashWithdrawalsRoutes = [
  */
 
 export { LegalDocumentComponent as $, ApiService as A, BARCODE_CAMERA_FORMATS as B, CANCEL_REASONS as C, CancelOrderDialogComponent as D, CashWithdrawalsPageComponent as E, FOUNDATION_CONFIG as F, CashWithdrawalsService as G, ConfirmDialogComponent as H, ConfirmService as I, ContactsOverviewPageComponent as J, ContactsPageComponent as K, ContactsService as L, ContentLoaderComponent as M, CountrySelectComponent as N, CustomersPageComponent as O, PASSWORD_MIN_LENGTH as P, DEFAULT_PAGE_SIZE as Q, EMPTY_SCAN as R, SILENT_AUTH_CONTEXT as S, TurnstileWidgetComponent as T, EmployeeLoginComponent as U, EndpointBalancer as V, FAILOVER_ATTEMPTED as W, FOUNDATION_PRODUCT_PRESETS as X, FeedbackComponent as Y, FeedbackInboxComponent as Z, LegalConsentCardComponent as _, ApplicationShellComponent as a, failoverInterceptor as a$, LegalService as a0, LimitsService as a1, LoadingBarComponent as a2, LoadingService as a3, LoginComponent as a4, NEMKIT_PRIMARY_PALETTES as a5, NotificationService as a6, PASSWORD_MAX_LENGTH as a7, PROBES_TO_RETURN as a8, PaginationComponent as a9, SessionRestoreService as aA, SuperadminCompaniesComponent as aB, SuperadminCompanyDetailComponent as aC, SuperadminDashboardComponent as aD, SuperadminEmployeesComponent as aE, SuperadminPaymentsComponent as aF, SuperadminSecurityComponent as aG, SuperadminShellComponent as aH, SuperadminUserDetailComponent as aI, SuperadminUsersComponent as aJ, SuppliersPageComponent as aK, ToastComponent as aL, VerifyEmailComponent as aM, authGuard as aN, authInterceptor as aO, cancelReasonLabel as aP, clearCountryCache as aQ, countryFromCoordinates as aR, createFoundationAuthRoutes as aS, createFoundationLegalRoutes as aT, createNemkitPreset as aU, detectCountryForRegistration as aV, detectCountryFromLocale as aW, detectCountryFromTimezone as aX, detectDeviceLabel as aY, detectPushPlatform as aZ, errorInterceptor as a_, PlanLimitBannerComponent as aa, PlatformSecurityService as ab, PlatformService as ac, ProfileComponent as ad, PushActivationBannerComponent as ae, PushClientError as af, PushClientService as ag, PushDeviceSessionService as ah, PushInboxService as ai, PushNotificationDetailDialogComponent as aj, PushNotificationsBellComponent as ak, PushNotificationsCardComponent as al, PushService as am, RegisterComponent as an, RoleHomeService as ao, SKIP_AUTH as ap, SKIP_ERROR_TOAST as aq, SKIP_LOADING as ar, SOUTH_AMERICA_CODES as as, SOUTH_AMERICA_COUNTRIES as at, SecurityAuditComponent as au, SecurityBlockedEmailsComponent as av, SecurityBlockedIpsComponent as aw, SecurityCountriesComponent as ax, SecurityExceptionsComponent as ay, SecuritySummaryComponent as az, AuthStore as b, formatCurrency as b0, formatDuration as b1, formatDurationShort as b2, formatLegalDate as b3, foundationAuthRoutes as b4, foundationCashWithdrawalsRoutes as b5, foundationContactsRoutes as b6, foundationFeedbackRoutes as b7, foundationLegalRoutes as b8, foundationProfileRoutes as b9, getBrowserLocale as ba, getBrowserTimezone as bb, homeForRoles as bc, loadingInterceptor as bd, nextScan as be, platformRoutes as bf, primaryRole as bg, primengSpanish as bh, provideFoundationHttp as bi, provideFoundationLocale as bj, provideFoundationWeb as bk, provideNemkitPrimeNG as bl, readCountryCache as bm, roleGuard as bn, rootRedirectGuard as bo, saveCountryCache as bp, shouldRetryOnOtherNode as bq, superadminGuard as br, captchaErrorMessage as c, detectCountryOptional as d, BARCODE_SENSITIVITIES as e, BackendEndpointService as f, BackendStatusTagComponent as g, BarcodeCameraBarComponent as h, BarcodeCameraService as i, BarcodeConfigDialogComponent as j, BarcodeConfigService as k, BarcodeDiscoveryBannerComponent as l, BarcodeDispatcherService as m, BarcodeOverlaysComponent as n, BarcodeScanToolsComponent as o, passwordStrength as p, BarcodeScannerService as q, resolveTurnstileToken as r, BarcodeStatusComponent as s, telemetryPayload as t, BarcodeToolsService as u, validatePassword as v, BillingService as w, BusinessProfileSectionComponent as x, CASH_WITHDRAWAL_METHODS as y, CASH_WITHDRAWAL_REASONS as z };
-//# sourceMappingURL=nemkit-foundation-web-nemkit-foundation-web-BCpGo66p.mjs.map
+//# sourceMappingURL=nemkit-foundation-web-nemkit-foundation-web-LYwwJnXb.mjs.map

@@ -14,7 +14,14 @@ export interface ApiResponse<T> {
     unread?: number;
   };
 }
-export interface PaginationMeta { page: number; limit: number; total?: number; totalPages?: number; }
+export interface PaginationMeta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  hasNext: boolean;
+  hasPrev: boolean;
+}
 export interface PaginatedResponse<T> {
   success: boolean;
   data: T[];
@@ -54,7 +61,14 @@ export class ApiService {
         ...response,
         pagination: response.pagination
           ?? response.metadata?.pagination
-          ?? { page: 1, limit: response.data?.length ?? 0, total: response.data?.length ?? 0, totalPages: 1 },
+          ?? {
+            page: 1,
+            limit: response.data?.length ?? 0,
+            total: response.data?.length ?? 0,
+            totalPages: 1,
+            hasNext: false,
+            hasPrev: false,
+          },
       })),
     );
   }
