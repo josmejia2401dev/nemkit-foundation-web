@@ -12,7 +12,7 @@ import * as i4 from 'primeng/password';
 import { PasswordModule } from 'primeng/password';
 import * as i5 from 'primeng/message';
 import { MessageModule } from 'primeng/message';
-import { ApiService, SILENT_AUTH_CONTEXT, FOUNDATION_CONFIG, detectCountryOptional, PASSWORD_MIN_LENGTH, passwordStrength, validatePassword, telemetryPayload, TurnstileWidgetComponent } from './nemkit-foundation-web.mjs';
+import { A as ApiService, S as SILENT_AUTH_CONTEXT, F as FOUNDATION_CONFIG, d as detectCountryOptional, P as PASSWORD_MIN_LENGTH, p as passwordStrength, v as validatePassword, r as resolveTurnstileToken, t as telemetryPayload, c as captchaErrorMessage, T as TurnstileWidgetComponent } from './nemkit-foundation-web-nemkit-foundation-web-BCpGo66p.mjs';
 
 /**
  * Cambio de contraseña con el token del correo. Acepta el token por
@@ -77,7 +77,9 @@ class ResetPasswordComponent {
             return;
         }
         this.loading.set(true);
-        const turnstileToken = await this.resolveTurnstileToken();
+        const turnstileToken = await resolveTurnstileToken(this.turnstile, this.turnstileToken());
+        if (turnstileToken)
+            this.turnstileToken.set(turnstileToken);
         if (this.captchaRequired && !turnstileToken) {
             this.loading.set(false);
             this.error.set("No pudimos completar la verificación de seguridad. Inténtalo de nuevo.");
@@ -104,8 +106,9 @@ class ResetPasswordComponent {
                 this.turnstile?.reset();
                 this.turnstileToken.set("");
                 const code = err?.error?.code;
-                if (code === "CAPTCHA_REQUIRED" || code === "CAPTCHA_FAILED") {
-                    this.error.set("No pudimos verificar que eres humano. Completa el captcha e inténtalo de nuevo.");
+                const captchaError = captchaErrorMessage(code);
+                if (captchaError) {
+                    this.error.set(captchaError);
                     return;
                 }
                 if (code === "TOO_MANY_REQUESTS" || err?.status === 429) {
@@ -118,22 +121,6 @@ class ResetPasswordComponent {
                     : err?.error?.message ?? "No pudimos cambiar la contraseña. Inténtalo de nuevo.");
             },
         });
-    }
-    /** Ejecuta el reto de Turnstile solo cuando el usuario envía el formulario. */
-    async resolveTurnstileToken() {
-        if (!this.captchaRequired)
-            return "";
-        const current = this.turnstileToken();
-        if (current)
-            return current;
-        try {
-            const token = (await this.turnstile?.execute()) ?? "";
-            this.turnstileToken.set(token);
-            return token;
-        }
-        catch {
-            return "";
-        }
     }
     /**
      * Extrae `?token=` y lo elimina de la URL (historial/referrer) conservando
@@ -173,4 +160,4 @@ i0.ɵɵngDeclareClassMetadata({ minVersion: "12.0.0", version: "21.2.27", ngImpo
             }] } });
 
 export { ResetPasswordComponent };
-//# sourceMappingURL=nemkit-foundation-web-reset-password.component-BV3cMeNW.mjs.map
+//# sourceMappingURL=nemkit-foundation-web-reset-password.component-D-gqRact.mjs.map

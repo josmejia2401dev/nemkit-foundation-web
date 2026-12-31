@@ -98,7 +98,7 @@ export class PlatformService {
   }
 
   listUsers(params?: Record<string, unknown>): Observable<PaginatedResponse<PlatformUser>> {
-    return this.api.get<PlatformUser[]>("/foundation/sys/users", params) as unknown as Observable<PaginatedResponse<PlatformUser>>;
+    return this.api.list<PlatformUser>("/foundation/sys/users", params);
   }
 
   getUser(id: number): Observable<ApiResponse<PlatformUser>> {
@@ -106,7 +106,7 @@ export class PlatformService {
   }
 
   listCompanies(params?: Record<string, unknown>): Observable<PaginatedResponse<PlatformCompany>> {
-    return this.api.get<PlatformCompany[]>("/foundation/sys/companies", params) as unknown as Observable<PaginatedResponse<PlatformCompany>>;
+    return this.api.list<PlatformCompany>("/foundation/sys/companies", params);
   }
 
   getCompany(id: number): Observable<ApiResponse<PlatformCompanyDetail>> {
@@ -114,6 +114,6 @@ export class PlatformService {
   }
 
   listEmployees(params?: Record<string, unknown>): Observable<PaginatedResponse<PlatformEmployee>> {
-    return this.api.get<PlatformEmployee[]>("/foundation/sys/employees", params) as unknown as Observable<PaginatedResponse<PlatformEmployee>>;
+    return this.api.list<PlatformEmployee>("/foundation/sys/employees", params);
   }
 }

@@ -49,6 +49,7 @@ function loadTurnstile(): Promise<void> {
     script.defer = true;
     script.onload = () => resolve();
     script.onerror = () => {
+      script.remove();
       scriptPromise = null;
       reject(new Error("turnstile-script-failed"));
     };

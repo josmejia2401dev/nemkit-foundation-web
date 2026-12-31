@@ -1,6 +1,6 @@
 # Arquitectura de `nemkit-foundation-web`
 
-Librería Angular 19 standalone que concentra la base transversal de los productos Nemkit: autenticación, perfil, feedback, legal, plataforma, layout, HTTP, barcode y sistema visual.
+Librería Angular 21 standalone que concentra la base transversal de los productos Nemkit: autenticación, perfil, feedback, legal, plataforma, layout, HTTP, barcode y sistema visual.
 
 ## Capas
 

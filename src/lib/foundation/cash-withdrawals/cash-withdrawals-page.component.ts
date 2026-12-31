@@ -23,6 +23,7 @@ import { ConfirmService } from '../../core/services/confirm.service';
 import { NotificationService } from '../../core/services/notification.service';
 import { DEFAULT_PAGE_SIZE, PaginationComponent } from '../../shared/components/pagination/pagination.component';
 import { formatCurrency } from '../../shared/utils/currency.util';
+import { pagedList } from '../../shared/utils/paged-list';
 
 @Component({
   selector: "app-foundation-cash-withdrawals",
@@ -43,18 +44,31 @@ export class CashWithdrawalsPageComponent implements OnInit {
   private readonly formBuilder = inject(NonNullableFormBuilder);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly records = signal<CashWithdrawal[]>([]);
   readonly summary = signal<CashWithdrawalSummary | null>(null);
-  readonly loading = signal(true);
   readonly saving = signal(false);
-  readonly page = signal(1);
-  readonly total = signal(0);
   readonly dialogOpen = signal(false);
 
   from = this.monthStart();
   to = this.today();
   reason: CashWithdrawalReason | "" = "";
   dateError = signal(false);
+
+  private readonly list = pagedList<CashWithdrawal>(
+    (page, limit) => this.service.list({ from: this.from, to: this.to, reason: this.reason, page, limit }),
+    {
+      limit: this.pageSize,
+      beforeLoad: () => {
+        const valid = this.validRange();
+        this.dateError.set(!valid);
+        return valid;
+      },
+      onLoad: () => this.loadSummary(),
+    },
+  );
+  readonly records = this.list.items;
+  readonly loading = this.list.loading;
+  readonly page = this.list.page;
+  readonly total = this.list.total;
 
   readonly form = this.formBuilder.group({
     amount: [0, [Validators.required, Validators.min(0.01)]],
@@ -71,31 +85,18 @@ export class CashWithdrawalsPageComponent implements OnInit {
   }
 
   load(): void {
-    if (!this.validRange()) {
-      this.dateError.set(true);
-      return;
-    }
-    this.dateError.set(false);
-    this.loading.set(true);
+    this.list.load();
+  }
 
-    this.service
-      .list({ from: this.from, to: this.to, reason: this.reason, page: this.page(), limit: this.pageSize })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (response) => {
-          const totalPages = Math.max(1, response.pagination?.totalPages ?? 1);
-          if (this.page() > totalPages) {
-            this.page.set(totalPages);
-            this.load();
-            return;
-          }
-          this.records.set(response.data ?? []);
-          this.total.set(response.pagination?.total ?? response.data.length);
-          this.loading.set(false);
-        },
-        error: () => this.loading.set(false),
-      });
+  applyFilters(): void {
+    this.list.applyFilters();
+  }
 
+  goToPage(page: number): void {
+    this.list.goToPage(page);
+  }
+
+  private loadSummary(): void {
     this.service
       .summary(this.from, this.to)
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -103,16 +104,6 @@ export class CashWithdrawalsPageComponent implements OnInit {
         next: (response) => this.summary.set(response.data),
         error: () => this.summary.set(null),
       });
-  }
-
-  applyFilters(): void {
-    this.page.set(1);
-    this.load();
-  }
-
-  goToPage(page: number): void {
-    this.page.set(page);
-    this.load();
   }
 
   openForm(): void {

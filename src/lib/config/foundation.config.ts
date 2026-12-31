@@ -5,7 +5,9 @@ import {
 } from "@angular/core";
 import { ApiEndpointConfig } from "../core/http/backend-endpoint.policy";
 
-export type FoundationProductId = "inventory" | "restaurant" | "notify";
+export type KnownFoundationProductId = "inventory" | "restaurant" | "notify";
+/** Ids conocidos o propios de un producto que extiende la base. */
+export type FoundationProductId = KnownFoundationProductId | (string & {});
 
 export interface FoundationAuthPageCopy {
   kicker: string;
@@ -164,7 +166,7 @@ const NOTIFY_REGISTER: FoundationRegisterCopy = {
 };
 
 export const FOUNDATION_PRODUCT_PRESETS: Record<
-  FoundationProductId,
+  KnownFoundationProductId,
   FoundationProductPreset
 > = {
   inventory: {
@@ -260,7 +262,9 @@ export const FOUNDATION_PRODUCT_PRESETS: Record<
 };
 
 function mergeProduct(input: FoundationProductInput): FoundationProductPreset {
-  const preset = FOUNDATION_PRODUCT_PRESETS[input.id];
+  const preset = Object.prototype.hasOwnProperty.call(FOUNDATION_PRODUCT_PRESETS, input.id)
+    ? FOUNDATION_PRODUCT_PRESETS[input.id as KnownFoundationProductId]
+    : FOUNDATION_PRODUCT_PRESETS.inventory;
   return {
     ...preset,
     ...input,

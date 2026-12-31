@@ -12,7 +12,7 @@ import type { LegalDocument, LegalVersions } from "./legal.types";
  * versión enviada en el registro debe coincidir con la que exige el backend.
  */
 
-export const LEGAL_UPDATED_AT = "2026-12-03";
+export const LEGAL_UPDATED_AT = "2026-12-30";
 
 export const LEGAL_CONTACT_EMAIL = "nemkit.local@gmail.com";
 
@@ -21,8 +21,8 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
     "slug": "terminos",
     "type": "terms",
     "title": "Términos y Condiciones de Uso de NemKit",
-    "version": "2026-12-03",
-    "updatedAt": "2026-12-03",
+    "version": "2026-12-30",
+    "updatedAt": "2026-12-30",
     "summary": "Reglas de uso de la plataforma NemKit y de sus módulos (Inventario, Restaurante y Notificaciones): aceptación, disponibilidad, responsabilidades, propiedad intelectual y modificaciones.",
     "notice": "NemKit puede actualizar, modificar o reemplazar estos Términos y Condiciones en cualquier momento y sin previo aviso. La versión vigente es la publicada en la plataforma, con su fecha de actualización. El uso continuado del servicio después de una modificación implica su aceptación. Si no estás de acuerdo con la versión vigente, debes dejar de usar la plataforma.",
     "sections": [
@@ -226,8 +226,8 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
     "slug": "privacidad",
     "type": "privacy",
     "title": "Política de Tratamiento de Datos Personales de NemKit",
-    "version": "2026-12-03",
-    "updatedAt": "2026-12-03",
+    "version": "2026-12-30",
+    "updatedAt": "2026-12-30",
     "summary": "Cómo NemKit recopila, usa, almacena y protege los datos personales de sus usuarios, las finalidades del tratamiento, los derechos del titular y los canales para ejercerlos.",
     "notice": "NemKit puede actualizar esta Política de Tratamiento de Datos Personales en cualquier momento. La versión publicada en la plataforma, con su fecha de actualización, es la versión vigente. Los cambios sustanciales se informarán por medios razonables.",
     "sections": [
@@ -273,6 +273,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
           "Datos de identificación y contacto: nombre y apellidos, correo electrónico, número telefónico, nombre comercial o empresarial.",
           "Datos de la cuenta: credenciales de acceso (almacenadas de forma cifrada), roles, plan y configuración.",
           "Datos técnicos: dirección IP, tipo de dispositivo, sistema operativo, navegador utilizado, identificadores de sesión y registros de acceso.",
+          "Datos de ubicación aproximada: país, región, zona horaria e idioma detectados o seleccionados en el navegador durante el registro o la autenticación, usados para controles de seguridad, prevención de fraude y analítica agregada.",
           "Datos operativos: inventarios, productos, precios, pedidos, configuraciones e información cargada voluntariamente por el usuario.",
           "Datos de uso: funcionalidades utilizadas, errores y métricas agregadas para mejorar el servicio."
         ]
@@ -416,11 +417,11 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
 ];
 
 export const LEGAL_VERSIONS: LegalVersions = {
-  "termsVersion": "2026-12-03",
-  "privacyVersion": "2026-12-03",
+  "termsVersion": "2026-12-30",
+  "privacyVersion": "2026-12-30",
   "termsSlug": "terminos",
   "privacySlug": "privacidad",
-  "updatedAt": "2026-12-03"
+  "updatedAt": "2026-12-30"
 };
 
 /** Documento por slug para las páginas públicas. */

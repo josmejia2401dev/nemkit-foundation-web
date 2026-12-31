@@ -4,6 +4,7 @@ import { FormsModule, NgForm } from "@angular/forms";
 import { firstValueFrom } from "rxjs";
 import { NotificationService } from "../../../../core/services/notification.service";
 import { DEFAULT_PAGE_SIZE, PaginationComponent } from "../../../../shared/components/pagination/pagination.component";
+import { pagedList } from "../../../../shared/utils/paged-list";
 import {
   BlockStatus,
   CountryCatalogItem,
@@ -42,18 +43,35 @@ export class SecurityCountriesComponent implements OnInit {
   private service = inject(PlatformSecurityService);
   private notifications = inject(NotificationService);
 
-  items = signal<CountryRule[]>([]);
-  loading = signal(true);
   error = signal("");
-  page = signal(1);
-  pageCount = signal(1);
-  total = signal(0);
   search = "";
   status = "";
 
   catalog = signal<CountryCatalogItem[]>([]);
   selectedIds = signal<number[]>([]);
   readonly selectedCount = computed(() => this.selectedIds().length);
+
+  private readonly list = pagedList<CountryRule>(
+    (page, limit) => this.service.listCountries({
+      page,
+      limit,
+      search: this.search.trim() || undefined,
+      status: this.status || undefined,
+    }),
+    {
+      limit: this.pageSize,
+      onLoad: () => this.error.set(""),
+      onSuccess: () => this.selectedIds.set([]),
+      onError: (error: any) => this.error.set(
+        error?.error?.message || "No se pudieron cargar los países.",
+      ),
+    },
+  );
+  readonly items = this.list.items;
+  readonly loading = this.list.loading;
+  readonly page = this.list.page;
+  readonly pageCount = this.list.pageCount;
+  readonly total = this.list.total;
   readonly dialogTitle = computed(() => {
     const rule = this.editing();
     return rule ? `${rule.code} · ${rule.name || "País"}` : "Agregar país";
@@ -97,32 +115,7 @@ export class SecurityCountriesComponent implements OnInit {
   }
 
   load(): void {
-    this.loading.set(true);
-    this.error.set("");
-    this.service.listCountries({
-      page: this.page(),
-      limit: this.pageSize,
-      search: this.search.trim() || undefined,
-      status: this.status || undefined,
-    }).subscribe({
-      next: (response) => {
-        const totalPages = Math.max(1, response.pagination?.totalPages ?? 1);
-        if (this.page() > totalPages) {
-          this.page.set(totalPages);
-          this.load();
-          return;
-        }
-        this.items.set(response.data ?? []);
-        this.total.set(response.pagination?.total ?? 0);
-        this.pageCount.set(totalPages);
-        this.selectedIds.set([]);
-        this.loading.set(false);
-      },
-      error: (error) => {
-        this.loading.set(false);
-        this.error.set(error?.error?.message || "No se pudieron cargar los países.");
-      },
-    });
+    this.list.load();
   }
 
   loadCatalog(): void {
@@ -133,14 +126,11 @@ export class SecurityCountriesComponent implements OnInit {
   }
 
   applyFilters(): void {
-    this.page.set(1);
-    this.load();
+    this.list.applyFilters();
   }
 
   goToPage(page: number): void {
-    if (page < 1 || page > this.pageCount()) return;
-    this.page.set(page);
-    this.load();
+    this.list.goToPage(page);
   }
 
   isSelected(id: number): boolean {

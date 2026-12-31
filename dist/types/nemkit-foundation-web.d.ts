@@ -96,7 +96,9 @@ declare class EndpointBalancer {
     recheckPrimary(): Promise<boolean>;
 }
 
-type FoundationProductId = "inventory" | "restaurant" | "notify";
+type KnownFoundationProductId = "inventory" | "restaurant" | "notify";
+/** Ids conocidos o propios de un producto que extiende la base. */
+type FoundationProductId = KnownFoundationProductId | (string & {});
 interface FoundationAuthPageCopy {
     kicker: string;
     titleLead: string;
@@ -169,7 +171,7 @@ interface FoundationWebOptions {
     security?: FoundationSecurityConfig;
 }
 declare const FOUNDATION_CONFIG: InjectionToken<FoundationConfig>;
-declare const FOUNDATION_PRODUCT_PRESETS: Record<FoundationProductId, FoundationProductPreset>;
+declare const FOUNDATION_PRODUCT_PRESETS: Record<KnownFoundationProductId, FoundationProductPreset>;
 /** Configura el foundation compartido de un producto. */
 declare function provideFoundationWeb(options: FoundationWebOptions): EnvironmentProviders;
 
@@ -312,7 +314,12 @@ interface ApiResponse<T> {
     success: boolean;
     message: string;
     data: T;
-    metadata?: any;
+    metadata?: {
+        requestId?: string | null;
+        pagination?: PaginationMeta;
+        /** Contador adicional de la bandeja push. */
+        unread?: number;
+    };
 }
 interface PaginationMeta {
     page: number;
@@ -540,6 +547,14 @@ declare class SessionRestoreService {
     private readonly http;
     private readonly endpoint;
     private readonly store;
+    /** Error que invalida la sesión: 401/403 del refresh o respuesta sin token. */
+    isInvalidSessionError(error: unknown): boolean;
+    private inFlight$;
+    /**
+     * Renueva el access token con la cookie HttpOnly. Comparte una sola petición
+     * entre llamadores concurrentes y actualiza el store al resolverse.
+     */
+    refresh(): Observable<string>;
     restore(): Promise<void>;
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<SessionRestoreService, never>;
     static ɵprov: _angular_core.ɵɵInjectableDeclaration<SessionRestoreService>;
@@ -885,8 +900,6 @@ declare class LoginComponent {
     loading: _angular_core.WritableSignal<boolean>;
     get captchaRequired(): boolean;
     onSubmit(form: NgForm, _event?: Event): Promise<void>;
-    /** Ejecuta el reto de Turnstile solo cuando el usuario envía el formulario. */
-    private resolveTurnstileToken;
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<LoginComponent, never>;
     static ɵcmp: _angular_core.ɵɵComponentDeclaration<LoginComponent, "app-login", never, {}, {}, never, never, true, never>;
 }
@@ -1048,12 +1061,6 @@ declare class RegisterComponent implements OnInit {
     strength(): PasswordStrength;
     hasLetterAndNumber(): boolean;
     onSubmit(form: NgForm): Promise<void>;
-    /**
-     * Obtiene el token de Turnstile. En modo `execute` el widget no resuelve el
-     * reto al montarse: se lanza aquí, cuando el usuario ya envió el formulario.
-     * Si el reto falla o se cancela se devuelve vacío y el registro se detiene.
-     */
-    private resolveTurnstileToken;
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<RegisterComponent, never>;
     static ɵcmp: _angular_core.ɵɵComponentDeclaration<RegisterComponent, "app-register", never, {}, {}, never, never, true, never>;
 }
@@ -1101,8 +1108,6 @@ declare class EmployeeLoginComponent {
     loading: _angular_core.WritableSignal<boolean>;
     get captchaRequired(): boolean;
     onSubmit(form: NgForm, _event?: Event): Promise<void>;
-    /** Ejecuta el reto de Turnstile solo cuando el usuario envía el formulario. */
-    private resolveTurnstileToken;
     static ɵfac: _angular_core.ɵɵFactoryDeclaration<EmployeeLoginComponent, never>;
     static ɵcmp: _angular_core.ɵɵComponentDeclaration<EmployeeLoginComponent, "app-employee-login", never, {}, {}, never, never, true, never>;
 }
@@ -1368,13 +1373,14 @@ declare class SuperadminDashboardComponent implements OnInit {
 declare class SuperadminUsersComponent implements OnInit {
     readonly pageSize = 10;
     private platform;
-    users: _angular_core.WritableSignal<PlatformUser[]>;
-    loading: _angular_core.WritableSignal<boolean>;
-    page: _angular_core.WritableSignal<number>;
-    pageCount: _angular_core.WritableSignal<number>;
-    total: _angular_core.WritableSignal<number>;
     search: string;
     kind: string;
+    private readonly list;
+    readonly users: _angular_core.WritableSignal<PlatformUser[]>;
+    readonly loading: _angular_core.WritableSignal<boolean>;
+    readonly page: _angular_core.WritableSignal<number>;
+    readonly pageCount: _angular_core.WritableSignal<number>;
+    readonly total: _angular_core.WritableSignal<number>;
     ngOnInit(): void;
     reload(): void;
     load(): void;
@@ -1399,15 +1405,16 @@ declare class SuperadminUserDetailComponent implements OnInit {
 declare class SuperadminEmployeesComponent implements OnInit {
     readonly pageSize = 10;
     private readonly platform;
+    search: string;
+    role: string;
+    status: string;
+    recordStatus: string;
+    private readonly list;
     readonly employees: _angular_core.WritableSignal<PlatformEmployee[]>;
     readonly loading: _angular_core.WritableSignal<boolean>;
     readonly page: _angular_core.WritableSignal<number>;
     readonly pageCount: _angular_core.WritableSignal<number>;
     readonly total: _angular_core.WritableSignal<number>;
-    search: string;
-    role: string;
-    status: string;
-    recordStatus: string;
     readonly roleOptions: {
         value: string;
         label: string;
@@ -1426,12 +1433,13 @@ declare class SuperadminCompaniesComponent implements OnInit {
     readonly pageSize = 10;
     private platform;
     readonly businessTypeLabel: BusinessTypeLabel | null;
-    companies: _angular_core.WritableSignal<PlatformCompany[]>;
-    loading: _angular_core.WritableSignal<boolean>;
-    page: _angular_core.WritableSignal<number>;
-    pageCount: _angular_core.WritableSignal<number>;
-    total: _angular_core.WritableSignal<number>;
     search: string;
+    private readonly list;
+    readonly companies: _angular_core.WritableSignal<PlatformCompany[]>;
+    readonly loading: _angular_core.WritableSignal<boolean>;
+    readonly page: _angular_core.WritableSignal<number>;
+    readonly pageCount: _angular_core.WritableSignal<number>;
+    readonly total: _angular_core.WritableSignal<number>;
     ngOnInit(): void;
     reload(): void;
     load(): void;
@@ -1459,16 +1467,17 @@ declare class SuperadminPaymentsComponent implements OnInit {
     private readonly billing;
     readonly statusLabels: Record<PaymentStatus, string>;
     readonly statuses: PaymentStatus[];
-    payments: _angular_core.WritableSignal<PaymentRecord[]>;
-    loading: _angular_core.WritableSignal<boolean>;
     errorMessage: _angular_core.WritableSignal<string>;
     selected: _angular_core.WritableSignal<PaymentRecord | null>;
-    page: _angular_core.WritableSignal<number>;
-    pageCount: _angular_core.WritableSignal<number>;
-    total: _angular_core.WritableSignal<number>;
     statusFilter: string;
     planFilter: string;
     search: string;
+    private readonly list;
+    readonly payments: _angular_core.WritableSignal<PaymentRecord[]>;
+    readonly loading: _angular_core.WritableSignal<boolean>;
+    readonly page: _angular_core.WritableSignal<number>;
+    readonly pageCount: _angular_core.WritableSignal<number>;
+    readonly total: _angular_core.WritableSignal<number>;
     ngOnInit(): void;
     load(): void;
     applyFilters(): void;
@@ -1508,16 +1517,17 @@ declare class FeedbackInboxComponent implements OnInit {
     readonly typeLabels: Record<FeedbackType, string>;
     readonly statusLabels: Record<FeedbackStatus, string>;
     readonly statuses: FeedbackStatus[];
-    items: _angular_core.WritableSignal<FeedbackItem[]>;
-    loading: _angular_core.WritableSignal<boolean>;
     errorMessage: _angular_core.WritableSignal<string>;
     statusFilter: string;
     typeFilter: string;
     search: string;
     selected: _angular_core.WritableSignal<FeedbackItem | null>;
-    page: _angular_core.WritableSignal<number>;
-    pageCount: _angular_core.WritableSignal<number>;
-    total: _angular_core.WritableSignal<number>;
+    private readonly list;
+    readonly items: _angular_core.WritableSignal<FeedbackItem[]>;
+    readonly loading: _angular_core.WritableSignal<boolean>;
+    readonly page: _angular_core.WritableSignal<number>;
+    readonly pageCount: _angular_core.WritableSignal<number>;
+    readonly total: _angular_core.WritableSignal<number>;
     ngOnInit(): void;
     load(): void;
     applyFilters(): void;
@@ -1811,12 +1821,7 @@ declare class SecurityAuditComponent implements OnInit {
     }[];
     private service;
     private notifications;
-    items: _angular_core.WritableSignal<SecurityAudit[]>;
-    loading: _angular_core.WritableSignal<boolean>;
     error: _angular_core.WritableSignal<string>;
-    page: _angular_core.WritableSignal<number>;
-    pageCount: _angular_core.WritableSignal<number>;
-    total: _angular_core.WritableSignal<number>;
     stats: _angular_core.WritableSignal<AttemptStats | null>;
     search: string;
     eventType: string;
@@ -1829,6 +1834,12 @@ declare class SecurityAuditComponent implements OnInit {
     to: string;
     selectedIds: _angular_core.WritableSignal<number[]>;
     readonly selectedCount: _angular_core.Signal<number>;
+    private readonly list;
+    readonly items: _angular_core.WritableSignal<SecurityAudit[]>;
+    readonly loading: _angular_core.WritableSignal<boolean>;
+    readonly page: _angular_core.WritableSignal<number>;
+    readonly pageCount: _angular_core.WritableSignal<number>;
+    readonly total: _angular_core.WritableSignal<number>;
     selected: _angular_core.WritableSignal<SecurityAudit | null>;
     blockTarget: _angular_core.WritableSignal<SecurityAudit | null>;
     blockError: _angular_core.WritableSignal<string>;
@@ -1897,17 +1908,18 @@ declare class SecurityCountriesComponent implements OnInit {
     readonly pageSize = 10;
     private service;
     private notifications;
-    items: _angular_core.WritableSignal<CountryRule[]>;
-    loading: _angular_core.WritableSignal<boolean>;
     error: _angular_core.WritableSignal<string>;
-    page: _angular_core.WritableSignal<number>;
-    pageCount: _angular_core.WritableSignal<number>;
-    total: _angular_core.WritableSignal<number>;
     search: string;
     status: string;
     catalog: _angular_core.WritableSignal<CountryCatalogItem[]>;
     selectedIds: _angular_core.WritableSignal<number[]>;
     readonly selectedCount: _angular_core.Signal<number>;
+    private readonly list;
+    readonly items: _angular_core.WritableSignal<CountryRule[]>;
+    readonly loading: _angular_core.WritableSignal<boolean>;
+    readonly page: _angular_core.WritableSignal<number>;
+    readonly pageCount: _angular_core.WritableSignal<number>;
+    readonly total: _angular_core.WritableSignal<number>;
     readonly dialogTitle: _angular_core.Signal<string>;
     dialogOpen: _angular_core.WritableSignal<boolean>;
     editing: _angular_core.WritableSignal<CountryRule | null>;
@@ -1962,15 +1974,16 @@ declare class SecurityBlockedEmailsComponent implements OnInit {
     }[];
     private service;
     private notifications;
-    items: _angular_core.WritableSignal<BlockedEmail[]>;
-    loading: _angular_core.WritableSignal<boolean>;
     error: _angular_core.WritableSignal<string>;
-    page: _angular_core.WritableSignal<number>;
-    pageCount: _angular_core.WritableSignal<number>;
-    total: _angular_core.WritableSignal<number>;
     search: string;
     kind: string;
     status: string;
+    private readonly list;
+    readonly items: _angular_core.WritableSignal<BlockedEmail[]>;
+    readonly loading: _angular_core.WritableSignal<boolean>;
+    readonly page: _angular_core.WritableSignal<number>;
+    readonly pageCount: _angular_core.WritableSignal<number>;
+    readonly total: _angular_core.WritableSignal<number>;
     dialogOpen: _angular_core.WritableSignal<boolean>;
     saving: _angular_core.WritableSignal<boolean>;
     dialogError: _angular_core.WritableSignal<string>;
@@ -2016,15 +2029,16 @@ declare class SecurityBlockedIpsComponent implements OnInit {
     }[];
     private service;
     private notifications;
-    items: _angular_core.WritableSignal<BlockedIp[]>;
-    loading: _angular_core.WritableSignal<boolean>;
     error: _angular_core.WritableSignal<string>;
-    page: _angular_core.WritableSignal<number>;
-    pageCount: _angular_core.WritableSignal<number>;
-    total: _angular_core.WritableSignal<number>;
     search: string;
     kind: string;
     status: string;
+    private readonly list;
+    readonly items: _angular_core.WritableSignal<BlockedIp[]>;
+    readonly loading: _angular_core.WritableSignal<boolean>;
+    readonly page: _angular_core.WritableSignal<number>;
+    readonly pageCount: _angular_core.WritableSignal<number>;
+    readonly total: _angular_core.WritableSignal<number>;
     dialogOpen: _angular_core.WritableSignal<boolean>;
     saving: _angular_core.WritableSignal<boolean>;
     dialogError: _angular_core.WritableSignal<string>;
@@ -2069,15 +2083,16 @@ declare class SecurityExceptionsComponent implements OnInit {
     readonly kinds: ExceptionKind[];
     private service;
     private notifications;
-    items: _angular_core.WritableSignal<SecurityException[]>;
-    loading: _angular_core.WritableSignal<boolean>;
     error: _angular_core.WritableSignal<string>;
-    page: _angular_core.WritableSignal<number>;
-    pageCount: _angular_core.WritableSignal<number>;
-    total: _angular_core.WritableSignal<number>;
     search: string;
     kind: string;
     status: string;
+    private readonly list;
+    readonly items: _angular_core.WritableSignal<SecurityException[]>;
+    readonly loading: _angular_core.WritableSignal<boolean>;
+    readonly page: _angular_core.WritableSignal<number>;
+    readonly pageCount: _angular_core.WritableSignal<number>;
+    readonly total: _angular_core.WritableSignal<number>;
     dialogOpen: _angular_core.WritableSignal<boolean>;
     editing: _angular_core.WritableSignal<SecurityException | null>;
     saving: _angular_core.WritableSignal<boolean>;
@@ -2174,14 +2189,7 @@ interface PushInboxItem {
 interface PushInboxResponse {
     items: PushInboxItem[];
     unread: number;
-    pagination?: {
-        page: number;
-        limit: number;
-        total: number;
-        totalPages: number;
-        hasNext: boolean;
-        hasPrev: boolean;
-    };
+    pagination?: PaginationMeta;
 }
 interface PushMarkReadResponse {
     campaignId: number;
@@ -2843,17 +2851,18 @@ declare class ContactsPageComponent implements OnInit {
     private readonly service;
     private readonly notifications;
     private readonly confirm;
-    readonly contacts: _angular_core.WritableSignal<Contact[]>;
-    readonly loading: _angular_core.WritableSignal<boolean>;
     readonly saving: _angular_core.WritableSignal<boolean>;
-    readonly page: _angular_core.WritableSignal<number>;
-    readonly pageCount: _angular_core.WritableSignal<number>;
-    readonly total: _angular_core.WritableSignal<number>;
     readonly dialogOpen: _angular_core.WritableSignal<boolean>;
     readonly editingId: _angular_core.WritableSignal<number | null>;
     search: string;
     status: 'all' | 'active' | 'inactive';
     form: ContactInput;
+    private readonly list;
+    readonly contacts: _angular_core.WritableSignal<Contact[]>;
+    readonly loading: _angular_core.WritableSignal<boolean>;
+    readonly page: _angular_core.WritableSignal<number>;
+    readonly pageCount: _angular_core.WritableSignal<number>;
+    readonly total: _angular_core.WritableSignal<number>;
     get title(): string;
     get singular(): string;
     get editable(): boolean;
@@ -2970,17 +2979,18 @@ declare class CashWithdrawalsPageComponent implements OnInit {
     private readonly notifications;
     private readonly formBuilder;
     private readonly destroyRef;
-    readonly records: _angular_core.WritableSignal<CashWithdrawal[]>;
     readonly summary: _angular_core.WritableSignal<CashWithdrawalSummary | null>;
-    readonly loading: _angular_core.WritableSignal<boolean>;
     readonly saving: _angular_core.WritableSignal<boolean>;
-    readonly page: _angular_core.WritableSignal<number>;
-    readonly total: _angular_core.WritableSignal<number>;
     readonly dialogOpen: _angular_core.WritableSignal<boolean>;
     from: string;
     to: string;
     reason: CashWithdrawalReason | "";
     dateError: _angular_core.WritableSignal<boolean>;
+    private readonly list;
+    readonly records: _angular_core.WritableSignal<CashWithdrawal[]>;
+    readonly loading: _angular_core.WritableSignal<boolean>;
+    readonly page: _angular_core.WritableSignal<number>;
+    readonly total: _angular_core.WritableSignal<number>;
     readonly form: _angular_forms.FormGroup<{
         amount: _angular_forms.FormControl<number>;
         date: _angular_forms.FormControl<string>;
@@ -2994,6 +3004,7 @@ declare class CashWithdrawalsPageComponent implements OnInit {
     load(): void;
     applyFilters(): void;
     goToPage(page: number): void;
+    private loadSummary;
     openForm(): void;
     save(): void;
     cancel(withdrawal: CashWithdrawal): Promise<void>;
@@ -3012,4 +3023,4 @@ declare class CashWithdrawalsPageComponent implements OnInit {
 declare const foundationCashWithdrawalsRoutes: Routes;
 
 export { ApiService, ApplicationShellComponent, AuthStore, BARCODE_CAMERA_FORMATS, BARCODE_SENSITIVITIES, BackendEndpointService, BackendStatusTagComponent, BarcodeCameraBarComponent, BarcodeCameraService, BarcodeConfigDialogComponent, BarcodeConfigService, BarcodeDiscoveryBannerComponent, BarcodeDispatcherService, BarcodeOverlaysComponent, BarcodeScanToolsComponent, BarcodeScannerService, BarcodeStatusComponent, BarcodeToolsService, BillingService, BusinessProfileSectionComponent, CANCEL_REASONS, CASH_WITHDRAWAL_METHODS, CASH_WITHDRAWAL_REASONS, CancelOrderDialogComponent, CashWithdrawalsPageComponent, CashWithdrawalsService, ConfirmDialogComponent, ConfirmService, ContactsOverviewPageComponent, ContactsPageComponent, ContactsService, ContentLoaderComponent, CountrySelectComponent, CustomersPageComponent, DEFAULT_PAGE_SIZE, EMPTY_SCAN, EmployeeLoginComponent, EndpointBalancer, FAILOVER_ATTEMPTED, FOUNDATION_CONFIG, FOUNDATION_PRODUCT_PRESETS, FeedbackComponent, FeedbackInboxComponent, LegalConsentCardComponent, LegalDocumentComponent, LegalService, LimitsService, LoadingBarComponent, LoadingService, LoginComponent, NEMKIT_PRIMARY_PALETTES, NotificationService, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, PROBES_TO_RETURN, PaginationComponent, PlanLimitBannerComponent, PlatformSecurityService, PlatformService, ProfileComponent, PushActivationBannerComponent, PushClientError, PushClientService, PushDeviceSessionService, PushInboxService, PushNotificationDetailDialogComponent, PushNotificationsBellComponent, PushNotificationsCardComponent, PushService, RegisterComponent, RoleHomeService, SILENT_AUTH_CONTEXT, SKIP_AUTH, SKIP_ERROR_TOAST, SKIP_LOADING, SOUTH_AMERICA_CODES, SOUTH_AMERICA_COUNTRIES, SecurityAuditComponent, SecurityBlockedEmailsComponent, SecurityBlockedIpsComponent, SecurityCountriesComponent, SecurityExceptionsComponent, SecuritySummaryComponent, SessionRestoreService, SuperadminCompaniesComponent, SuperadminCompanyDetailComponent, SuperadminDashboardComponent, SuperadminEmployeesComponent, SuperadminPaymentsComponent, SuperadminSecurityComponent, SuperadminShellComponent, SuperadminUserDetailComponent, SuperadminUsersComponent, SuppliersPageComponent, ToastComponent, TurnstileWidgetComponent, VerifyEmailComponent, authGuard, authInterceptor, cancelReasonLabel, clearCountryCache, countryFromCoordinates, createFoundationAuthRoutes, createFoundationLegalRoutes, createNemkitPreset, detectCountryForRegistration, detectCountryFromLocale, detectCountryFromTimezone, detectCountryOptional, detectDeviceLabel, detectPushPlatform, errorInterceptor, failoverInterceptor, formatCurrency, formatDuration, formatDurationShort, formatLegalDate, foundationAuthRoutes, foundationCashWithdrawalsRoutes, foundationContactsRoutes, foundationFeedbackRoutes, foundationLegalRoutes, foundationProfileRoutes, getBrowserLocale, getBrowserTimezone, homeForRoles, loadingInterceptor, nextScan, passwordStrength, platformRoutes, primaryRole, primengSpanish, provideFoundationHttp, provideFoundationLocale, provideFoundationWeb, provideNemkitPrimeNG, readCountryCache, roleGuard, rootRedirectGuard, saveCountryCache, shouldRetryOnOtherNode, superadminGuard, telemetryPayload, validatePassword };
-export type { ApiEndpointConfig, ApiRequestOptions, ApiResponse, AppNavItem, AttemptBlockInput, AttemptStats, AuditEventType, BalancerOptions, BarcodeConfig, BarcodeScan, BarcodeScanHandler, BarcodeScanSource, BarcodeScannerState, BarcodeSensitivity, BarcodeTerminator, BlockStatus, BlockedEmail, BlockedEmailKind, BlockedEntryInput, BlockedIp, BlockedIpKind, BulkBlockResult, BusinessProfileChanges, CameraStop, CancelOrderResult, CancelReason, CashWithdrawal, CashWithdrawalFilters, CashWithdrawalMethod, CashWithdrawalPayload, CashWithdrawalReason, CashWithdrawalSummary, CompanyInfo, ConfirmOptions, Contact, ContactInput, ContactKind, ContactStatus, CountryBulkResult, CountryCacheEntry, CountryCatalogItem, CountryDetection, CountryInput, CountryOption, CountryRule, CountrySource, EndpointProbe, EndpointSnapshot, EndpointStatus, ExceptionInput, ExceptionKind, FoundationAuthPageCopy, FoundationAuthRouteOptions, FoundationConfig, FoundationProductId, FoundationProductInput, FoundationProductPreset, FoundationRegisterCopy, FoundationRuntimeConfig, FoundationSecurityConfig, FoundationWebOptions, LegalConsent, LegalConsentEntry, LegalDocument, LegalDocumentSummary, LegalDocumentType, LegalDocumentsResponse, LegalSection, LegalVersions, LimitKey, LimitPeriod, LimitStatus, LimitUsage, NemkitAccent, Notification, PaginatedResponse, PaginationMeta, PasswordContext, PasswordStrength, PasswordStrengthLabel, PasswordStrengthScore, PaymentInstructions, PaymentQuery, PaymentRecord, PaymentStatus, PlanCatalogEntry, PlanInfo, PlatformCompany, PlatformCompanyDetail, PlatformEmployee, PlatformEmployeeRoleSummary, PlatformOverview, PlatformUser, ProbeClassification, ProbeResult, PushAccountType, PushClientErrorCode, PushConfig, PushDevice, PushDeviceStatus, PushHeartbeatResponse, PushInboxItem, PushInboxResponse, PushMarkReadResponse, PushMineResponse, PushPlatform, PushRegisterResponse, PushRegistrationPayload, RegistrationDecision, ReviewStatus, ScanRequest, SecurityAudit, SecurityException, SecuritySummary, SessionType };
+export type { ApiEndpointConfig, ApiRequestOptions, ApiResponse, AppNavItem, AttemptBlockInput, AttemptStats, AuditEventType, BalancerOptions, BarcodeConfig, BarcodeScan, BarcodeScanHandler, BarcodeScanSource, BarcodeScannerState, BarcodeSensitivity, BarcodeTerminator, BlockStatus, BlockedEmail, BlockedEmailKind, BlockedEntryInput, BlockedIp, BlockedIpKind, BulkBlockResult, BusinessProfileChanges, CameraStop, CancelOrderResult, CancelReason, CashWithdrawal, CashWithdrawalFilters, CashWithdrawalMethod, CashWithdrawalPayload, CashWithdrawalReason, CashWithdrawalSummary, CompanyInfo, ConfirmOptions, Contact, ContactInput, ContactKind, ContactStatus, CountryBulkResult, CountryCacheEntry, CountryCatalogItem, CountryDetection, CountryInput, CountryOption, CountryRule, CountrySource, EndpointProbe, EndpointSnapshot, EndpointStatus, ExceptionInput, ExceptionKind, FoundationAuthPageCopy, FoundationAuthRouteOptions, FoundationConfig, FoundationProductId, FoundationProductInput, FoundationProductPreset, FoundationRegisterCopy, FoundationRuntimeConfig, FoundationSecurityConfig, FoundationWebOptions, KnownFoundationProductId, LegalConsent, LegalConsentEntry, LegalDocument, LegalDocumentSummary, LegalDocumentType, LegalDocumentsResponse, LegalSection, LegalVersions, LimitKey, LimitPeriod, LimitStatus, LimitUsage, NemkitAccent, Notification, PaginatedResponse, PaginationMeta, PasswordContext, PasswordStrength, PasswordStrengthLabel, PasswordStrengthScore, PaymentInstructions, PaymentQuery, PaymentRecord, PaymentStatus, PlanCatalogEntry, PlanInfo, PlatformCompany, PlatformCompanyDetail, PlatformEmployee, PlatformEmployeeRoleSummary, PlatformOverview, PlatformUser, ProbeClassification, ProbeResult, PushAccountType, PushClientErrorCode, PushConfig, PushDevice, PushDeviceStatus, PushHeartbeatResponse, PushInboxItem, PushInboxResponse, PushMarkReadResponse, PushMineResponse, PushPlatform, PushRegisterResponse, PushRegistrationPayload, RegistrationDecision, ReviewStatus, ScanRequest, SecurityAudit, SecurityException, SecuritySummary, SessionType };

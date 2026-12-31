@@ -5,6 +5,7 @@ import { DialogModule } from 'primeng/dialog';
 import { ConfirmService } from '../../core/services/confirm.service';
 import { NotificationService } from '../../core/services/notification.service';
 import { DEFAULT_PAGE_SIZE, PaginationComponent } from '../../shared/components/pagination/pagination.component';
+import { pagedList } from '../../shared/utils/paged-list';
 import { Contact, ContactInput, ContactKind, ContactStatus, ContactsService } from './contacts.service';
 
 @Component({
@@ -23,17 +24,27 @@ export class ContactsPageComponent implements OnInit {
   private readonly notifications = inject(NotificationService);
   private readonly confirm = inject(ConfirmService);
 
-  readonly contacts = signal<Contact[]>([]);
-  readonly loading = signal(true);
   readonly saving = signal(false);
-  readonly page = signal(1);
-  readonly pageCount = signal(1);
-  readonly total = signal(0);
   readonly dialogOpen = signal(false);
   readonly editingId = signal<number | null>(null);
   search = '';
   status: 'all' | 'active' | 'inactive' = 'all';
   form: ContactInput = this.emptyForm();
+
+  private readonly list = pagedList<Contact>(
+    (page, limit) => this.service.list(this.kind(), {
+      page,
+      limit,
+      search: this.search.trim(),
+      ...(this.status !== 'all' ? { status: this.status } : {}),
+    }),
+    { limit: this.pageSize },
+  );
+  readonly contacts = this.list.items;
+  readonly loading = this.list.loading;
+  readonly page = this.list.page;
+  readonly pageCount = this.list.pageCount;
+  readonly total = this.list.total;
 
   get title(): string {
     if (this.kind() === 'suppliers') return 'Proveedores';
@@ -54,41 +65,15 @@ export class ContactsPageComponent implements OnInit {
   }
 
   load(): void {
-    this.loading.set(true);
-    this.service.list(this.kind(), {
-      page: this.page(),
-      limit: this.pageSize,
-      search: this.search.trim(),
-      ...(this.status !== 'all' ? { status: this.status } : {}),
-    }).subscribe({
-      next: (response) => {
-        const totalPages = Math.max(1, response.pagination?.totalPages ?? 1);
-        if (this.page() > totalPages) {
-          this.page.set(totalPages);
-          this.load();
-          return;
-        }
-        this.contacts.set(response.data ?? []);
-        this.pageCount.set(totalPages);
-        this.total.set(response.pagination?.total ?? response.data?.length ?? 0);
-        this.loading.set(false);
-      },
-      error: () => {
-        this.loading.set(false);
-        this.notifications.error('No pudimos cargar los contactos');
-      },
-    });
+    this.list.load();
   }
 
   applySearch(): void {
-    this.page.set(1);
-    this.load();
+    this.list.applyFilters();
   }
 
   goToPage(page: number): void {
-    if (page < 1 || page > this.pageCount()) return;
-    this.page.set(page);
-    this.load();
+    this.list.goToPage(page);
   }
 
   openCreate(): void {
@@ -140,7 +125,6 @@ export class ContactsPageComponent implements OnInit {
       },
       error: () => {
         this.saving.set(false);
-        this.notifications.error('No pudimos guardar el contacto');
       },
     });
   }

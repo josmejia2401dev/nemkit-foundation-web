@@ -1,7 +1,7 @@
 import { HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
-import { ApiService } from '../../core/services/api.service';
+import { ApiService, PaginationMeta } from '../../core/services/api.service';
 import { SKIP_ERROR_TOAST } from '../../core/http/http-context.tokens';
 
 export type PushPlatform = 'android' | 'ios' | 'desktop' | 'other';
@@ -79,14 +79,7 @@ export interface PushInboxItem {
 export interface PushInboxResponse {
   items: PushInboxItem[];
   unread: number;
-  pagination?: {
-    page: number;
-    limit: number;
-    total: number;
-    totalPages: number;
-    hasNext: boolean;
-    hasPrev: boolean;
-  };
+  pagination?: PaginationMeta;
 }
 
 export interface PushMarkReadResponse {

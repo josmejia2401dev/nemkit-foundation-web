@@ -1,7 +1,8 @@
 import { CommonModule } from "@angular/common";
-import { Component, ChangeDetectionStrategy, inject, OnInit, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { ApiService } from "../../../core/services/api.service";
+import { pagedList } from "../../../shared/utils/paged-list";
 import { NotificationService } from "../../../core/services/notification.service";
 import { DEFAULT_PAGE_SIZE, PaginationComponent } from "../../../shared/components/pagination/pagination.component";
 
@@ -48,60 +49,48 @@ export class FeedbackInboxComponent implements OnInit {
   readonly statusLabels = STATUS_LABELS;
   readonly statuses: FeedbackStatus[] = ["open", "reviewed", "resolved"];
 
-  items = signal<FeedbackItem[]>([]);
-  loading = signal(true);
   errorMessage = signal("");
   statusFilter = "";
   typeFilter = "";
   search = "";
   selected = signal<FeedbackItem | null>(null);
-  page = signal(1);
-  pageCount = signal(1);
-  total = signal(0);
+
+  private readonly list = pagedList<FeedbackItem>(
+    (page, limit) => this.api.list<FeedbackItem>("/foundation/feedback", {
+      page,
+      limit,
+      status: this.statusFilter || undefined,
+      type: this.typeFilter || undefined,
+      search: this.search.trim() || undefined,
+    }),
+    {
+      limit: this.pageSize,
+      onLoad: () => this.errorMessage.set(""),
+      onError: (error: any) => this.errorMessage.set(
+        error?.error?.message || "No se pudieron cargar los reportes.",
+      ),
+    },
+  );
+  readonly items = this.list.items;
+  readonly loading = this.list.loading;
+  readonly page = this.list.page;
+  readonly pageCount = this.list.pageCount;
+  readonly total = this.list.total;
 
   ngOnInit(): void {
     this.load();
   }
 
   load(): void {
-    this.loading.set(true);
-    this.errorMessage.set("");
-    this.api.get<FeedbackItem[]>("/foundation/feedback", {
-      page: this.page(),
-      status: this.statusFilter || undefined,
-      type: this.typeFilter || undefined,
-      search: this.search.trim() || undefined,
-      limit: this.pageSize,
-    }).subscribe({
-      next: (response) => {
-        const pagination = response.metadata?.pagination;
-        const totalPages = Math.max(1, pagination?.totalPages ?? 1);
-        if (this.page() > totalPages) {
-          this.page.set(totalPages);
-          this.load();
-          return;
-        }
-        this.items.set(response.data ?? []);
-        this.total.set(pagination?.total ?? response.data.length);
-        this.pageCount.set(totalPages);
-        this.loading.set(false);
-      },
-      error: (error) => {
-        this.loading.set(false);
-        this.errorMessage.set(error?.error?.message || "No se pudieron cargar los reportes.");
-      },
-    });
+    this.list.load();
   }
 
   applyFilters(): void {
-    this.page.set(1);
-    this.load();
+    this.list.applyFilters();
   }
 
   goToPage(page: number): void {
-    if (page < 1 || page > this.pageCount()) return;
-    this.page.set(page);
-    this.load();
+    this.list.goToPage(page);
   }
 
   open(item: FeedbackItem): void {

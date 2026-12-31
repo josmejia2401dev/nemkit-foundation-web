@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from "@ang
 import { BillingService, PaymentRecord, PaymentStatus } from "../../../../core/services/billing.service";
 import { PaginationComponent } from "../../../../shared/components/pagination/pagination.component";
 import { formatCurrency } from "../../../../shared/utils/currency.util";
+import { pagedList } from "../../../../shared/utils/paged-list";
 
 const PAGE_SIZE = 5;
 
@@ -25,44 +26,34 @@ export class ProfilePaymentsCardComponent implements OnInit {
   readonly pageSize = PAGE_SIZE;
   private readonly billing = inject(BillingService);
 
-  readonly payments = signal<PaymentRecord[]>([]);
-  readonly loading = signal(true);
-  readonly page = signal(1);
-  readonly pageCount = signal(1);
-  readonly total = signal(0);
   readonly errorMessage = signal("");
+
+  private readonly list = pagedList<PaymentRecord>(
+    (page, limit) => this.billing.listMine({ page, limit }),
+    {
+      limit: PAGE_SIZE,
+      onLoad: () => this.errorMessage.set(""),
+      onError: (error: any) => this.errorMessage.set(
+        error?.error?.message || "No se pudieron cargar los pagos.",
+      ),
+    },
+  );
+  readonly payments = this.list.items;
+  readonly loading = this.list.loading;
+  readonly page = this.list.page;
+  readonly pageCount = this.list.pageCount;
+  readonly total = this.list.total;
 
   ngOnInit(): void {
     this.load();
   }
 
   load(): void {
-    this.loading.set(true);
-    this.errorMessage.set("");
-    this.billing.listMine({ page: this.page(), limit: PAGE_SIZE }).subscribe({
-      next: (response) => {
-        const totalPages = Math.max(1, response.pagination?.totalPages ?? 1);
-        if (this.page() > totalPages) {
-          this.page.set(totalPages);
-          this.load();
-          return;
-        }
-        this.payments.set(response.data ?? []);
-        this.total.set(response.pagination?.total ?? response.data?.length ?? 0);
-        this.pageCount.set(totalPages);
-        this.loading.set(false);
-      },
-      error: (error) => {
-        this.loading.set(false);
-        this.errorMessage.set(error?.error?.message || "No se pudieron cargar los pagos.");
-      },
-    });
+    this.list.load();
   }
 
   goToPage(page: number): void {
-    if (page < 1 || page > this.pageCount()) return;
-    this.page.set(page);
-    this.load();
+    this.list.goToPage(page);
   }
 
   planLabel(payment: PaymentRecord): string {

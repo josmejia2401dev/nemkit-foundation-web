@@ -8,6 +8,7 @@ import { ApiService } from "../../../core/services/api.service";
 import { SILENT_AUTH_CONTEXT } from "../../../core/http/http-context.tokens";
 import { FOUNDATION_CONFIG } from "../../../config/foundation.config";
 import { TurnstileWidgetComponent } from "../../../shared/security/turnstile/turnstile-widget.component";
+import { captchaErrorMessage, resolveTurnstileToken } from "../../../shared/security/turnstile/turnstile.helpers";
 import {
   detectCountryOptional,
   telemetryPayload,
@@ -81,7 +82,8 @@ export class ForgotPasswordComponent {
     }
 
     this.loading.set(true);
-    const turnstileToken = await this.resolveTurnstileToken();
+    const turnstileToken = await resolveTurnstileToken(this.turnstile, this.turnstileToken());
+    if (turnstileToken) this.turnstileToken.set(turnstileToken);
     if (this.captchaRequired && !turnstileToken) {
       this.loading.set(false);
       this.error.set(
@@ -116,10 +118,9 @@ export class ForgotPasswordComponent {
           this.turnstile?.reset();
           this.turnstileToken.set("");
           const code = err?.error?.code;
-          if (code === "CAPTCHA_REQUIRED" || code === "CAPTCHA_FAILED") {
-            this.error.set(
-              "No pudimos verificar que eres humano. Completa el captcha e inténtalo de nuevo.",
-            );
+          const captchaError = captchaErrorMessage(code);
+          if (captchaError) {
+            this.error.set(captchaError);
             return;
           }
           if (code === "TOO_MANY_REQUESTS" || err?.status === 429) {
@@ -135,17 +136,4 @@ export class ForgotPasswordComponent {
       });
   }
 
-  /** Ejecuta el reto de Turnstile solo cuando el usuario envía el formulario. */
-  private async resolveTurnstileToken(): Promise<string> {
-    if (!this.captchaRequired) return "";
-    const current = this.turnstileToken();
-    if (current) return current;
-    try {
-      const token = (await this.turnstile?.execute()) ?? "";
-      this.turnstileToken.set(token);
-      return token;
-    } catch {
-      return "";
-    }
-  }
 }

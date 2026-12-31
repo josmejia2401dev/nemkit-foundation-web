@@ -1,9 +1,10 @@
 
-import { Component, ChangeDetectionStrategy, inject, OnInit, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, OnInit, inject } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { RouterLink } from "@angular/router";
 import { PlatformService, PlatformUser } from "../platform.service";
 import { DEFAULT_PAGE_SIZE, PaginationComponent } from "../../../shared/components/pagination/pagination.component";
+import { pagedList } from "../../../shared/utils/paged-list";
 
 @Component({
   selector: "app-superadmin-users",
@@ -16,50 +17,37 @@ export class SuperadminUsersComponent implements OnInit {
   readonly pageSize = DEFAULT_PAGE_SIZE;
   private platform = inject(PlatformService);
 
-  users = signal<PlatformUser[]>([]);
-  loading = signal(true);
-  page = signal(1);
-  pageCount = signal(1);
-  total = signal(0);
   search = "";
   kind = "";
+
+  private readonly list = pagedList<PlatformUser>(
+    (page, limit) => this.platform.listUsers({
+      page,
+      limit,
+      search: this.search.trim() || undefined,
+      kind: this.kind || undefined,
+    }),
+    { limit: this.pageSize },
+  );
+  readonly users = this.list.items;
+  readonly loading = this.list.loading;
+  readonly page = this.list.page;
+  readonly pageCount = this.list.pageCount;
+  readonly total = this.list.total;
 
   ngOnInit(): void {
     this.load();
   }
 
   reload(): void {
-    this.page.set(1);
-    this.load();
+    this.list.applyFilters();
   }
 
   load(): void {
-    this.loading.set(true);
-    this.platform.listUsers({
-      page: this.page(),
-      limit: this.pageSize,
-      search: this.search.trim() || undefined,
-      kind: this.kind || undefined,
-    }).subscribe({
-      next: (response) => {
-        const totalPages = Math.max(1, response.pagination?.totalPages ?? 1);
-        if (this.page() > totalPages) {
-          this.page.set(totalPages);
-          this.load();
-          return;
-        }
-        this.users.set(response.data ?? []);
-        this.total.set(response.pagination?.total ?? 0);
-        this.pageCount.set(totalPages);
-        this.loading.set(false);
-      },
-      error: () => this.loading.set(false),
-    });
+    this.list.load();
   }
 
   goToPage(next: number): void {
-    if (next < 1 || next > this.pageCount()) return;
-    this.page.set(next);
-    this.load();
+    this.list.goToPage(next);
   }
 }

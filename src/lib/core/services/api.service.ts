@@ -3,7 +3,17 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { BackendEndpointService } from './backend-endpoint.service';
 
-export interface ApiResponse<T> { success: boolean; message: string; data: T; metadata?: any; }
+export interface ApiResponse<T> {
+  success: boolean;
+  message: string;
+  data: T;
+  metadata?: {
+    requestId?: string | null;
+    pagination?: PaginationMeta;
+    /** Contador adicional de la bandeja push. */
+    unread?: number;
+  };
+}
 export interface PaginationMeta { page: number; limit: number; total?: number; totalPages?: number; }
 export interface PaginatedResponse<T> {
   success: boolean;

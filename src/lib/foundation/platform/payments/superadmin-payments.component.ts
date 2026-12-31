@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from "@ang
 import { FormsModule } from "@angular/forms";
 import { BillingService, PaymentRecord, PaymentStatus } from "../../../core/services/billing.service";
 import { DEFAULT_PAGE_SIZE, PaginationComponent } from "../../../shared/components/pagination/pagination.component";
+import { pagedList } from "../../../shared/utils/paged-list";
 import { formatCurrency } from "../../../shared/utils/currency.util";
 
 const STATUS_LABELS: Record<PaymentStatus, string> = {
@@ -35,59 +36,48 @@ export class SuperadminPaymentsComponent implements OnInit {
   readonly statusLabels = STATUS_LABELS;
   readonly statuses: PaymentStatus[] = ["pending", "paid", "failed", "cancelled"];
 
-  payments = signal<PaymentRecord[]>([]);
-  loading = signal(true);
   errorMessage = signal("");
   selected = signal<PaymentRecord | null>(null);
-  page = signal(1);
-  pageCount = signal(1);
-  total = signal(0);
   statusFilter = "";
   planFilter = "";
   search = "";
+
+  private readonly list = pagedList<PaymentRecord>(
+    (page, limit) => this.billing.listAll({
+      page,
+      limit,
+      status: this.statusFilter || undefined,
+      planCode: this.planFilter || undefined,
+      search: this.search.trim() || undefined,
+    }),
+    {
+      limit: this.pageSize,
+      onLoad: () => this.errorMessage.set(""),
+      onError: (error: any) => this.errorMessage.set(
+        error?.error?.message || "No se pudieron cargar los pagos.",
+      ),
+    },
+  );
+  readonly payments = this.list.items;
+  readonly loading = this.list.loading;
+  readonly page = this.list.page;
+  readonly pageCount = this.list.pageCount;
+  readonly total = this.list.total;
 
   ngOnInit(): void {
     this.load();
   }
 
   load(): void {
-    this.loading.set(true);
-    this.errorMessage.set("");
-    this.billing.listAll({
-      page: this.page(),
-      limit: this.pageSize,
-      status: this.statusFilter || undefined,
-      planCode: this.planFilter || undefined,
-      search: this.search.trim() || undefined,
-    }).subscribe({
-      next: (response) => {
-        const totalPages = Math.max(1, response.pagination?.totalPages ?? 1);
-        if (this.page() > totalPages) {
-          this.page.set(totalPages);
-          this.load();
-          return;
-        }
-        this.payments.set(response.data ?? []);
-        this.total.set(response.pagination?.total ?? response.data?.length ?? 0);
-        this.pageCount.set(totalPages);
-        this.loading.set(false);
-      },
-      error: (error) => {
-        this.loading.set(false);
-        this.errorMessage.set(error?.error?.message || "No se pudieron cargar los pagos.");
-      },
-    });
+    this.list.load();
   }
 
   applyFilters(): void {
-    this.page.set(1);
-    this.load();
+    this.list.applyFilters();
   }
 
   goToPage(page: number): void {
-    if (page < 1 || page > this.pageCount()) return;
-    this.page.set(page);
-    this.load();
+    this.list.goToPage(page);
   }
 
   open(payment: PaymentRecord): void {
